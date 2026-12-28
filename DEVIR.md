@@ -207,3 +207,6 @@ Otomatik inceleme, telemetriyi azaltan ayarlara rağmen Visual Studio telemetri 
 
 ## 3.3.0 · 28 Aralık 2026
 İki sütunlu katalog, kombin filtresi ve yerel klip için tam ekran düğmesi eklendi. Mobil testler, pilot ve iOS Metro paket kontrolü geçti. DevTools yedek sürümü kullanıldı. iPhone oynatma testi bekliyor. Web değişmedi, tarayıcı testi tekrarlanmadı.
+
+## 3.3 planlama · 28 Aralık 2026
+PROJECT-V-3.3.html içinde marka önerileri, yol haritası ve maliyet modeli var. Bütçe onayı veya canlı entegrasyon yok. Öncelik cihaz testi ve izinli örnek katalog.

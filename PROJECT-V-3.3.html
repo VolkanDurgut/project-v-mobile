@@ -1,0 +1,102 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project V • Ürün, marka ve fizibilite • 3.3</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1030px;background:#0d0a13;color:#f2eaff;font:16px/1.55 system-ui;padding:5vw 4vw}header,section{border-bottom:1px solid #403255;padding:32px 0}h1,h2,h3,p{margin:0 0 14px}h1{font-size:clamp(44px,8vw,88px);line-height:1;letter-spacing:-.06em}h2{font-size:28px;line-height:1.14}small,b,a,h3{color:#c6abff}small{font-weight:800;letter-spacing:2px}a{margin-right:12px}p,td{color:#cec6dc}article,aside{background:#201a2d;padding:18px;border-radius:18px;margin:10px 0}aside{border-left:5px solid #89ebca}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px 5px;border-bottom:1px solid #403255;text-align:left;vertical-align:top}td:first-child{color:inherit;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}i{display:block;height:56px;background:var(--c);border-radius:12px;border:1px solid #777;margin-bottom:5px;print-color-adjust:exact}input,button{font:inherit;border:1px solid #79648f;background:#211a30;color:white;border-radius:12px;padding:10px;width:100%}button{background:#c6abff;color:#181227;font-weight:bold;cursor:pointer;width:auto}label{font-size:14px}strong{display:block;font-size:24px}li{margin-bottom:9px} @media(max-width:550px){td,th{font-size:13px}body{padding:14px}}@media print{body{background:white;color:black;padding:0;font-size:10pt}p,b,a,td,small,h3,td:first-child,input{color:#222}article,aside,input{background:white;border:1px solid #aaa}nav,button{display:none}h2,h3{break-after:avoid}tr,article,aside{break-inside:avoid}.grid{grid-template-columns:repeat(4,1fr)}section{padding:14px 0}#hesap,#marka{break-before:page}}
+</style>
+<header><small>V　/　ÜRÜN DOSYASI　 3.3　 ·　 28 ARALIK 2026</small>
+<h1>Project V</h1><h2>Bir selfie. İki kombin. Sekiz saniye.</h2>
+<p>Türkiye öncelikli mobil moda stüdyosu • Yönetim kararı ve pilot planı • <a href="https://github.com/VolkanDurgut/project-v-mobile/commit/9e5fa74">Kod 9e5fa74</a></p>
+<aside><b>Karar önerisi</b>　Ücretsiz prototipe devam edin. Üretim kalitesi ve ödeme isteği ölçülene kadar jeton satmayın. İlk deneyde yalnızca Outfit Spin’i iki kombinle sınayın. Beş kombin desteğini arayüzde koruyun.</aside>
+<nav><a href="#durum">Durum</a><a href="#marka">Marka</a><a href="#plan">Yol haritası</a><a href="#hesap">Hesaplayıcı</a><a href="#deney">Pilot</a><button onclick="window.print()">Yazdır / PDF kaydet</button></nav></header>
+<section id="durum"><h2>01　Bugün ne çalışıyor?</h2>
+<table><tr><th>Katman</th><th>Mevcut kapsam ve kanıt</th></tr>
+<tr><td>Araştırma</td><td>MIU’ya ait 30 ekranın proje notlarında şablona göre değişen girişler, çözünürlük seçenekleri ve bir örnekte 30 jeton görüldü. Rakibin kullandığı model, birim maliyet ve satışları bilinmiyor.</td></tr>
+<tr><td>Web 1.x–2.9</td><td>Arama, koleksiyonlar, klip arşivi, yerel yedekleme, fotoğraf geçişleri, deneme cüzdanı, iade ve fiyat senaryoları. Bu işlevlerin tamamı mobile taşınmadı.</td></tr>
+<tr><td>Yerel pilot</td><td>Sıralı 1–5 aşama, bütçe, tekrar istek, kesinti ve hata simülasyonu. Gerçek sağlayıcı veya banka işlemi yok.</td></tr>
+<tr><td>Mobil 3.0–3.1</td><td>Expo ve React Native. Kamera, galeri, selfie, kombin sıralama, silme ve fotoğraf sırası önizlemesi. iPhone ekran görüntüsü Stüdyo’nun açıldığını doğruluyor.</td></tr>
+<tr><td>Mobil 3.2–3.3</td><td>Keşfet, sekiz hareketli grafik kapak, oturuma özel galeri klipleri, tam ekran oynatma düğmesi, kombin filtreleri. Otomatik testler ve iOS paket erişimi geçti. 3.3’ün fiziksel iPhone akışı ve Android testi bekliyor.</td></tr>
+<tr><td>Eksikler</td><td>Uygulamayla gelen moda klipleri, gerçek giydirme ve hareket, MP4 teslimi, kalıcı hesap ve cüzdan, ödeme, trend otomasyonu ve mağaza yayını.</td></tr></table>
+<h3>Şablon envanteri</h3><p>Her şablon bir selfie ister. Süreler kurgu hedefidir. Kapak renkleri mevcut mobil koddan alınmıştır.</p>
+<div class="grid" id="cards"></div></section>
+<section id="marka"><h2>02　Marka rehberi</h2>
+<p><b>Onaylı yön</b>　Siyah ve mor. Project V çalışma adıdır. Ad, logo, slogan ve aşağıdaki standartlar yayın öncesi öneridir. Marka, alan adı, mağaza adı ve sosyal hesap uygunluğu doğrulanmadı.</p>
+<article><small>V　/　PROJECT V</small><h2>Tarzını harekete geçir.</h2>İlk hedef kitle, kombin fikirlerini kısa dikey videolarla paylaşmak isteyen yetişkinler. Kullanıcı önce örneği görür, seçimleri ve toplam bedeli kontrol eder, ardından üretime karar verir.</article>
+<h3>Renk sistemi</h3><div class="grid" id="palette"></div>
+<p>Lavanta düğmede koyu metin, mor düğmede beyaz metin kullan. Kapak rengi kıyafetin kendi rengini değiştirmesin. Başarı, uyarı ve hata durumlarında simgeyle birlikte açık metin göster. Normal metin için hedef kontrast en az 4,5:1.</p>
+<h3>Tipografi ve yerleşim</h3><p>Bugün özel font yüklenmiyor. iOS sistem yazısı, Android cihazın varsayılan yazısı kullanılıyor. Öneri, arayüzde sistem yazısını korumak, tanıtım ve kapaklarda Türkçe karakterleri doğrulanmış Manrope ExtraBold kullanmak. Font dosyası ve kullanım lisansı teslim öncesinde kontrol edilecek.</p>
+<table><tr><th>Öğe</th><th>Boyut / satır / ağırlık</th><th>Uygulama</th></tr>
+<tr><td>Başlık</td><td>36 / 42 / 800</td><td>Keşfet, en fazla iki satır</td></tr>
+<tr><td>Şablon</td><td>27 / 33 / 700</td><td>Outfit Spin</td></tr>
+<tr><td>Kart ve eylem</td><td>18 / 24 / 700 · 16 / 22 / 700</td><td>Stüdyoda kullan</td></tr>
+<tr><td>Gövde ve etiket</td><td>15 / 22 / 400 · 12 / 16 / 800</td><td>Etikette 2 birim harf aralığı</td></tr></table>
+<p>Önerilen mobil ölçüler 18 birim dış boşluk, 12 kart aralığı, 20 kart köşesi, en az 44 × 44 dokunma alanı. Büyük yazıda tek sütuna geç. Hareket azaltma açıkken sabit kapak sun. Ekran okuyucuya süre, kombin sayısı ve seçim durumunu okut.</p>
+<h3>Logo ve içerik dili</h3><p>İkon taslağı koyu kare içinde tek lavanta V. İki kol arasında kesik bir diyagonal, kombin geçişini temsil eder. Çevresinde V yüksekliğinin dörtte biri boşluk bırak. 24 birimin altında ayrıntıyı kaldır. Tam ad yatay kullanımda yer alsın. Teslim listesi SVG, tek renk ters sürüm, 1024 × 1024 mağaza ana görseli ve Android uyarlanabilir katmanları. Bunlar henüz üretilmedi.</p>
+<p>Dikey 9:16 çekim, nötr ışık, tam boy sabit kamera, aynı kadraj ve aynı dönüş noktasında kesme. Ürünün dokusu ve yüz görünür kalsın. Özgün veya lisanslı ses kullan. İlk demo sessiz olabilir. Gerçek AI sonucu, kurgu örneği ve hareketli kapağı ayrı etiketle.</p>
+<p><b>Ses tonu</b>　Kısa, samimi, açık. “İkinci kombinini ekle”, “Önizlemeyi onayla”, “Üretim tamamlanamadı. 40 jeton hesabına döndü.” Son mesajı yalnızca iade kaydı kesinleşince göster. Kusursuzluk sözü verme.</p></section>
+<section id="plan"><h2>03　Geliştirme sırası</h2><p>Süreler bir geliştirici için tahmini iş günüdür. İçerik izinleri, mağaza incelemesi ve dış servis beklemeleri hariçtir. Her aşama bir önceki kabul edildiğinde başlar.</p>
+<table><tr><th>Sürüm</th><th>İş ve tamamlanma koşulu</th></tr>
+<tr><td>3.3 • 1 gün</td><td>Volkan iPhone’da kamerayı, galeri iptalini, sıralamayı ve klip geçişini dener. 5 filtresinde dört seçenek çıkmalı. Weekly Outfits beşinci kombinden önce hazır olmamalı. Tek kombin şablonuna geçiş fazla seçimleri silmemeli. Android’de tekrarla.</td></tr>
+<tr><td>3.4 • 3–5 gün</td><td>Önce Outfit Spin, Luxury Walk, Weekly Outfits için izinli örnekler. Yerel MP4, kapak, süre, kaynak ve kullanım izni kaydı. Galeri istemeden oynat, görünmeyen klibi durdur. İnternetsiz önizleme ve düşük bellek testi. İlk aşamada yeni harcama yok.</td></tr>
+<tr><td>3.5 • 3–5 gün</td><td>Kırpma, giriş kalite kontrolü, tek kombin önerisi ve sabit görünüm onayını mobile taşı. Pinterest’ten cihaza kaydedilmiş izinli görsel galeriden seçilebilir. Bağlantıdan içe aktarma yok. Kolajları ve diğer kişilerin yüzlerini uyarıyla ayır.</td></tr>
+<tr><td>4.0 • 5–8 gün</td><td>Önce sahte sağlayıcıyla güvenli sunucu ve iş kuyruğu. Bütçe onayından sonra FASHN Product-to-Model ile selfie referanslı ilk görünüm, Try-On Max ile aynı temel görünümden ikinci kombin. Yüz kayarsa iki ayrı yüz referanslı üretimi karşılaştır ve yeniden fiyatla.</td></tr>
+<tr><td>4.1 • 5–8 gün</td><td>Onaylı iki kareyi fal.ai üzerinden ayrı hareketlendir. Her 5 saniyeden uyumlu 4 saniye seç. Dönüşte kes, 9:16 MP4 birleştir. İkinci yöntem olarak sabit karelerle yerel kurgu dene. En iyi 8 saniyeyi değil bütün denemeleri puanla.</td></tr>
+<tr><td>4.2 • 8–12 gün</td><td>Hesap, sunucuda işlem defteri, mağaza makbuzu doğrulaması, satın alma, iade ve silme. Apple test ortamında aynı işlem iki kez gelse bile tek bakiye artışı ve tek borç kaydı şart. Android ödeme politikası ayrıca doğrulanacak.</td></tr>
+<tr><td>Beta • 5–10 gün</td><td>Önce kapalı grup, sonra Sude Nur İpek ile anlaşılırsa tek tanıtım ve ölçülebilir bağlantı. Kurulum, örnek izleme, stüdyo açma, ödeme, teslim ve 7 günlük tekrar üretim oranlarını izle. İlk reklamdan önce günlük maliyet sınırını test et.</td></tr></table>
+<h3>Trend ve şablon üretimi</h3><p>İlk iki hafta her gün 10 aday bağlantıyı elle kaydet. Tarih, görünür izlenme, ikinci ölçüm zamanı, geçiş türü, kombin sayısı ve izin durumunu yaz. Aynı zaman aralığındaki izlenme artışını karşılaştır. En iyi üç fikri kendi çekimlerinle dene. Otomasyon yalnızca yetkili veri erişimi doğrulandıktan sonra aday önerir. Yayın için insan onayı ve içerik hakları kaydı şart. İzlenme, ücretli dönüşüm kanıtı sayılmaz.</p>
+<h3>Üretim ve gizlilik</h3><p>Telefon → kimliği doğrulanmış sunucu → süreli özel medya erişimi → iş kuyruğu → sabit kare kontrolü → video → teslim. Anahtarları telefona koyma. Her işe tek kimlik ver. Jetonu rezerve et, başarılı teslimde kesinleştir, başarısızlıkta serbest bırak. Önizlemede terk edilen işlerin maliyetini ayrıca ölç.</p>
+<p>İlk pilot yalnızca rıza veren yetişkinlerle yürüsün. Selfie’nin hangi sağlayıcılara gittiğini önceden göster. Girdiler için önerilen saklama üst sınırı 24 saat. Sağlayıcıdaki kopyalar dahil silme doğrulanmadan bu süreyi taahhüt etme. KVKK, yurt dışına aktarım, ticari kullanım hakları ve mağaza beyanları yayın öncesi uzman kontrolünden geçsin.</p></section>
+<section id="hesap"><h2>04　Bir video ne kadara mal olur?</h2>
+<p>Tarife kontrolü 28.12.2026. Tutarlar USD. Örnek model 1K Quality modunda ilk kare için 2 + 2 yüz referansı kredisi, sonraki her kare için 2 kredi kullanır. FASHN kredisi 0,075 USD. Kling 2.5 Turbo Pro için kombin başına bir adet 5 saniyelik klip 0,35 USD. Tüm klipler aynı kalitede kabul edilmeyebilir.</p>
+<table><tr><th>Kombin</th><th>Görsel</th><th>Hareket</th><th>İlk deneme</th></tr>
+<tr><td>1</td><td>0,30</td><td>0,35</td><td>0,65</td></tr>
+<tr><td>2</td><td>0,45</td><td>0,70</td><td>1,15</td></tr>
+<tr><td>3</td><td>0,60</td><td>1,05</td><td>1,65</td></tr>
+<tr><td>4</td><td>0,75</td><td>1,40</td><td>2,15</td></tr>
+<tr><td>5</td><td>0,90</td><td>1,75</td><td>2,65</td></tr></table>
+<p>Bu tablo kısa kliplerin montajını fiyatlar. Örneğin 6 saniyelik Luxury Walk için tek 5 saniyelik klip yeterli olmaz. Uzatmayı veya ek üretimi ayrıca fiyatla. Selfie portresi bu hesabın dışındadır.</p>
+<article><h3>Jeton ve kârlılık simülatörü</h3><p>Başlangıç değerleri varsayımdır. Kur ve paket fiyatı örnek amaçlıdır. Güncel mağaza tahsilatını biliyorsan toplam etkili kesintiyi ona göre ayarla.</p>
+<form id="model"><div class="grid" id="fields"></div><p></p><button type="reset">Örneğe dön</button></form></article>
+<aside id="out" aria-live="polite"></aside>
+<p>Brüt gelir = paket fiyatı × işlem jetonu / paket jetonu. Değişken gider = ilk deneme × ücretli deneme katsayısı + diğer gider. Katkı = kesinti sonrası gelir − değişken gider. Hedef brüt fiyat = gider / (1 − kesinti − hedef katkı oranı). Aylık sonuç = teslim sayısı × katkı − sabit gider. Katsayı reddedilen, terk edilen ve tekrar üretilen ücretli aşamaların toplam maliyetini temsil eder.</p>
+<h3>İki kombin için stres testi</h3><p>Örnek 100 jeton 10 USD, kullanım 40 jeton, ek gider 0,10 USD. Sabit giderlerden önce teslim başına sonuçlar aşağıdadır.</p>
+<table><tr><th>Senaryo</th><th>Deneme ×</th><th>Kesinti</th><th>Katkı</th></tr>
+<tr><td>İyi</td><td>1,00</td><td>%15</td><td>+2,15 USD</td></tr>
+<tr><td>Temel</td><td>1,25</td><td>%30</td><td>+1,26 USD</td></tr>
+<tr><td>Zor</td><td>2,50</td><td>%30</td><td>−0,18 USD</td></tr></table>
+<p>Temel senaryoda 5 kombin aynı 40 jetona satılırsa katkı −0,61 USD olur. %30 hedef katkı ve %30 kesintide 2 kombin için en az 39, 5 kombin için 86 jeton gerekir. Paket indirimi bu eşikleri değiştirir. En ucuz jeton üzerinden yeniden hesapla.</p>
+<p>Apple Small Business kabul edilirse uygun satışlarda %15 komisyon uygulanabilir. %30 burada bir stres varsayımıdır. Apple üyeliği yıllık 99 USD veya yerel karşılığıdır. Örnekteki aylık 50 USD sabit gider tahminine üyelik payı dahildir. Vergiler, iade kayıpları, döviz farkı, emek, reklam ve destek girilmedikçe sonuç net kâr değildir. Mağaza ödeme vadesi ile peşin API maliyeti arasında nakit ihtiyacı doğabilir.</p></section>
+<section id="deney"><h2>05　Harcama ve başarı sınırları</h2>
+<ol><li><b>Bugün • 0 TL yeni harcama.</b> Üç özgün örnek çekimi planla. On yetişkin testçiden en az sekizi yardım almadan şablon seçip önizlemeye ulaşsın. Gerçek ücret almadan fiyat beklentisini kaydet.</li>
+<li><b>Yalnızca ayrıca onaylanırsa.</b> Üç kişiyle ikişer kombinli üç iş dene. İlk geçişin teorik tüketimi 3,45 USD. FASHN minimum yüklemesi 7,50 USD. fal.ai minimum bakiye ve vergiler teyit edilmeden ödeme yapma. Tüketim ile kasadan çıkacak para farklıdır. İlk aşama için önerilen tüketim tavanı 5 USD, otomatik yükleme kapalı.</li>
+<li><b>Kalite kontrolü.</b> Her işte yüz benzerliği, renk ve desen, anatomi, hareket sürekliliği ve paylaşma isteği 1–5 puan. Yanlış yüz veya ciddi bozulma doğrudan ret. Üç kişiden ikisi sonucu kabul etmezse dur. Bu küçük örnek ticari kanıt oluşturmaz.</li>
+<li><b>İkinci ayrı bütçe kararı.</b> 20 işte en az 16 kabul, sıfır kritik kimlik hatası ve toplam ücretli maliyet / kabul edilen iş üzerinden en az %30 katkı hedefle. İlk denemeler tek başına 23 USD. Yeniden denemeler önceden sınırlandırılsın.</li>
+<li><b>Tanıtım.</b> Bin ziyaret × %20 kurulum × %5 ödeme × bir teslim örneği 10 teslim eder. Temel senaryoda sabit gider öncesi katkı 12,63 USD. Bu bir trafik tahmini değildir. İlk satış katkısını aşan müşteri edinme maliyetine, tekrar satış kanıtlanana kadar bütçe ayırma.</li></ol>
+<h3>Kaynaklar ve güncelleme</h3><p>Proje kayıtları README.md, DEVIR.md, mobile/studio.js, App.js ve Discover.js. Fiyat ve kuralları harcamadan önce tekrar kontrol et.</p>
+<a href="https://help.fashn.ai/plans-and-pricing/api-pricing">FASHN fiyat</a>
+<a href="https://docs.fashn.ai/api-reference/product-to-model">Product-to-Model</a>
+<a href="https://docs.fashn.ai/api-reference/tryon-max">Try-On Max</a>
+<a href="https://fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video/api">fal.ai Kling</a>
+<a href="https://developer.apple.com/programs/whats-included/">Apple üyelik</a>
+<a href="https://developer.apple.com/app-store/small-business-program/">Apple komisyon</a>
+<a href="https://developer.apple.com/app-store/review/guidelines/#in-app-purchase">Mağaza içi ödeme</a>
+</section>
+<script>
+const el=id=>document.getElementById(id);
+function swatches(id,names,colors){el(id).innerHTML=colors.split(' ').map((c,i)=>'<article><i style="--c:#'+c+'"></i>'+names[i]+'<br><b>#'+c.toUpperCase()+'</b></article>').join('')}
+swatches('cards',['Outfit Spin · 8 sn · 2–4','Fashion Transition · 10 sn · 3–5','Weekly Outfits · 15 sn · 5','Luxury Walk · 6 sn · 1','Flaş Portre · 6 sn · 0–1','Get Ready With Me · 12 sn · 3–5','Viral Dance · 10 sn · 1–3','Runway Collection · 15 sn · 2–5'],'c6abff ffae96 d5ef82 f7d392 ffacd3 99dbff 89ebca c1bfff')
+swatches('palette',['Zemin','Kart','Ana eylem','Lavanta','Açık metin','İkincil metin','Koyu yazı','Çizgi','Başarı önerisi','Uyarı önerisi','Hata önerisi'],'0d0a13 201a2d 783fda c6abff ffffff cec6dc 181227 403255 89ebca f7d392 ffacd3')
+const defs=[['Kombin',2,1,5,1],['Paket USD',10,.01],['Paket jetonu',100,1,1e6,1],['İşlem jetonu',40,1,1e6,1],['Kesinti %',30,0,99],['Deneme katsayısı',1.25,1],['Diğer USD / teslim',.1,0],['Hedef katkı %',30,0,99],['Aylık sabit USD',50,0],['Aylık teslim',100,0,1e7,1],['Örnek TL / USD',50,.01]]
+el('fields').innerHTML=defs.map(([l,v,m,x=1e7,s='any'])=>'<label>'+l+'<input type="number" required min="'+m+'" max="'+x+'" step="'+s+'" value="'+v+'"></label>').join('')
+function calc([n,p,t,j,k,r,e,h,f,q,u]){
+ const cost=(.15+.5*n)*r+e,g=p*j/t,a=g*(1-k/100)-cost,d=(100-k-h)/100
+ return {cost,g,a,monthly:q*a-f,units:a>0?Math.ceil(f/a):null,target:d>0?Math.ceil(cost/d*t/p-1e-9):null,tl:a*u,margin:100*a/g}
+}
+function render(){
+ const form=el('model'),out=el('out')
+ if(!form.checkValidity()){out.textContent='Alanları kontrol edin. Kombin 1–5 aralığında olmalı.';return}
+ const z=calc(Array.from(form.querySelectorAll('input'),i=>i.valueAsNumber))
+ const num=v=>v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})
+ out.innerHTML='<strong>'+num(z.a)+' USD katkı / teslim</strong>'+num(z.tl)+' TL karşılığı · %'+num(z.margin)+' katkı<br>Brüt '+num(z.g)+' USD · Değişken gider '+num(z.cost)+' USD<br>Hedef için asgari jeton '+(z.target??'hesaplanamaz')+' · Aylık başabaş teslim '+(z.units??'mümkün değil')+'<br>Aylık sonuç '+num(z.monthly)+' USD'
+}
+el('model').oninput=render;el('model').onreset=()=>setTimeout(render,0);el('model').onsubmit=e=>e.preventDefault();render()
+</script></html>
