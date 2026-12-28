@@ -193,3 +193,9 @@ Keşfet kartları projedeki illüstrasyonlardan örnekler gösterir. Stüdyoda s
 Mobil istemci 4.0.6 olarak kalır. node recovery-test.cjs ile sınanır. GET /profile ve GET /jobs yerel test oturumuna ait profili ve son 50 işi döndürür. Oturum anahtarı kalıcı değildir. Aynı test hesabı yeni oturumla önceki bakiyeye erişir.
 
 Her aşamada complete çağrısı sentetik sonuç referansı ister. İşçinin 60 saniyelik süresi dolunca tüm aşamalar kayıtlıysa işlem onaya geçer. Eksikse uncertain olarak korunur ve deneme jetonları iade edilir. Yeniden üretim otomatik başlamaz. Onay için 30 dakika tanınır. Süre bitiminde expired durumuna geçilir ve varsa rezervasyon bir kez iade edilir. Servis kapalıyken işlem sonraki açılışta yapılır. Önceki sürümden kalan süresiz onaylar ilk açılışta sona erer. Yalnız simülasyon verisidir.
+
+## 4.0.8 · İsteğe bağlı yerel eşitleme
+
+node sync-test.cjs yalnız bilgisayarda geçici bir test yapar. node start-demo.cjs varsayılan olarak yalnız 127.0.0.1 üzerinde dinler. Güvendiğin özel bir ağda telefonu denemek için proje kökünde node start-demo.cjs 192.168.1.124 çalıştır. IP değişmişse kendi Wi-Fi IPv4 adresini kullan. TCP 4188 kullanılır, güvenlik duvarı otomatik değiştirilmez. Paylaşılan ağda çalıştırma. HTTP şifrelenmez. Ekrandaki kodu sadece telefonunda Profil → Yerel sunucu demosu alanına gir. Başkasına gönderme. Ctrl+C ile durdur veya 30 dakika sonra otomatik kapanır.
+
+Stüdyo seçimini tamamladıktan sonra Son kontrol → Sunucu demosuna geç. Gerçek fotoğraf veya URI gönderilmez. Sunucu yalnız sentetik referanslar, şablon ve istek kimliği alır. Kayıp yanıtta aynı isteği yinele. Uygulamayı yeniden açtıysan önce geçmişi kontrol et. Onayda 40 deneme jetonu kesinleşir. Çevrimdışı deneme paketleri sunucuya aktarılmaz. Bağlantıyı kesmek işi iptal etmez. Yeni oturum aynı bilgisayardaki mobile_demo test hesabına erişir. Bu kullanıcı kimlik doğrulaması değildir.

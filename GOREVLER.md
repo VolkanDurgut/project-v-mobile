@@ -1,6 +1,6 @@
 # Project V | Buradan devam et
 
-28 Aralık 2026 · Son uygulama sürümü 4.0.6 · 040-A ile 040-F arası demo tamamlandı. Sırada 035-QA ve 041-A hazırlığı var. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
+28 Aralık 2026 · Son uygulama sürümü 4.0.8 · 040-A ile 040-F arası demo tamamlandı. Sırada 035-QA ve 041-A hazırlığı var. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
 
 ## Yeni yapay zekâya ilk talimat
 
@@ -69,3 +69,5 @@ Node 22.19.0 ile mevcut dokuz test dosyası 28 Aralık 2026 tarihinde geçti. SQ
 - [x] 041-A hazırlık hesabı ve test ölçütleri PILOT-041-A.md içinde. node pilot-review-test.cjs ile kontrol et. 041-A onay adımı açık kalır.
 
 - [x] 4.0.7 yerel servis kurtarma ve bekleyen onay iadesi. node recovery-test.cjs ile kontrol et. Gerçek hesap entegrasyonu ve mobil senkronizasyon açık kalıyor.
+
+- [x] 4.0.8 isteğe bağlı yerel demo istemcisi ve node sync-test.cjs tamamlandı. 035-QA için gerçek cihazda bağlantı ve kesinti testi bekleniyor.

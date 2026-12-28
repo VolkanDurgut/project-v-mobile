@@ -261,3 +261,6 @@ Detay ve taslak ayrıldı. Kuyruk bakiyesi SQL ile hesaplanıyor. 10 Node testi 
 
 ## 4.0.7 · Yerel servis kurtarma
 SQLite test profili, her aşamada sentetik kare kaydı, sahibine özel liste ve 30 dakika onay sınırı eklendi. 11 Node test dosyası geçti. Önceki sürümdeki süresiz onaylar ilk açılışta sona erer. Gerçek kimlik, mobil sunucu bağlantısı ve kalıcı gerçek medya yok. Mobil sürüm 4.0.6. Web tarayıcı ve cihaz testi yapılmadı. 041-B kapalı.
+
+## 4.0.8 · Yerel eşitleme
+Profil ve Stüdyo için isteğe bağlı sunucu ekranı, /sync, start-demo.cjs ve istemci testi eklendi. 12 Node test dosyası ile iOS/Android Metro paketleri geçti. DevTools yedek sürümde. Yerel servis sadece loopback üzerinde sınandı. Fiziksel cihaz, Wi-Fi bağlantısı ve web tarayıcı testi bekliyor. Gerçek medya ve 041-B kapalı.

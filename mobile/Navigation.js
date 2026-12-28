@@ -62,6 +62,7 @@ export function Profile({persistent,balance,count,go,trial}){
       <Text style={s.title}>{balance} jeton</Text>
       <Text style={s.copy}>Deneme jetonları ücretsizdir. Fotoğrafsız demo ayrı bakiye kullanır.</Text>
     </View>
+    <Action text="Yerel sunucu demosu" onPress={()=>go(7)}/>
     <Action text="Jeton mağazası · Demo" onPress={()=>go(4)}/>
     {['İşlem geçmişi','Üretimlerim'].map((label,i)=><Pressable key={label} accessibilityRole="button" style={s.row} onPress={()=>go(5+i)}>
       <Text style={s.name}>{label}</Text><Text style={s.lilac}>→</Text>
@@ -71,7 +72,7 @@ export function Profile({persistent,balance,count,go,trial}){
     <Text style={s.name}>Gizlilik ve oturum</Text>
     <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Yeniden başlatınca bakiye, geçmiş ve önizlemeler sıfırlanır. {persistent?'Favoriler cihazında kalır.':'Favoriler şu an kaydedilemiyor.'}</Text>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.lilac}>Fotoğrafsız dene   →</Text></Pressable>
-    <Text style={s.caption}>PROJECT V   /   4.0.6</Text>
+    <Text style={s.caption}>PROJECT V   /   4.0.8</Text>
   </ScrollView>;
 }
 const s=StyleSheet.create({

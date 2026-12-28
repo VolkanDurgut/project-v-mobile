@@ -1,0 +1,38 @@
+'use strict'
+function privateIp(ip){
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))return false
+  const [a,b,...rest]=ip.split('.').map(Number)
+  return [a,b,...rest].join('.')===ip&&[a,b,...rest].every(n=>n<=255)&&
+    (ip==='127.0.0.1'||a===10||a===192&&b===168||a===172&&b>=16&&b<=31)
+}
+function connect(code,request=fetch){
+  const [ip,port,token,...extra]=code.trim().split(':')
+  if(extra.length||!privateIp(ip)||!/^\d{1,5}$/.test(port)||+port<1||+port>65535||
+    !/^[0-9a-f-]{36}$/.test(token||''))throw Error('CODE')
+  const base='http://'+ip+':'+port
+  async function call(path,data){
+    const ctrl=new AbortController()
+    const timer=setTimeout(()=>ctrl.abort(),6000)
+    try{
+      const response=await request(base+path,{method:data?'POST':'GET',signal:ctrl.signal,
+        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)})
+      if(!response.ok)throw Error(String(response.status))
+      return await response.json()
+    }finally{clearTimeout(timer)}
+  }
+  let pending=null
+  return {
+    sync:()=>call('/sync'),
+    async submit(template,count){
+      if(!pending)pending={requestId:'mob_'+Date.now()+'_'+Math.random().toString(36).slice(2),
+        template,face:'sim_face',looks:Array.from({length:count},(_,i)=>'sim_look_'+i)}
+      const job=await call('/jobs',pending)
+      if(job.requestId!==pending.requestId)throw Error('MISMATCH')
+      pending=null
+      return job
+    },
+    pending:()=>!!pending,
+    decide:(id,action)=>call('/jobs/'+id+'/'+action,{})
+  }
+}
+module.exports={connect,privateIp}

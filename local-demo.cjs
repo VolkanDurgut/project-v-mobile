@@ -4,7 +4,7 @@ const {randomUUID}=require('node:crypto')
 const {fakeFashn,runNext}=require('./demo-worker.cjs')
 
 // Sessions are provisioned by the local test harness, never by an HTTP request.
-function localDemo(db,{limit=60,delay=500,log=console.warn}={}){
+function localDemo(db,{host="127.0.0.1",limit=60,delay=500,log=console.warn}={}){
   const sessions=new Map()
   let active=null,busy=false,count=0,until=0
   function session(account){
@@ -37,6 +37,7 @@ function localDemo(db,{limit=60,delay=500,log=console.warn}={}){
       if(++count>limit)return send(429,'LIMIT')
       const account=sessions.get(/^Bearer ([a-f0-9-]+)$/.exec(req.headers.authorization||'')?.[1])
       if(!account)return send(401,'SESSION')
+      if(req.method==='GET'&&req.url==='/sync')return send(200,db.snapshot(account))
       if(req.method==='GET'&&req.url==='/jobs')return send(200,db.list(account))
       if(req.method==='GET'&&req.url==='/profile')return send(200,db.profile(account))
       if(req.method==='GET'&&req.url==='/wallet')return send(200,db.wallet(account))
@@ -75,9 +76,9 @@ function localDemo(db,{limit=60,delay=500,log=console.warn}={}){
   return {session,tick,listen(port=0,automatic=true){
     return new Promise((resolve,reject)=>{
       server.once('error',reject)
-      server.listen(port,'127.0.0.1',()=>{
+      server.listen(port,host,()=>{
         if(automatic)timer=setInterval(tick,250)
-        resolve('http://127.0.0.1:'+server.address().port)
+        resolve('http://'+host+':'+server.address().port)
       })
     })
   },async close(){

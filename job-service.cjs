@@ -175,7 +175,7 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
     return rows.length
   }
   function refresh(){
-    if(db.prepare("SELECT 1 FROM pv_jobs WHERE status IN ('running','awaiting_approval') AND deadline<=? LIMIT 1").get(now()))recover()
+    if(!db.isTransaction&&db.prepare("SELECT 1 FROM pv_jobs WHERE status IN ('running','awaiting_approval') AND deadline<=? LIMIT 1").get(now()))recover()
   }
   function list(account){
     if(!validId(account))throw Error('INVALID_ACCOUNT')
@@ -198,6 +198,10 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
     })
   }
   recover()
-  return {profile,list,create,get,wallet,claim,stage,report:budget.report,finish,decide,recover,close:()=>db.close()}
+  function snapshot(account){
+    recover()
+    return atomic(()=>({jobs:list(account),wallet:wallet(account)}))
+  }
+  return {snapshot,profile,list,create,get,wallet,claim,stage,report:budget.report,finish,decide,recover,close:()=>db.close()}
 }
 module.exports={createJobService}

@@ -1,3 +1,4 @@
+import SyncScreen from './SyncScreen';
 import {Guide,Progress} from './Visuals';
 import {File,Paths} from 'expo-file-system';
 import Account from './AccountScreen';
@@ -115,6 +116,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
   </SafeAreaView>;
 }
 function Studio(){
+  const [client,setClient]=useState(null);
   const [session,send]=useReducer(demo,start);
   const [trial,tryDemo]=useReducer(demo,start);
   const [state,dispatch]=useReducer(update,initial);
@@ -163,6 +165,10 @@ function Studio(){
   }
   if(trial.status!=='idle')return <DemoScreen quick session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
+  if(page===7)return <SafeAreaView style={s.bg}>
+    <SyncScreen client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
+    {tabs}
+  </SafeAreaView>;
   if(page>=4)return <SafeAreaView style={s.bg}>
     <Account key={page} page={page} session={session} send={send} go={go} Preview={Preview}/>
     {tabs}
@@ -198,6 +204,7 @@ function Studio(){
           <Text style={s.brand}>03   SON KONTROL</Text>
           <Text style={s.copy}>Yüzün net mi? Kıyafetler bütünüyle görünüyor mu? Sırayı kontrol et.</Text>
           <Button primary label={'Üretim demosu · '+session.balance+' jetonun var'} onPress={()=>send({type:'open'})}/>
+          <Button label="Sunucu demosuna geç" onPress={()=>go(7)}/>
           <Preview photos={[face,...looks]} seconds={seconds}/>
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>
