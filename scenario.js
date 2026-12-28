@@ -218,19 +218,25 @@ await el('confirmTx').onclick();ok(ledger.length===1&&pendingTx,'approval gate')
 el('approve20').click()
 const cancel20=el('confirmTx').onclick();el('closeTx').click();await cancel20
 ok(ledger.length===1&&totalV(ledger)===150,'cancel pilot')
+const states28=()=>Array.from(el('rows28').children,r=>r.lastChild.dataset.state).join(',')
+ok(states28()==='cancel,skip'&&el('watch28').hidden,'cancel state')
 el('closeTx').click();el('tryV').click();el('approve20').click()
 el('resultType').value='timeout'
 const timed={...pendingTx,kind:'fail'}
 await el('confirmTx').onclick()
 ok(ledger.length===3&&totalV(ledger)===150&&el('receiptStatus').textContent.includes('Zaman aşımı')&&await writeBook(timed)==='duplicate','timeout single refund')
-el('closeTx').click();el('tryV').click();el('approve20').click();el('resultType').value='fail'
+ok(states28()==='timeout,skip','timeout states')
+el('closeTx').click();el('tryV').click();el('approve20').click();el('resultType').value='fail';el('resultType').onchange();ok(!el('stopLabel28').hidden,'stage selector')
 await Promise.all([el('confirmTx').onclick(),el('confirmTx').onclick()])
 ok(totalV(ledger)===150&&ledger.length===5&&ledger[4].kind==='refund','refund')
+ok(states28()==='done,error'&&el('progress28').value===1&&el('receiptStatus').textContent.includes('150 deneme jetonu'),'failure progress')
 el('closeTx').click();el('tryV').click()
 el('approve20').click();const same={...pendingTx}
 await Promise.all([el('confirmTx').onclick(),el('confirmTx').onclick()])
 ok(await writeBook(same)==='duplicate'&&totalV(ledger)===0&&ledger.length===6,'duplicate')
-el('closeTx').click();el('tryV').click();await el('confirmTx').onclick()
+ok(!el('watch28').hidden&&states28()==='done,done'&&el('progress28').value===2,'preview ready')
+el('watch28').click();ok(!receiptV.open&&playing&&frames.length===3,'preview replay')
+el('tryV').click();await el('confirmTx').onclick()
 ok(walletV.open&&totalV(ledger)===0,'low')
 el('packs').firstChild.click();el('closeTx').click();ok(totalV(ledger)===0,'cancel')
 el('packs').firstChild.click();await Promise.all([el('confirmTx').onclick(),el('confirmTx').onclick()])

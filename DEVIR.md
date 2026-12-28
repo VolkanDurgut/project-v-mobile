@@ -167,3 +167,9 @@ Stüdyoda şablonun izin verdiği sayıda kombin seç. Luxury Walk tek kombin, O
 /preview sıralı products dizisi veya eski iki ürün biçimini alır. Anahtarlı yolda ilk aşama product-to-model, sonraki her aşama tryon-max olarak bütçelenir. İlk sonuç sonraki giysiler için sabit referanstır. İlk hatada sonraki çağrılar durur. Başlamayan aşamaların rezervasyonu serbest bırakılır.
 
 node pilot-test.cjs, node test.cjs --pilot ve node test.cjs geçti. Sahte sağlayıcı ile 1–5 sıra, sabit referans ve üçüncü aşamada durma sınandı. Sırada aşama bazlı sonuç ve hata ekranı var.
+
+## V2.8 · Kombin ilerlemesi ve sonuç ekranı
+
+Stüdyoda en az bir kombinle Jetonla üretimi dene seçeneğini aç. Hata ve otomatik iade seçeneğinde durulacak kombini belirle. Sırayı onayla ve simülasyonu başlat. İlerleme çubuğu yerel renk kontrolünü gösterir. Kartlardaki fotoğraflar seçilen kaynaklardır. Sağlayıcıdan canlı ilerleme alınmaz. İptalde jeton kullanılmaz. Hata veya zaman aşımı sonrası iade, deftere yazılınca gösterilir. Başarıda Fotoğraf klibini izle düğmesi yerel sessiz kurguyu baştan oynatır.
+
+node pilot-test.cjs, node test.cjs --pilot ve node test.cjs geçti. İptal, zaman aşımı, seçilen aşamada hata, iade, oynatma, arşiv ve yedekleme doğrulandı. Fiziksel cihaz ve canlı AI testi yapılmadı. Sırada beş kombinli dar ekran testi var.

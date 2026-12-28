@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.7 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.8 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak 1–5 kombinli denemeye aşama bazlı sonuç ve hata ekranı ekle, canlı API çağrısı yapma.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak beş kombinli denemeyi küçük telefon ekranlarında doğrula, canlı API çağrısı yapma.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -105,3 +105,7 @@ node pilot.cjs --report günlük toplamları ve aşamaları yerel sunucu veritab
 Stüdyoda şablonun izin verdiği sayıda kombin seç. Luxury Walk tek kombin, Outfit Spin 2–4, Weekly Outfits 5 kombin alır. Yeterli deneme jetonu varsa sıralamayı onayla. Ücretsiz demo renk örneklerini kullanır. Fotoğraflar tarayıcıda kalır. Çıktı yerel sessiz fotoğraf klibidir. Giydirme ve hareket üretimi kapalıdır.
 
 /preview sıralı products dizisi veya eski iki ürün biçimini alır. Anahtarlı yolda ilk aşama product-to-model, sonraki her aşama tryon-max olarak bütçelenir. İlk sonuç sonraki giysiler için sabit referanstır. İlk hatada sonraki çağrılar durur. Başlamayan aşamaların rezervasyonu serbest bırakılır.
+
+## V2.8 · Kombin ilerlemesi ve sonuç ekranı
+
+Stüdyoda en az bir kombinle Jetonla üretimi dene seçeneğini aç. Hata ve otomatik iade seçeneğinde durulacak kombini belirle. Sırayı onayla ve simülasyonu başlat. İlerleme çubuğu yerel renk kontrolünü gösterir. Kartlardaki fotoğraflar seçilen kaynaklardır. Sağlayıcıdan canlı ilerleme alınmaz. İptalde jeton kullanılmaz. Hata veya zaman aşımı sonrası iade, deftere yazılınca gösterilir. Başarıda Fotoğraf klibini izle düğmesi yerel sessiz kurguyu baştan oynatır.

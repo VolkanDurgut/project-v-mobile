@@ -232,7 +232,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 2.7 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 2.8 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -250,6 +250,13 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 #tryV{width:100%;margin-top:10px;color:#d4bdff}#tryV:disabled{display:none}
 #economy{background:#1a1721;border:1px solid #38323f;padding:15px;border-radius:18px;margin:14px 0}
 #economy h2{margin:0}#economy .row{margin:6px 0;font-size:13px;flex-wrap:wrap}
+#track28{background:linear-gradient(135deg,#2a2044,#181422);border:1px solid #49396b;padding:12px;border-radius:16px;margin:12px 0}
+#track28 div div{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}
+#track28 img{width:32px;height:38px;border-radius:6px;object-fit:contain;background:#0c0b13}
+#track28 span{margin-left:auto;color:#cdc3df}
+#track28 [data-state="done"]{color:#89ebbe}
+#track28 [data-state="error"]{color:#ffb2bc}
+#track28 [data-state="active"]{color:#dcbcff}
 #receipt .row{margin:12px 0}#receipt select{font-size:14px}
 #receipt button{margin:8px 0;width:100%}#receiptStatus,#walletStatus{color:#91e7cb;font-size:14px;overflow-wrap:anywhere}
 #book{max-width:100%;font-size:13px}
@@ -270,8 +277,14 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 </section>
 <div class="row">Mevcut bakiye <b id="rBefore"></b></div><div class="row">İşlem <b id="rDelta"></b></div><div class="row">İşlem sonrası <b id="rAfter"></b></div>
 <select id="resultType" aria-label="Deneme sonucu"><option value="ok">Başarılı üretimi dene</option><option value="fail">Hata ve otomatik iadeyi dene</option><option value="timeout">Zaman aşımı ve iadeyi dene</option></select>
+<label id="stopLabel28" hidden>Hata simülasyonu için kombin<select id="stop28"></select></label>
+<section id="track28" hidden>
+<strong id="summary28"></strong>
+<progress id="progress28" aria-label="Tamamlanan kombin sayısı" style="width:100%;accent-color:#b490ff"></progress>
+<div id="rows28"></div>
+</section>
 <p id="receiptStatus" role="status"></p>
-<button class="big" id="confirmTx">Onayla</button><button id="closeTx">Vazgeç</button>
+<button class="big" id="watch28" hidden>Fotoğraf klibini izle</button><button class="big" id="confirmTx">Onayla</button><button id="closeTx">Vazgeç</button>
 </dialog>
 <style>
 #admin #openTr{margin:12px 0;padding:16px 14px;border:1px solid #705497;width:100%;background:linear-gradient(112deg,#3b245f,#191624);font-size:16px}
@@ -867,6 +880,29 @@ function openWallet(message=''){
 el('pill').onclick=async()=>{if(recording)return;try{await writeBook();openWallet()}catch(e){openWallet(e.message)}}
 el('closeWallet').onclick=()=>walletV.close()
 let running20=null
+function stage28(tx,index,state){
+ const panel=el('rows28'),labels={wait:'Bekliyor',active:'Kontrol ediliyor',done:'Tamamlandı',error:'Hata',timeout:'Zaman aşımı',cancel:'İptal',skip:'Başlatılmadı'}
+ if(index===0&&state==='active'){
+  el('review20').hidden=true;el('track28').hidden=false
+  el('stopLabel28').hidden=el('resultType').hidden=el('confirmTx').hidden=true
+  panel.replaceChildren()
+  items.slice(0,tx.count).forEach((item,i)=>{
+   const line=document.createElement('div')
+   line.append(img(item.src),'Kombin '+(i+1),document.createElement('span'));panel.append(line)
+  })
+ }
+ const finished=index+(state==='done'?1:0)
+ el('progress28').max=tx.count;el('progress28').value=finished
+ el('summary28').textContent='Simülasyon · '+finished+' / '+tx.count+' tamamlandı'
+ Array.from(panel.children).forEach((row,i)=>{
+  const v=i<index?'done':i===index?state:['active','done'].includes(state)?'wait':'skip'
+  row.lastChild.textContent=labels[v];row.lastChild.dataset.state=v
+ })
+}
+el('watch28').onclick=()=>{
+ receiptV.close();started=elapsed=0;playing=true;el('toggle').textContent='Duraklat'
+ heroV.scrollIntoView({block:'center'})
+}
 async function preview20(signal,status,tx,post=fetch){
  const online=document.documentElement.dataset.pilot==='demo'&&location.hostname==='127.0.0.1'
  const c=document.createElement('canvas');c.width=c.height=8
@@ -874,6 +910,7 @@ async function preview20(signal,status,tx,post=fetch){
  const products=['#ad7aff','#44dfcb','#ffb384','#ff5991','#6a92ff'].slice(0,tx.count).map(sample)
  for(let i=0;i<products.length;i++){
   signal.throwIfAborted()
+  tx.current=i;tx.step?.(tx,i,'active')
   status((i+1)+' / '+products.length+' · '+(online?'Yerel pilot':'Tarayıcı denemesi')+' · Renk örneği kontrol ediliyor…')
   if(online&&i===0){
    const payload={id:tx.id,products,consent:true,live:false,face:sample('#373046')}
@@ -883,6 +920,10 @@ async function preview20(signal,status,tx,post=fetch){
    if(result.live!==false||!Array.isArray(result.outputs)||result.outputs.length!==products.length||products.some((p,j)=>result.outputs[j]!==p))throw Error()
   }
   await new Promise(resolve=>setTimeout(resolve,220))
+  signal.throwIfAborted()
+  if(tx.failAt===i+1)throw Error('Simulated failure')
+  tx.step?.(tx,i,'done')
+  tx.current=i+1
  }
  signal.throwIfAborted()
 }
@@ -893,6 +934,10 @@ function quote(pack){
  pendingTx.pilot=!topup&&!short&&items.length>=Math.max(1,T[t][1])&&items.length<=Math.min(5,T[t][2])
  el('title27').textContent=items.length+' kombin · Sıra kontrolü'
  const review=pendingTx.pilot
+ el('watch28').hidden=el('track28').hidden=el('stopLabel28').hidden=true
+ el('rows28').replaceChildren();el('stop28').replaceChildren()
+ for(let i=1;i<=items.length;i++)el('stop28').add(new Option('Kombin '+i,i))
+ el('stop28').value=String(Math.min(3,items.length))
  el('review20').hidden=!review;el('approve20').checked=false
  el('confirmTx').disabled=review
  el('resultType').lastElementChild.disabled=!review
@@ -911,11 +956,11 @@ function quote(pack){
  el('confirmTx').hidden=false;el('confirmTx').textContent=short?'Paketleri gör':topup?'Ücretsiz deneme yüklemesi':'Simülasyonu başlat'
  el('closeTx').textContent='Vazgeç';receiptV.showModal()
 }
-el('resultType').onchange=()=>el('rAfter').textContent=(totalV(ledger)-(el('resultType').value!=='ok'?0:pendingTx.qty))+' ◈'
+el('resultType').onchange=()=>{el('stopLabel28').hidden=!pendingTx?.pilot||el('resultType').value!=='fail';el('rAfter').textContent=(totalV(ledger)-(el('resultType').value!=='ok'?0:pendingTx.qty))+' ◈'}
 packagesV.forEach(p=>{const b=button(p[0]+' jeton',()=>quote(p)),cost=document.createElement('span');cost.textContent=tl(p[1]);b.append(cost);el('packs').append(b)})
 el('tryV').onclick=()=>{if(!busy&&!recording&&!el('go').disabled)quote()}
 el('approve20').onchange=()=>el('confirmTx').disabled=!el('approve20').checked
-receiptV.onclose=()=>{if(!receiptV.open){el('photos20').replaceChildren();pendingTx=null}}
+receiptV.onclose=()=>{if(!receiptV.open){el('photos20').replaceChildren();el('rows28').replaceChildren();pendingTx=null}}
 el('closeTx').onclick=()=>{if(running20)running20.abort();else if(!locking)receiptV.close()}
 receiptV.oncancel=e=>{if(locking)e.preventDefault()}
 el('confirmTx').onclick=async()=>{
@@ -932,6 +977,7 @@ el('confirmTx').onclick=async()=>{
   el('closeTx').textContent='İptal et'
   const timer=setTimeout(()=>ctrl.abort('timeout'),kind==='timeout'?100:8000)
   try{
+   tx.step=stage28;tx.failAt=kind==='fail'?Number(el('stop28').value):0
    await preview20(ctrl.signal,msg=>el('receiptStatus').textContent=msg,tx)
    if(kind==='timeout')throw Error()
    if(kind==='ok'){
@@ -941,12 +987,15 @@ el('confirmTx').onclick=async()=>{
     if(frames.length!==tx.count+1)throw Error()
    }
   }catch{
-   if(ctrl.signal.aborted&&ctrl.signal.reason!=='timeout'){
+   const cancelled=ctrl.signal.aborted&&ctrl.signal.reason!=='timeout'
+   const atStage=tx.current<tx.count
+   if(atStage)stage28(tx,tx.current,cancelled?'cancel':ctrl.signal.reason==='timeout'?'timeout':'error')
+   if(cancelled){
     el('receiptStatus').textContent='İptal edildi. Jeton kullanılmadı.'
     el('rAfter').textContent=totalV(ledger)+' ◈'
     return
    }
-   reason=ctrl.signal.reason==='timeout'?'Zaman aşımı. ':'Pilot hatası. '
+   reason=(atStage?'Kombin '+(tx.current+1):'Klip hazırlığı')+' · '+(ctrl.signal.reason==='timeout'?'Zaman aşımı. ':'Deneme durdu. ')
    kind='fail'
   }finally{clearTimeout(timer);running20=null}
  }
@@ -954,7 +1003,7 @@ el('confirmTx').onclick=async()=>{
  const outcome=await writeBook({...tx,kind})
  el('receiptStatus').textContent=({low:'Bakiye yetersiz. Jeton alınmadı.',ok:'Deneme tamamlandı.',fail:'Üretim hatası simüle edildi. '+tx.qty+' jeton iade edildi.',pack:'Deneme jetonları eklendi.',duplicate:'Bu işlem daha önce kaydedildi.'})[outcome]
  el('rAfter').textContent=totalV(ledger)+' ◈'
- if(tx.pilot&&outcome==='ok')el('receiptStatus').textContent='Deneme tamamlandı. Fotoğraf klibini izlemek için kapat.'
+ if(tx.pilot&&outcome==='ok'){el('watch28').hidden=false;el('receiptStatus').textContent='Sessiz fotoğraf klibi hazır. Sanal giydirme yapılmadı.'}
  if(reason&&outcome==='fail')el('receiptStatus').textContent=reason+tx.qty+' deneme jetonu iade edildi.'
  if(outcome==='pack')walletV.scrollTop=0
  }catch(e){el('receiptStatus').textContent=e.message;el('rAfter').textContent='—'}
