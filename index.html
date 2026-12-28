@@ -31,6 +31,20 @@
 #hero #fav{bottom:124px}#hero #prev{bottom:74px}#hero #next{bottom:24px}#hero #fav[aria-pressed=true]{color:#ffd3f0;background:#8f3670}
 #progress{position:absolute;height:3px;bottom:6px;left:18px;right:18px;background:#ffffff25;border-radius:8px;overflow:hidden}#progress i{display:block;transform-origin:left;background:#d5bbff;height:100%}
 .feed #choose{background:linear-gradient(98deg,#743ff1,#a467fb);font-size:15px;letter-spacing:-.2px;margin-top:12px;min-height:51px}
+#collectionsV{display:none}
+.feed #collectionsV{display:block;margin:24px 0 10px}
+#collectionsV h2{font-size:18px;letter-spacing:-.4px;margin:0}
+#collectionsV .row button{background:none;color:#d2b4ff;font-size:13px;padding:8px}
+#collectionsV .strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:10px;padding:8px 2px;scrollbar-width:thin;scrollbar-color:#56406b transparent}
+#collectionsV .strip button{position:relative;flex:0 0 42%;scroll-snap-align:start;text-align:left;isolation:isolate;overflow:hidden;border:1px solid #ffffff26;border-radius:18px;min-height:112px;padding:12px;display:flex;flex-direction:column;justify-content:end;align-items:start;background:linear-gradient(35deg,#100e1c 12%,var(--tone,#44365d));color:white}
+#collectionsV .strip button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #e5cfff}
+#collectionsV .strip button:focus-visible{outline:2px solid white}
+#collectionsV svg{position:absolute;top:-10px;right:-8px;width:90px;height:80px;z-index:-1;opacity:.8}
+#collectionsV b{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+#collectionsV small{font-size:12px;color:#eee5fc;margin-top:4px}
+#collectionsV #picksV button{min-height:86px;flex-basis:48%;border-radius:14px}
+#picksV b{font-size:14px}
+#collectionsV p{font-size:12px;margin:4px 0 12px}
 #detail{font-size:11px;text-align:center;color:#c4bdd3;margin:8px 0 0}
 #none{text-align:center;padding:74px 16px;color:#cbbede}
 body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
@@ -114,7 +128,13 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <div class="row"><h1 id="title"></h1><button id="back" hidden>Örneğe dön</button></div>
 <p id="spec"></p><div id="hero"><canvas id="movie" width="540" height="960" aria-label="Hareketli önizleme"></canvas><video muted playsinline loop id="refvideo" hidden></video><div id="glass"><aside id="numberV"></aside><div class="caption" aria-live="polite"><strong id="nameV"></strong><small id="descV"></small></div><button class="tool" id="fav" aria-label="Favori">♡</button><button class="tool" id="prev" aria-label="Önceki şablon">↑</button><button class="tool" id="next" aria-label="Sonraki şablon">↓</button><div id="progress"><i id="barV"></i></div></div><button id="toggle">Duraklat</button></div>
 <small id="kind" role="status"></small>
-<button id="choose" class="big">Bu şablonu kullan</button><p id="detail"></p><label hidden id="qualityBox"><small>Klip çözünürlüğü · Dikey / sessiz</small><select id="quality"><option value="480">480p · 480 × 854</option><option value="720" selected>720p · 720 × 1280</option><option value="1080">1080p · 1080 × 1920</option></select></label><button hidden id="export">Sessiz video hazırla · Ücretsiz</button><a hidden id="save">Videoyu indir ↓</a>
+<button id="choose" class="big">Bu şablonu kullan</button><p id="detail"></p>
+<section id="collectionsV" aria-label="Koleksiyonlar">
+<div class="row"><h2>Koleksiyonlar</h2><button id="resetCollection">Tümünü gör</button></div>
+<div class="strip" id="cardsV" role="group" aria-label="Koleksiyon seç"></div>
+<p>Trendler editör seçkisidir. Sayılar etkin filtrelere göre değişir.</p>
+<h2 id="pickTitle"></h2><div class="strip" id="picksV" role="group" aria-labelledby="pickTitle"></div>
+</section><label hidden id="qualityBox"><small>Klip çözünürlüğü · Dikey / sessiz</small><select id="quality"><option value="480">480p · 480 × 854</option><option value="720" selected>720p · 720 × 1280</option><option value="1080">1080p · 1080 × 1920</option></select></label><button hidden id="export">Sessiz video hazırla · Ücretsiz</button><a hidden id="save">Videoyu indir ↓</a>
 <section id="studio" hidden><div class="row"><h2>Fotoğraf klibi</h2><button id="reset">Temizle</button></div><p>Önce selfie, ardından kombinler sırayla gösterilir. Bu ücretsiz sürümde sanal giydirme ve hareket aktarımı yoktur.</p>
 <button id="openCloset">Gardıroptan seç ↗</button><h2>01　Selfie</h2><details style="margin:0 0 14px"><summary style="cursor:pointer;color:#c4a1ff">İyi bir sonuç için çekim rehberi</summary><p>Yüzünü gün ışığında, filtresiz çek. Kombin fotoğrafında ayakkabıları ve kıyafetin tamamını göster. Başkasının yüzünü yüklemeden önce kırp. Bu sürüm seçtiğin fotoğraflardan sessiz bir klip hazırlar.</p></details><label class="pick" id="self"><span>＋</span><img hidden alt="Selfie"><div id="st">Yüzünün net göründüğü, önden çekilmiş bir selfie seç</div><input type="file" accept="image/*" id="portrait"></label><button id="saveSelf" hidden>Selfieyi kaydet</button>
 <div class="row"><h2>02　Kombinler</h2><b id="count"></b></div>
@@ -123,7 +143,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 1.5 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 1.6 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -404,7 +424,52 @@ function matchesV(i){
 }
 queryV.oninput=()=>browseV(t)
 queryV.onkeydown=e=>{if(e.key==='Enter')queryV.blur();e.stopPropagation()}
-const heroV=el('hero'),listV=()=>order.filter(i=>!hidden[i]&&matchesV(i)&&(!filterV||[false,!!videos[i],T[i][2]===5,likes.includes(i)][filterV]))
+let collectionV=-1
+const groupsV=[
+ ['Trendler','#9944da',i=>[0,1,5,6].includes(i),'<path d="M10 75 41 22 35 48 85 14 53 74 57 47Z"/>'],
+ ['Moda','#b24b68',i=>T[i][1]>0,'<path d="M10 70 45 10 80 70ZM20 70 45 26 70 70ZM30 70 45 42 60 70Z"/>'],
+ ['Portre','#246e86',i=>T[i][1]===0,'<circle cx="45" cy="42" r="31"/><circle cx="45" cy="42" r="24"/><circle cx="45" cy="42" r="16"/>']
+]
+const heroV=el('hero'),baseV=()=>order.filter(i=>!hidden[i]&&matchesV(i)&&(!filterV||[false,!!videos[i],T[i][2]===5,likes.includes(i)][filterV]))
+function listV(){return collectionV<0?baseV():baseV().filter(groupsV[collectionV][2])}
+function resetV(){collectionV=-1;filterV=0;queryV.value='';browseV(t)}
+el('resetCollection').onclick=resetV
+groupsV.forEach(([name,tone,match,art],k)=>{
+ const card=button('',()=>{
+  collectionV=collectionV===k?-1:k
+  browseV(listV()[0])
+ })
+ card.style.setProperty('--tone',tone)
+ card.innerHTML='<svg aria-hidden="true" viewBox="0 0 90 90" fill="none" stroke="white" stroke-width="1.4">'+art+'</svg><b>'+name+'</b><small></small>'
+ el('cardsV').append(card)
+})
+function updateCardsV(ids){
+ const available=baseV()
+ groupsV.forEach(([,tone,match],k)=>{
+  const card=el('cardsV').children[k]
+  card.lastChild.textContent=available.filter(match).length+' şablon'
+  card.setAttribute('aria-pressed',String(k===collectionV))
+ })
+ el('pickTitle').textContent=(collectionV<0?'Şablonlar':groupsV[collectionV][0])+' · '+ids.length
+ const strip=el('picksV')
+ const offset=strip.scrollLeft
+ strip.replaceChildren()
+ for(const i of ids){
+  const [name,min,max,seconds]=T[i]
+  const pick=button('',()=>{
+   browseV(i)
+   el('choose').focus({preventScroll:true})
+   heroV.scrollIntoView({block:'start'})
+  })
+  const title=document.createElement('b'),info=document.createElement('small')
+  title.textContent=name
+  info.textContent=seconds+' sn · '+(min===max?min:min+'–'+max)+' kombin'
+  pick.append(title,info)
+  pick.setAttribute('aria-pressed',String(i===t))
+  strip.append(pick)
+ }
+ strip.scrollLeft=offset
+}
 function badgeV(){
  el('fav').textContent=likes.includes(t)?'♥':'♡';el('fav').setAttribute('aria-pressed',String(likes.includes(t)))
 }
@@ -412,8 +477,9 @@ function feedV(){
  document.body.classList.toggle('feed',tab==='discover')
  const ids=listV(),show=tab==='discover'
  feedEmpty=show&&!ids.length
+ if(show)updateCardsV(ids)
  el('searchCount').textContent=queryV.value.trim()?ids.length+' sonuç':''
- emptyHint.textContent=queryV.value.trim()?'Aramayı değiştir veya tüm filtreleri temizle.':defaultHint
+ emptyHint.textContent=(queryV.value.trim()||collectionV>=0)?'Aramayı değiştir veya tüm filtreleri temizle.':defaultHint
  el('none').hidden=!feedEmpty;heroV.hidden=feedEmpty;el('choose').hidden=!show||feedEmpty;el('detail').hidden=feedEmpty
  for(const [i,b] of Array.from(el('filters').children).entries()){b.classList.toggle('active',i===filterV);b.setAttribute('aria-pressed',String(i===filterV))}
  if(!show||feedEmpty){if(feedEmpty)clearVideo();return}
@@ -438,13 +504,13 @@ function stepV(direction){
  heroV.style.setProperty('--dy',direction*16+'px')
  browseV(ids[(ids.indexOf(t)+direction+ids.length)%ids.length])
 }
-;['Tümü','Videolar','5 kombin','Favoriler'].forEach((v,i)=>el('filters').append(button(v,()=>{filterV=i;browseV(t)})))
+;['Tümü','Videolar','5 kombin','Favoriler'].forEach((v,i)=>el('filters').append(button(v,()=>{filterV=i;if(!i)collectionV=-1;browseV(t)})))
 el('next').onclick=()=>stepV(1);el('prev').onclick=()=>stepV(-1)
 el('fav').onclick=()=>{
  if(likes.includes(t))likes=likes.filter(x=>x!==t);else likes.push(t)
  persist();badgeV();if(filterV===3&&!likes.includes(t))browseV(t)
 }
-el('allV').onclick=()=>{queryV.value='';el('filters').firstChild.click()}
+el('allV').onclick=resetV
 el('uploadV').onclick=()=>{navigate('manage');el('formTitle').scrollIntoView()}
 heroV.addEventListener('pointerdown',e=>{
  if(tab!=='discover'||e.target.closest('button')||!e.isPrimary)return
@@ -523,7 +589,7 @@ function selectV(i){
 }
 function navigate(next){
  if(busy||recording)return
- if(next==='discover'&&!listV().includes(t)){filterV=0;queryV.value=''}if(next==='editTab'&&(hidden[t]||T[t][2]<items.length))t=order.find(i=>!hidden[i]&&T[i][2]>=items.length)??t;tab=next;el('admin').hidden=tab!=='manage';el('player').hidden=tab==='manage';el('studio').hidden=tab!=='editTab'
+ if(next==='discover'&&!listV().includes(t)){collectionV=-1;filterV=0;queryV.value=''}if(next==='editTab'&&(hidden[t]||T[t][2]<items.length))t=order.find(i=>!hidden[i]&&T[i][2]>=items.length)??t;tab=next;el('admin').hidden=tab!=='manage';el('player').hidden=tab==='manage';el('studio').hidden=tab!=='editTab'
  for(let b of el('nav').children)b.className=b.id===tab?'on':''
  if(tab==='manage'){feedV();clearVideo();adminRows()}
  else{if(hidden[t])t=order.find(i=>!hidden[i]);rail();render()}

@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v1.5 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v1.6 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak özgün koleksiyon kartlarını geliştir ve test et.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak kullanıcı kontrollü üretim geçmişini geliştir ve test et.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -39,3 +39,7 @@ Yönetim → İçerik üreticisi → Kampanya denemesi. V-DEMO için her numara 
 ## V1.5 · Keşfet araması · 28 Aralık 2026
 
 Şablon adı, desteklenen kombin sayısı veya ikisini birlikte ara. Örneğin “flas”, “3 kombin” veya “spin 3 kombin”. Arama seçili filtre içinde çalışır. Sonuç yoksa Tümünü gör aramayı ve filtreyi sıfırlar. Arama metni proje yedeğine yazılmaz.
+
+## V1.6 · Koleksiyonlar · 28 Aralık 2026
+
+Keşfet ekranında önizlemenin altında kartları yana kaydır. Trendler ilk sekiz şablondan elle seçilen dört örneği gösterir. Canlı Instagram verisi kullanılmaz. Moda en az bir kombin isteyen, Portre ise kombinsiz çalışabilen şablonları gösterir. Arama ve filtreler kart sayılarını günceller. Alttaki şablon kartına dokunarak önizlemeye dön. Tümünü gör seçimi ve aramayı temizler.
