@@ -27,7 +27,7 @@ V1.3 değişiklikleri çekim rehberi ve üç çıktı çözünürlüğü. V1.2 a
 ## Öncelikler
 
 1. Görev 024 tamamlandı. Kampanya sahibinin izni olmadan paylaşım yapılmayacak.
-2. MIU akış karşılaştırması. Gerçek iOS ve Android cihazlarda dosya seçme ve klip oynatma testi.
+2. İki kombinli yerel pilot. Gerçek iOS ve Android cihazlarda dosya seçme ve klip oynatma testi.
 3. Görev 025. Bütçe izni sonrası iki kombinle FASHN Product to Model ve Try-On Max deneyi, sonra iki kare arası hareket testi. Model başarısı ve maliyeti ölçülmedi.
 4. Görev 026. Mobil istemci, kimlik doğrulama, güvenli sunucu ve mağaza ödeme doğrulaması. Demo defteri gerçek para için kullanılmaz.
 
@@ -66,3 +66,44 @@ IndexedDB data / clips17. Edge 390 × 844 node test.cjs --app CHECK PASS. İste�
 Yönetim → Depolama ve gizlilik bölümünden kişisel medya boyutlarını incele. Çubuk arşiv klipleri, profil selfiesi ve kombin dosyalarının toplam içindeki paylarını gösterir. JPEG dosyalarının Base64 kodlaması çözülmüş boyutu ve kliplerin bayt sayısı kullanılır. Cihazın kalan kapasitesi, tarayıcı ek yükü, şablonlar ve indirilenler hesaba girmez. Fotoğrafları ve arşiv kliplerini ayrı ayrı yönet.
 
 Edge 390 × 844 node test.cjs --app CHECK PASS. Test görselleri ve klip boyutu, silme sonrası ayrı toplamlar ve sıfırlama doğrulandı. node pilot-test.cjs geçti. Gerçek telefon testi bekliyor. V1.9 için MIU karşılaştırması planlandı.
+
+## V1.9 · Şablon girişleri · 28 Aralık 2026
+
+Stüdyoda gerekli ve isteğe bağlı fotoğrafları kontrol et. Boş kombin kartları sıradaki fotoğrafı ekler. Dolu karta dokunarak düzenlemeye git. Kombinleri oklarla sırala. Keşfet ücretsiz sessiz klibi belirtir. Jeton denemesi Stüdyoda kalır.
+
+### 30 MIU ekranının karşılaştırması
+
+Numaralar inceleme sayfalarındaki 0–29 sırasını izler. Görüntüler model, altyapı veya çıktı kalitesi kanıtı sağlamaz.
+
+| Ekran | Gözlem | Project V kararı |
+|---|---|---|
+| 0–6 | İzinler, bir selfie ve dört kombin örneği, farklı sahneler | İlk açılışta izne gerek yok. Gereksinimi şablona göre göster. Çok kişili sahneleri ertele. |
+| 7–10 | Haftalık ve yıllık teklifler, giriş | Satış kapalı. Kalite ve maliyet ölçülmeden paket sunma. |
+| 11–13, 15–20 | Koleksiyonlar, örnek videolar ve görsel kartlar | Filtreler hazır. Özgün, izinli örneklerle gerçek sonuçları karşılaştırmak gerekiyor. |
+| 14, 28–29 | Çözünürlük, fotoğraf alanları, örnek 30 jeton, çekim ve kaynak seçimi | V1.9 fotoğraf sırasını gösterir. Dosya seçimi tarayıcıya bağlı. Çözünürlük yerel dışa aktarımda seçilir. |
+| 21–22 | Akış ve geçmiş | Yerel arşiv mevcut. Sosyal paylaşım yok. |
+| 23–27 | Rötuş, efektler ve hareket araçları | Önce iki kombinde yüz, giysi ve hareket tutarlılığını doğrula. |
+
+### Varsayımsal birim ekonomi
+
+calcM varsayılanlarıyla 100 senaryoda şablon başına en düşük marjlı satır. 2.400 jetonluk örnek paket, 50 TL/USD, %15 mağaza kesintisi, %20 ek üretim payı, %40 katkı marjı hedefi. Eşik yukarı yuvarlanır. Gerçek tarife veya net kâr hesabı değildir. Vergi, pazarlama, kampanya komisyonu ve gerçek iade maliyetleri ayrıca modellenmeli.
+
+| Şablon | Kombin | Deneme jetonu | Hedef için alt sınır | Örnek maliyet TL |
+|---|---:|---:|---:|---:|
+| Outfit Spin | 2 | 150 | 164 | 61,32 |
+| Fashion Transition | 3 | 195 | 203 | 75,90 |
+| Weekly Outfits | 5 | 325 | 294 | 110,10 |
+| Luxury Walk | 1 | 125 | 125 | 46,74 |
+| Flaş Portre | 0 | 75 | 125 | 46,74 |
+| Get Ready With Me | 3 | 210 | 230 | 85,98 |
+| Viral Dance | 1 | 150 | 179 | 66,90 |
+| Runway Collection | 2 | 230 | 258 | 96,60 |
+
+### Sonraki uygulama sırası
+
+1. Stüdyo ile pilot arasında sentetik verili iki kombin simülasyonu kur. İş kimliğiyle tekrarları engelle. İptal, zaman aşımı ve tek iade testlerini ekle.
+2. Fiziksel iOS ve Android cihazlarda galeri, kamera, dosya biçimi, kırpma, arka plana geçiş, indirme ve arşiv oynatmayı doğrula.
+3. Bütçe ve görsel kullanım onayı sonrası sunucuda FASHN adaylarını aynı izinli girdilerle karşılaştır. Her iki sabit karede yüz, desen, renk, eller ve kadrajı kontrol et. Kullanıcı onayı olmadan fal.ai hareket denemesine geçme. Video boyunca yüz kayması, kıyafet değişimi ve geçiş bozulmalarını kaydet. Başarısız denemeler dahil toplam harcamayı kabul edilen klip sayısına böl. Sıfır kabulde denemeyi durdur.
+4. Canlı satış öncesi sunucu taraflı hesap, saklama ve silme akışı, mağaza makbuzu doğrulaması ve işlem bazlı jeton defteri gerekli. Anahtarlar mobil uygulamaya girmez.
+
+Edge 390 × 844 node test.cjs --app CHECK PASS. Sekiz şablonda giriş sayısı, isteğe bağlı portre, eksik kombin, seçili fotoğraflar ve mevcut klip akışı geçti. node pilot-test.cjs geçti. Gerçek telefon ve üretim kalitesi doğrulanmadı.

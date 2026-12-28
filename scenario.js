@@ -93,10 +93,21 @@ el('discover').click()
 console.error('margin test passed')
 el('editTab').click()
 ok(!wardrobe.looks.length&&!wardrobe.face,'no autosave')
+const slots19test=el('slots19')
+for(const i of order){
+ t=i;render()
+ ok(slots19test.children.length===T[i][2]+1&&slots19test.querySelectorAll('.optional').length===T[i][2]-T[i][1],'photo plan '+i)
+ ok(slots19test.scrollWidth<=slots19test.clientWidth+1,'plan width')
+}
+t=4;face=screenV.toDataURL();render()
+ok(!el('go').disabled&&el('status19').textContent.includes('hazır'),'portrait optional')
+t=0;face='';render()
+ok(el('go').disabled&&el('status19').textContent.includes('2 kombin'),'required looks')
 const pic=n=>{paint(n);return screenV.toDataURL('image/jpeg')}
 const saveC=async()=>{await el('saveForm').onsubmit({preventDefault(){}});await nap(40)}
 face=pic(0);const uno=pic(2400),dos=pic(5100)
 items=[{src:uno,original:face,box:[10,0,0,0]},{src:dos,original:dos,box:[0,0,0,0]}];render()
+ok(slots19test.querySelectorAll('img').length===3&&!el('go').disabled,'slots filled')
 el('saveSelf').click();el('cancelSave').click();await nap(60);ok(!wardrobe.face,'cancel')
 el('saveSelf').click();await saveC()
 for(let i=0;i<2;i++){document.querySelectorAll('.keep')[i].click();await saveC()}

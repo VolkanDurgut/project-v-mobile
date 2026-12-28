@@ -175,6 +175,19 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <h2 id="pickTitle"></h2><div class="strip" id="picksV" role="group" aria-labelledby="pickTitle"></div>
 </section><label hidden id="qualityBox"><small>Klip çözünürlüğü · Dikey / sessiz</small><select id="quality"><option value="480">480p · 480 × 854</option><option value="720" selected>720p · 720 × 1280</option><option value="1080">1080p · 1080 × 1920</option></select></label><button hidden id="export">Sessiz video hazırla · Ücretsiz</button><a hidden id="save">Videoyu indir ↓</a><button id="keepV" hidden>Bu tarayıcıda arşive kaydet</button>
 <section id="studio" hidden><div class="row"><h2>Fotoğraf klibi</h2><button id="reset">Temizle</button></div><p>Önce selfie, ardından kombinler sırayla gösterilir. Bu ücretsiz sürümde sanal giydirme ve hareket aktarımı yoktur.</p>
+<style>
+#plan19{background:linear-gradient(120deg,#291940,#14131d);border:1px solid #493764;border-radius:19px;padding:14px;margin:12px 0}
+#plan19 strong{display:block;overflow-wrap:anywhere}
+#plan19 small{display:block;color:#dbcaef;margin:6px 0}
+#slots19{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#slots19 button{padding:8px 1px;border:1px dashed #9777bf;background:#171321;border-radius:12px;min-width:0;font:12px system-ui;color:white}
+#slots19 button.optional{border-color:#63586e;color:#cdc3dd}
+#slots19 button.filled{border:1px solid #66d5bd}
+#slots19 span,#slots19 img{display:block;width:100%;height:58px;object-fit:contain;margin-bottom:5px;border-radius:8px}
+#slots19 span{line-height:58px;font-size:23px;color:#cdaaff}
+#slots19 small{font-size:11px;margin:2px 0}
+</style>
+<section id="plan19"><strong id="title19"></strong><small id="need19"></small><div id="slots19"></div><small id="status19" role="status"></small></section>
 <button id="openCloset">Gardıroptan seç ↗</button><h2>01　Selfie</h2><details style="margin:0 0 14px"><summary style="cursor:pointer;color:#c4a1ff">İyi bir sonuç için çekim rehberi</summary><p>Yüzünü gün ışığında, filtresiz çek. Kombin fotoğrafında ayakkabıları ve kıyafetin tamamını göster. Başkasının yüzünü yüklemeden önce kırp. Bu sürüm seçtiğin fotoğraflardan sessiz bir klip hazırlar.</p></details><label class="pick" id="self"><span>＋</span><img hidden alt="Selfie"><div id="st">Yüzünün net göründüğü, önden çekilmiş bir selfie seç</div><input type="file" accept="image/*" id="portrait"></label><button id="saveSelf" hidden>Selfieyi kaydet</button>
 <div class="row"><h2>02　Kombinler</h2><b id="count"></b></div>
 <small>Pinterest’ten telefonuna indirdiğin veya kendi çektiğin, kullanma hakkın olan görselleri seç. Her fotoğrafta tek kombin olsun. Kendi tam boy fotoğrafını da kullanabilirsin. Başka biri kıyafeti giyiyorsa yüzünü Kırp ile kadrajdan çıkar.</small>
@@ -182,7 +195,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 1.8 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 1.9 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -336,9 +349,37 @@ const el=id=>document.getElementById(id),T=[['Outfit Spin',2,4,8,150,45],['Fashi
 T.forEach((a,i)=>el('tpl').add(new Option(a[0],i)));
 let t=0,face='',items=[],busy=false,ci,source,timer;
 const price=()=>T[t][4]+Math.max(0,items.length-T[t][1])*T[t][5];
+function range19(min,max){
+ return min===0?(max?'En fazla '+max+' kombin (isteğe bağlı)':'Kombin gerekmiyor'):(min===max?min:min+'–'+max)+' kombin'
+}
+function plan19(min,max){
+ const slots=el('slots19'),n=items.length
+ slots.replaceChildren()
+ el('title19').textContent=T[t][0]+' · '+T[t][3]+' sn'
+ el('need19').textContent='1 selfie · '+range19(min,max)
+ for(let i=0;i<=max;i++){
+  const src=i?items[i-1]?.src:face,label=i?'Kombin '+i:'Selfie'
+  const b=button('',()=>{
+   if(!i)return el('portrait').click()
+   if(!src)return el('files').click()
+   const target=el('list').children[i-1]
+   target.scrollIntoView({block:'center'})
+   target.querySelectorAll('button')[3].focus({preventScroll:true})
+  })
+  b.disabled=busy
+  const icon=src?img(src):document.createElement('span'),state=document.createElement('small')
+  if(!src){icon.textContent='+';icon.setAttribute('aria-hidden','true')}
+  b.className=src?'filled':i>min?'optional':''
+  state.textContent=src?'✓ Seçildi':i>min?'İsteğe bağlı':'Gerekli'
+  b.setAttribute('aria-label',label+' · '+state.textContent+' · '+(!i?'Selfie seç':src?'Düzenlemeye git':'Sıradaki kombini ekle'))
+  b.append(icon,label,state);slots.append(b)
+ }
+ const missing=[!face?'1 selfie':'',n<min?(min-n)+' kombin':''].filter(Boolean)
+ el('status19').textContent=busy?'Hazırlanıyor…':n>max?'Fazla kombinleri kaldır.':missing.length?'Eksik · '+missing.join(' ve '):'Önizlemeye hazır · Ücretsiz'
+}
 function render(){
 let [,min,max,sec]=T[t],n=items.length;
-el('spec').textContent=sec+' sn　·　9:16　·　'+(min==max?min:min+'–'+max)+' kombin';
+el('spec').textContent=sec+' sn · 9:16 · '+range19(min,max); if(tab==='editTab')plan19(min,max);else el('slots19').replaceChildren()
 let p=document.querySelector('#self img');p.hidden=!face;if(face)p.src=face;else p.removeAttribute('src');document.querySelector('#self span').hidden=!!face;
 el('st').textContent=face?'Selfie seçildi · Değiştir':'Önden çekilmiş net bir fotoğraf seç';
 el('count').textContent=n+' / '+max;el('list').replaceChildren();
@@ -346,7 +387,7 @@ items.forEach((a,i)=>{let card=document.createElement('article');card.innerHTML=
 let [l,r,x,c]=card.querySelectorAll('button');l.disabled=!i;r.disabled=i===n-1;
 function swap(j){[items[i],items[j]]=[items[j],items[i]];render()}
 l.onclick=()=>swap(i-1);r.onclick=()=>swap(i+1);x.onclick=()=>{items.splice(i,1);render()};c.onclick=()=>openCrop(i);let keep=button('Kaydet',()=>askSave('new',a.src));keep.className='keep';card.append(keep);el('list').append(card)});
-el('add').style.display=n===max?'none':'block';el('fee').textContent=price()+' jeton';el('go').disabled=busy||!face||n<min;
+el('add').style.display=n===max?'none':'block';el('fee').textContent=price()+' jeton';el('go').disabled=busy||!face||n<min||n>max;
 el('hint').textContent=busy?'Fotoğraflar hazırlanıyor…':!face?'Selfie ekle.':n<min?(min-n)+' kombin daha seç.':'Oklarla sırayı değiştirebilirsin.';
 for(let id of ['tpl','portrait','files','reset'])el(id).disabled=busy;el('tryV').disabled=el('go').disabled;el('list').inert=busy;syncC();resetMovie();player()}
 el('tpl').onchange=e=>{let next=+e.target.value;if(items.length>T[next][2]){el('msg').textContent='Bu şablon en fazla '+T[next][2]+' kombin alıyor. Önce fazladan kombinleri kaldır.';e.target.value=t;return}t=next;el('msg').textContent='';render()};
@@ -534,9 +575,9 @@ function feedV(){
  badgeV()
  el('numberV').textContent=(ids.indexOf(t)+1)+' / '+ids.length+'　·　'+(videos[t]?'VİDEO':'ÇİZİM')
  el('nameV').textContent=name
- el('descV').textContent=s+' sn　·　1 selfie　·　'+(min===max?min:min+'–'+max)+' kombin'
+ el('descV').textContent=s+' sn · 1 selfie · '+range19(min,max)
  el('choose').textContent='Bu şablonu kullan  →'
- el('detail').textContent='Ücretsiz fotoğraf klibi  ·  Örnek AI bedeli '+fee+(max>min&&extra?'–'+(fee+(max-min)*extra):'')+' jeton'
+ el('detail').textContent='Ücretsiz sessiz fotoğraf klibi · Sanal giydirme kapalı'
  el('prev').disabled=el('next').disabled=ids.length<=1
  heroV.classList.remove('arrive');void heroV.offsetWidth;heroV.classList.add('arrive')
 }
