@@ -25,12 +25,12 @@ function task(face,base,product){
  return base?{model_name:'tryon-max',inputs:{...inputs,model_image:base}}:
  {model_name:'product-to-model',inputs:{...inputs,face_reference:face,aspect_ratio:'9:16',prompt:'Full length portrait of an adult, shoes visible, neutral studio, relaxed standing pose, arms at sides, match entire outfit.'}}
 }
-function limits24(policy={},file=':memory:',now=()=>new Date()){
+function limits24(policy={},file=':memory:',now=()=>new Date(),shared=null){
  const {daily=0,perRequest=0,perJob=daily,parallel=1,rates={}}=policy
  const prices=new Map(Object.entries(rates))
  if(![daily,perRequest,perJob,parallel,...prices.values()].every(x=>Number.isSafeInteger(x)&&x>=0)||!parallel)throw Error('Invalid pilot limits')
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'})
- const db=new (require('node:sqlite').DatabaseSync)(file)
+ const db=shared||new (require('node:sqlite').DatabaseSync)(file)
  db.exec("CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, day TEXT NOT NULL, amount INTEGER NOT NULL, active INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS request_day ON requests(day)")
  db.exec("CREATE TABLE IF NOT EXISTS stages(job TEXT NOT NULL, position INTEGER NOT NULL, model TEXT NOT NULL, cents INTEGER NOT NULL, state TEXT NOT NULL, PRIMARY KEY(job,position))")
  function reserve(id,model){
@@ -44,7 +44,8 @@ function limits24(policy={},file=':memory:',now=()=>new Date()){
    if(rate>perJob-amount)return [403,'job_limit']
    amount+=rate
   }
-  db.exec('BEGIN IMMEDIATE')
+  const own=!db.isTransaction
+  if(own)db.exec('BEGIN IMMEDIATE')
   try{
    const date=day.format(now())
    if(db.prepare('SELECT 1 FROM requests WHERE id=?').get(id))return [409,'duplicate']
@@ -54,30 +55,31 @@ function limits24(policy={},file=':memory:',now=()=>new Date()){
    db.prepare('INSERT INTO requests VALUES (?,?,?,1)').run(id,date,amount)
    const insert=db.prepare("INSERT INTO stages VALUES (?,?,?,?,'reserved')")
    stages.forEach((name,i)=>insert.run(id,i+1,name,prices.get(name)))
-   db.exec('COMMIT')
+   if(own)db.exec('COMMIT')
    return null
-  }finally{if(db.isTransaction)db.exec('ROLLBACK')}
+  }finally{if(own&&db.isTransaction)db.exec('ROLLBACK')}
  }
  function transition(id,n,from,to){
   const change=db.prepare("UPDATE stages SET state=? WHERE job=? AND position=? AND state=? AND NOT EXISTS (SELECT 1 FROM stages WHERE job=? AND position<? AND state!='completed') AND EXISTS (SELECT 1 FROM requests WHERE id=? AND active=1)")
   if(change.run(to,id,n,from,id,n,id).changes!==1)throw Error('Invalid stage transition')
  }
  function finish(id){
-  db.exec('BEGIN IMMEDIATE')
+  const own=!db.isTransaction
+  if(own)db.exec('BEGIN IMMEDIATE')
   try{
    const active=db.prepare('SELECT active FROM requests WHERE id=?').get(id)
    if(!active?.active)return false
    const release=db.prepare("SELECT coalesce(sum(cents),0) AS n FROM stages WHERE job=? AND state='reserved'").get(id).n
    db.prepare("UPDATE stages SET state=CASE state WHEN 'reserved' THEN 'released' WHEN 'started' THEN 'uncertain' ELSE state END WHERE job=?").run(id)
    db.prepare('UPDATE requests SET active=0,amount=amount-? WHERE id=?').run(release,id)
-   db.exec('COMMIT')
+   if(own)db.exec('COMMIT')
    return true
-  }finally{if(db.isTransaction)db.exec('ROLLBACK')}
+  }finally{if(own&&db.isTransaction)db.exec('ROLLBACK')}
  }
  return {reserve,finish,start:(id,n)=>transition(id,n,'reserved','started'),
   complete:(id,n)=>transition(id,n,'started','completed'),
   report:id=>db.prepare('SELECT position,model,cents,state FROM stages WHERE job=? ORDER BY position').all(id),
-  close:()=>db.close()}
+  close:()=>{if(!shared)db.close()}}
 }
 function server(key='',run=generate,policy={}){
  const guard=key?limits24(policy,policy.file||path.join(__dirname,'pilot-budget.sqlite')):null

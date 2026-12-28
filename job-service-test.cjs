@@ -78,7 +78,12 @@ async function queueTest(){
     const {ticket,job}=winners[0]
     assert.equal(job.id,first.id)
     assert.equal(db.finish(job.id,'wrong','failed'),false)
-    assert.equal(db.finish(job.id,ticket,'awaiting_approval'),true)
+    assert.equal(db.finish(job.id,ticket,'awaiting_approval'),false)
+    for(const n of [1,2]){
+      assert.ok(db.stage(job.id,ticket,n,'start'))
+      assert.ok(db.stage(job.id,ticket,n,'complete'))
+    }
+    assert.ok(db.finish(job.id,ticket,'awaiting_approval'))
     assert.equal(db.finish(job.id,ticket,'failed'),false)
     assert.equal(db.decide('bob',job.id,'completed'),false)
     assert.equal(db.decide('alice',job.id,'completed'),true)

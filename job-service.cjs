@@ -8,7 +8,10 @@ const synthetic=value=>validId(value) && value.startsWith('sim_') && value.lengt
 
 
 const {DatabaseSync}=require('node:sqlite')
-function createJobService(file='project-v-jobs.sqlite',now=Date.now){
+const {limits24}=require('./pilot.cjs')
+// Synthetic units only. This module never sends a provider request.
+const simulation={daily:500,perJob:60,perRequest:20,parallel:1,rates:{portrait:10,first:20,next:10}}
+function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simulation){
   const db=new DatabaseSync(file)
   db.exec(`
     PRAGMA busy_timeout=5000;
@@ -45,17 +48,52 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now){
     if(!validId(account)||!validId(id))return null
     return unpack(db.prepare('SELECT * FROM pv_jobs WHERE account=? AND id=?').get(account,id))
   }
-  // Internal worker only. The one-use ticket never appears in account queries.
+
+  const budget=limits24(policy,null,()=>new Date(now()),db)
+  function atomic(fn){
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const result=fn()
+      db.exec('COMMIT')
+      return result
+    }finally{if(db.isTransaction)db.exec('ROLLBACK')}
+  }
   function claim(){
-    const row=db.prepare(`UPDATE pv_jobs SET status='running',ticket=?,deadline=?
-      WHERE rowid=(SELECT rowid FROM pv_jobs WHERE status='queued' ORDER BY rowid LIMIT 1)
-      AND status='queued' RETURNING *`).get(randomUUID(),now()+60000)
-    return row?{job:unpack(row),ticket:row.ticket}:null
+    return atomic(()=>{
+      const job=unpack(db.prepare("SELECT * FROM pv_jobs WHERE status='queued' ORDER BY rowid LIMIT 1").get())
+      if(!job)return null
+      const models=job.looks.length?job.looks.map((_,i)=>i?'next':'first'):['portrait']
+      const denied=budget.reserve(job.id,models)
+      if(denied){
+        const [code,reason]=denied
+        if(code!==429)db.prepare("UPDATE pv_jobs SET status=? WHERE id=?").run(code===409?'uncertain':'failed',job.id)
+        return {blocked:reason}
+      }
+      const ticket=randomUUID()
+      const row=db.prepare("UPDATE pv_jobs SET status='running',ticket=?,deadline=? WHERE id=? RETURNING *")
+        .get(ticket,now()+60000,job.id)
+      return {job:unpack(row),ticket}
+    })
+  }
+  function owns(id,ticket){
+    return validId(ticket)&&db.prepare("SELECT 1 FROM pv_jobs WHERE id=? AND status='running' AND ticket=? AND deadline>?").get(id,ticket,now())
+  }
+  function stage(id,ticket,n,action){
+    return atomic(()=>{
+      if(!owns(id,ticket)||!Number.isInteger(n)||!['start','complete'].includes(action))return false
+      budget[action](id,n)
+      return true
+    })
   }
   function finish(id,ticket,status){
-    if(!['awaiting_approval','failed'].includes(status)||!validId(ticket))return false
-    return db.prepare(`UPDATE pv_jobs SET status=?,ticket=NULL,deadline=NULL
-      WHERE id=? AND status='running' AND ticket=? AND deadline>?`).run(status,id,ticket,now()).changes===1
+    return atomic(()=>{
+      if(!['awaiting_approval','failed'].includes(status)||!owns(id,ticket))return false
+      const stages=budget.report(id)
+      if(status==='awaiting_approval'&&(!stages.length||stages.some(x=>x.state!=='completed')))return false
+      if(!budget.finish(id))return false
+      db.prepare('UPDATE pv_jobs SET status=?,ticket=NULL,deadline=NULL WHERE id=?').run(status,id)
+      return true
+    })
   }
   function decide(account,id,status){
     if(!validId(account)||!validId(id))return false
@@ -67,10 +105,13 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now){
   }
   // An expired worker may already have incurred costs. Never auto-retry.
   function recover(){
-    return db.prepare(`UPDATE pv_jobs SET status='uncertain',ticket=NULL,deadline=NULL
-      WHERE status='running' AND deadline<=?`).run(now()).changes
+    return atomic(()=>{
+      const rows=db.prepare("UPDATE pv_jobs SET status='uncertain',ticket=NULL,deadline=NULL WHERE status='running' AND deadline<=? RETURNING id").all(now())
+      for(const {id} of rows)budget.finish(id)
+      return rows.length
+    })
   }
   recover()
-  return {create,get,claim,finish,decide,recover,close:()=>db.close()}
+  return {create,get,claim,stage,report:budget.report,finish,decide,recover,close:()=>db.close()}
 }
 module.exports={createJobService}

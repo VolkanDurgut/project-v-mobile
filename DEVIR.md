@@ -225,3 +225,6 @@ job-service.cjs ve job-service-test.cjs eklendi. Sekiz şablon, aynı isteğin t
 
 ## 040-B tamamlandı · 28 Aralık 2026
 SQLite kuyruk, hesap ve istek benzersizliği, iki işçi, yeniden açma, sıra, onay, iptal, hata ve belirsiz işlem testleri geçti. Mobil stüdyo, medya ve pilot geçti. Web testi tekrarlanmadı. Node SQLite deneysel uyarısı var. 60 saniye yalnız simülasyon varsayımı. 040-C için pilot.cjs limits24 ile bütçe ve iş kimliğini eşleştir. Belirsiz aşamayı ücretsiz varsayma. Canlı harcama kapalı.
+
+## 040-C tamamlandı · 28 Aralık 2026
+limits24 ve iş servisi aynı SQLite işlemini paylaşır. İki işçi tek bütçeyi aşamadı. 30 birimde kesintide 20 belirsiz tutuldu, 10 serbest kaldı. İstanbul gece yarısı testi geçti. job-budget-test, job-service-test, pilot-test ve iki mobil test geçti. Web tarayıcı testi çalıştırılmadı. Sırada 040-D var. Deneme jetonlarını sağlayıcı giderlerinden ayrı tut. Yeni harcama 0 TL.

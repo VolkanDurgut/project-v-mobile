@@ -145,10 +145,13 @@ Keşfet içinde Outfit Spin, Weekly Outfits ve Luxury Walk sessiz 360×640 H.264
 Selfie veya tek kombin için galeriden seç ve kırp. Dolu kartta yeniden seçerek değiştir. iOS kırpması kare. Toplu seçim kırpmasız. Kısa kenar 720 px altında öneri gösterilir. Son kontrol yerel fotoğraf sırasıdır.
 
 ## Yeni oturum
-[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · Sıradaki görev 040-C.
+[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · Sıradaki görev 040-D.
 
 ## 040-A · Yerel iş servisi
 node job-service-test.cjs ile doğrula. createJobService() içinde create(account, {requestId, template, face, looks}) ve get(account, id) bulunur. Görsel referansları sim_ ile başlar. 040-B ile varsayılan saklama SQLite oldu. Hesap kimliği test girdisidir. Ağ, ödeme, rezervasyon ve mobil bağlantı yok.
 
 ## 040-B · Kalıcı yerel kuyruk
 createJobService() çalışma dizininde project-v-jobs.sqlite açar. claim() en eski işi 60 saniyeliğine alır. finish(id,ticket,status) ile awaiting_approval veya failed seçilir. decide(account,id,status) onay bekleyen işi completed yapar. Sıradaki veya onay bekleyen iş cancelled olabilir. recover() açılışta otomatik çalışır. Açık serviste elle çağrılmalıdır. Zamanı dolan running işleri uncertain durumunda incelemeye ayırır. Otomatik tekrar ve sürekli çalışan arka plan süreci yoktur. Kapatırken close() çağır.
+
+## 040-C · Simülasyon bütçesi
+node job-budget-test.cjs ile doğrula. createJobService(file,now,policy) için tüm işçiler aynı sunucu politikasını kullanmalı. Varsayılan sentetik birimlerle gün 500, iş 60, aşama 20, paralel iş 1. Rezervasyon İstanbul gününe yazılır. claim() boşsa null, sınırda {blocked:reason} verir. busy ve daily_limit işini sırada bırakır. Her aşamada stage(id,ticket,n,'start') ve ardından 'complete' çağır. report(id) iç işçi raporudur. Süresi dolan işler için recover() çağır. Gerçek ücret ve jeton hareketi yok.
