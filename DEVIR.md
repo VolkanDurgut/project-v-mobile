@@ -264,3 +264,6 @@ SQLite test profili, her aşamada sentetik kare kaydı, sahibine özel liste ve 
 
 ## 4.0.8 · Yerel eşitleme
 Profil ve Stüdyo için isteğe bağlı sunucu ekranı, /sync, start-demo.cjs ve istemci testi eklendi. 12 Node test dosyası ile iOS/Android Metro paketleri geçti. DevTools yedek sürümde. Yerel servis sadece loopback üzerinde sınandı. Fiziksel cihaz, Wi-Fi bağlantısı ve web tarayıcı testi bekliyor. Gerçek medya ve 041-B kapalı.
+
+## 4.0.9 · Katalog ayrımı
+MIU ekran notlarında kullanıcıdan örnek klip istendiği görülmedi. Ekip seçim yöntemi bilinmiyor. Project V galeri klibi denemesi varsayılan kapalı. Ekip için EKIP-KATALOG.html eklendi. Üç mobil test, iOS ve Android Metro paketleri, ekip aracı hesapları geçti. Tarayıcı görünümü ve fiziksel telefon doğrulanmadı. Canlı pilot kapalı.

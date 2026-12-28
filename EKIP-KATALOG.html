@@ -1,0 +1,54 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project V · Şablon değerlendirme</title>
+<style>
+*{box-sizing:border-box}body{background:#0d0a13;color:#faf6ff;max-width:1060px;margin:auto;padding:4vw;font:16px/1.55 system-ui}small,b,output{color:#c6abff}h1{line-height:1.1}form,article{padding:22px;margin:18px 0;background:#201a2d;border-radius:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}input,button{font:inherit;border-radius:12px;border:1px solid #685979;padding:10px;color:white;background:#120f1b}input:not([type=checkbox]){width:100%}button{background:#c6abff;color:#181227;font-weight:700;cursor:pointer}label{display:block;margin:8px 0}p{color:#cec6dc}article{border-left:4px solid #c6abff}video{width:210px;max-height:300px;display:block;margin-bottom:14px}
+</style>
+<small>PROJECT V　 /　 EKİP · ÇEVRİMDIŞI</small>
+<h1>Hangi fikri çekelim?</h1>
+<p>İki ölçüm arasındaki izlenme artışını karşılaştır. Yalnızca kendi çekimini veya izinli örneği önizle. Bu araç hiçbir dosyayı yüklemez ve uygulamaya yayın yapmaz. Kayıtlar sekme kapanınca silinir.</p>
+<form id="editor"><div class="grid">
+<label>Şablon adı<input name="titleText" required maxlength="60" pattern=".*\S.*"></label>
+<label>Kombin sayısı<input name="looks" type="number" required min="0" max="5" value="2"></label>
+<label>İlk izlenme<input name="before" required type="number" min="0"></label>
+<label>Son izlenme<input name="after" required type="number" min="0"></label>
+<label>Geçen saat<input name="hours" required type="number" min="0.1" step="any" value="24"></label>
+<label>Teslim maliyeti (TL)<input name="cost" required type="number" min="0" step="0.01"></label>
+<label>İşlem jetonu<input name="tokens" required type="number" min="1" value="40"></label>
+<label>Net TL / jeton<input name="net" required type="number" min="0.001" step="any"></label>
+</div>
+<p>Net jeton değerini en indirimli paketin kesintiler sonrası tutarını jeton sayısına bölerek hesapla. Maliyete başarısız denemeleri dahil et.</p>
+<label>İsteğe bağlı yerel klip<input type="file" accept="video/*" name="clip"></label>
+<label><input type="checkbox" name="rights"> İçerik kullanım hakkını doğruladım.</label>
+<label><input type="checkbox" name="tested"> Aynı geçişi farklı kombinlerle başarıyla test ettim.</label>
+<button>Listeye ekle</button> <output id="notice"></output></form>
+<h2>Adaylar · Saatlik artışa göre</h2><div id="list"></div>
+<script>
+const rows=[],editor=document.querySelector('form'),list=document.querySelector('#list')
+function score(x){
+ const speed=(x.after-x.before)/x.hours,margin=x.net*x.tokens-x.cost
+ const status=!x.rights?'İzin bekliyor':margin<=0?'Fiyatı gözden geçir':!x.tested?'Üretim testi bekliyor':'Ekip incelemesine hazır'
+ return {speed,margin,status}
+}
+function draw(){
+ list.replaceChildren()
+ for(const item of rows.sort((a,b)=>b.speed-a.speed)){
+   const card=document.createElement('article')
+   const add=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;card.append(el);return el}
+   add('b',item.titleText+' · '+item.status)
+   add('p',item.speed.toFixed(1)+' izlenme/saat · '+item.looks+' kombin · '+item.tokens+' jeton · '+item.margin.toFixed(2)+' TL katkı')
+   if(item.url){const video=add('video','');video.src=item.url;video.controls=true;video.preload='none';video.muted=true}
+   add('button','Kaldır').onclick=()=>{if(item.url)URL.revokeObjectURL(item.url);rows.splice(rows.indexOf(item),1);draw()}
+   list.append(card)
+ }
+}
+editor.onsubmit=e=>{
+ e.preventDefault()
+ const x=Object.fromEntries(new FormData(editor))
+ for(const k of ['before','after','hours','tokens','cost','net'])x[k]=Number(x[k])
+ const notice=document.querySelector('#notice')
+ if(x.after<x.before){notice.textContent='Son izlenme ilk değerden küçük.';return}
+ if(x.clip.size&&!x.rights){notice.textContent='İzin doğrulanmadan klibi çıkar.';return}
+ rows.push({...x,...score(x),url:x.clip.size?URL.createObjectURL(x.clip):null})
+ editor.reset();notice.textContent='Eklendi';draw()
+}
+</script></html>

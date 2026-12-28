@@ -138,6 +138,7 @@ function Studio(){
   const trialStart=()=>tryDemo({type:'sample'});
   const tabs=<Tabs page={page>=4?3:page} go={go} disabled={busy}/>;
   const {face,looks,template,videos}=state,video=videos[template];
+  const clipTest=__DEV__&&process.env.EXPO_PUBLIC_CLIP_TEST==='1';
   const detailId=inspected??template;
   function select(id){
     if(looks.length>templates[id][2])return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
@@ -146,7 +147,7 @@ function Studio(){
   const [title,min,max,seconds]=templates[template],remaining=max-looks.length;
   const change=action=>{show(false);dispatch(action);};
   async function pick(type,camera=false,crop=false,index=null,target=template){
-    if(gate.current)return;
+    if(gate.current||(type==='video'&&!clipTest))return;
     gate.current=true;lock(true);
     try{
       const result=await chooseMedia(Picker,type,camera,index===null?remaining:1,crop);
@@ -184,7 +185,7 @@ function Studio(){
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
       <Discover openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
-        trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
+        clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={()=>{if(select(detailId))go(1);}} Player={Player}/>
     </View>
@@ -195,7 +196,7 @@ function Studio(){
     <StatusBar barStyle="light-content"/>
     <ScrollView ref={scroll} contentContainerStyle={s.page}>
       <View style={[s.row,{paddingRight:50}]}><Button label="‹  Keşfet" disabled={busy} onPress={()=>{show(false);go(0);}}/>
-        <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve örnek klipler ve Üretimlerim önizlemeleri oturumdan kaldırılır. Galerideki dosyalar korunur.',[
+        <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve Üretimlerim önizlemeleri oturumdan kaldırılır. Galerideki dosyalar korunur.',[
           {text:'Vazgeç',style:'cancel'},{text:'Temizle',style:'destructive',onPress:()=>{send({type:'clearPhotos'});change({type:'reset'});}}])}/></View>
       <View pointerEvents={busy?'none':'auto'} style={s.stack}>
         <Text style={s.title}>{title}</Text>
@@ -216,9 +217,11 @@ function Studio(){
               <Text style={s.name}>{name}</Text>
             </Pressable>)}
           </ScrollView>
+          {clipTest&&<>
           {video&&<Player key={video} uri={video}/>}
           <View style={s.row}><Button label={video?'Klibi değiştir':'Örnek video seç'} onPress={()=>pick('video')}/>
           {video&&<Button label="Kaldır" onPress={()=>change({type:'video',uri:null})}/>}</View>
+          </>}
           <Text style={s.section}>01   Selfie</Text>
           <Guide face/>
           {face&&<Photo key={face} uri={face}/>}

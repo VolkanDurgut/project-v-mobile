@@ -21,4 +21,7 @@ function search(count,category,query){
  })
 }
 function clips(results,videos,demos){return results.filter(i=>videos[i]||demos[i])}
-module.exports={guides,search,clips}
+function curate(ids,demos,all=false){
+  return ids.filter(id=>all||demos[id]!=null)
+}
+module.exports={guides,search,clips,curate}

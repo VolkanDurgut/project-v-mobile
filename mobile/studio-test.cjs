@@ -71,3 +71,10 @@ assert.equal(update(browsing,{type:'video',id:9,uri:'bad'}),browsing)
 assert.deepEqual(update(browsing,{type:'video',id:3,uri:null}).looks,draft.looks)
 assert.deepEqual(update(browsing,{type:'template',id:1}).looks,draft.looks)
 console.log('PASS independent clip target, draft preservation and incompatible template guard')
+
+const {curate}=require('./discovery')
+const approved={0:1,2:2,3:3}
+assert.deepEqual(curate(search(null,'',''),approved),[0,2,3])
+assert.deepEqual(curate(search(5,'',''),approved),[2])
+assert.equal(curate(search(null,'',''),approved,true).length,8)
+console.log('PASS curated default, filters, optional covers')

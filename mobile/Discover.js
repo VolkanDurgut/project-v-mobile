@@ -27,7 +27,7 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [count,filter]=React.useState(null);
   const [visible,setVisible]=React.useState(true);
   const bottom=useRef(380);
@@ -36,7 +36,8 @@ export default function Discover({openDetail,saved,toggle,trial,videos,id,clear,
   const [category,setCategory]=React.useState('');
   const [detail,setDetail]=React.useState(openDetail);
   const [feed,setFeed]=React.useState(false);
-  const results=search(count,category,query);
+  const [all,showAll]=React.useState(false);
+  const results=require('./discovery').curate(search(count,category,query),demos,all||clipTest);
   const playable=clips(results,videos,demos);
   function inspect(i){
     Keyboard.dismiss();
@@ -73,7 +74,10 @@ export default function Discover({openDetail,saved,toggle,trial,videos,id,clear,
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}>
       <Text style={s.info}>Fotoğrafsız dene  →  Outfit Spin</Text>
     </Pressable>
-    {!results.length&&<Pressable accessibilityRole="button" onPress={()=>{setQuery('');setCategory('');filter(null);}} style={s.link}>
+    {!clipTest&&<Pressable accessibilityRole="button" style={s.link} onPress={()=>showAll(!all)}>
+      <Text style={s.brand}>{all?'Yalnız hazır klipler':'Hareketli kapakları da göster'}</Text>
+    </Pressable>}
+    {!results.length&&<Pressable accessibilityRole="button" onPress={()=>{setQuery('');setCategory('');filter(null);showAll(true);}} style={s.link}>
       <Text style={s.info}>Eşleşme yok. Filtreleri temizle  ↺</Text>
     </Pressable>}
     </>}
@@ -92,12 +96,14 @@ export default function Discover({openDetail,saved,toggle,trial,videos,id,clear,
     <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={enter}>
       <Text style={s.label}>Stüdyoda kullan   →</Text>
     </Pressable>
+    {clipTest&&<>
     <Pressable accessibilityRole="button" onPress={choose} style={s.link}>
       <Text style={s.info}>{video?'Örnek videoyu değiştir':'+  Galeriden örnek video seç'}</Text>
     </Pressable>
     {video&&<Pressable accessibilityRole="button" style={s.link} onPress={clear}>
       <Text style={s.info}>{demos[id]?'Hazır demoya dön':'Klibi kaldır'}</Text>
     </Pressable>}
+    </>}
     </>}
     {!detail&&<>
     <Text style={s.info}>{results.length} şablon  ·  Önizlemek için seç</Text>
@@ -117,7 +123,7 @@ export default function Discover({openDetail,saved,toggle,trial,videos,id,clear,
     </View>
 
     </>}
-    <Text style={s.info}>Galeriden seçtiğin videolar yalnızca bu oturumda, seçtiğin şablonda görünür.</Text>
+    <Text style={s.info}>Hazır örnekleri ücretsiz izle. Stüdyoda yalnızca selfie ve şablona uygun kombin fotoğraflarını seç.</Text>
   </ScrollView>;
 }
 const s=StyleSheet.create({
