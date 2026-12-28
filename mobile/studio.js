@@ -15,7 +15,11 @@ function update(s,a){
     case 'template':
       if(!templates[a.id] || looks.length>templates[a.id][2])return s;
       return {...s,template:a.id};
-    case 'video': return {...s,videos:{...s.videos,[s.template]:a.uri}};
+    case 'video': {
+      const target=a.id??s.template;
+      if(!Number.isInteger(target)||!templates[target])return s;
+      return {...s,videos:{...s.videos,[target]:a.uri}};
+    }
     case 'face': return {...s,[a.type]:a.uri};
     case 'add': return {...s,looks:[...looks,...a.uris].slice(0,templates[s.template][2])};
     case 'replace':

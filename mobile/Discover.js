@@ -40,7 +40,7 @@ export default function Discover({openDetail,saved,toggle,trial,videos,id,clear,
   const playable=clips(results,videos,demos);
   function inspect(i){
     Keyboard.dismiss();
-    if(select(i)){setDetail(true);setVisible(true);page.current?.scrollTo({y:0,animated:false});}
+    select(i);setDetail(true);setVisible(true);page.current?.scrollTo({y:0,animated:false});
   }
   const page=useRef(null);
   const [name,min,max,time]=templates[id];
@@ -50,7 +50,7 @@ export default function Discover({openDetail,saved,toggle,trial,videos,id,clear,
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
     <Text style={s.brand}>V   /   PROJECT V</Text>
     <Text style={s.title}>{detail?'Şablon detayı':'Keşfet'}</Text>
-    {detail?<Pressable style={s.link} onPress={()=>setDetail(false)} accessibilityRole="button"><Text style={s.brand}>‹  Tüm sonuçlara dön</Text></Pressable>:<>
+    {detail?<Pressable style={s.link} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.brand}>‹  Tüm sonuçlara dön</Text></Pressable>:<>
     <TextInput style={[s.info,s.input]} value={query} onChangeText={setQuery} maxLength={60} autoCorrect={false}
       accessibilityLabel="Şablon ara" placeholder="Şablon, stil veya hareket ara" placeholderTextColor="#b9aecb" clearButtonMode="while-editing"/>
     <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>

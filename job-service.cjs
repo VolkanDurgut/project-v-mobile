@@ -85,12 +85,17 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
     db.prepare(`INSERT INTO demo_tokens(job,account,kind,amount,created)
       SELECT job,account,?,amount,? FROM demo_tokens WHERE job=? AND kind='hold'`).run(kind,now(),id)
   }
+  // Charges finalize an existing hold, so only refunds restore availability.
+  const available=db.prepare(`SELECT ? - COALESCE(SUM(CASE kind
+    WHEN 'hold' THEN amount WHEN 'refund' THEN -amount ELSE 0 END),0) AS balance
+    FROM demo_tokens WHERE account=?`)
   function claim(){
     return atomic(()=>{
-      const job=unpack(db.prepare("SELECT * FROM pv_jobs WHERE status='queued' ORDER BY rowid LIMIT 1").get())
+      const rowToClaim=db.prepare("SELECT * FROM pv_jobs WHERE status='queued' ORDER BY rowid LIMIT 1").get()
+      const job=unpack(rowToClaim)
       if(!job)return null
-      const {account}=db.prepare('SELECT account FROM pv_jobs WHERE id=?').get(job.id)
-      if(wallet(account).available<price){
+      const {account}=rowToClaim
+      if(available.get(grant,account).balance<price){
         db.prepare("UPDATE pv_jobs SET status='failed' WHERE id=?").run(job.id)
         return {blocked:'insufficient_tokens'}
       }

@@ -184,3 +184,6 @@ Ad, kategori ve kurgu önerileri içinde ara. Kombin sayısı ve kategori birlik
 
 ## 4.0.5 · Görsel rehberler
 Keşfet kartları projedeki illüstrasyonlardan örnekler gösterir. Stüdyoda selfie ve kombin rehberleri açılır. Demo çubuğu her aşamanın simülasyon süresini gösterir.
+
+## 4.0.6 · Kalite denetimi
+[Denetim ve cihaz adımları](KALITE-4.0.6.md). Keşfet’te önizleme yapmak artık Stüdyo taslağını değiştirmez.

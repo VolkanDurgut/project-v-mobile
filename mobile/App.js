@@ -131,18 +131,19 @@ function Studio(){
     try{writeFavorites(favoriteFile(),ids);setSaved({ids,ok:true});}
     catch{setSaved({ids,ok:false});Alert.alert('Kaydedilemedi','Favoriler bu oturumda kullanılabilir.');}
   }
-  const [openDetail,setOpenDetail]=useState(false);
-  const go=id=>{setOpenDetail(false);show(false);setPage(id);};
+  const [inspected,inspect]=useState(null);
+  const go=id=>{inspect(null);show(false);setPage(id);};
   const trialStart=()=>tryDemo({type:'sample'});
   const tabs=<Tabs page={page>=4?3:page} go={go} disabled={busy}/>;
   const {face,looks,template,videos}=state,video=videos[template];
+  const detailId=inspected??template;
   function select(id){
     if(looks.length>templates[id][2])return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
     change({type:'template',id});return true;
   }
   const [title,min,max,seconds]=templates[template],remaining=max-looks.length;
   const change=action=>{show(false);dispatch(action);};
-  async function pick(type,camera=false,crop=false,index=null){
+  async function pick(type,camera=false,crop=false,index=null,target=template){
     if(gate.current)return;
     gate.current=true;lock(true);
     try{
@@ -154,7 +155,8 @@ function Studio(){
       if(result.status!=='selected'){
         Alert.alert('Seçim tamamlanamadı','Seçimlerin korundu. Dosya türünü ve sayısını kontrol et.');return;
       }
-      change(index===null?result.action:{type:'replace',index,uri:result.action.uri});
+      if(type==='video')change({...result.action,id:target});
+      else change(index===null?result.action:{type:'replace',index,uri:result.action.uri});
       if(type==='video')scroll.current?.scrollTo({y:0});
     }catch{Alert.alert('Medya açılamadı','İzinleri ve dosya biçimini kontrol edip tekrar dene.');}
     finally{gate.current=false;lock(false);}
@@ -168,14 +170,17 @@ function Studio(){
   if(page!==0&&page!==1)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     {page===-1?<Welcome go={go} trial={trialStart}/>:page===2?
-      <Library persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{if(select(id)){go(0);setOpenDetail(true);}}}/>:
+      <Library persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{go(0);inspect(id);}}/>:
       <Profile persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
   if(page===0)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover openDetail={openDetail} saved={favorites.includes(template)} toggle={()=>toggle(template)} trial={trialStart} clear={()=>change({type:'video',uri:null})} videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>go(1)} Player={Player}/>
+      <Discover openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+        trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
+        id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
+        enter={()=>{if(select(detailId))go(1);}} Player={Player}/>
     </View>
     {tabs}
   </SafeAreaView>;

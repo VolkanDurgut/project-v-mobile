@@ -255,3 +255,6 @@ Arama, kategori, detay ve tek oynatıcılı dikey akış eklendi. Üç mobil tes
 
 ## 4.0.5 · 035-QA hazırlığı
 Karşılama, sekiz kart, iki rehber ve aşamalı demo ilerlemesi yenilendi. Üç mobil test dosyası, iOS Metro paketi ve üç JPEG doğrulandı. DevTools yedek sürümde. iPhone ve Android cihazlarda arka plandan dönüş, rehberler ve görsel yerleşim test edilmeli. Web testi tekrarlanmadı. 041-B kapalı.
+
+## 4.0.6 · Kalite
+Detay ve taslak ayrıldı. Kuyruk bakiyesi SQL ile hesaplanıyor. 10 Node testi ve iki Metro paketi geçti. KALITE-4.0.6.md cihaz adımları bekliyor. 041-B kapalı.
