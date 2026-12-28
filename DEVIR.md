@@ -326,3 +326,7 @@ OUTFIT-SPIN.md ve spinRecipe(2–4) eklendi. motion-plan-test ve pilot-test geç
 ## 041-C · Trendden özgün çekim planına
 Ekip EKIP-KATALOG.html içinde aynı süre aralığındaki izlenme artışını karşılaştırır. Farklı hesaplarda tekrar eden fikri seçer. Kaynak görüntü, ses veya kullanıcı adı plana girmez. Elle sınıflandırma sonrası node trend-brief.cjs donus 2 avlu veya node trend-brief.cjs baslik 1 atolye çalıştırılır. Sahne seçenekleri avlu ve atolye. Dönüş 2–4 kombin destekler. cuts saniye, diğer aralıklar 24 fps kare, bitiş hariç. Çekimle poz eşleşmesini elle kontrol et. Otomatik tarama, üretim veya yayın yok.
 trend-brief-test, motion-plan-test ve pilot-test geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. Sırada izinli çekimde 4. saniyedeki pozun kontrolü var. Bütçe 0 TL.
+
+## 041-D · Kaynak karelerini karşılaştırma
+python -B reference_review.py → Örnekle dene → 2, 3 veya 4 kombin seç. İlk satırlar planlanan kurgu ve kaynak saniyelerini, devamı tüm çekimdeki ani değişim adaylarını gösterir. Başlangıcı değiştirince Aralığı kontrol et düğmesine bas. 2 kombinde başlangıç 0 ise kurgu 4 sn, kaynak 4,5 sn ve 24 fps kareleri 107–108. Değişken fps yaklaşık sonuç verir. Poz kontrolü elle yapılır.
+5 Python testi, gizli Tk örnek klip kontrolü (2 ve 4), motion-plan ve pilot geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. Gerçek izinli çekim bekliyor. Sırada 041-E ekip planı ve önizleme birleştirmesi. Canlı limit 0.

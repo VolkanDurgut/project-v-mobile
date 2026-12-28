@@ -74,6 +74,22 @@ def review(data, start=0):
     return notes
 
 
+def transitions(data, start, looks):
+    """Output seconds, source seconds and first frame after each edit."""
+    if looks not in (2, 3, 4) or not math.isfinite(start) or start < 0:
+        raise ValueError('Geçersiz plan')
+    if start + 9 > data['seconds'] + .00001:
+        return []
+    rows = []
+    for i in range(1, looks):
+        output = 8 * i / looks
+        source = start + .5 + output
+        frame = math.floor(source * data['fps'] + .5)
+        if 0 < frame < data['frames']:
+            rows.append((output, source, frame))
+    return rows
+
+
 def gui():
     import tkinter as tk
     from tkinter import filedialog
@@ -123,7 +139,7 @@ def gui():
     def preview(event=None):
         if not listing.curselection():
             return
-        n = state['data']['cuts'][listing.curselection()[0]]
+        n = state['positions'][listing.curselection()[0]]
         cap = cv2.VideoCapture(str(state['path']))
         try:
             cap.set(cv2.CAP_PROP_POS_FRAMES, n-1)
@@ -145,19 +161,42 @@ def gui():
     tk.Label(row, text='Başlangıç (sn)', fg='white', bg='#100d19').pack(side='left')
     start = tk.StringVar(value='0')
     tk.Entry(row, width=8, textvariable=start).pack(side='left', padx=8)
-    result = label('9 saniyelik referans → 2 × 5 sn üretim → 8 sn kurgu', 11, '#c6abff')
+    tk.Label(row, text='Kombin', fg='white', bg='#100d19').pack(side='left')
+    looks = tk.IntVar(value=2)
+    result = label('9 saniyelik referans → 8 sn kurgu', 11, '#c6abff')
 
     def plan():
         if not state:
             return
+        listing.delete(0, 'end')
+        state['positions'] = []
+        for box in images:
+            box.config(image='', text='')
+            box.photo = None
+        d = state['data']
         try:
             t = float(start.get().replace(',', '.'))
-            notes = review(state['data'], t)
-            text = f'A  {t:g}–{t+5:g} sn    B  {t+4:g}–{t+9:g} sn    Geçiş  {t+4.5:g} sn'
-            result.config(text=text+'\n'+(' '.join(notes) or 'Süre ve kadraj uygun görünüyor. Hareketi elle doğrula.'))
+            notes = review(d, t)
+            rows = transitions(d, t, looks.get())
         except ValueError:
             result.config(text='Geçerli bir başlangıç saniyesi gir.')
+            cuts.config(text='')
+            return
+        for i, (out, src, n) in enumerate(rows, 1):
+            state['positions'].append(n)
+            listing.insert('end', f'{i}→{i+1}   {out:.2f} → {src:.2f} sn')
+        for n in d['cuts']:
+            state['positions'].append(n)
+            listing.insert('end', f'Ani değişim   {n/d["fps"]:.3f} sn')
+        cuts.config(text=f'{len(rows)} geçiş (kurgu → kaynak)   ·   {len(d["cuts"])} ani değişim (tüm çekim)')
+        text = f'Kaynak {t:g}–{t+9:g} sn   ·   Kurgu 8 sn   ·   Geçişlerde pozu elle karşılaştır.'
+        result.config(text=text+'\n'+' '.join(notes))
+        if state['positions']:
+            listing.selection_set(0)
+            preview()
 
+    tk.OptionMenu(row, looks, 2, 3, 4, command=lambda _: plan()).pack(side='left')
+    start.trace_add('write', lambda *_: result.config(text='Yeni başlangıç için aralığı kontrol et.'))
     button(row, 'Aralığı kontrol et', plan)
     try:
         std, pro = costs()
@@ -200,12 +239,6 @@ def gui():
                 return
             state.update(path=path, data=d)
             info.config(text='{width} × {height} px   ·   {fps:.3f} fps   ·   {frames} kare   ·   {seconds:.2f} sn'.format(**d))
-            cuts.config(text=f'{len(d["cuts"])} ani değişim adayı · Öncesini ve sonrasını görmek için seç')
-            for n in d['cuts']:
-                listing.insert('end', f'{n/d["fps"]:.3f} sn   /   {n}')
-            if d['cuts']:
-                listing.selection_set(0)
-                preview()
             plan()
         done()
     buttons = [button(tools, 'Çekim seç', choose), button(tools, 'Örnekle dene', lambda: choose(True))]

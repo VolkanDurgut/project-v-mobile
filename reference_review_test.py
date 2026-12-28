@@ -1,5 +1,5 @@
 import unittest
-from reference_review import ROOT, analyze, review, costs
+from reference_review import ROOT, analyze, review, costs, transitions
 
 
 class ReferenceTests(unittest.TestCase):
@@ -18,6 +18,16 @@ class ReferenceTests(unittest.TestCase):
         for bad in [-1,float('nan'),float('inf')]:
             with self.assertRaises(ValueError):
                 review(d,bad)
+
+    def test_edits(self):
+        d = dict(seconds=10, fps=24, frames=240)
+        self.assertEqual(transitions(d,0,2), [(4,4.5,108)])
+        self.assertEqual([n for _,_,n in transitions(d,1,3)], [100,164])
+        self.assertEqual([n for _,_,n in transitions(d,0,4)], [60,108,156])
+        self.assertEqual(transitions(d,1.01,2), [])
+        self.assertEqual(transitions(dict(d,fps=30,frames=300),0,2)[0][2],135)
+        with self.assertRaises(ValueError):
+            transitions(d,0,5)
 
     def test_costs(self):
         self.assertEqual([p['total'] for p in costs()],[1150,1570])
