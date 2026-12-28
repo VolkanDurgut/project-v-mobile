@@ -282,3 +282,7 @@ EKIP-KATALOG.html bağlantı, ölçüm geçmişi, hız karşılaştırması, ona
 
 ## 4.0.10 · Yerel ekip seçkisi
 Panel JSON çıktısı → yerel /sync → Keşfet sıralaması. Katalog, eşitleme, yerel servis, pilot, mobil testler ve iOS/Android Metro paketleri geçti. DevTools yedek sürümde. Fiziksel cihaz ve tarayıcıda dosya indirme testi bekliyor. Otomatik yayın veya canlı ödeme yok.
+
+## 4.0.11 · 28 Aralık 2026
+
+Ekip aracı ve yerel medya kataloğu eklendi. Kullanıcı şablon yüklemez. Gerçek üretim veya ödeme açılmadı. node team-media-test.cjs geçici kliple taslak, yayın, oturum, kısmi video, kapak, sınırlar, ücret, iade ve kaldırmayı doğruladı. Katalog, eşitleme, yerel demo, cüzdan, pilot ve mobil testleri geçti. Metro iOS ve Android paketleri HTTP 200 döndü. Tkinter pencere kurulumu sınandı. Tarayıcı testi tekrarlanmadı. Sıradaki 035-QA fiziksel iPhone denemesi için README adımlarını uygulayın. Ardından 041-A hazırlığına geçin.

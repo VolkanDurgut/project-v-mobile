@@ -2,18 +2,19 @@ const {packs}=require('./account')
 const price=40
 const start={balance:100,status:'idle',step:0}
 function transition(s,a){
+  const amount=s.amount??price
   const active=s.status==='running'||s.status==='review'
   switch(a.type){
     case 'sample':return s.status==='idle'?{...start,status:'quote'}:s
-    case 'open':return s.status==='idle'?{...s,status:'quote'}:s
+    case 'open':return s.status==='idle'&&(a.amount===undefined||Number.isInteger(a.amount)&&a.amount>=1&&a.amount<=100)?{...s,amount:a.amount??price,status:'quote'}:s
     case 'begin':
-      if(s.status!=='quote'||s.balance<price||!Number.isInteger(a.count)||a.count<1||a.count>5)return s
-      return {status:'running',step:0,total:a.count,balance:s.balance-price}
+      if(s.status!=='quote'||s.balance<amount||!Number.isInteger(a.count)||a.count<1||a.count>5)return s
+      return {amount,status:'running',step:0,total:a.count,balance:s.balance-amount}
     case 'tick':
       if(s.status!=='running'||s.step!==a.step)return s
       return {...s,step:s.step+1,status:s.step+1===s.total?'review':'running'}
     case 'fail':case 'cancel':
-      return active?{...s,status:a.type,balance:s.balance+price}:s
+      return active?{...s,status:a.type,balance:s.balance+amount}:s
     case 'approve':return s.status==='review'?{...s,status:'done'}:s
     case 'exit':return active?s:{...start,balance:s.balance}
     default:return s

@@ -23,6 +23,7 @@ function connect(code,request=fetch){
   let pending=null
   return {
     sync:()=>call('/sync'),
+    media:(id,ext)=>({uri:base+'/team/'+id+'.'+ext,headers:{Authorization:'Bearer '+token}}),
     async submit(template,count){
       if(!pending)pending={requestId:'mob_'+Date.now()+'_'+Math.random().toString(36).slice(2),
         template,face:'sim_face',looks:Array.from({length:count},(_,i)=>'sim_look_'+i)}

@@ -4,7 +4,7 @@ const {connect}=require('./sync');
 const {templates,ready}=require('./studio');
 const labels={queued:'Sırada',running:'İşleniyor',awaiting_approval:'Onay bekliyor',completed:'Tamamlandı',failed:'Başarısız',cancelled:'İptal edildi',expired:'Onay süresi doldu',uncertain:'İnceleme gerekiyor'};
 const active=j=>['queued','running','awaiting_approval'].includes(j.status);
-export default function SyncScreen({setPicks,client,setClient,draft,Button,go}){
+export default function SyncScreen({setTeam,setPicks,client,setClient,draft,Button,go}){
   const [code,type]=useState(''),[data,update]=useState(null),[error,warn]=useState(''),[busy,lock]=useState(false);
   const gate=useRef(false);
   async function load(action){
@@ -20,6 +20,9 @@ export default function SyncScreen({setPicks,client,setClient,draft,Button,go}){
         setPicks(ids);
         next.catalogSize=ids.length;
       }catch{next.catalogSize=null;}
+      const items=require('./team').teamList(next.team)
+      setTeam(items)
+      next.teamCount=items.length
       update(next);warn('');
       if(!client){setClient(api);type('');}
     }catch(e){
@@ -49,9 +52,10 @@ export default function SyncScreen({setPicks,client,setClient,draft,Button,go}){
       {data&&<>
         <View style={s.panel}>
           <Text style={s.copy}>{data.catalogSize===null?'Seçki okunamadı. Son geçerli görünüm korundu.':'Keşfet · '+data.catalogSize+' ekip seçimi'}</Text>
+          <Text style={s.copy}>Yerel ekip şablonları · {data.teamCount}</Text>
           <Text style={s.title}>{data.wallet.available} jeton</Text>
           <Text style={s.copy}>{data.wallet.held} ayrıldı · {data.wallet.spent} kullanıldı</Text>
-          {pending?<Button primary label="Aynı isteği tekrar dene" disabled={busy} onPress={()=>load(api=>api.submit())}/>:
+          {draft.custom&&!pending?<Text style={s.copy}>Ekip şablonunu Stüdyo içindeki çevrimdışı demoda dene.</Text>:pending?<Button primary label="Aynı isteği tekrar dene" disabled={busy} onPress={()=>load(api=>api.submit())}/>:
           ready(draft)?<Button primary label={templates[draft.template][0]+' · 40 test jetonu ayır'} disabled={busy||!!error||data.wallet.available<40||data.jobs.some(active)}
             onPress={()=>load(api=>api.submit(draft.template,draft.looks.length))}/>:<Button label="Stüdyoda seçim yap" onPress={()=>go(1)}/>}
         </View>
@@ -69,7 +73,7 @@ export default function SyncScreen({setPicks,client,setClient,draft,Button,go}){
         <Text style={s.tag}>SON 20 HAREKET</Text>
         {data.wallet.history.slice(-20).reverse().map(e=><Text key={e.job+e.kind} style={s.copy}>{new Date(e.created).toLocaleString()} · {({hold:'Ayrıldı',charge:'Teslim',refund:'İade'})[e.kind]} · {e.amount}</Text>)}
       </>}
-      <Button disabled={busy} label="Bağlantıyı kes" onPress={()=>{setClient(null);setPicks([]);update(null);warn('');}}/>
+      <Button disabled={busy} label="Bağlantıyı kes" onPress={()=>{setClient(null);setPicks([]);setTeam([]);update(null);warn('');}}/>
     </>}
     <Button label="Profile dön" onPress={()=>go(3)}/>
   </ScrollView>;

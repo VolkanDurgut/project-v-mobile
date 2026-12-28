@@ -4,7 +4,7 @@ const {randomUUID}=require('node:crypto')
 const {fakeFashn,runNext}=require('./demo-worker.cjs')
 
 // Sessions are provisioned by the local test harness, never by an HTTP request.
-function localDemo(db,{host="127.0.0.1",catalog=()=>({version:1,ids:[]}),limit=60,delay=500,log=console.warn}={}){
+function localDemo(db,{host="127.0.0.1",catalog=()=>({version:1,ids:[]}),media=null,limit=60,delay=500,log=console.warn}={}){
   const sessions=new Map()
   let active=null,busy=false,count=0,until=0
   function session(account){
@@ -37,7 +37,8 @@ function localDemo(db,{host="127.0.0.1",catalog=()=>({version:1,ids:[]}),limit=6
       if(++count>limit)return send(429,'LIMIT')
       const account=sessions.get(/^Bearer ([a-f0-9-]+)$/.exec(req.headers.authorization||'')?.[1])
       if(!account)return send(401,'SESSION')
-      if(req.method==='GET'&&req.url==='/sync')return send(200,{...db.snapshot(account),catalog:catalog()})
+      if(media&&['GET','HEAD'].includes(req.method)&&req.url.startsWith('/team/'))return media.serve(req,res)
+      if(req.method==='GET'&&req.url==='/sync')return send(200,{...db.snapshot(account),catalog:catalog(),team:media?media.list():[]})
       if(req.method==='GET'&&req.url==='/jobs')return send(200,db.list(account))
       if(req.method==='GET'&&req.url==='/profile')return send(200,db.profile(account))
       if(req.method==='GET'&&req.url==='/wallet')return send(200,db.wallet(account))

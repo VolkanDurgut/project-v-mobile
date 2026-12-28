@@ -1,6 +1,6 @@
 # Project V | Buradan devam et
 
-28 Aralık 2026 · Son uygulama sürümü 4.0.10 · 040-A ile 040-F arası demo tamamlandı. Sırada 035-QA ve 041-A hazırlığı var. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
+28 Aralık 2026 · Son uygulama sürümü 4.0.11 · 040-A ile 040-F arası demo tamamlandı. Sırada 035-QA ve 041-A hazırlığı var. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
 
 ## Yeni yapay zekâya ilk talimat
 
@@ -81,3 +81,6 @@ Node 22.19.0 ile mevcut dokuz test dosyası 28 Aralık 2026 tarihinde geçti. SQ
 - [x] Yerel trend takibi, saatlik hız farkı ve ekip onay kuyruğu. Gerçek tarayıcıda kaydet ve yeniden aç denemesi bekliyor. Yetkili sosyal platform veri girişi henüz otomatik değil.
 
 - [x] 4.0.10 mevcut sekiz şablon için yerel seçki aktarımı. Yeni medya dağıtımı ve cihaz testi bekliyor.
+
+- [x] 4.0.11 Ekip şablonu, yerel yayın ve çevrimdışı jeton testi
+- [ ] 035-QA iPhone’da kapak, oynatma, kombin sınırı, iptal iadesi ve yayından kaldırma sonrası yenilemeyi doğrula.

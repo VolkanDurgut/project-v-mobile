@@ -2,7 +2,7 @@ import {Poster} from './Visuals';
 import Feed from './Feed';
 import {Heart} from './Navigation';
 import React,{useEffect,useRef} from 'react';
-import {TextInput,Keyboard,Animated,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {Image,TextInput,Keyboard,Animated,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {templates}=require('./studio');
 const {guides,search,clips}=require('./discovery');
 const demos={
@@ -27,7 +27,8 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+  const [local,setLocal]=React.useState(null);
   const [count,filter]=React.useState(null);
   const [visible,setVisible]=React.useState(true);
   const bottom=useRef(380);
@@ -45,6 +46,17 @@ export default function Discover({picks,clipTest,openDetail,saved,toggle,trial,v
   }
   const page=useRef(null);
   const [name,min,max,time]=templates[id];
+  const extra=team.filter(t=>!category&&(count===null||count>=t.min&&count<=t.max)&&t.title.toLocaleLowerCase('tr').includes(query.trim().toLocaleLowerCase('tr')));
+  if(local&&client)return <ScrollView contentContainerStyle={s.page}>
+    <Pressable style={s.link} onPress={()=>setLocal(null)}><Text style={s.brand}>‹  Keşfet</Text></Pressable>
+    <Text style={s.name}>{local.title}</Text>
+    <Player uri={client.media(local.id,'mp4')} compact/>
+    <Text style={s.info}>Yerel ekip örneği · {local.seconds} sn · {local.min}–{local.max} kombin</Text>
+    <Text style={s.info}>{local.tokens} deneme jetonu · Yalnızca fotoğraf sırası önizlemesi</Text>
+    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>useTeam(local)}>
+      <Text style={s.label}>Stüdyoda kullan →</Text>
+    </Pressable>
+  </ScrollView>;
   if(feed)return <Feed ids={playable} videos={videos} demos={demos} Player={Player} close={()=>setFeed(false)}
     detail={i=>{setFeed(false);inspect(i);}}/>;
   return <ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
@@ -77,7 +89,7 @@ export default function Discover({picks,clipTest,openDetail,saved,toggle,trial,v
     {!clipTest&&<Pressable accessibilityRole="button" style={s.link} onPress={()=>showAll(!all)}>
       <Text style={s.brand}>{all?'Yalnız hazır klipler':'Hareketli kapakları da göster'}</Text>
     </Pressable>}
-    {!results.length&&<Pressable accessibilityRole="button" onPress={()=>{setQuery('');setCategory('');filter(null);showAll(true);}} style={s.link}>
+    {!results.length&&!extra.length&&<Pressable accessibilityRole="button" onPress={()=>{setQuery('');setCategory('');filter(null);showAll(true);}} style={s.link}>
       <Text style={s.info}>Eşleşme yok. Filtreleri temizle  ↺</Text>
     </Pressable>}
     </>}
@@ -106,7 +118,15 @@ export default function Discover({picks,clipTest,openDetail,saved,toggle,trial,v
     </>}
     </>}
     {!detail&&<>
-    <Text style={s.info}>{results.length} şablon  ·  Önizlemek için seç</Text>
+    {extra.length>0&&<Text style={s.brand}>EKİPTEN YENİ ŞABLONLAR</Text>}
+    {extra.length>0&&<ScrollView horizontal contentContainerStyle={{gap:12}}>
+      {extra.map(t=><Pressable key={t.id} accessibilityRole="button" style={[s.card,{width:175}]} onPress={()=>setLocal(t)}>
+        <Image style={{width:150,height:215,borderRadius:14}} source={client.media(t.id,'jpg')}/>
+        <Text style={s.heading}>{t.title}</Text>
+        <Text style={s.info}>{t.seconds} sn · {t.tokens} jeton</Text>
+      </Pressable>)}
+    </ScrollView>}
+    <Text style={s.info}>{results.length+extra.length} şablon  ·  Önizlemek için seç</Text>
     <View style={s.grid}>
       {results.map(i=>{
         const [title,low,high,duration]=templates[i];

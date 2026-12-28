@@ -1,0 +1,133 @@
+"""Local team-only publisher for Project V demo templates."""
+import json
+from pathlib import Path
+import uuid
+import shutil
+import cv2
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parent / 'team-media'
+
+
+def duration(path):
+    p = Path(path)
+    if not p.is_file() or p.suffix.lower() != '.mp4' or p.stat().st_size > 50*1024**2:
+        raise ValueError('Yerel bir MP4 seç. Üst sınır 50 MB.')
+    video = cv2.VideoCapture(str(p.resolve()))
+    try:
+        fps = video.get(cv2.CAP_PROP_FPS)
+        if not video.read()[0] or not fps > 0:
+            raise ValueError('Video açılamadı.')
+        seconds = round(video.get(cv2.CAP_PROP_FRAME_COUNT)/fps, 2)
+        if not 1 <= seconds <= 60:
+            raise ValueError('Video 1–60 saniye olmalı.')
+        return seconds
+    finally:
+        video.release()
+
+
+def save(name, low, high, tokens, video, cover, rights, tested, root=ROOT):
+    if not rights or not tested:
+        raise ValueError('İzin ve üretim kontrolü gerekiyor.')
+    name = name.strip()
+    if not 1 <= len(name) <= 48 or not 0 <= low <= high <= 5 or not 1 <= tokens <= 100:
+        raise ValueError('Ad 1–48 karakter, kombin 0–5, jeton 1–100 olmalı.')
+    seconds = duration(video)
+    if not Path(cover).is_file():
+        raise ValueError('Kapak seç.')
+    root.mkdir(exist_ok=True)
+    key = uuid.uuid4().hex
+    row = dict(id=key, title=name, min=low, max=high, tokens=tokens, seconds=seconds)
+    with Image.open(cover) as img:
+        ImageOps.fit(ImageOps.exif_transpose(img).convert('RGB'), (360,640)).save(root/(key+'.jpg'),quality=90)
+    shutil.copyfile(video, root/(key+'.mp4'))
+    temp = root/(key+'.tmp')
+    temp.write_text(json.dumps(row), encoding='utf8')
+    temp.replace(root/(key+'.draft'))
+    return key
+
+
+def toggle(root, file):
+    if file.parent != root or file.suffix not in ('.json','.draft') or uuid.UUID(hex=file.stem).hex != file.stem:
+        raise ValueError('Geçersiz kayıt.')
+    file.rename(file.with_suffix('.draft' if file.suffix=='.json' else '.json'))
+
+
+def gui():
+    import tkinter as tk
+    from tkinter import filedialog, messagebox
+    root=tk.Tk()
+    root.title('Project V · Yerel şablon stüdyosu')
+    root.configure(bg='#171326')
+    def label(text):
+        tk.Label(root,text=text,bg='#171326',fg='white',font=('Segoe UI',11)).pack(pady=3)
+    def button(text,fn):
+        tk.Button(root,text=text,command=fn,bg='#c6abff',padx=10,pady=4).pack(pady=4)
+    label('V   /   EKİP     •     Yerel test kataloğu')
+    label('Şablon adı')
+    title=tk.Entry(root,width=45)
+    title.pack()
+    fields=[]
+    line=tk.Frame(root)
+    line.pack(padx=30,pady=8)
+    for text,value in [('En az kombin',2),('En çok kombin',4),('Demo jetonu',40)]:
+        tk.Label(line,text=text).pack(side='left')
+        box=tk.Entry(line,width=5)
+        box.insert(0,value)
+        box.pack(side='left')
+        fields.append(box)
+    files=['','']
+    info=tk.StringVar(value='MP4 ve kapak seç. Süre videodan alınır.')
+    def choose(i):
+        path=filedialog.askopenfilename(filetypes=[('Medya','*.jpg *.jpeg *.png *.webp' if i else '*.mp4')])
+        if not path:return
+        try:
+            if not i:duration(path)
+            files[i]=path
+            info.set(' · '.join(Path(p).name for p in files if p)+(' · '+str(duration(files[0]))+' sn' if files[0] else ''))
+            for v in checks:v.set(False)
+        except Exception as e:messagebox.showerror('Seçim',str(e))
+    button('1  Video seç',lambda:choose(0))
+    button('2  Kapak seç',lambda:choose(1))
+    tk.Label(root,textvariable=info,wraplength=410).pack()
+    checks=[]
+    for text in ['Video, kişi ve kapak için kullanım iznim var','Kombin aralığını ve geçişi test ettim']:
+        v=tk.BooleanVar()
+        checks.append(v)
+        tk.Checkbutton(root,text=text,variable=v).pack(anchor='w',padx=20,pady=3)
+    records=[]
+    listing=tk.Listbox(root,width=63,height=7)
+    def refresh():
+        records.clear()
+        listing.delete(0,'end')
+        for file in sorted(ROOT.glob('*')):
+            if file.suffix not in ('.draft','.json'):continue
+            try:
+                item=json.loads(file.read_text(encoding='utf8'))
+                listing.insert('end',('Yerel yayında' if file.suffix=='.json' else 'Taslak')+' · '+item['title']+' · '+str(item['tokens'])+' jeton')
+                records.append(file)
+            except (ValueError,KeyError,OSError):continue
+    def create():
+        try:
+            save(title.get(),*[int(v.get()) for v in fields],*files,*[v.get() for v in checks])
+            refresh()
+            title.delete(0,'end')
+            for v in checks:v.set(False)
+        except Exception as e:messagebox.showerror('Kaydedilemedi',str(e))
+    def change():
+        if listing.curselection():
+            file=records[listing.curselection()[0]]
+            if file.suffix=='.draft' and not messagebox.askyesno('Yerel yayın','Bağlı demo cihazlarında video ve kapak gösterilsin mi?'):return
+            try:toggle(ROOT,file)
+            except Exception as e:messagebox.showerror('İşlem',str(e))
+            refresh()
+    button('3  Taslak oluştur',create)
+    listing.pack(padx=18,pady=8)
+    button('Seçili taslağı yerel yayına al / kaldır',change)
+    label('Değişiklikten sonra telefonda Sunucudan yenile seç.')
+    refresh()
+    root.mainloop()
+
+
+if __name__=='__main__':
+    gui()

@@ -4,24 +4,31 @@ const templates = [
   ['Flaş Portre',0,1,6], ['Get Ready With Me',3,5,12],
   ['Viral Dance',1,3,10], ['Runway Collection',2,5,15]
 ];
+function current(s){
+  const t=s.custom
+  return t?[t.title,t.min,t.max,t.seconds]:templates[s.template]
+}
 const initial = {template:0, face:null, looks:[], videos:{}};
 function ready(s){
-  const [,min,max]=templates[s.template];
+  const [,min,max]=current(s);
   return Boolean(s.face && s.looks.length>=min && s.looks.length<=max);
 }
 function update(s,a){
   const looks=[...s.looks];
   switch(a.type){
+    case 'custom':
+      if(!require('./team').valid(a.item)||looks.length>a.item.max)return s
+      return {...s,custom:a.item}
     case 'template':
       if(!templates[a.id] || looks.length>templates[a.id][2])return s;
-      return {...s,template:a.id};
+      return {...s,custom:null,template:a.id};
     case 'video': {
       const target=a.id??s.template;
       if(!Number.isInteger(target)||!templates[target])return s;
       return {...s,videos:{...s.videos,[target]:a.uri}};
     }
     case 'face': return {...s,[a.type]:a.uri};
-    case 'add': return {...s,looks:[...looks,...a.uris].slice(0,templates[s.template][2])};
+    case 'add': return {...s,looks:[...looks,...a.uris].slice(0,current(s)[2])};
     case 'replace':
       if(!Number.isInteger(a.index)||!looks[a.index]||!a.uri)return s;
       looks[a.index]=a.uri;
@@ -44,4 +51,4 @@ function toggleFavorite(ids,id){
   if(!Number.isInteger(id)||!templates[id])return ids;
   return ids.includes(id)?ids.filter(i=>i!==id):[id,...ids];
 }
-module.exports={toggleFavorite,catalog,templates,initial,ready,update};
+module.exports={current,toggleFavorite,catalog,templates,initial,ready,update};

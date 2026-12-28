@@ -67,7 +67,7 @@ function Photo({uri}){
       </Text>:<Text style={s.copy}>Boyut bilgisi bekleniyor</Text>}
   </View>;
 }
-const {demo,start,price}=require('./demo');
+const {demo,start,price:defaultPrice}=require('./demo');
 const samples=[require('./clips/portrait.jpg'),require('./clips/look0.jpg'),require('./clips/look1.jpg')];
 function DemoScreen({session,send,photos,title,seconds,quick=false}){
   const imageSource=i=>quick?photos[i]:{uri:photos[i]};
@@ -76,6 +76,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
     const sub=AppState.addEventListener('change',next=>setActive(next==='active'));
     return ()=>sub.remove();
   },[]);
+  const price=session.amount??defaultPrice;
   const {status,balance,step,total}=session;
   const running=status==='running',review=status==='review';
   return <SafeAreaView style={s.bg}>
@@ -102,7 +103,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
       {review&&<>
         <Text style={s.name}>Fotoğraf sırasını onayla</Text>
         <ScrollView horizontal>{photos.map((uri,i)=><Image key={i} source={imageSource(i)} style={{width:110,height:150,marginRight:8}} resizeMode="contain"/>)}</ScrollView>
-        <Button primary label="Onayla · 40 deneme jetonu" onPress={()=>send({type:'approve',title,seconds,photos:quick?null:photos})}/>
+        <Button primary label={'Onayla · '+price+' deneme jetonu'} onPress={()=>send({type:'approve',title,seconds,photos:quick?null:photos})}/>
       </>}
       {status==='done'&&<>
         <Text style={s.name}>{quick?'Demo tamamlandı · Hazır örnek klip':'Demo tamamlandı · Fotoğraf sırası'}</Text>
@@ -116,6 +117,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
   </SafeAreaView>;
 }
 function Studio(){
+  const [team,setTeam]=useState([]);
   const [picks,setPicks]=useState([]);
   const [client,setClient]=useState(null);
   const [session,send]=useReducer(demo,start);
@@ -145,7 +147,8 @@ function Studio(){
     if(looks.length>templates[id][2])return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
     change({type:'template',id});return true;
   }
-  const [title,min,max,seconds]=templates[template],remaining=max-looks.length;
+  const available=!state.custom||team.some(t=>t.id===state.custom.id);
+  const [title,min,max,seconds]=require('./studio').current(state),remaining=max-looks.length;
   const change=action=>{show(false);dispatch(action);};
   async function pick(type,camera=false,crop=false,index=null,target=template){
     if(gate.current||(type==='video'&&!clipTest))return;
@@ -168,7 +171,7 @@ function Studio(){
   if(trial.status!=='idle')return <DemoScreen quick session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(page===7)return <SafeAreaView style={s.bg}>
-    <SyncScreen setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
+    <SyncScreen setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
   </SafeAreaView>;
   if(page>=4)return <SafeAreaView style={s.bg}>
@@ -185,7 +188,10 @@ function Studio(){
   if(page===0)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+      <Discover team={client?team:[]} client={client} useTeam={item=>{
+        if(looks.length>item.max)return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+item.max+' kombin bırak.');
+        change({type:'custom',item});go(1);
+      }} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={()=>{if(select(detailId))go(1);}} Player={Player}/>
@@ -202,18 +208,19 @@ function Studio(){
       <View pointerEvents={busy?'none':'auto'} style={s.stack}>
         <Text style={s.title}>{title}</Text>
         <Text style={s.copy}>{seconds} sn  ·  1 selfie  ·  {min===max?min:min+'–'+max} kombin</Text>
-        {preview&&ready(state)?<View style={s.stack}>
+        {!available&&<Text style={s.warn}>Şablon artık bağlı katalogda yok. Başka bir şablon seç.</Text>}
+        {preview&&ready(state)&&available?<View style={s.stack}>
           <Text style={s.brand}>03   SON KONTROL</Text>
           <Text style={s.copy}>Yüzün net mi? Kıyafetler bütünüyle görünüyor mu? Sırayı kontrol et.</Text>
-          <Button primary label={'Üretim demosu · '+session.balance+' jetonun var'} onPress={()=>send({type:'open'})}/>
-          <Button label="Sunucu demosuna geç" onPress={()=>go(7)}/>
+          <Button primary label={'Üretim demosu · '+session.balance+' jetonun var'} onPress={()=>send({type:'open',amount:state.custom?.tokens})}/>
+          {!state.custom&&<Button label="Sunucu demosuna geç" onPress={()=>go(7)}/> }
           <Preview photos={[face,...looks]} seconds={seconds}/>
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>
         </View>:<>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
-            {templates.map(([name,,,time],i)=><Pressable key={name} accessibilityRole="button" accessibilityState={{selected:i===template}}
-              style={[s.card,template===i&&s.selected]} onPress={()=>select(i)}>
+            {templates.map(([name,,,time],i)=><Pressable key={name} accessibilityRole="button" accessibilityState={{selected:!state.custom&&i===template}}
+              style={[s.card,!state.custom&&template===i&&s.selected]} onPress={()=>select(i)}>
               <Text style={s.kicker}>{String(i+1).padStart(2,'0')}   /   {time} sn</Text>
               <Text style={s.name}>{name}</Text>
             </Pressable>)}
@@ -245,7 +252,7 @@ function Studio(){
         </>}
       </View>
     </ScrollView>
-    {!preview&&<View style={s.dock}><Button primary disabled={busy||!ready(state)} label={busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Son kontrol ve önizleme  →'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
+    {!preview&&<View style={s.dock}><Button primary disabled={busy||!ready(state)||!available} label={busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Son kontrol ve önizleme  →'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
     {tabs}
   </SafeAreaView>;
 }

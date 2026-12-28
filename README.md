@@ -231,3 +231,9 @@ Start-Process ".\EKIP-KATALOG.html" ile aç. Ölçüm saatini ve iki izlenme say
 4. Her değişiklik veya onay iptalinden sonra yeniden indir, dosyanın üzerine yaz ve yenile. Boş seçki veya dosya yokluğu varsayılan kataloğu getirir. Geçersiz dosyada son geçerli seçki korunur. Bağlantıyı kesmek seçkiyi sıfırlar.
 
 Bu işlem yeni medya veya fiyat yayımlamaz. node catalog-test.cjs ve node catalog-sync-test.cjs ile kontrol edilir.
+
+## 4.0.11 · Ekip şablonları
+
+Proje kökünde python -B team_studio.py çalıştırın. Tkinter, OpenCV ve Pillow gerekir. Kullanım hakkınız olan, hassas veri içermeyen MP4 ve kapak seçin. Süre videodan okunur. Kombin sınırlarını ve deneme jetonunu girin. İzin ve test kontrollerinden sonra taslağı oluşturun. Listeden seçip yerel yayına alın. Aynı düğme yayından kaldırır. MP4 olduğu gibi kopyalanır. Dosyalar team-media klasöründe kalır ve Git dışında tutulur.
+
+Yalnız güvenilir özel ağda node start-demo.cjs BILGISAYAR_IPV4 komutunda son alanı güncel Wi-Fi adresinizle değiştirin. HTTP şifresizdir. 4188 portundaki 30 dakikalık oturum kodunu paylaşmayın. Telefonda Profil → Yerel sunucu demosu üzerinden bağlanıp Sunucudan yenile seçeneğini kullanın. Keşfet ekranını kontrol edin. Her yayın değişikliğinde yenileyin. Özel fiyat yalnız çevrimdışı simülasyonda geçerlidir.
