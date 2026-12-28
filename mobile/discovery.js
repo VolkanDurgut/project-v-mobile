@@ -25,3 +25,13 @@ function curate(ids,demos,all=false){
   return ids.filter(id=>all||demos[id]!=null)
 }
 module.exports={guides,search,clips,curate}
+const {price}=require('./demo')
+function feedItems(ids,videos,demos,team){
+  return [...team.map(t=>({...t,key:'team-'+t.id,team:t,kind:'EKİP'})),
+    ...clips(ids,videos,demos).map(id=>{
+      const [title,min,max,seconds]=templates[id]
+      return {key:'clip-'+id,id,title,min,max,seconds,tokens:price,
+        kind:videos[id]?'GALERİ':'İLLÜSTRASYON',source:videos[id]??demos[id]}
+    })]
+}
+module.exports.feedItems=feedItems

@@ -142,9 +142,18 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
         <Button primary disabled={balance<price} label="Demoyu başlat" onPress={()=>send({type:'begin',title,count:Math.max(1,photos.length-1)})}/>
       </View>}
       {running&&<>
-        <Text style={s.section}>{photos.length===1?'Portre':'Kombin '+(step+1)+' / '+total} · Simülasyon</Text>
-        <Progress active={active} step={step} total={total} quick={quick} send={send}/>
-        <Image style={s.photo} source={imageSource(photos.length===1?0:step+1)} resizeMode="contain"/>
+        <View style={s.tile}>
+          <Text style={s.brand}>ÖNİZLEME   /   {active?'SİMÜLASYON':'DURAKLATILDI'}</Text>
+          <Text style={s.section}>{photos.length===1?'Portre hazırlanıyor':'Kombin '+(step+1)+' / '+total}</Text>
+          <Image style={s.photo} source={imageSource(photos.length===1?0:step+1)} resizeMode="contain"/>
+          <Progress active={active} step={step} total={total} quick={quick} send={send}/>
+          <View style={{flexDirection:'row',gap:8}}>
+            {photos.slice(photos.length===1?0:1).map((_,i)=>
+              <Image key={i} source={imageSource(photos.length===1?0:i+1)}
+                style={{flex:1,height:52,borderRadius:10,borderWidth:2,borderColor:i===step?'#c6abff':'transparent',opacity:i>step?0.4:1}}/>)}
+          </View>
+          <Text style={s.copy}>Sıradaki adım · Fotoğraf sırasını onayla</Text>
+        </View>
         <Button label="Hata ve iadeyi dene" onPress={()=>send({type:'fail'})}/>
       </>}
       {review&&<>
@@ -242,7 +251,7 @@ function Studio(){
       }} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
-        enter={()=>{if(select(detailId))go(1);}} Player={Player}/>
+        enter={i=>{if(select(i))go(1);}} Player={Player}/>
     </View>
     {tabs}
   </SafeAreaView>;

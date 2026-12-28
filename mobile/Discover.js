@@ -4,7 +4,8 @@ import {Heart} from './Navigation';
 import React,{useEffect,useRef} from 'react';
 import {Image,TextInput,Keyboard,Animated,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {templates}=require('./studio');
-const {guides,search,clips}=require('./discovery');
+const {guides,search,feedItems}=require('./discovery');
+const {price}=require('./demo');
 const demos={
   0:require('./clips/outfit.mp4'),
   2:require('./clips/weekly.mp4'),
@@ -39,7 +40,7 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
   const [feed,setFeed]=React.useState(false);
   const [all,showAll]=React.useState(false);
   const results=require('./catalog').featured(search(count,category,query),picks,demos,all||clipTest);
-  const playable=clips(results,videos,demos);
+
   function inspect(i){
     Keyboard.dismiss();
     select(i);setDetail(true);setVisible(true);page.current?.scrollTo({y:0,animated:false});
@@ -57,8 +58,10 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
       <Text style={s.label}>Stüdyoda kullan →</Text>
     </Pressable>
   </ScrollView>;
-  if(feed)return <Feed ids={playable} videos={videos} demos={demos} Player={Player} close={()=>setFeed(false)}
-    detail={i=>{setFeed(false);inspect(i);}}/>;
+  const playable=feedItems(results,videos,demos,client?extra:[]);
+  if(feed&&playable.length)return <Feed items={playable} client={client} Player={Player} close={()=>setFeed(false)}
+    useItem={item=>item.team?useTeam(item.team):enter(item.id)}
+    detail={item=>{setFeed(false);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
   return <ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
     <Text style={s.brand}>V   /   PROJECT V</Text>
@@ -103,9 +106,10 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
       <Heart name={name} saved={saved} toggle={toggle}/>
     </View>
     <Text style={s.info}>{time} sn   ·   1 selfie   ·   {min===max?min:min+'–'+max} kombin</Text>
+    <Text style={s.brand}>Çevrimdışı demo · {price} deneme jetonu</Text>
     <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
     <Text style={s.info}>{guides[id][1]}</Text>
-    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={enter}>
+    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={()=>enter(id)}>
       <Text style={s.label}>Stüdyoda kullan   →</Text>
     </Pressable>
     {clipTest&&<>
@@ -123,7 +127,7 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
       {extra.map(t=><Pressable key={t.id} accessibilityRole="button" style={[s.card,{width:175}]} onPress={()=>setLocal(t)}>
         <Image style={{width:150,height:215,borderRadius:14}} source={client.media(t.id,'jpg')}/>
         <Text style={s.heading}>{t.title}</Text>
-        <Text style={s.info}>{t.seconds} sn · {t.tokens} jeton</Text>
+        <Text style={s.info}>{t.seconds} sn · {t.tokens} deneme jetonu</Text>
       </Pressable>)}
     </ScrollView>}
     <Text style={s.info}>{results.length+extra.length} şablon  ·  Önizlemek için seç</Text>
@@ -138,6 +142,7 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
           <Text style={[s.brand,{color:colors[i]}]}>{guides[i][0]}</Text>
           <Text style={s.heading}>{title}</Text>
           <Text style={s.info}>{low===high?low:low+'–'+high} kombin</Text>
+          <Text style={s.brand}>Demo · {price} jeton</Text>
           <Text style={{color:colors[i],fontWeight:'700'}}>{videos[i]?'▶  Galeri':demos[i]?'▶  Hazır demo':'Hareketli kapak'}</Text>
         </Pressable>;
       })}

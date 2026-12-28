@@ -78,3 +78,17 @@ assert.deepEqual(curate(search(null,'',''),approved),[0,2,3])
 assert.deepEqual(curate(search(5,'',''),approved),[2])
 assert.equal(curate(search(null,'',''),approved,true).length,8)
 console.log('PASS curated default, filters, optional covers')
+
+{
+ const {feedItems}=require('./discovery')
+ const local={id:'team1',title:'Local',min:1,max:3,tokens:37,seconds:10}
+ const rows=feedItems([3,0,1],{3:'selected'},{0:12,3:14,2:16},[local])
+ assert.deepEqual(rows.map(r=>r.key),['team-team1','clip-3','clip-0'])
+ assert.equal(rows[0].team,local)
+ assert.equal(rows[0].tokens,37)
+ assert.equal(rows[1].source,'selected')
+ assert.equal(rows[2].source,12)
+ assert.equal(rows[2].tokens,require('./demo').price)
+ assert.deepEqual(feedItems([],{}, {},[]),[])
+ console.log('PASS feed ordering, filtered clips, gallery override and team price')
+}
