@@ -228,3 +228,6 @@ SQLite kuyruk, hesap ve istek benzersizliği, iki işçi, yeniden açma, sıra, 
 
 ## 040-C tamamlandı · 28 Aralık 2026
 limits24 ve iş servisi aynı SQLite işlemini paylaşır. İki işçi tek bütçeyi aşamadı. 30 birimde kesintide 20 belirsiz tutuldu, 10 serbest kaldı. İstanbul gece yarısı testi geçti. job-budget-test, job-service-test, pilot-test ve iki mobil test geçti. Web tarayıcı testi çalıştırılmadı. Sırada 040-D var. Deneme jetonlarını sağlayıcı giderlerinden ayrı tut. Yeni harcama 0 TL.
+
+## 040-D tamamlandı · 28 Aralık 2026
+SQLite demo_tokens defteri giderlerden ayrıldı. Belirsiz işlemde kullanıcıya iade edilirken başlayan sağlayıcı aşaması giderde korunur. Önceki sürümden rezervasyonsuz kalan aktif işler ücretsiz sonuçlanır. Cüzdan, kuyruk, bütçe, pilot ve iki mobil test geçti. Web tarayıcı testi tekrarlanmadı. 040-E sahte sağlayıcı sırada. Mobil bağlantı ve gerçek ödeme yok. Harcama 0 TL.

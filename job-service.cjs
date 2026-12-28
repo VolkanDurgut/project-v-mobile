@@ -58,10 +58,42 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
       return result
     }finally{if(db.isTransaction)db.exec('ROLLBACK')}
   }
+  // Demo tokens are independent from provider costs. Only a claim creates a hold.
+  const grant=100, price=40
+  db.exec(`CREATE TABLE IF NOT EXISTS demo_tokens(
+    job TEXT NOT NULL REFERENCES pv_jobs(id),
+    account TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK(kind IN ('hold','charge','refund')),
+    amount INTEGER NOT NULL CHECK(amount>0),
+    created INTEGER NOT NULL,
+    PRIMARY KEY(job,kind)
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS one_settlement ON demo_tokens(job) WHERE kind!='hold';
+  CREATE INDEX IF NOT EXISTS token_owner ON demo_tokens(account);`)
+  function wallet(account){
+    if(!validId(account))throw Error('INVALID_ACCOUNT')
+    const history=db.prepare('SELECT job,kind,amount,created FROM demo_tokens WHERE account=? ORDER BY rowid').all(account)
+    let held=0,spent=0
+    for(const {kind,amount} of history){
+      held+=kind==='hold'?amount:-amount
+      if(kind==='charge')spent+=amount
+    }
+    return {grant,available:grant-held-spent,held,spent,history}
+  }
+  function settle(id,kind){
+    // Jobs already in progress before migration had no hold and remain free.
+    db.prepare(`INSERT INTO demo_tokens(job,account,kind,amount,created)
+      SELECT job,account,?,amount,? FROM demo_tokens WHERE job=? AND kind='hold'`).run(kind,now(),id)
+  }
   function claim(){
     return atomic(()=>{
       const job=unpack(db.prepare("SELECT * FROM pv_jobs WHERE status='queued' ORDER BY rowid LIMIT 1").get())
       if(!job)return null
+      const {account}=db.prepare('SELECT account FROM pv_jobs WHERE id=?').get(job.id)
+      if(wallet(account).available<price){
+        db.prepare("UPDATE pv_jobs SET status='failed' WHERE id=?").run(job.id)
+        return {blocked:'insufficient_tokens'}
+      }
       const models=job.looks.length?job.looks.map((_,i)=>i?'next':'first'):['portrait']
       const denied=budget.reserve(job.id,models)
       if(denied){
@@ -69,6 +101,7 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
         if(code!==429)db.prepare("UPDATE pv_jobs SET status=? WHERE id=?").run(code===409?'uncertain':'failed',job.id)
         return {blocked:reason}
       }
+      db.prepare("INSERT INTO demo_tokens VALUES(?,?,'hold',?,?)").run(job.id,account,price,now())
       const ticket=randomUUID()
       const row=db.prepare("UPDATE pv_jobs SET status='running',ticket=?,deadline=? WHERE id=? RETURNING *")
         .get(ticket,now()+60000,job.id)
@@ -91,6 +124,7 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
       const stages=budget.report(id)
       if(status==='awaiting_approval'&&(!stages.length||stages.some(x=>x.state!=='completed')))return false
       if(!budget.finish(id))return false
+      if(status==='failed')settle(id,'refund')
       db.prepare('UPDATE pv_jobs SET status=?,ticket=NULL,deadline=NULL WHERE id=?').run(status,id)
       return true
     })
@@ -100,18 +134,25 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
     const allowed=status==='completed'?"status='awaiting_approval'":
       status==='cancelled'?"status IN ('queued','awaiting_approval')":null
     if(!allowed)return false
-    return db.prepare('UPDATE pv_jobs SET status=? WHERE account=? AND id=? AND '+allowed)
-      .run(status,account,id).changes===1
+    return atomic(()=>{
+      const changed=db.prepare('UPDATE pv_jobs SET status=? WHERE account=? AND id=? AND '+allowed)
+        .run(status,account,id).changes
+      if(changed)settle(id,status==='completed'?'charge':'refund')
+      return changed===1
+    })
   }
   // An expired worker may already have incurred costs. Never auto-retry.
   function recover(){
     return atomic(()=>{
       const rows=db.prepare("UPDATE pv_jobs SET status='uncertain',ticket=NULL,deadline=NULL WHERE status='running' AND deadline<=? RETURNING id").all(now())
-      for(const {id} of rows)budget.finish(id)
+      for(const {id} of rows){
+        budget.finish(id)
+        settle(id,'refund')
+      }
       return rows.length
     })
   }
   recover()
-  return {create,get,claim,stage,report:budget.report,finish,decide,recover,close:()=>db.close()}
+  return {create,get,wallet,claim,stage,report:budget.report,finish,decide,recover,close:()=>db.close()}
 }
 module.exports={createJobService}

@@ -145,7 +145,7 @@ Keşfet içinde Outfit Spin, Weekly Outfits ve Luxury Walk sessiz 360×640 H.264
 Selfie veya tek kombin için galeriden seç ve kırp. Dolu kartta yeniden seçerek değiştir. iOS kırpması kare. Toplu seçim kırpmasız. Kısa kenar 720 px altında öneri gösterilir. Son kontrol yerel fotoğraf sırasıdır.
 
 ## Yeni oturum
-[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · Sıradaki görev 040-D.
+[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · Sıradaki görev 040-E.
 
 ## 040-A · Yerel iş servisi
 node job-service-test.cjs ile doğrula. createJobService() içinde create(account, {requestId, template, face, looks}) ve get(account, id) bulunur. Görsel referansları sim_ ile başlar. 040-B ile varsayılan saklama SQLite oldu. Hesap kimliği test girdisidir. Ağ, ödeme, rezervasyon ve mobil bağlantı yok.
@@ -155,3 +155,6 @@ createJobService() çalışma dizininde project-v-jobs.sqlite açar. claim() en 
 
 ## 040-C · Simülasyon bütçesi
 node job-budget-test.cjs ile doğrula. createJobService(file,now,policy) için tüm işçiler aynı sunucu politikasını kullanmalı. Varsayılan sentetik birimlerle gün 500, iş 60, aşama 20, paralel iş 1. Rezervasyon İstanbul gününe yazılır. claim() boşsa null, sınırda {blocked:reason} verir. busy ve daily_limit işini sırada bırakır. Her aşamada stage(id,ticket,n,'start') ve ardından 'complete' çağır. report(id) iç işçi raporudur. Süresi dolan işler için recover() çağır. Gerçek ücret ve jeton hareketi yok.
+
+## 040-D · Deneme cüzdanı
+node job-wallet-test.cjs ile doğrula. wallet(account) başlangıç, kullanılabilir, ayrılmış, harcanmış jetonlar ve geçmişi verir. Test hesabına 100 jeton tanımlıdır. claim() başarılı olunca 40 ayrılır. Onay beklerken tutulur. completed teslimi kesinleştirir. Hata, onay aşamasında iptal veya recover() ile zaman aşımı tek iade oluşturur. Yetersiz bakiye işi sağlayıcı rezervasyonu olmadan durdurur. Bunlar satış fiyatı değildir.
