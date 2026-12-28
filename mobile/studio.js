@@ -52,3 +52,14 @@ function toggleFavorite(ids,id){
   return ids.includes(id)?ids.filter(i=>i!==id):[id,...ids];
 }
 module.exports={current,toggleFavorite,catalog,templates,initial,ready,update};
+
+function nextSlot(selected,count,action){
+  switch(action.type){
+    case 'add': return count
+    case 'move': return action.to
+    case 'remove': return Math.min(action.index,count-2)
+    case 'face': case 'reset': case 'template': case 'custom': return -1
+    default: return selected
+  }
+}
+module.exports.nextSlot=nextSlot

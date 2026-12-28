@@ -179,6 +179,7 @@ function Studio(){
   const [client,setClient]=useState(null);
   const [session,send]=useReducer(demo,start);
   const [trial,tryDemo]=useReducer(demo,start);
+  const [slot,focusSlot]=useState(-1);
   const [state,dispatch]=useReducer(update,initial);
   const [busy,lock]=useState(false),[preview,show]=useState(false);
   const gate=useRef(false),scroll=useRef(null);
@@ -206,7 +207,11 @@ function Studio(){
   }
   const available=!state.custom||team.some(t=>t.id===state.custom.id);
   const [title,min,max,seconds]=require('./studio').current(state),remaining=max-looks.length;
-  const change=action=>{show(false);dispatch(action);};
+  const change=action=>{
+    show(false);
+    focusSlot(prev=>require('./studio').nextSlot(prev,looks.length,action));
+    dispatch(action);
+  };
   async function pick(type,camera=false,crop=false,index=null,target=template){
     if(gate.current||(type==='video'&&!clipTest))return;
     gate.current=true;lock(true);
@@ -286,19 +291,35 @@ function Studio(){
           <View style={s.row}><Button label={video?'Klibi değiştir':'Örnek video seç'} onPress={()=>pick('video')}/>
           {video&&<Button label="Kaldır" onPress={()=>change({type:'video',uri:null})}/>}</View>
           </>}
-          <Text style={s.section}>01   Selfie</Text>
+          <Text style={s.section}>Fotoğrafların · {looks.length}/{max} kombin</Text>
+          <View style={{flexDirection:'row',gap:5}}>
+            {[face,...looks,...(remaining?[null]:[])].map((uri,n)=>{
+              const i=n-1,selected=slot===i;
+              const label=n===0?'Selfie':uri?'Kombin '+n:'Kombin ekle';
+              return <Pressable key={n} accessibilityRole="button" accessibilityLabel={label}
+                accessibilityState={{selected}} disabled={busy}
+                onPress={()=>{if(!uri)pick(n?'add':'face');else focusSlot(i);}}
+                style={{flex:1,maxWidth:96,height:86,alignItems:'center',justifyContent:'center',borderRadius:13,
+                  backgroundColor:'#241c33',borderWidth:2,borderColor:selected?'#c6abff':'#403255'}}>
+                {uri?<Image source={{uri}} style={{width:'100%',height:54,borderRadius:10}}/>:<Text style={s.name}>+</Text>}
+                <Text style={{color:'white',fontWeight:'700',fontSize:11,marginTop:3}}>{n===0?'Selfie':uri?n:'Ekle'}</Text>
+              </Pressable>;
+            })}
+          </View>
+          {slot===-1&&<>
           <Guide face/>
           {face&&<Photo key={face} uri={face}/>}
           <Button label="Galeriden seç ve kırp" onPress={()=>pick('face',false,true)}/>
           <View style={s.row}><Button label="Kamera" onPress={()=>pick('face',true)}/><Button label="Galeriden seç" onPress={()=>pick('face')}/></View>
-          <Text style={s.section}>02   Kombinler   {looks.length}/{max}</Text>
+          </>}
           {client&&!state.custom&&looks.length>=min&&offers.length>0&&<View style={s.stack}>
             <Text style={s.brand}>SUNUCU DEMOSU · SON TEKLİF</Text>
             {offers.filter(q=>q.template===template&&q.count===looks.length).map(q=>
               <Text key={q.model} style={s.copy}>{q.model} · {q.reason==='cap'?'Maliyet sınırı aşıldı':q.reason?'Kombin gerekli':q.amount+' test jetonu'}</Text>)}
           </View>}
-          <Guide/>
-          {looks.map((uri,i)=><View key={i} style={s.tile}>
+          {remaining>0&&<Text style={s.copy}>Pinterest’ten kaydettiğin kombinleri galeriden seçebilirsin. Her görselde tek kombin olsun.</Text>}
+          {slot>=0&&<Guide/>}
+          {looks.map((uri,i)=>slot===i&&<View key={i} style={s.tile}>
             <Photo key={uri} uri={uri}/>
             <Button label="Galeriden yeniden seç ve kırp" onPress={()=>pick('add',false,true,i)}/>
             <Text style={s.kicker}>KOMBİN {i+1}</Text>

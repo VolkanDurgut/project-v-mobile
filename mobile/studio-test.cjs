@@ -92,3 +92,13 @@ console.log('PASS curated default, filters, optional covers')
  assert.deepEqual(feedItems([],{}, {},[]),[])
  console.log('PASS feed ordering, filtered clips, gallery override and team price')
 }
+
+{
+ const {nextSlot}=require('./studio')
+ assert.equal(nextSlot(-1,2,{type:'add'}),2)
+ assert.equal(nextSlot(2,3,{type:'move',to:1}),1)
+ assert.equal(nextSlot(2,3,{type:'remove',index:2}),1)
+ assert.equal(nextSlot(0,1,{type:'remove',index:0}),-1)
+ assert.equal(nextSlot(1,2,{type:'reset'}),-1)
+ console.log('PASS compact studio selection, reorder, delete and reset')
+}

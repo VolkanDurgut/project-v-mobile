@@ -67,6 +67,9 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
     <Text style={s.brand}>V   /   PROJECT V</Text>
     <Text style={s.title}>{detail?'Şablon detayı':'Keşfet'}</Text>
     {detail?<Pressable style={s.link} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.brand}>‹  Tüm sonuçlara dön</Text></Pressable>:<>
+    {playable.length>0&&<Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{Keyboard.dismiss();setFeed(true);}}>
+      <Text style={s.label}>▶   Akışı izle   ·   {playable.length} klip</Text>
+    </Pressable>}
     <TextInput style={[s.info,s.input]} value={query} onChangeText={setQuery} maxLength={60} autoCorrect={false}
       accessibilityLabel="Şablon ara" placeholder="Şablon, stil veya hareket ara" placeholderTextColor="#b9aecb" clearButtonMode="while-editing"/>
     <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
@@ -83,9 +86,6 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
         <Text style={[s.label,count!==n&&{color:'white'}]}>{n===null?'Tümü':n===0?'Selfie':n}</Text>
       </Pressable>)}
     </ScrollView>
-    {playable.length>0&&<Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{Keyboard.dismiss();setFeed(true);}}>
-      <Text style={s.label}>▶   Akışı izle   ·   {playable.length} klip</Text>
-    </Pressable>}
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}>
       <Text style={s.info}>Fotoğrafsız dene  →  Outfit Spin</Text>
     </Pressable>

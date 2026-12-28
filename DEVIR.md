@@ -310,3 +310,7 @@ Yerel demo teklifleri, Standard ve Pro seçimi, değişken rezervasyon ve iade e
 ## 4.0.17 · 28 Aralık 2026
 
 Keşfet akışında filtrelenmiş ekip klipleri önce gösterilir. Stüdyoda kullan doğrudan mevcut seçim korumasına gider. Akıştaki tutar çevrimdışı deneme içindir. Sunucu fiyatları 4.0.16 üzerinden alınır. Önizleme simülasyonunda aktif kombin vurgulanır. studio, demo, media, sync, team-media, pilot ve JSX kontrolleri geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. 035-QA açık. iPhone’da Keşfet → Akışı izle → ikinci klibe kaydır → Stüdyoda kullan ile doğru şablonu, seçimlerin korunduğunu ve geçişte jeton düşmediğini doğrula. Yerel ekip klibi ve küçük ekran yerleşimini ayrıca kontrol et.
+
+## 4.0.18 · 28 Aralık 2026
+
+Keşfet akış düğmesi aramanın üstüne taşındı. Stüdyoda selfie ve kombinler tek satırda. Seçili görselin düzenleme alanı açılıyor. Pinterest görseli önce galeriye kaydedilir. studio, media, demo, sync, pilot, JSX geçti. iOS Metro paketi HTTP 200. 035-QA fiziksel iPhone testi açık. Beş kombinle dar ekran, seçim, sıra, silme ve bakiye kontrolü yap. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı.
