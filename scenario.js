@@ -15,7 +15,7 @@ else{
  el('campaign').open=false;act('discover')
 }
 console.error('boot07');if(sessionStorage.done){ok(!calcM(2).signed,909);ok(trends.length===1&&calcTr(trends[0]).state==='Beklemede','trend restore');
- ok(totalV(ledger)===100&&ledger.length===5,123);ok(T.length===9&&videos[8]&&T[8][4]===88&&t===8,'reload')
+ ok(totalV(ledger)===100&&ledger.length===7,123);ok(T.length===9&&videos[8]&&T[8][4]===88&&t===8,'reload')
  await until(()=>video.currentTime>0,'playback')
  ok(likes.includes(0),'saved favorite');ok(!face&&!items.length,'privacy')
  ok(wardrobe.name==='Tester'&&wardrobe.face&&wardrobe.looks.length===2&&wardrobe.looks[0].fav,'persist')
@@ -162,19 +162,29 @@ el('choose').click();ok(stats[0][1]===1,'clicks')
 face=screenV.toDataURL();paint(2400);items=[{src:screenV.toDataURL()},{src:face}];render();await el('go').onclick()
 ok(frames.length===3&&price()===150,'frames')
 ok(totalV(ledger)===150&&ledger.length===1,'initial')
-el('tryV').click();ok(receiptV.open,'dialog');el('resultType').value='fail'
+el('tryV').click();ok(receiptV.open&&!el('review20').hidden&&el('photos20').children.length===3,'dialog')
+await el('confirmTx').onclick();ok(ledger.length===1&&pendingTx,'approval gate')
+el('approve20').click()
+const cancel20=el('confirmTx').onclick();el('closeTx').click();await cancel20
+ok(ledger.length===1&&totalV(ledger)===150,'cancel pilot')
+el('closeTx').click();el('tryV').click();el('approve20').click()
+el('resultType').value='timeout'
+const timed={...pendingTx,kind:'fail'}
+await el('confirmTx').onclick()
+ok(ledger.length===3&&totalV(ledger)===150&&el('receiptStatus').textContent.includes('Zaman aşımı')&&await writeBook(timed)==='duplicate','timeout single refund')
+el('closeTx').click();el('tryV').click();el('approve20').click();el('resultType').value='fail'
 await Promise.all([el('confirmTx').onclick(),el('confirmTx').onclick()])
-ok(totalV(ledger)===150&&ledger.length===3&&ledger[2].kind==='refund','refund')
+ok(totalV(ledger)===150&&ledger.length===5&&ledger[4].kind==='refund','refund')
 el('closeTx').click();el('tryV').click()
-const same={...pendingTx}
+el('approve20').click();const same={...pendingTx}
 await Promise.all([el('confirmTx').onclick(),el('confirmTx').onclick()])
-ok(await writeBook(same)==='duplicate'&&totalV(ledger)===0&&ledger.length===4,'duplicate')
+ok(await writeBook(same)==='duplicate'&&totalV(ledger)===0&&ledger.length===6,'duplicate')
 el('closeTx').click();el('tryV').click();await el('confirmTx').onclick()
 ok(walletV.open&&totalV(ledger)===0,'low')
 el('packs').firstChild.click();el('closeTx').click();ok(totalV(ledger)===0,'cancel')
 el('packs').firstChild.click();await Promise.all([el('confirmTx').onclick(),el('confirmTx').onclick()])
-ok(totalV(ledger)===100&&ledger.length===5,'pack');el('closeTx').click();el('closeWallet').click()
-el('unitCost').value='15';economics();ok(el('netCash').textContent===tl(5499),'net')
+ok(totalV(ledger)===100&&ledger.length===7,'pack');el('closeTx').click();el('closeWallet').click()
+el('unitCost').value='15';economics();ok(el('netCash').textContent===tl(3999),'net')
 ok(await writeBook({...same,id:crypto.randomUUID()})==='low','locked low')
 console.error('wallet checks passed')
 for(const w of [480,1080,720]){resolutionV(w);ok(screenV.width===w&&screenV.height==={480:854,1080:1920,720:1280}[w],'resolution')}

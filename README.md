@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v1.9 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.0 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak iki kombinli pilotu yerel simülasyonla stüdyoya bağla, canlı API çağrısı yapma.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak iki kombinli deneme için kalite değerlendirme kaydı ekle, canlı API çağrısı yapma.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -57,3 +57,9 @@ Yönetim → Depolama ve gizlilik bölümünden kişisel medya boyutlarını inc
 ## V1.9 · Şablon girişleri · 28 Aralık 2026
 
 Stüdyoda gerekli ve isteğe bağlı fotoğrafları kontrol et. Boş kombin kartları sıradaki fotoğrafı ekler. Dolu karta dokunarak düzenlemeye git. Kombinleri oklarla sırala. Keşfet ücretsiz sessiz klibi belirtir. Jeton denemesi Stüdyoda kalır.
+
+## V2.0 · İki kombin denemesi
+
+PowerShell ile proje klasöründe node pilot.cjs çalıştır. http://127.0.0.1:4187/ adresinde Outfit Spin seç. Bir selfie ve tam iki kombin ekle. Jetonla üretimi dene düğmesinden sırayı onayla. Sonuç menüsünde başarı, hata veya zaman aşımı seç. Sunucu yalnızca bu bilgisayarda çalışır. Kapatmak için Ctrl+C kullan. Bu adresin tarayıcı kayıtları dosya olarak açılan index.html kayıtlarından ayrıdır.
+
+Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sürüm iki aşamada yapay renk örneklerini /preview adresine gönderir. Fotoğraflar gönderilmez. Başarı durumunda yerel fotoğraf klibi hazırlanır. Giydirme ve hareket üretimi yoktur. Diğer kombin sayılarında yalnızca cüzdan denemesi yapılır. İptal jeton kullanmaz. Hata ve zaman aşımı aynı işlemde tek iade oluşturur. Örnek maliyet hesabı her iadeli işe tam birim maliyet yazar.

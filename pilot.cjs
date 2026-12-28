@@ -33,7 +33,9 @@ function server(key='',run=generate){
  function send(status,data){res.writeHead(status,{'Content-Type':typeof data==='string'?'text/html; charset=utf-8':'application/json','Cache-Control':'no-store','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'});res.end(typeof data==='string'?data:JSON.stringify(data))}
  if(req.headers.host!==host)return send(403,{})
  if(req.method==='GET'&&req.url==='/'){
- return send(200,'İki kombin testi')
+ if(key)return send(200,'İki kombin testi')
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+ return send(200,html.replace('<html lang="tr">','<html lang="tr" data-pilot="demo">').replace("default-src 'none';","default-src 'none'; connect-src 'self';"))
  }
  if(req.url!=='/preview'||req.method!=='POST'||req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403,{})
  let data
@@ -47,3 +49,7 @@ function server(key='',run=generate){
  })
 }
 module.exports={server,generate}
+if(require.main===module){
+ const demo=server()
+ demo.listen(4187,'127.0.0.1',()=>console.log('Project V demo http://127.0.0.1:4187/'))
+}

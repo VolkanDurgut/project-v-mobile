@@ -18,6 +18,7 @@ for(let live of [false,true]){
  const origin='http://127.0.0.1:'+s.address().port
  const html=await(await fetch(origin)).text()
  assert(html.includes('İki kombin testi')&&!html.includes('LIVE_FLAG'))
+ if(!live)assert(html.includes('data-pilot="demo"')&&html.includes("connect-src 'self'"))
  const body={id:crypto.randomUUID(),face:pic,product:pic,consent:true,live}
  const post=(x={},from=origin)=>fetch(origin+'/preview',{method:'POST',headers:{'Content-Type':'application/json',origin:from},body:JSON.stringify({...body,...x})})
  assert.equal((await post({consent:false})).status,400)

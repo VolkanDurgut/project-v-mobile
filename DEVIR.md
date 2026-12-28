@@ -10,7 +10,7 @@ Türkiye öncelikli, iOS ve Android hedefli Project V. Siyah ve mor görsel dil 
 - scenario.js sentetik arayüz, cüzdan ve yedek testlerini içerir. test.cjs geçici Edge profilini yönetir.
 - IndexedDB project-v-local-06 / data. v6 şablonları, wallet08 deneme defterini, margin09 fiyat ayarlarını, trends10 trendleri, wardrobe11 kişisel kayıtları tutar.
 - Yedek biçimi 1, üst sınır 120 MB. Fiyat onayları geri yükleme sonrası yenilenir.
-- pilot.cjs önceki bağımsız iki kombin sunucu denemesidir. API simülasyonu için node pilot-test.cjs kullanılır. Ana uygulamaya bağlı değildir. Gerçek servis doğrulanmadı.
+- pilot.cjs önceki bağımsız iki kombin sunucu denemesidir. API simülasyonu için node pilot-test.cjs kullanılır. V2.0 ile ana uygulamaya yalnızca yerel demo bağlandı. Gerçek servis doğrulanmadı.
 
 ## MIU incelemesi
 
@@ -107,3 +107,10 @@ calcM varsayılanlarıyla 100 senaryoda şablon başına en düşük marjlı sat
 4. Canlı satış öncesi sunucu taraflı hesap, saklama ve silme akışı, mağaza makbuzu doğrulaması ve işlem bazlı jeton defteri gerekli. Anahtarlar mobil uygulamaya girmez.
 
 Edge 390 × 844 node test.cjs --app CHECK PASS. Sekiz şablonda giriş sayısı, isteğe bağlı portre, eksik kombin, seçili fotoğraflar ve mevcut klip akışı geçti. node pilot-test.cjs geçti. Gerçek telefon ve üretim kalitesi doğrulanmadı.
+
+## V2.0 · İki kombin denemesi
+
+PowerShell ile proje klasöründe node pilot.cjs çalıştır. http://127.0.0.1:4187/ adresinde Outfit Spin seç. Bir selfie ve tam iki kombin ekle. Jetonla üretimi dene düğmesinden sırayı onayla. Sonuç menüsünde başarı, hata veya zaman aşımı seç. Sunucu yalnızca bu bilgisayarda çalışır. Kapatmak için Ctrl+C kullan. Bu adresin tarayıcı kayıtları dosya olarak açılan index.html kayıtlarından ayrıdır.
+
+Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sürüm iki aşamada yapay renk örneklerini /preview adresine gönderir. Fotoğraflar gönderilmez. Başarı durumunda yerel fotoğraf klibi hazırlanır. Giydirme ve hareket üretimi yoktur. Diğer kombin sayılarında yalnızca cüzdan denemesi yapılır. İptal jeton kullanmaz. Hata ve zaman aşımı aynı işlemde tek iade oluşturur. Örnek maliyet hesabı her iadeli işe tam birim maliyet yazar.
+28.12.2026 · node pilot-test.cjs, node test.cjs --app ve node test.cjs --pilot geçti. Bazı Edge açılışları zaman aşımına uğradı. Yerel HTTP testinde 6 istek, onay, iptal, zaman aşımı, tek iade, çift işlem engeli ve klip dışa aktarımı doğrulandı. Gerçek cihaz ve AI kalitesi test edilmedi. Sırada iki kombin için kalite değerlendirmesi var.
