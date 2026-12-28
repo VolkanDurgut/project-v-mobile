@@ -8,10 +8,16 @@
 <style>body{background:radial-gradient(ellipse at 50% 15%,#221937,#09090d 63%);color:#f8f7fc}main{width:100%;padding:14px 16px 32px}header{margin-bottom:10px}header em{font:italic 1000 32px Arial;letter-spacing:-4px}button:focus-visible{outline:2px solid #cfbaff}#nav{border:1px solid #ffffff10;background:#121117;margin-bottom:12px}#nav .on{background:#33244f;color:#decaff}
 .feed main{max-width:490px;background:#0b0a10;min-height:100svh;padding-bottom:14px}
 .feed #rail,.feed #player>.row,.feed #spec,.feed #kind,.feed footer{display:none}
+#searchV{display:none}
+.feed #searchV{display:flex;gap:8px;align-items:center;height:42px;border-radius:16px;background:#191623;border:1px solid #ffffff21;padding:0 12px;margin-top:8px}
+#searchV:focus-within{border-color:#bb94ff}
+#searchV input{margin:0;min-width:0;flex:1;background:transparent;border:0;color:white;font:16px system-ui;padding:0;outline:none}
+#searchV input::placeholder{color:#b6acc9}
+#searchCount{color:#cfb6ff;font-size:12px}
 #filters{display:flex;align-items:center;gap:6px;margin:8px 0 12px;overflow:auto;scrollbar-width:none}
 #filters button{background:transparent;border:1px solid #ffffff1a;white-space:nowrap;border-radius:30px;font-size:12px;padding:9px 13px;color:#c3bbd3}
 #filters .active{background:#faf7ff;color:#181021}
-.feed #hero{isolation:isolate;margin:0;position:relative;height:clamp(365px,calc(100svh - 265px),735px);border:1px solid #ffffff1c;border-radius:26px;background:#121019;touch-action:pan-x pinch-zoom;user-select:none}
+.feed #hero{isolation:isolate;margin:0;position:relative;height:clamp(365px,calc(100svh - 315px),735px);border:1px solid #ffffff1c;border-radius:26px;background:#121019;touch-action:pan-x pinch-zoom;user-select:none}
 .feed #movie,.feed #refvideo{width:100%;height:100%;object-fit:contain;background:transparent;margin:0;position:absolute;inset:0}
 .feed #movie{object-fit:cover}
 #glass{position:absolute;inset:0;background:linear-gradient(#08050e88,transparent 19%,transparent 52%,#08060acc 81%,#07060c 100%);pointer-events:none}
@@ -28,7 +34,7 @@
 #detail{font-size:11px;text-align:center;color:#c4bdd3;margin:8px 0 0}
 #none{text-align:center;padding:74px 16px;color:#cbbede}
 body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
-@media(max-height:690px){.feed main{padding:6px 10px}header{margin-bottom:3px}#nav{margin:0}#filters{margin:5px 0}#nav button,#filters button{padding:7px 10px}.feed #hero{height:calc(100svh - 213px);min-height:292px}.feed #choose{margin-top:6px;min-height:42px;padding:10px}.feed #movie{object-fit:contain}}
+@media(max-height:690px){.feed main{padding:6px 10px}header{margin-bottom:3px}#nav{margin:0}#filters{margin:5px 0}#nav button,#filters button{padding:7px 10px}.feed #hero{height:calc(100svh - 263px);min-height:292px}.feed #choose{margin-top:6px;min-height:42px;padding:10px}.feed #movie{object-fit:contain}}
 @media(prefers-reduced-motion:no-preference){.arrive{animation:rise .24s ease-out}@keyframes rise{from{opacity:.65;transform:translateY(var(--dy,12px))}}}
 </style><header><em>V</em> PROJECT V <button id="pill" aria-label="Deneme cüzdanını aç">◈ Demo</button></header>
 <nav id="nav"><button id="discover">Keşfet</button><button id="editTab">Stüdyo</button><button id="closetTab">Gardırop</button><button id="manage">Yönetim</button></nav>
@@ -104,7 +110,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <div id="formError" role="alert"></div><button class="big" id="submitV">Kaydet</button><button type="button" id="cancelV" hidden>Vazgeç</button></form>
 <h2>Sıra ve performans</h2><small>İzleme, seçili örnek görünürken 2 saniye oynadığında kaydedilir. Seçim, şablonu kullan düğmesine basılmasıdır. Klip, başarılı video kaydıdır.</small>
 <div id="rows"></div></section>
-<section id="player"><div id="filters"></div><section hidden id="none"><h2>Bu listede şablon yok</h2><p>Yönetimden izinli bir video ekle veya keşfette kalbe dokunarak favorilerini oluştur.</p><button id="allV">Tümünü gör</button> <button id="uploadV">Video ekle</button></section><div id="rail"></div><select hidden id="tpl" aria-label="Şablon"></select>
+<section id="player"><div id="searchV" role="search"><svg width="18" height="18" viewBox="0 0 24 24" stroke="#c4a1ff" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" id="queryV" aria-label="Şablon adı veya kombin sayısı" placeholder="Şablon ara veya 3 kombin yaz" maxlength="64" autocomplete="off" enterkeyhint="search"><span id="searchCount" role="status"></span></div><div id="filters"></div><section hidden id="none"><h2>Bu listede şablon yok</h2><p>Yönetimden izinli bir video ekle veya keşfette kalbe dokunarak favorilerini oluştur.</p><button id="allV">Tümünü gör</button> <button id="uploadV">Video ekle</button></section><div id="rail"></div><select hidden id="tpl" aria-label="Şablon"></select>
 <div class="row"><h1 id="title"></h1><button id="back" hidden>Örneğe dön</button></div>
 <p id="spec"></p><div id="hero"><canvas id="movie" width="540" height="960" aria-label="Hareketli önizleme"></canvas><video muted playsinline loop id="refvideo" hidden></video><div id="glass"><aside id="numberV"></aside><div class="caption" aria-live="polite"><strong id="nameV"></strong><small id="descV"></small></div><button class="tool" id="fav" aria-label="Favori">♡</button><button class="tool" id="prev" aria-label="Önceki şablon">↑</button><button class="tool" id="next" aria-label="Sonraki şablon">↓</button><div id="progress"><i id="barV"></i></div></div><button id="toggle">Duraklat</button></div>
 <small id="kind" role="status"></small>
@@ -117,7 +123,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 1.4 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 1.5 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -386,7 +392,19 @@ let db,tab='discover',editing=-1,refUrl='',stats=[],order=[],videos=[],effects=[
 const video=el('refvideo'),defaultNames=T.map(a=>a[0])
 function warn(s){el('notice').textContent=s}
 let filterV=0,likes=[],feedEmpty=false,lastStep=-Infinity,dragV=null
-const heroV=el('hero'),listV=()=>order.filter(i=>!hidden[i]&&(!filterV||[false,!!videos[i],T[i][2]===5,likes.includes(i)][filterV]))
+const queryV=el('queryV'),emptyHint=el('none').querySelector('p'),defaultHint=emptyHint.textContent
+const foldV=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ı','i').trim()
+function matchesV(i){
+ const [name,min,max]=T[i],q=foldV(queryV.value)
+ if(!q)return true
+ const count=q.match(/(?:^|\s)([0-5])(?:\s*kombin)?(?=\s|$)/)
+ if(count&&(+count[1]<min||+count[1]>max))return false
+ const title=foldV(name)
+ return (count?q.replace(count[0],' '):q).trim().split(/\s+/).every(word=>title.includes(word))
+}
+queryV.oninput=()=>browseV(t)
+queryV.onkeydown=e=>{if(e.key==='Enter')queryV.blur();e.stopPropagation()}
+const heroV=el('hero'),listV=()=>order.filter(i=>!hidden[i]&&matchesV(i)&&(!filterV||[false,!!videos[i],T[i][2]===5,likes.includes(i)][filterV]))
 function badgeV(){
  el('fav').textContent=likes.includes(t)?'♥':'♡';el('fav').setAttribute('aria-pressed',String(likes.includes(t)))
 }
@@ -394,6 +412,8 @@ function feedV(){
  document.body.classList.toggle('feed',tab==='discover')
  const ids=listV(),show=tab==='discover'
  feedEmpty=show&&!ids.length
+ el('searchCount').textContent=queryV.value.trim()?ids.length+' sonuç':''
+ emptyHint.textContent=queryV.value.trim()?'Aramayı değiştir veya tüm filtreleri temizle.':defaultHint
  el('none').hidden=!feedEmpty;heroV.hidden=feedEmpty;el('choose').hidden=!show||feedEmpty;el('detail').hidden=feedEmpty
  for(const [i,b] of Array.from(el('filters').children).entries()){b.classList.toggle('active',i===filterV);b.setAttribute('aria-pressed',String(i===filterV))}
  if(!show||feedEmpty){if(feedEmpty)clearVideo();return}
@@ -424,7 +444,7 @@ el('fav').onclick=()=>{
  if(likes.includes(t))likes=likes.filter(x=>x!==t);else likes.push(t)
  persist();badgeV();if(filterV===3&&!likes.includes(t))browseV(t)
 }
-el('allV').onclick=()=>el('filters').firstChild.click()
+el('allV').onclick=()=>{queryV.value='';el('filters').firstChild.click()}
 el('uploadV').onclick=()=>{navigate('manage');el('formTitle').scrollIntoView()}
 heroV.addEventListener('pointerdown',e=>{
  if(tab!=='discover'||e.target.closest('button')||!e.isPrimary)return
@@ -503,7 +523,7 @@ function selectV(i){
 }
 function navigate(next){
  if(busy||recording)return
- if(next==='discover'&&(!listV().includes(t)))filterV=0;if(next==='editTab'&&(hidden[t]||T[t][2]<items.length))t=order.find(i=>!hidden[i]&&T[i][2]>=items.length)??t;tab=next;el('admin').hidden=tab!=='manage';el('player').hidden=tab==='manage';el('studio').hidden=tab!=='editTab'
+ if(next==='discover'&&!listV().includes(t)){filterV=0;queryV.value=''}if(next==='editTab'&&(hidden[t]||T[t][2]<items.length))t=order.find(i=>!hidden[i]&&T[i][2]>=items.length)??t;tab=next;el('admin').hidden=tab!=='manage';el('player').hidden=tab==='manage';el('studio').hidden=tab!=='editTab'
  for(let b of el('nav').children)b.className=b.id===tab?'on':''
  if(tab==='manage'){feedV();clearVideo();adminRows()}
  else{if(hidden[t])t=order.find(i=>!hidden[i]);rail();render()}

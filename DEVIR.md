@@ -27,7 +27,7 @@ V1.3 değişiklikleri çekim rehberi ve üç çıktı çözünürlüğü. V1.2 a
 ## Öncelikler
 
 1. Görev 024 tamamlandı. Kampanya sahibinin izni olmadan paylaşım yapılmayacak.
-2. Özgün koleksiyon kartları, arama ve kullanıcı kontrollü üretim geçmişi. Gerçek iOS ve Android cihazlarda dosya seçme ve klip oynatma testi.
+2. Özgün koleksiyon kartları ve kullanıcı kontrollü üretim geçmişi. Gerçek iOS ve Android cihazlarda dosya seçme ve klip oynatma testi.
 3. Görev 025. Bütçe izni sonrası iki kombinle FASHN Product to Model ve Try-On Max deneyi, sonra iki kare arası hareket testi. Model başarısı ve maliyeti ölçülmedi.
 4. Görev 026. Mobil istemci, kimlik doğrulama, güvenli sunucu ve mağaza ödeme doğrulaması. Demo defteri gerçek para için kullanılmaz.
 
@@ -40,3 +40,9 @@ V1.3 doğrulaması 28.12.2026. Edge 390 × 844 penceresinde node test.cjs --app 
 
 Yönetim → İçerik üreticisi → Kampanya denemesi. V-DEMO için her numara tek ziyareti temsil eder. Tıklama, satış ve tam iadeyi aynı numarayla sırayla dene. Yeni ziyaret seçerek ikinci satış ekle. İki satış ve bir iade sonrası 100 TL ciro ve 15 TL komisyon görünür. Paket ve oran örnektir. Net kâr hesaplanmaz. Tekrarlar sayılmaz. Sekme kapanınca kayıtlar kaybolabilir ve yedeğe girmez. Gerçek bağlantı takibi, ödeme ve dış paylaşım kapalıdır.
 Doğrulama 28.12.2026. node pilot-test.cjs geçti. İki zaman aşımından sonra node test.cjs --app Edge 390 × 844 testinde CHECK PASS verdi. Kampanya sırası, tekrarlar, iade, yenileme ve mevcut klip akışı geçti. Gerçek telefon testi bekliyor. Sırada şablon araması var.
+
+## V1.5 · Keşfet araması · 28 Aralık 2026
+
+Şablon adı, desteklenen kombin sayısı veya ikisini birlikte ara. Örneğin “flas”, “3 kombin” veya “spin 3 kombin”. Arama seçili filtre içinde çalışır. Sonuç yoksa Tümünü gör aramayı ve filtreyi sıfırlar. Arama metni proje yedeğine yazılmaz.
+
+node test.cjs --app Edge 390 × 844 üzerinde CHECK PASS verdi. Türkçe karakterler, kombin aralığı, favoriler, sıfırlama, video dışa aktarma ve geri yükleme geçti. node pilot-test.cjs geçti. Fiziksel telefon testi bekliyor. Sırada özgün koleksiyon kartları ve kullanıcı kontrollü geçmiş var.
