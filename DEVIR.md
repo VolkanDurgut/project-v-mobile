@@ -201,3 +201,6 @@ Otomatik inceleme, telemetriyi azaltan ayarlara rağmen Visual Studio telemetri 
 ## V3.1 · Kurulum güncellemesi · 28 Aralık 2026
 
 470 paket kuruldu. Sürümler mobile/package-lock.json dosyasına kaydedildi. Node 22.19 ve npm 10.9.3 ile şablon ve medya simülasyon testleri geçti. Android JavaScript dışa aktarımı tamamlandı. iOS için Metro metadata ve Hermes dosyası oluştu ancak otomatik inceleme komut sonucunu engelledi. Bunlar mağaza kurulum dosyaları değildir. Gerçek iPhone testi bekleniyor.
+
+## 3.2.0 · 28 Aralık 2026
+3.1 Stüdyo açılışı iPhone ekran görüntüsüyle doğrulandı. 3.2 Keşfet ilk ekran oldu. Şablon başına oturumluk örnek klip, hareketli kapak ve Stüdyoya geçiş eklendi. mobile/studio-test.cjs, mobile/media-test.cjs ve pilot-test.cjs geçti. Metro iOS manifest ve paket HTTP 200. Yeni sürümde iPhone galeri, klip değiştirme ve geri dönüş testi bekliyor. Web değişmedi, tarayıcı testi tekrarlanmadı. Harcama yok.

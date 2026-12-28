@@ -1,3 +1,4 @@
+import Discover from './Discover';
 import React,{useReducer,useRef,useState,useEffect} from 'react';
 import {Alert,AppState,Image,Pressable,ScrollView,StatusBar,StyleSheet,Text,View} from 'react-native';
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
@@ -37,7 +38,12 @@ function Studio(){
   const [state,dispatch]=useReducer(update,initial);
   const [busy,lock]=useState(false),[preview,show]=useState(false);
   const gate=useRef(false),scroll=useRef(null);
-  const {face,looks,template,video}=state;
+  const [discover,browse]=useState(true);
+  const {face,looks,template,videos}=state,video=videos[template];
+  function select(id){
+    if(looks.length>templates[id][2])return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
+    change({type:'template',id});
+  }
   const [title,min,max,seconds]=templates[template],remaining=max-looks.length;
   const change=action=>{show(false);dispatch(action);};
   async function pick(type,camera=false){
@@ -57,12 +63,18 @@ function Studio(){
     }catch{Alert.alert('Medya açılamadı','İzinleri ve dosya biçimini kontrol edip tekrar dene.');}
     finally{gate.current=false;lock(false);}
   }
+  if(discover)return <SafeAreaView style={s.bg}>
+    <StatusBar barStyle="light-content"/>
+    <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
+      <Discover id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>browse(false)} Player={Player}/>
+    </View>
+  </SafeAreaView>;
   const missing=[!face?'1 selfie':'',min>looks.length?(min-looks.length)+' kombin':''].filter(Boolean);
   return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <ScrollView ref={scroll} contentContainerStyle={s.page}>
-      <View style={s.row}><Text style={s.brand}>V  /  STÜDYO</Text>
-        <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Galerideki dosyalar korunur.',[
+      <View style={[s.row,{paddingRight:50}]}><Button label="‹  Keşfet" disabled={busy} onPress={()=>{show(false);browse(true);}}/>
+        <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve tüm örnek klipler oturumdan kaldırılır. Galerideki dosyalar korunur.',[
           {text:'Vazgeç',style:'cancel'},{text:'Temizle',style:'destructive',onPress:()=>change({type:'reset'})}])}/></View>
       <View pointerEvents={busy?'none':'auto'} style={s.stack}>
         <Text style={s.title}>{title}</Text>
@@ -74,10 +86,7 @@ function Studio(){
         </View>:<>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
             {templates.map(([name,,,time],i)=><Pressable key={name} accessibilityRole="button" accessibilityState={{selected:i===template}}
-              style={[s.card,template===i&&s.selected]} onPress={()=>{
-                if(looks.length>templates[i][2])return Alert.alert('Seçimlerin korundu','Bu şablon için en fazla '+templates[i][2]+' kombin bırak.');
-                change({type:'template',id:i});
-              }}>
+              style={[s.card,template===i&&s.selected]} onPress={()=>select(i)}>
               <Text style={s.kicker}>{String(i+1).padStart(2,'0')}   /   {time} sn</Text>
               <Text style={s.name}>{name}</Text>
             </Pressable>)}

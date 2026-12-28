@@ -129,3 +129,6 @@ Proje kökünden node mobile/studio-test.cjs ve node mobile/media-test.cjs ile �
 ## V3.1 · Kurulum güncellemesi · 28 Aralık 2026
 
 470 paket kuruldu. Sürümler mobile/package-lock.json dosyasına kaydedildi. Node 22.19 ve npm 10.9.3 ile şablon ve medya simülasyon testleri geçti. Android JavaScript dışa aktarımı tamamlandı. iOS için Metro metadata ve Hermes dosyası oluştu ancak otomatik inceleme komut sonucunu engelledi. Bunlar mağaza kurulum dosyaları değildir. Gerçek iPhone testi bekleniyor.
+
+## Mobil 3.2.0 · Keşfet
+Sekiz hareketli kapak arasından şablon seçip Stüdyoya geç. Her şablona galeriden ayrı örnek video eklenebilir. Klipler yalnızca oturumda tutulur. Temizle tüm şablonlardaki klipleri, selfie ve kombin seçimlerini sıfırlar. Hazır video kataloğu, AI üretimi ve ödeme yok.
