@@ -1,5 +1,5 @@
 import unittest
-from reference_review import ROOT, analyze, review, costs, transitions
+from reference_review import ROOT, analyze, review, costs, transitions, draft, can_review
 
 
 class ReferenceTests(unittest.TestCase):
@@ -28,6 +28,18 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(transitions(dict(d,fps=30,frames=300),0,2)[0][2],135)
         with self.assertRaises(ValueError):
             transitions(d,0,5)
+
+    def test_draft(self):
+        for n, model, cost, tokens, allowed in [
+                (2,'Standard',864,40,True),(2,'Pro',1200,56,True),
+                (3,'Standard',1206,56,True),(3,'Pro',1710,79,False),
+                (4,'Standard',1548,72,False),(4,'Pro',2220,103,False)]:
+            item = draft(n,'avlu',model)
+            self.assertEqual((item['cost'],item['offer']['amount']), (cost,tokens))
+            self.assertEqual(len(item['plan']['clips']), n)
+            self.assertEqual(can_review(item,[],False), allowed)
+            self.assertFalse(can_review(item,[],True))
+            self.assertFalse(can_review(item,['cut'],False))
 
     def test_costs(self):
         self.assertEqual([p['total'] for p in costs()],[1150,1570])

@@ -330,3 +330,7 @@ trend-brief-test, motion-plan-test ve pilot-test geçti. Web testi önceki incel
 ## 041-D · Kaynak karelerini karşılaştırma
 python -B reference_review.py → Örnekle dene → 2, 3 veya 4 kombin seç. İlk satırlar planlanan kurgu ve kaynak saniyelerini, devamı tüm çekimdeki ani değişim adaylarını gösterir. Başlangıcı değiştirince Aralığı kontrol et düğmesine bas. 2 kombinde başlangıç 0 ise kurgu 4 sn, kaynak 4,5 sn ve 24 fps kareleri 107–108. Değişken fps yaklaşık sonuç verir. Poz kontrolü elle yapılır.
 5 Python testi, gizli Tk örnek klip kontrolü (2 ve 4), motion-plan ve pilot geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. Gerçek izinli çekim bekliyor. Sırada 041-E ekip planı ve önizleme birleştirmesi. Canlı limit 0.
+
+## 041-E · Ekip taslağı
+python -B reference_review.py → Örnekle dene → sahne ve model seç → Taslağı ve fiyatı incele. Metin önizlemesi, kaynak ve kurgu aralıkları, offers.cjs jeton hedefi ve pricing.cjs tahmini birlikte gösterilir. Örnek, analiz uyarısı veya sınır aşımında onay kapalı. Onay yalnız panelde bir oturum göstergesidir, seçim değişince sıfırlanır. Kayıt, üretim ve yayın yok.
+6 Python testi, gizli Tk örnek önizleme ve onay kilidi, pilot ve trend-brief geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. Gerçek çekim ve kullanıcı onayı denenmedi. 041-F için aynı çekimde model karşılaştırma planı hazırlanacak. Canlı limit 0.

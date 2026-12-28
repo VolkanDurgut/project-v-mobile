@@ -90,6 +90,24 @@ def transitions(data, start, looks):
     return rows
 
 
+def draft(looks, scene, model):
+    js = """
+    const [n,scene,model]=process.argv.slice(1)
+    const plan=require('./trend-brief.cjs').brief('donus',Number(n),scene)
+    const offer=require('./offers.cjs').offer(0,plan.looks,model)
+    const {cost}=require('./pricing.cjs').quote(plan.looks,8,model)
+    console.log(JSON.stringify({plan,offer,cost}))
+    """
+    raw = subprocess.check_output(['node','-e',js,str(looks),scene,model],
+                                  cwd=ROOT, timeout=10)
+    return json.loads(raw)
+
+
+def can_review(item, notes, sample):
+    return (not sample and not notes and item['offer']['reason'] is None
+            and item['plan']['liveLimit'] == 0 and not item['plan']['publish'])
+
+
 def gui():
     import tkinter as tk
     from tkinter import filedialog
@@ -196,13 +214,72 @@ def gui():
             preview()
 
     tk.OptionMenu(row, looks, 2, 3, 4, command=lambda _: plan()).pack(side='left')
-    start.trace_add('write', lambda *_: result.config(text='Yeni başlangıç için aralığı kontrol et.'))
     button(row, 'Aralığı kontrol et', plan)
-    try:
-        std, pro = costs()
-        label(f'İki kombin · Quality · Tahmini tüketim: Standard {std["total"]/1000:.2f} USD   /   Pro {pro["total"]/1000:.2f} USD')
-    except (OSError, subprocess.SubprocessError, ValueError):
-        label('Maliyet için Node.js ve motion-plan.cjs gerekli.')
+    options = tk.Frame(root, bg='#100d19')
+    options.pack(fill='x', padx=24)
+    scene = tk.StringVar(value='avlu')
+    model = tk.StringVar(value='Standard')
+    for var, values in [(scene, ('avlu', 'atolye')), (model, ('Standard', 'Pro'))]:
+        tk.OptionMenu(options, var, *values).pack(side='left')
+    status = label('Taslak onayı yalnızca bu oturumda geçerli.', 10)
+
+    def reset(*_):
+        status.config(text='Taslak onaylanmadı · Canlı harcama kapalı')
+
+    for var in (scene, model, start, looks):
+        var.trace_add('write', reset)
+
+    def show_draft():
+        if not state:
+            status.config(text='Önce çekim seç veya örnekle dene.')
+            return
+        plan()
+        try:
+            t = float(start.get().replace(',', '.'))
+            notes = review(state['data'], t)
+        except ValueError:
+            return
+        try:
+            item = draft(looks.get(), scene.get(), model.get())
+        except (OSError, subprocess.SubprocessError, ValueError):
+            status.config(text='Plan alınamadı. Node.js kurulumunu kontrol et.')
+            return
+        offer, recipe = item['offer'], item['plan']
+        lines = [f"Outfit Spin   /   {looks.get()} kombin   /   {scene.get()}   /   {model.get()}",
+                 f"Tahmini maliyet {item['cost']/1000:.3f} USD   ·   Hedef {offer['amount']} jeton",
+                 "50 TL/USD · %30 kesinti · %20 maliyet payı · Vergi hariç",
+                 "Çevrimdışı tahmin · Üretim ve yayın kapalı", ""]
+        if offer['reason']:
+            lines.append('DUR · 1,50 USD maliyet sınırı aşıldı.')
+        if state['sample']:
+            lines.append('Örnek klip · Onay kapalı.')
+        lines.extend(notes)
+        for clip in recipe['clips']:
+            a, b = clip['reference']
+            lines.extend(['', f"Çekim {t+a/24:.3f}–{t+b/24:.3f} sn   /   Kurgu {clip['output'][0]/24:.3f}–{clip['output'][1]/24:.3f} sn",
+                          clip['prompt']])
+        win = tk.Toplevel(root)
+        win.title('Project V · Ekip taslağı')
+        win.configure(bg='#100d19')
+        win.transient(root)
+        win.grab_set()
+        body = tk.Text(win, width=68, height=18, wrap='word', bg='#211a30',
+                       fg='white', font=('Segoe UI', 11), padx=16, pady=12)
+        body.insert('end', '\n'.join(lines))
+        body.config(state='disabled')
+        body.pack(fill='both', expand=True)
+        checked = tk.BooleanVar(win)
+        def approve():
+            if checked.get() and can_review(item, notes, state['sample']):
+                status.config(text=f"Taslak onaylandı · {offer['amount']} deneme jetonu · Yalnız bu oturum")
+                win.destroy()
+        if can_review(item, notes, state['sample']):
+            tk.Checkbutton(win, variable=checked, text='Kullanım iznini, kadrajı ve geçiş pozlarını doğruladım.',
+                           bg='#100d19', fg='white', selectcolor='#703db2').pack()
+            button(win, 'Taslağı onayla', approve)
+        button(win, 'Kapat', win.destroy)
+
+    button(options, 'Taslağı ve fiyatı incele', show_draft)
     label('Kare numaraları sıfırdan başlar. Süre ve zamanlar ortalama fps üzerinden tahmin edilir. Flaş ve hızlı hareket yanlış alarm verebilir. Ücretli işlem kapalı.', 10)
 
     def choose(sample=False):
@@ -237,7 +314,7 @@ def gui():
             except Exception:
                 info.config(text='Video çözülemedi.')
                 return
-            state.update(path=path, data=d)
+            state.update(path=path, data=d, sample=sample)
             info.config(text='{width} × {height} px   ·   {fps:.3f} fps   ·   {frames} kare   ·   {seconds:.2f} sn'.format(**d))
             plan()
         done()
