@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v1.7 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v1.8 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak arşiv ve gardırop için yerel depolama kullanımını göster ve test et.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak MIU incelemesiyle mevcut akışı karşılaştır ve öncelikli eksikleri belirle.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -49,3 +49,7 @@ Keşfet ekranında önizlemenin altında kartları yana kaydır. Trendler ilk se
 Stüdyoda videoyu hazırla ve “Bu tarayıcıda arşive kaydet” düğmesine dokun. Arşiv sekmesinde oynat, indir, favorileri süz veya silmeyi onayla. Şablonu kullan düğmesi güncel şablonu açar. Arşivden kaynak selfie ve kombinler geri yüklenmez. Mevcut stüdyo seçimleri korunur.
 
 Klipler görsel içerir. Aynı tarayıcı profilinden erişilebilir. Arşiv uygulamanın JSON yedeğinin dışında kalır ve gardıroptan ayrı silinir. Tarayıcı verileri temizlenirse kaybolabilir. İndirilen dosyalar ayrıca yönetilir.
+
+## V1.8 · Depolama ve gizlilik · 28 Aralık 2026
+
+Yönetim → Depolama ve gizlilik bölümünden kişisel medya boyutlarını incele. Çubuk arşiv klipleri, profil selfiesi ve kombin dosyalarının toplam içindeki paylarını gösterir. JPEG dosyalarının Base64 kodlaması çözülmüş boyutu ve kliplerin bayt sayısı kullanılır. Cihazın kalan kapasitesi, tarayıcı ek yükü, şablonlar ve indirilenler hesaba girmez. Fotoğrafları ve arşiv kliplerini ayrı ayrı yönet.

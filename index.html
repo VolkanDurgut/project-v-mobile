@@ -68,10 +68,32 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <div class="row"><h2>Klip arşivim</h2><button id="closeArchive">Kapat</button></div>
 <p>Kaydettiğin klipleri bu tarayıcıyı kullananlar görebilir. Arşiv yedeğe girmez. Tarayıcı verileri silinmeden önce saklamak istediğin klipleri indir.</p>
 <button id="onlyFavV" aria-pressed="false">♥ Favoriler</button>
-<small id="archiveNote" role="status"></small><div id="archiveRows"></div></dialog>
+<small id="usedClips"></small><small id="archiveNote" role="status"></small><div id="archiveRows"></div></dialog>
 <div id="notice" role="status"></div>
 <section id="admin" hidden>
 <h1>Şablon yönetimi</h1><p>Yalnızca bu tarayıcıdaki kayıtlar. Gerçek kullanıcı veya satış verisi yok.</p>
+<style>
+#usage18{padding:15px;border:1px solid #49375f;border-radius:18px;background:linear-gradient(135deg,#241831,#11101a);margin:14px 0}
+#usage18 summary{cursor:pointer;font-weight:700}
+#usage18 strong{font-size:26px;display:block;margin:12px 0}
+#meter18{height:9px;display:flex;overflow:hidden;border-radius:8px;background:#393044;margin-bottom:14px}
+#meter18 i:nth-child(1){background:#bf95ff}
+#meter18 i:nth-child(2){background:#65dfd4}
+#meter18 i:nth-child(3){background:#f4b47c}
+#usage18 .row{margin:10px 0;font-size:14px}
+#usage18 button{margin:4px 0}
+#usedClips,#usedPhotos{display:block;margin:8px 0;color:#d6baff}
+</style>
+<details id="usage18"><summary>Depolama ve gizlilik</summary>
+<strong id="total18" role="status">Ölçülüyor…</strong>
+<div id="meter18" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="row"><span style="color:#bf95ff">Klip arşivi</span><b id="clips18"></b></div>
+<div class="row"><span style="color:#65dfd4">Profil selfiesi</span><b id="face18"></b></div>
+<div class="row"><span style="color:#f4b47c">Kombinler</span><b id="looks18"></b></div>
+<p>Çubuk kayıtlı kişisel medya dosyalarının dağılımını gösterir. Tarayıcının depolama ek yükü, şablon videoları ve indirilen dosyalar hariçtir.</p>
+<button id="toClips18">Arşivi yönet</button> <button id="toPhotos18">Gardırobu yönet</button>
+<p>Aynı tarayıcı profilini kullananlar kayıtları görebilir. Fotoğrafları silmek, onları içeren klipleri silmez. İndirdiğin dosyaları ve yedekleri ayrıca yönet.</p>
+</details>
 <button id="openBackup">Yedekleme ve aktarım ↗</button><button class="row" id="openTr">Trend merkezi <span>Takip ve üretim sırası ↗</span></button><style>
 #campaign{margin:14px 0;border:1px solid #594276;border-radius:18px;background:linear-gradient(140deg,#291944,#12101c 65%);padding:15px}
 #campaign summary{cursor:pointer;font-weight:700;color:#dfcaff}
@@ -160,7 +182,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 1.7 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 1.8 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -269,7 +291,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <dialog id="closet" aria-label="Profil ve gardırop">
 <div class="row topC"><h2>Gardırobum</h2><button id="closeC">Kapat</button></div>
 <section class="profileC"><div id="avatarC">V</div><div><strong id="userC">Profilim</strong><small id="countsC"></small><button id="changeC">Profili düzenle</button></div></section>
-<form id="profileC" hidden><label for="nickC">Görünen ad · isteğe bağlı</label><div class="row"><input maxlength="32" id="nickC" autocomplete="off"><button>Kaydet</button></div><button id="delSelf" type="button">Kayıtlı selfieyi sil</button></form>
+<small id="usedPhotos"></small><form id="profileC" hidden><label for="nickC">Görünen ad · isteğe bağlı</label><div class="row"><input maxlength="32" id="nickC" autocomplete="off"><button>Kaydet</button></div><button id="delSelf" type="button">Kayıtlı selfieyi sil</button></form>
 <p>Selfie ve kombinleri Stüdyo’daki kaydet düğmeleriyle ekle. Bu tarayıcıyı kullanan diğer kişiler kayıtları görebilir.</p>
 <div class="toolsC"><select id="filterC" aria-label="Kombin kategorisi"><option value="">Tüm stiller</option></select><button id="onlyFav" aria-pressed="false">♡ Favoriler</button></div>
 <div id="cardsC"></div><button id="toStudio">Stüdyoda fotoğraf ekle</button>
@@ -616,7 +638,7 @@ function navigate(next){
  if(busy||recording)return
  if(next==='discover'&&!listV().includes(t)){collectionV=-1;filterV=0;queryV.value=''}if(next==='editTab'&&(hidden[t]||T[t][2]<items.length))t=order.find(i=>!hidden[i]&&T[i][2]>=items.length)??t;tab=next;el('admin').hidden=tab!=='manage';el('player').hidden=tab==='manage';el('studio').hidden=tab!=='editTab'
  for(let b of el('nav').children)b.className=b.id===tab?'on':''
- if(tab==='manage'){feedV();clearVideo();adminRows()}
+ if(tab==='manage'){feedV();clearVideo();adminRows();refresh18()}
  else{if(hidden[t])t=order.find(i=>!hidden[i]);rail();render()}
  window.scrollTo(0,0)
 }
@@ -993,6 +1015,45 @@ const stylesC=['Günlük','Klasik','Gece','Spor','Ofis','Diğer']
 for(const s of stylesC)for(const id of ['styleC','filterC'])el(id).add(new Option(s,s))
 const foundC=id=>wardrobe.looks.find(l=>l.id===id)
 const inStudio=l=>items.some(a=>a.src===l.src||a.original===l.src)
+function mediaSize18(n){
+ const u=n>=1e9?3:n>=1e6?2:n>=1000?1:0
+ return (n/1000**u).toLocaleString('tr-TR',{maximumFractionDigits:2})+' '+['B','KB','MB','GB'][u]
+}
+function photoBytes18(src){
+ if(!src)return 0
+ const n=src.length-src.indexOf(',')-1
+ return Math.floor(n*3/4)-(src.endsWith('==')?2:src.endsWith('=')?1:0)
+}
+function usageParts18(w,clips){
+ return [clips.reduce((n,x)=>n+x.clip.size,0),photoBytes18(w.face),w.looks.reduce((n,x)=>n+photoBytes18(x.src),0)]
+}
+let measureRun18=0
+async function measure18(){
+ const run=++measureRun18,total=el('total18'),bars=el('meter18').children
+ const fields=['clips18','face18','looks18'].map(el)
+ total.textContent='Ölçülüyor…'
+ fields.forEach((field,i)=>{field.textContent='—';bars[i].style.width='0%'})
+ try{
+  const [w,clips]=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('data'),store=tx.objectStore('data')
+   const photos=store.get('wardrobe11'),videos=store.get('clips17')
+   tx.oncomplete=()=>resolve([photos.result||{looks:[]},videos.result||[]])
+   tx.onabort=()=>reject(tx.error)
+  })
+  if(run!==measureRun18)return
+  const parts=usageParts18(w,clips),sum=parts.reduce((a,b)=>a+b,0)
+  total.textContent=mediaSize18(sum)
+  fields.forEach((field,i)=>{
+   field.textContent=[clips.length,w.face?1:0,w.looks.length][i]+' adet · '+mediaSize18(parts[i])
+   bars[i].style.width=(sum?100*parts[i]/sum:0)+'%'
+  })
+ }catch{if(run===measureRun18)total.textContent='Yerel kayıtlar okunamadı.'}
+}
+function refresh18(){if(el('usage18').open&&tab==='manage')return measure18()}
+el('usage18').ontoggle=refresh18
+el('toPhotos18').onclick=()=>el('closetTab').click()
+el('toClips18').onclick=()=>el('archiveTab').click()
+for(const id of ['closet','archiveV'])el(id).addEventListener('close',refresh18)
 function loadC(){
  if(!db)return Promise.resolve()
  return new Promise(resolve=>{
@@ -1032,6 +1093,8 @@ el('changeC').onclick=()=>{el('profileC').hidden=!el('profileC').hidden;el('nick
 el('profileC').onsubmit=async e=>{e.preventDefault();if(await commitCloset({name:el('nickC').value.trim()},'noteC')){el('profileC').hidden=true;drawC('Profil kaydedildi.')}}
 function drawC(msg=''){
  const {looks}=wardrobe
+ const [,selfBytes,looksBytes]=usageParts18(wardrobe,[])
+ el('usedPhotos').textContent='Selfie ve kombinler · '+mediaSize18(selfBytes+looksBytes)
  el('noteC').textContent=msg;el('avatarC').textContent='V'
  if(wardrobe.face)el('avatarC').replaceChildren(img(wardrobe.face))
  el('userC').textContent=wardrobe.name||'Profilim'
@@ -1109,7 +1172,7 @@ el('saveForm').onsubmit=async e=>{
 }
 function askDelete(id){
  cDelete=id;el('delNote').textContent=''
- el('delText').textContent=(id==='all'?'Profil ve bütün gardırop':id==='face'?'Profil selfiesi':foundC(id).name)+' silinecek. Stüdyodaki geçici kopyalar ve indirdiğin videolar korunur.'
+ el('delText').textContent=(id==='all'?'Profil ve bütün gardırop':id==='face'?'Profil selfiesi':foundC(id).name)+' silinecek. Stüdyodaki geçici kopyalar, arşiv klipleri ve indirdiğin dosyalar korunur.'
  removeLook.showModal()
 }
 el('wipeC').onclick=()=>askDelete('all')
@@ -1350,12 +1413,13 @@ restore()
    const list=await transact(change)
    if(!panel.open||run!==generation)return
    release()
+   el('usedClips').textContent='Tüm klipler · '+mediaSize18(usageParts18({looks:[]},list)[0])
    const selected=list.filter(x=>fav.getAttribute('aria-pressed')!=='true'||x.fav)
    note.textContent=selected.length?selected.length+' klip':list.length?'Favorin yok.':'Henüz kaydedilmiş klip yok.'
    for(const x of selected){
     const box=document.createElement('article'),title=document.createElement('h3'),info=document.createElement('p')
     title.textContent=x.name
-    info.textContent=new Date(x.date).toLocaleString('tr-TR')+' · '+x.width+' × '+x.height
+    info.textContent=new Date(x.date).toLocaleString('tr-TR')+' · '+x.width+' × '+x.height+' · '+mediaSize18(x.clip.size)
     const v=document.createElement('video'),link=document.createElement('a')
     v.controls=true;v.playsInline=true;v.muted=true;v.preload='none'
     v.onplay=()=>rows.querySelectorAll('video').forEach(other=>{if(other!==v)other.pause()})
@@ -1384,7 +1448,7 @@ restore()
  }
  el('archiveTab').onclick=()=>{
   if(busy||recording)return
-  fav.setAttribute('aria-pressed','false');panel.showModal();note.textContent='Açılıyor…';return draw()
+  el('usedClips').textContent='';fav.setAttribute('aria-pressed','false');panel.showModal();note.textContent='Açılıyor…';return draw()
  }
  fav.onclick=()=>{fav.setAttribute('aria-pressed',String(fav.getAttribute('aria-pressed')!=='true'));return draw()}
  el('closeArchive').onclick=()=>panel.close()
