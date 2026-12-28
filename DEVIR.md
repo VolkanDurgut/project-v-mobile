@@ -122,3 +122,10 @@ Yönetim → Kalite ve maliyet bölümünde her denemeye veri türü içinde ben
 Her model ve veri türü için toplam gider kabul sayısına bölünür. Kabul yoksa maliyet gösterilmez ve inceleme önerilir. Silinen kayıtların giderleri de toplamdan çıkar. Değerlendirmeler yerel quality21 kaydında tutulur. İnceleme videosu ve puanlar JSON yedeğine dahil edilmez.
 
 node pilot-test.cjs, node test.cjs --pilot ve node test.cjs --app geçti. Üretim hatası, kalite reddi, kabul, yinelenen kod, ayrı veri türü ve silme sınandı. Gerçek model ve cihaz testi bekliyor. Sırada kalite maliyetini fiyat simülasyonuyla karşılaştırma var.
+
+## V2.2 · İki kombin için fiyat karşılaştırması
+
+Yönetim → Kalite ve maliyet bölümünde iki kombin destekleyen bir şablon seç. Her modelin kayıtlı kabul maliyetini seçilen şablonun deneme bedeliyle karşılaştır. Kayıtlar model ve veri türüne göre gruplandığından aynı model etiketi altında farklı süre veya şablonları karıştırma. Seçim bir fiyat senaryosudur. Kayıtları filtrelemez ve satış fiyatını değiştirmez.
+
+Kabul başına gider tüm denemeleri içerir. Başabaş fiyatı giderin mağaza kesintisinden kalan orana bölünmesiyle bulunur. Hedef fiyat için bu orandan hedef marj da düşülür. Paket başına jeton eşiği küsuratlı fiyat üzerinden yukarı yuvarlanır. Gösterilen TL fiyatları ise ayrı olarak kuruşa yukarı yuvarlanır. Tüm paketleri kapsayan eşik en yüksek jeton gereksinimidir. Vergi, tanıtım ve girilmeyen giderler dahil değildir.
+28.12.2026 · node pilot-test.cjs, node test.cjs --pilot ve node test.cjs --app geçti. 30 TL maliyet, %15 kesinti ve %40 hedef için 35,30 TL başabaş, 66,67 TL hedef ve 81 jeton doğrulandı. Beş paket, zarar, eksik veri ve imkânsız hedef sınandı. Sırada şablon ve süre bazında gruplama var.

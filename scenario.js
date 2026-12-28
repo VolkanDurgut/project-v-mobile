@@ -103,6 +103,18 @@ async function trial21(id,score,mode=0){
 await trial21('a',0);ok(el('totals21').textContent.includes('Kabul yok'),'zero pass')
 await trial21('b',3);await trial21('c',4);await trial21('c',5)
 ok(el('history21').children.length===3&&el('totals21').textContent.includes('1 / 3')&&el('totals21').textContent.includes('30,00'),'cost and duplicate')
+const prior22=modelM.common.slice()
+modelM.common[1]=15;modelM.common[3]=40
+const results22=()=>el('totals21').textContent
+document.dispatchEvent(new Event('pricing22'))
+el('template22').value='0';el('template22').onchange()
+ok(results22().includes('35,30')&&results22().includes('66,67')&&results22().includes('81 jeton')&&results22().includes('Hedefte'),'round up targets')
+ok(el('totals21').querySelectorAll(':scope article > details > p').length===packagesV.length,'package count')
+modelM.common[1]=85;el('template22').onchange()
+ok(results22().includes('Zarar riski')&&results22().includes('Ulaşılamaz'),'loss with impossible target')
+modelM.common[1]=null;el('template22').onchange()
+ok(results22().includes('kontrol et'),'incomplete settings')
+modelM.common=prior22;el('template22').onchange()
 await trial21('a',5,1);ok(el('totals21').children.length===2,'separate modes')
 const qaButtons=el('history21').firstChild.querySelectorAll('button')
 qaButtons[0].click();await qaButtons[2].onclick()
