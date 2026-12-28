@@ -19,11 +19,12 @@ export function Welcome({go,trial}){
   return <ScrollView contentContainerStyle={s.page}>
     <Text style={s.brand}>V    /    PROJECT V</Text>
     <View style={s.art}>
-      <Image style={[s.print,{transform:[{rotate:'-10deg'}]}]} source={require('./clips/look0.jpg')}/>
-      <Image style={[s.print,{marginLeft:-24,marginTop:28,transform:[{rotate:'10deg'}]}]} source={require('./clips/look1.jpg')}/>
+      <Image style={[s.print,{transform:[{rotate:'-12deg'}]}]} source={require('./clips/weekly2.jpg')}/>
+      <Image style={[s.print,{marginLeft:-38,marginTop:24,transform:[{rotate:'12deg'}]}]} source={require('./clips/look1.jpg')}/>
+      <Image style={[s.print,{position:'absolute',transform:[{rotate:'-2deg'}]}]} source={require('./clips/luxury0.jpg')}/>
     </View>
-    <Text style={s.title}>Tarzını harekete getir.</Text>
-    <Text style={s.copy}>Bir şablon seç, selfie ve kombinlerini sırala. Önizleme ve jeton denemesi ücretsiz.</Text>
+    <Text style={s.title}>Bir selfie.{'\n'}Senin tarzın.</Text>
+    <Text style={s.copy}>Sekiz şablonu keşfet. Kombinlerini sırala ve önizle. İstersen önce hazır çizimlerle dene.</Text>
     <Action text="Şablonları keşfet   →" onPress={()=>go(0)}/>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.name}>Fotoğrafsız dene</Text></Pressable>
     <Text style={s.copy}>Demo sürümü · Fotoğraflar cihazında kalır. Gerçek video üretimi kapalı.</Text>
@@ -70,7 +71,7 @@ export function Profile({persistent,balance,count,go,trial}){
     <Text style={s.name}>Gizlilik ve oturum</Text>
     <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Yeniden başlatınca bakiye, geçmiş ve önizlemeler sıfırlanır. {persistent?'Favoriler cihazında kalır.':'Favoriler şu an kaydedilemiyor.'}</Text>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.lilac}>Fotoğrafsız dene   →</Text></Pressable>
-    <Text style={s.caption}>PROJECT V   /   4.0.4</Text>
+    <Text style={s.caption}>PROJECT V   /   4.0.5</Text>
   </ScrollView>;
 }
 const s=StyleSheet.create({

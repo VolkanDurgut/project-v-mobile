@@ -181,3 +181,6 @@ Profil üzerinden ücretsiz paket ekle, işlem geçmişini ve son 10 onaylı St�
 
 ## 4.0.4 · Keşfet
 Ad, kategori ve kurgu önerileri içinde ara. Kombin sayısı ve kategori birlikte filtrelenir. Akışı izle yalnızca eşleşen hazır veya galeri kliplerinde görünür. Karttan veya akıştan şablon detayına girip Stüdyoda kullan seçeneğine dokun.
+
+## 4.0.5 · Görsel rehberler
+Keşfet kartları projedeki illüstrasyonlardan örnekler gösterir. Stüdyoda selfie ve kombin rehberleri açılır. Demo çubuğu her aşamanın simülasyon süresini gösterir.

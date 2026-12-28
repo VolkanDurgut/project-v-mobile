@@ -1,3 +1,4 @@
+import {Poster} from './Visuals';
 import Feed from './Feed';
 import {Heart} from './Navigation';
 import React,{useEffect,useRef} from 'react';
@@ -106,9 +107,8 @@ export default function Discover({openDetail,saved,toggle,trial,videos,id,clear,
         return <Pressable key={title} accessibilityRole="button" accessibilityState={{selected:id===i}}
           onPress={()=>inspect(i)}
           style={[s.card,{borderColor:id===i?colors[i]:'#302a3c'}]}>
-          <View style={[s.strip,{backgroundColor:colors[i]}]}>
-            <Text style={s.label}>0{i+1}</Text><Text style={s.label}>{duration} sn</Text>
-          </View>
+          <Poster id={i} seconds={duration}/>
+          <Text style={[s.brand,{color:colors[i]}]}>{guides[i][0]}</Text>
           <Text style={s.heading}>{title}</Text>
           <Text style={s.info}>{low===high?low:low+'–'+high} kombin</Text>
           <Text style={{color:colors[i],fontWeight:'700'}}>{videos[i]?'▶  Galeri':demos[i]?'▶  Hazır demo':'Hareketli kapak'}</Text>

@@ -1,3 +1,4 @@
+import {Guide,Progress} from './Visuals';
 import {File,Paths} from 'expo-file-system';
 import Account from './AccountScreen';
 const {readFavorites,writeFavorites}=require('./account');
@@ -76,11 +77,6 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
   },[]);
   const {status,balance,step,total}=session;
   const running=status==='running',review=status==='review';
-  useEffect(()=>{
-    if(!running||!active)return;
-    const timer=setTimeout(()=>send({type:'tick',step}),quick?3200:1600);
-    return ()=>clearTimeout(timer);
-  },[running,step,send,active,quick]);
   return <SafeAreaView style={s.bg}>
     <ScrollView contentContainerStyle={s.page}>
       <Text style={s.brand}>V  /  ÇEVRİMDIŞI DEMO</Text>
@@ -98,9 +94,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
       </View>}
       {running&&<>
         <Text style={s.section}>{photos.length===1?'Portre':'Kombin '+(step+1)+' / '+total} · Simülasyon</Text>
-        <View style={{height:8,backgroundColor:'#403255',borderRadius:4}}>
-          <View style={{height:8,width:((step+1)/total*100)+'%',backgroundColor:'#c6abff',borderRadius:4}}/>
-        </View>
+        <Progress active={active} step={step} total={total} quick={quick} send={send}/>
         <Image style={s.photo} source={imageSource(photos.length===1?0:step+1)} resizeMode="contain"/>
         <Button label="Hata ve iadeyi dene" onPress={()=>send({type:'fail'})}/>
       </>}
@@ -214,12 +208,12 @@ function Studio(){
           <View style={s.row}><Button label={video?'Klibi değiştir':'Örnek video seç'} onPress={()=>pick('video')}/>
           {video&&<Button label="Kaldır" onPress={()=>change({type:'video',uri:null})}/>}</View>
           <Text style={s.section}>01   Selfie</Text>
-          <Text style={s.copy}>Yüzün aydınlık ve kadrajın ortasında olsun. iPhone’da kırpma alanı karedir.</Text>
+          <Guide face/>
           {face&&<Photo key={face} uri={face}/>}
           <Button label="Galeriden seç ve kırp" onPress={()=>pick('face',false,true)}/>
           <View style={s.row}><Button label="Kamera" onPress={()=>pick('face',true)}/><Button label="Galeriden seç" onPress={()=>pick('face')}/></View>
           <Text style={s.section}>02   Kombinler   {looks.length}/{max}</Text>
-          <Text style={s.copy}>Pinterest’ten kaydettiğin, kullanma iznin olan görselleri galeriden ekle. Her karede tek kombin olsun. Kıyafet kesiliyorsa kırpmadan seç.</Text>
+          <Guide/>
           {looks.map((uri,i)=><View key={i} style={s.tile}>
             <Photo key={uri} uri={uri}/>
             <Button label="Galeriden yeniden seç ve kırp" onPress={()=>pick('add',false,true,i)}/>

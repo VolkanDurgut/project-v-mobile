@@ -252,3 +252,6 @@ Karşılama, alt menü, oturumluk favoriler ve misafir profili eklendi. Üç mob
 
 ## 4.0.4 · 035-QA hazırlığı
 Arama, kategori, detay ve tek oynatıcılı dikey akış eklendi. Üç mobil test dosyası ve iOS Metro paketi geçti. DevTools yedek sürümde. Fiziksel iPhone ve Android üzerinde kaydırma, favoriden detaya geçiş, Stüdyo seçimleri ve klip duraklatma kontrol edilmeli. Web testi yapılmadı. 041-B kapalı.
+
+## 4.0.5 · 035-QA hazırlığı
+Karşılama, sekiz kart, iki rehber ve aşamalı demo ilerlemesi yenilendi. Üç mobil test dosyası, iOS Metro paketi ve üç JPEG doğrulandı. DevTools yedek sürümde. iPhone ve Android cihazlarda arka plandan dönüş, rehberler ve görsel yerleşim test edilmeli. Web testi tekrarlanmadı. 041-B kapalı.
