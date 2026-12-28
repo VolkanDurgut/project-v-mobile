@@ -322,3 +322,7 @@ Beş iPhone görüntüsü incelendi. Keşfet filtreleri ve Stüdyo şablon liste
 ## 041-B · 29 Aralık 2026
 
 OUTFIT-SPIN.md ve spinRecipe(2–4) eklendi. motion-plan-test ve pilot-test geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. Mobil sürüm 4.0.19. Sıradaki iş izinli 9 saniyelik referans çekiminde kesim noktalarının kontrolü. Üretim, canlı limit ve yayın kapalı.
+
+## 041-C · Trendden özgün çekim planına
+Ekip EKIP-KATALOG.html içinde aynı süre aralığındaki izlenme artışını karşılaştırır. Farklı hesaplarda tekrar eden fikri seçer. Kaynak görüntü, ses veya kullanıcı adı plana girmez. Elle sınıflandırma sonrası node trend-brief.cjs donus 2 avlu veya node trend-brief.cjs baslik 1 atolye çalıştırılır. Sahne seçenekleri avlu ve atolye. Dönüş 2–4 kombin destekler. cuts saniye, diğer aralıklar 24 fps kare, bitiş hariç. Çekimle poz eşleşmesini elle kontrol et. Otomatik tarama, üretim veya yayın yok.
+trend-brief-test, motion-plan-test ve pilot-test geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. Sırada izinli çekimde 4. saniyedeki pozun kontrolü var. Bütçe 0 TL.

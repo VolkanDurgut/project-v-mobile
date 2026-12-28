@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict')
+const {brief}=require('./trend-brief.cjs')
+for(const n of [2,3,4]){
+  const b=brief('donus',n,'avlu')
+  assert.equal(b.clips.length,n)
+  assert.equal(b.clips.at(-1).output[1],192)
+  assert.deepEqual(b.cuts,b.clips.slice(1).map(c=>c.output[0]/24))
+  assert.equal(b.liveLimit,0)
+  assert.equal(b.publish,false)
+  assert.equal(b.keepAudio,false)
+}
+assert.deepEqual(brief('donus',2,'avlu').cuts,[4])
+assert.deepEqual(brief('baslik',1,'atolye').cuts,[])
+for(const args of [['donus',5,'avlu'],['baslik',2,'avlu'],['donus',2,'https://example.org'],['x',1,'avlu']])
+  assert.throws(()=>brief(...args))
+console.log('PASS 041-C offline briefs')
