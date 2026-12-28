@@ -1,7 +1,9 @@
+import Feed from './Feed';
 import {Heart} from './Navigation';
 import React,{useEffect,useRef} from 'react';
-import {Animated,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
-const {templates,catalog}=require('./studio');
+import {TextInput,Keyboard,Animated,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+const {templates}=require('./studio');
+const {guides,search,clips}=require('./discovery');
 const demos={
   0:require('./clips/outfit.mp4'),
   2:require('./clips/weekly.mp4'),
@@ -24,21 +26,57 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [count,filter]=React.useState(null);
   const [visible,setVisible]=React.useState(true);
   const bottom=useRef(380);
   const source=video??demos[id];
-  const results=catalog(count);
+  const [query,setQuery]=React.useState('');
+  const [category,setCategory]=React.useState('');
+  const [detail,setDetail]=React.useState(openDetail);
+  const [feed,setFeed]=React.useState(false);
+  const results=search(count,category,query);
+  const playable=clips(results,videos,demos);
+  function inspect(i){
+    Keyboard.dismiss();
+    if(select(i)){setDetail(true);setVisible(true);page.current?.scrollTo({y:0,animated:false});}
+  }
   const page=useRef(null);
   const [name,min,max,time]=templates[id];
-  return <ScrollView ref={page} scrollEventThrottle={100}
+  if(feed)return <Feed ids={playable} videos={videos} demos={demos} Player={Player} close={()=>setFeed(false)}
+    detail={i=>{setFeed(false);inspect(i);}}/>;
+  return <ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
     <Text style={s.brand}>V   /   PROJECT V</Text>
-    <Text style={s.title}>Keşfet</Text>
-    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={trial}>
-      <Text style={s.label}>Fotoğrafsız dene  →  Outfit Spin</Text>
+    <Text style={s.title}>{detail?'Şablon detayı':'Keşfet'}</Text>
+    {detail?<Pressable style={s.link} onPress={()=>setDetail(false)} accessibilityRole="button"><Text style={s.brand}>‹  Tüm sonuçlara dön</Text></Pressable>:<>
+    <TextInput style={[s.info,s.input]} value={query} onChangeText={setQuery} maxLength={60} autoCorrect={false}
+      accessibilityLabel="Şablon ara" placeholder="Şablon, stil veya hareket ara" placeholderTextColor="#b9aecb" clearButtonMode="while-editing"/>
+    <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
+      {['',...new Set(guides.map(g=>g[0]))].map(tag=><Pressable key={tag} accessibilityRole="button"
+        accessibilityState={{selected:category===tag}} style={[s.chip,category===tag&&{backgroundColor:'#c6abff'}]} onPress={()=>setCategory(tag)}>
+        <Text style={[s.label,category!==tag&&{color:'white'}]}>{tag||'Hepsi'}</Text>
+      </Pressable>)}
+    </ScrollView>
+    <Text style={s.heading}>Kombin sayısına göre ara</Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
+      {[null,0,1,2,3,4,5].map(n=><Pressable key={String(n)} accessibilityRole="button"
+        accessibilityState={{selected:count===n}} onPress={()=>filter(n)}
+        style={[s.chip,count===n&&{backgroundColor:'#c6abff'}]}>
+        <Text style={[s.label,count!==n&&{color:'white'}]}>{n===null?'Tümü':n===0?'Selfie':n}</Text>
+      </Pressable>)}
+    </ScrollView>
+    {playable.length>0&&<Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{Keyboard.dismiss();setFeed(true);}}>
+      <Text style={s.label}>▶   Akışı izle   ·   {playable.length} klip</Text>
+    </Pressable>}
+    <Pressable accessibilityRole="button" style={s.link} onPress={trial}>
+      <Text style={s.info}>Fotoğrafsız dene  →  Outfit Spin</Text>
     </Pressable>
+    {!results.length&&<Pressable accessibilityRole="button" onPress={()=>{setQuery('');setCategory('');filter(null);}} style={s.link}>
+      <Text style={s.info}>Eşleşme yok. Filtreleri temizle  ↺</Text>
+    </Pressable>}
+    </>}
+    {detail&&<>
     {source?<View onLayout={({nativeEvent:{layout}})=>{bottom.current=layout.y+268;}}>
       <Player compact visible={visible} key={id+'-'+source} uri={source}/>
       <Text style={[s.info,{textAlign:'center',marginTop:8}]}>{video?'Galeriden seçildi':'İllüstrasyon demo · Yapay zekâ çıktısı değildir'}</Text>
@@ -48,6 +86,8 @@ export default function Discover({saved,toggle,trial,videos,id,clear,select,vide
       <Heart name={name} saved={saved} toggle={toggle}/>
     </View>
     <Text style={s.info}>{time} sn   ·   1 selfie   ·   {min===max?min:min+'–'+max} kombin</Text>
+    <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
+    <Text style={s.info}>{guides[id][1]}</Text>
     <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={enter}>
       <Text style={s.label}>Stüdyoda kullan   →</Text>
     </Pressable>
@@ -57,20 +97,14 @@ export default function Discover({saved,toggle,trial,videos,id,clear,select,vide
     {video&&<Pressable accessibilityRole="button" style={s.link} onPress={clear}>
       <Text style={s.info}>{demos[id]?'Hazır demoya dön':'Klibi kaldır'}</Text>
     </Pressable>}
-    <Text style={s.heading}>Kombin sayısına göre ara</Text>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
-      {[null,0,1,2,3,4,5].map(n=><Pressable key={String(n)} accessibilityRole="button"
-        accessibilityState={{selected:count===n}} onPress={()=>filter(n)}
-        style={[s.chip,count===n&&{backgroundColor:'#c6abff'}]}>
-        <Text style={[s.label,count!==n&&{color:'white'}]}>{n===null?'Tümü':n===0?'Selfie':n}</Text>
-      </Pressable>)}
-    </ScrollView>
+    </>}
+    {!detail&&<>
     <Text style={s.info}>{results.length} şablon  ·  Önizlemek için seç</Text>
     <View style={s.grid}>
       {results.map(i=>{
         const [title,low,high,duration]=templates[i];
         return <Pressable key={title} accessibilityRole="button" accessibilityState={{selected:id===i}}
-          onPress={()=>{select(i);page.current?.scrollTo({y:0});}}
+          onPress={()=>inspect(i)}
           style={[s.card,{borderColor:id===i?colors[i]:'#302a3c'}]}>
           <View style={[s.strip,{backgroundColor:colors[i]}]}>
             <Text style={s.label}>0{i+1}</Text><Text style={s.label}>{duration} sn</Text>
@@ -81,11 +115,13 @@ export default function Discover({saved,toggle,trial,videos,id,clear,select,vide
         </Pressable>;
       })}
     </View>
+
+    </>}
     <Text style={s.info}>Galeriden seçtiğin videolar yalnızca bu oturumda, seçtiğin şablonda görünür.</Text>
   </ScrollView>;
 }
 const s=StyleSheet.create({
-  page:{padding:18,gap:12,paddingBottom:38},brand:{color:'#c6abff',fontWeight:'800',letterSpacing:2,fontSize:12},
+  input:{backgroundColor:"#201a2d",borderRadius:16,padding:14,fontSize:16},page:{padding:18,gap:12,paddingBottom:38},brand:{color:'#c6abff',fontWeight:'800',letterSpacing:2,fontSize:12},
   title:{color:'white',fontSize:36,fontWeight:'800'},name:{color:'white',fontSize:27,fontWeight:'700'},
   cover:{height:218,borderRadius:26,overflow:'hidden',padding:16,justifyContent:'space-between',alignItems:'flex-start'},
   ring:{borderRadius:120,borderWidth:3,borderColor:'#211634',height:250,position:'absolute',top:5,left:65},

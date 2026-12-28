@@ -17,7 +17,7 @@ function Button({label,onPress,primary,disabled}){
     style={({pressed})=>[s.button,primary&&s.primary,{opacity:disabled ? 0.4 : pressed ? 0.68 : 1}]}>
     <Text style={s.buttonText}>{label}</Text></Pressable>;
 }
-function Player({uri,compact=false,visible=true}){
+function Player({uri,compact=false,visible=true,feed=false}){
   const view=useRef(null);
   async function fullscreen(){
     try{
@@ -28,8 +28,8 @@ function Player({uri,compact=false,visible=true}){
   const player=useVideoPlayer(uri,p=>{p.loop=true;p.muted=true;});
   useEffect(()=>{
     if(!visible)player.pause();
-    else if(compact&&typeof uri==='number'&&AppState.currentState==='active')player.play();
-  },[player,visible,compact,uri]);
+    else if((feed||(compact&&typeof uri==='number'))&&AppState.currentState==='active')player.play();
+  },[player,visible,compact,uri,feed]);
   const [error,setError]=useState(false);
   useEffect(()=>{
     const sub=AppState.addEventListener('change',next=>{if(next!=='active')player.pause();});
@@ -37,9 +37,9 @@ function Player({uri,compact=false,visible=true}){
     return ()=>{sub.remove();status.remove();};
   },[player]);
   return error?<Text style={s.copy}>Video açılamadı. Başka bir klip seç.</Text>:
-    <View style={s.stack}>
-      <VideoView ref={view} style={compact?s.compact:s.player} player={player} nativeControls contentFit="contain"/>
-      <Button label="Tam ekranda izle" onPress={fullscreen}/>
+    <View style={feed?{flex:1}:s.stack}>
+      <VideoView ref={view} style={feed?{flex:1}:compact?s.compact:s.player} player={player} nativeControls contentFit="contain"/>
+      {!feed&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}
     </View>;
 }
 function Preview({photos,seconds}){
@@ -137,7 +137,8 @@ function Studio(){
     try{writeFavorites(favoriteFile(),ids);setSaved({ids,ok:true});}
     catch{setSaved({ids,ok:false});Alert.alert('Kaydedilemedi','Favoriler bu oturumda kullanılabilir.');}
   }
-  const go=id=>{show(false);setPage(id);};
+  const [openDetail,setOpenDetail]=useState(false);
+  const go=id=>{setOpenDetail(false);show(false);setPage(id);};
   const trialStart=()=>tryDemo({type:'sample'});
   const tabs=<Tabs page={page>=4?3:page} go={go} disabled={busy}/>;
   const {face,looks,template,videos}=state,video=videos[template];
@@ -173,14 +174,14 @@ function Studio(){
   if(page!==0&&page!==1)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     {page===-1?<Welcome go={go} trial={trialStart}/>:page===2?
-      <Library persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{if(select(id))go(0);}}/>:
+      <Library persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{if(select(id)){go(0);setOpenDetail(true);}}}/>:
       <Profile persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
   if(page===0)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover saved={favorites.includes(template)} toggle={()=>toggle(template)} trial={trialStart} clear={()=>change({type:'video',uri:null})} videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>go(1)} Player={Player}/>
+      <Discover openDetail={openDetail} saved={favorites.includes(template)} toggle={()=>toggle(template)} trial={trialStart} clear={()=>change({type:'video',uri:null})} videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>go(1)} Player={Player}/>
     </View>
     {tabs}
   </SafeAreaView>;

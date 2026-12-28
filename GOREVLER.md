@@ -1,6 +1,6 @@
 # Project V | Buradan devam et
 
-28 Aralık 2026 · Son uygulama sürümü 4.0.3 · 040-A ile 040-F arası demo tamamlandı. Sırada 035-QA ve 041-A hazırlığı var. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
+28 Aralık 2026 · Son uygulama sürümü 4.0.4 · 040-A ile 040-F arası demo tamamlandı. Sırada 035-QA ve 041-A hazırlığı var. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
 
 ## Yeni yapay zekâya ilk talimat
 

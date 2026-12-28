@@ -249,3 +249,6 @@ Karşılama, alt menü, oturumluk favoriler ve misafir profili eklendi. Üç mob
 
 ## 4.0.3 · 035-QA hazırlığı
 Üç mobil test ve iOS Metro paketi geçti. Favori dosyası taklit nesneyle sınandı. Expo’nun kurulu expo-file-system modülü Metro üzerinden çözüldü. iPhone’da yeniden başlatma sonrası favorileri, mağazayı ve Üretimlerim ekranını kontrol et. Android ve web tarayıcı testi yapılmadı. 041-B kapalı.
+
+## 4.0.4 · 035-QA hazırlığı
+Arama, kategori, detay ve tek oynatıcılı dikey akış eklendi. Üç mobil test dosyası ve iOS Metro paketi geçti. DevTools yedek sürümde. Fiziksel iPhone ve Android üzerinde kaydırma, favoriden detaya geçiş, Stüdyo seçimleri ve klip duraklatma kontrol edilmeli. Web testi yapılmadı. 041-B kapalı.
