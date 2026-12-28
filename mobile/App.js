@@ -4,10 +4,11 @@ import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import * as Picker from 'expo-image-picker';
 import {useVideoPlayer,VideoView} from 'expo-video';
 const {templates,initial,ready,update}=require('./studio');
+const {chooseMedia}=require('./media');
 
 function Button({label,onPress,primary,disabled}){
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
-    style={({pressed})=>[s.button,primary&&s.primary,{opacity:disabled?.4:pressed?.68:1}]}>
+    style={({pressed})=>[s.button,primary&&s.primary,{opacity:disabled ? 0.4 : pressed ? 0.68 : 1}]}>
     <Text style={s.buttonText}>{label}</Text></Pressable>;
 }
 function Player({uri}){
@@ -24,8 +25,10 @@ function Player({uri}){
 function Preview({photos,seconds}){
   const [index,set]=useState(0);
   useEffect(()=>{
-    const timer=setInterval(()=>set(i=>(i+1)%photos.length),seconds*1000/photos.length);
-    return ()=>clearInterval(timer);
+    let active=AppState.currentState!=='background';
+    const sub=AppState.addEventListener('change',next=>{active=next==='active';});
+    const timer=setInterval(()=>active&&set(i=>(i+1)%photos.length),seconds*1000/photos.length);
+    return ()=>{sub.remove();clearInterval(timer);};
   },[photos.length,seconds]);
   return <View><Image source={{uri:photos[index]}} style={s.player} resizeMode="contain"/>
     <Text style={s.kicker}>{index?'KOMBİN '+index:'SELFIE'}   /   {index+1} · {photos.length}</Text></View>;
@@ -41,16 +44,15 @@ function Studio(){
     if(gate.current)return;
     gate.current=true;lock(true);
     try{
-      if(camera&&!(await Picker.requestCameraPermissionsAsync()).granted){
+      const result=await chooseMedia(Picker,type,camera,remaining);
+      if(result.status==='cancelled'||result.status==='full')return;
+      if(result.status==='denied'){
         Alert.alert('Kamera izni gerekli','Ayarlar’dan izin verebilir veya galeriyi kullanabilirsin.');return;
       }
-      const multi=type==='add'&&!camera&&remaining>1;
-      const config={mediaTypes:type==='video'?['videos']:['images'],quality:1};
-      const result=camera?await Picker.launchCameraAsync({...config,cameraType:type==='face'?Picker.CameraType.front:Picker.CameraType.back}):
-        await Picker.launchImageLibraryAsync({...config,allowsMultipleSelection:multi,selectionLimit:multi?remaining:1});
-      if(result.canceled)return;
-      const uris=result.assets.map(a=>a.uri);
-      change({type,uri:uris[0],uris});
+      if(result.status!=='selected'){
+        Alert.alert('Seçim tamamlanamadı','Seçimlerin korundu. Dosya türünü ve sayısını kontrol et.');return;
+      }
+      change(result.action);
       if(type==='video')scroll.current?.scrollTo({y:0});
     }catch{Alert.alert('Medya açılamadı','İzinleri ve dosya biçimini kontrol edip tekrar dene.');}
     finally{gate.current=false;lock(false);}

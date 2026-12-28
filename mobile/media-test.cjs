@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict')
+const {chooseMedia}=require('./media')
+const {update,initial,ready}=require('./studio')
+async function test(){
+ let allowed=false,calls=0,options,result
+ const launch=async opts=>{calls++;options=opts;return result}
+ const picker={CameraType:{front:'front',back:'back'},requestCameraPermissionsAsync:async()=>({granted:allowed}),launchCameraAsync:launch,launchImageLibraryAsync:launch}
+ const pick=(kind,camera=false,n=5)=>chooseMedia(picker,kind,camera,n)
+ assert.equal((await pick('face',true)).status,'denied')
+ assert.equal((await pick('add',false,0)).status,'full')
+ assert.equal(calls,0)
+ result={canceled:true}
+ assert.equal((await pick('face')).status,'cancelled')
+ allowed=true
+ result={assets:[{uri:'selfie',type:'image'}]}
+ let current=update({...initial,template:2},(await pick('face',true)).action)
+ assert.equal(options.cameraType,'front')
+ await pick('add',true)
+ assert.equal(options.cameraType,'back')
+ result={assets:Array.from({length:5},(_,i)=>({uri:'look'+i,type:'image'}))}
+ const batch=await pick('add')
+ assert.equal(options.selectionLimit,5)
+ assert.ok(options.allowsMultipleSelection)
+ current=update(current,batch.action)
+ assert.ok(ready(current))
+ assert.equal(current.looks[4],'look4')
+ assert.equal((await pick('add',false,4)).status,'invalid')
+ for(const assets of [[],[null],[{uri:''}],[{uri:'pic',type:'image'}]]){
+  result={assets}
+  assert.equal((await pick('video')).status,'invalid')
+ }
+ result={assets:[{uri:'clip',type:'video'}]}
+ assert.equal((await pick('video')).action.uri,'clip')
+ assert.deepEqual(options.mediaTypes,['videos'])
+ console.log('PASS simulated permission, cancellation, camera, gallery, bounds and video')
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

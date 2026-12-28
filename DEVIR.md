@@ -189,3 +189,11 @@ Web prototipi V2.9 olarak korunur. mobile klasörü ayrı Expo ve React Native i
 Bağımlılıksız kural testi proje kökünden node mobile/studio-test.cjs ile çalışır. Kurulum tamamlandığında mobile klasöründeki start betiği geliştirme sunucusunu, bundle betiği JavaScript paketlemesini hedefler. Yerel Android ve iOS uygulama derlemeleri ayrıca doğrulanmalıdır.
 
 Expo 58.1.5 ile boş şablonun sürüm bilgileri esas alındı. Otomatik inceleme, Visual Studio telemetrisi riskiyle npm install işlemini reddetti. Kilit dosyası oluşmadı. Paketleme ve cihaz testleri yapılmadı. Android SDK tespit edilmedi. Yerel JSX sözdizimi, sekiz şablonun web ile uyumu ve durum testleri geçti. İzin sonrası kamera izin reddi, galeri iptali, beş kombin ve arka planda video duraklatma gerçek cihazda sınanmalı.
+
+## V3.1 · Mobil medya seçimi · 28 Aralık 2026
+
+Kamera izni reddedilirse galeri kullanılabilir. İptal, geçersiz medya veya seçim sınırı aşımında önceki seçim korunur. Fotoğraf önizlemesi arka planda ilerlemez. Seçimler bellekte tutulur. Android kamera açıkken uygulamayı kapatırsa seçimlerin geri yüklenmesi henüz desteklenmiyor.
+
+Proje kökünden node mobile/studio-test.cjs ve node mobile/media-test.cjs ile çevrimdışı testleri çalıştır. İkinci test kamera ve galeri yanıtlarını taklit eder. Fiziksel cihazda izin reddi, galeri iptali, beş kombin seçimi, video oynatma, ekran kilidi ve geri dönüşü ayrıca doğrula.
+
+Otomatik inceleme, telemetriyi azaltan ayarlara rağmen Visual Studio telemetri trafiği nedeniyle npm kurulumunu durdurdu. Açık kullanıcı izni bekleniyor. Bağımlılıklar, kilit dosyası ve mobil paketler hazır değil. Her iki çevrimdışı test ve JSX sözdizimi geçti.

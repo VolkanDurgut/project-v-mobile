@@ -119,3 +119,9 @@ Stüdyoda en az bir kombinle Jetonla üretimi dene seçeneğini aç. Hata ve oto
 Web prototipi V2.9 olarak korunur. mobile klasörü ayrı Expo ve React Native istemcisidir. Sekiz şablon, kamera ve galeri seçim akışı, yerel video oynatıcı, sıralama, silme ve zamanlı fotoğraf önizlemesi için kaynak kodu içerir. Oturum seçimleri kalıcı veritabanına yazılmaz. İşletim sistemi geçici medya dosyaları tutabilir. AI üretimi, video dışa aktarma, kalıcı arşiv ve ödeme mobil istemciye taşınmadı.
 
 Bağımlılıksız kural testi proje kökünden node mobile/studio-test.cjs ile çalışır. Kurulum tamamlandığında mobile klasöründeki start betiği geliştirme sunucusunu, bundle betiği JavaScript paketlemesini hedefler. Yerel Android ve iOS uygulama derlemeleri ayrıca doğrulanmalıdır.
+
+## V3.1 · Mobil medya seçimi · 28 Aralık 2026
+
+Kamera izni reddedilirse galeri kullanılabilir. İptal, geçersiz medya veya seçim sınırı aşımında önceki seçim korunur. Fotoğraf önizlemesi arka planda ilerlemez. Seçimler bellekte tutulur. Android kamera açıkken uygulamayı kapatırsa seçimlerin geri yüklenmesi henüz desteklenmiyor.
+
+Proje kökünden node mobile/studio-test.cjs ve node mobile/media-test.cjs ile çevrimdışı testleri çalıştır. İkinci test kamera ve galeri yanıtlarını taklit eder. Fiziksel cihazda izin reddi, galeri iptali, beş kombin seçimi, video oynatma, ekran kilidi ve geri dönüşü ayrıca doğrula.
