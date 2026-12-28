@@ -1,0 +1,85 @@
+"""Local silent Outfit Spin edit. Input is two constant-rate motion clips."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import argparse
+import json
+import math
+import subprocess
+import cv2
+
+ROOT = Path(__file__).resolve().parent
+
+
+def assemble(a, b, output):
+    output = Path(output)
+    if output.suffix.lower() != '.mp4' or output.exists():
+        raise ValueError('Yeni bir MP4 dosya adı seç.')
+    recipe = json.loads(subprocess.check_output(
+        ['node', '-e', "console.log(JSON.stringify(require('./motion-plan.cjs').spinRecipe(2)))"],
+        cwd=ROOT, timeout=10))
+    fps = recipe['fps']
+    with TemporaryDirectory(dir=output.parent) as folder:
+        temp = Path(folder) / 'spin.mp4'
+        writer = None
+        try:
+            for path, shot in zip((a, b), recipe['shots']):
+                if not Path(path).is_file() or Path(path).suffix.lower() not in ('.mp4', '.mov', '.m4v'):
+                    raise ValueError('Yerel MP4, MOV veya M4V seç.')
+                cap = cv2.VideoCapture(str(path))
+                try:
+                    rate = cap.get(cv2.CAP_PROP_FPS)
+                    size = tuple(int(cap.get(k)) for k in (cv2.CAP_PROP_FRAME_WIDTH, cv2.CAP_PROP_FRAME_HEIGHT))
+                    w, h = size
+                    if not 23.9 <= rate <= 120 or not h or abs(w/h-9/16) > .005 or w%2 or h%2:
+                        raise ValueError('Dikey 9:16 ve sabit 24–120 fps klip gerekli.')
+                    if writer is None:
+                        target = size
+                        writer = cv2.VideoWriter(str(temp), cv2.CAP_MSMF,
+                            cv2.VideoWriter_fourcc(*'H264'), fps, size)
+                        if not writer.isOpened():
+                            raise ValueError('Windows H.264 kodlayıcı açılamadı.')
+                    elif size != target:
+                        raise ValueError('İki klibin çözünürlüğü aynı olmalı.')
+                    first, end = shot['trim']
+                    wanted = {round(i*rate/fps) for i in range(first, end)}
+                    for i in range(round(5*rate)):
+                        if not cap.grab():
+                            raise ValueError('Her klip en az 5 saniye olmalı.')
+                        if i in wanted:
+                            ok, frame = cap.retrieve()
+                            if not ok:
+                                raise ValueError('Kare okunamadı.')
+                            writer.write(frame)
+                finally:
+                    cap.release()
+        finally:
+            if writer is not None:
+                writer.release()
+        check = cv2.VideoCapture(str(temp))
+        try:
+            count = 0
+            while check.grab():
+                count += 1
+            if count != recipe['frames'] or not math.isclose(check.get(cv2.CAP_PROP_FPS), fps, abs_tol=.001):
+                raise ValueError('Çıktı doğrulanamadı.')
+        finally:
+            check.release()
+        # Windows rename refuses an existing destination.
+        temp.rename(output)
+    return output
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('clips', nargs='*', type=Path)
+    parser.add_argument('--demo', action='store_true')
+    parser.add_argument('--out', required=True, type=Path)
+    args = parser.parse_args()
+    if args.demo and not args.clips:
+        args.clips = [ROOT/'mobile/clips'/name for name in ('luxury.mp4','weekly.mp4')]
+    elif args.demo or len(args.clips) != 2:
+        parser.error('İki klip veya --demo seç.')
+    try:
+        print('8 sn · 192 kare · sessiz', assemble(*args.clips, args.out))
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        parser.error(str(exc))

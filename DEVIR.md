@@ -348,3 +348,7 @@ Yeni fiyat simülasyonlarına ara ver. Outfit Spin, bir selfie, iki kombin, izin
 | 01 | — | — | — | — | — | Henüz çalıştırılmadı |
 
 İlk sonuçta yüz, iki kombin ve geçişi değerlendir. Başarısızsa harcamayı kaydet ve hatayı incele. Kişisel içerikleri ve fatura bilgilerini depoya ekleme.
+
+## 041-G · Yerel kurgu
+Windows PowerShell içinde python -B spin_edit.py --demo --out "$env:TEMP\spin.mp4" ile iki farklı çizim klibini birleştir. Gerçek klipler için --demo yerine iki yerel dosya yolu ver. Aynı çözünürlükte dikey 9:16 sabit kare hızlı kliplerin ilk beşer saniyesi kullanılır. Her birinden 0,5–4,5 sn alınır. Windows Media Foundation H.264, Node ve OpenCV gerekir. Var olan dosya korunur. Sessiz 192 kare, 24 fps, kesim 4 sn. Yalnızca kurgu testi, yapay zekâ veya poz eşleme yok.
+spin_edit_test.py, motion-plan-test ve pilot-test geçti. Web ve cihaz testi yapılmadı. Sırada izinli çekim. Bütçe 0 TL.
