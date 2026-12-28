@@ -38,3 +38,32 @@ list.children[0].children.at(-1).onclick()
 assert.equal(list.children.length,2)
 assert.match(elements['#summary'].textContent,/0 . 2/)
 console.log('PASS simulated panel add, recalculate and remove')
+const {canonical,record,acceleration,serialize,selectRows}=new Function(script.slice(script.indexOf('function score'),script.indexOf('const targets='))+'return {canonical,record,acceleration,serialize,selectRows}')()
+assert.equal(canonical('https://www.instagram.com/reels/ABC123/?igsh=abc'),'https://instagram.com/reel/ABC123')
+assert.equal(canonical('https://www.tiktok.com/@test/video/123?x=123'),'https://tiktok.com/@test/video/123')
+for(const link of ['https://instagram.com.example.org/reel/abc','javascript:void(0)','http://instagram.com/p/123','https://instagram.com/'])assert.throws(()=>canonical(link))
+const hour=3600000
+const row={...a,source:'https://instagram.com/reel/test',titleText:'Test',approved:true,clip:'private',url:'blob:fake',log:[{time:hour,value:1000},{time:3*hour,value:2500}]}
+assert.equal(acceleration(row),null)
+assert.equal(selectRows([row,{...row,rights:false}],goals,'queue').length,1)
+record(row,4*hour,3500)
+assert.equal(acceleration(row),250)
+assert.equal(selectRows([row],goals,'queue').length,0)
+assert.equal(selectRows([row],goals,'rising').length,1)
+assert.throws(()=>record(row,4*hour,3600))
+assert.throws(()=>record(row,5*hour,3400))
+assert.throws(()=>record(row,Date.now()+hour,4000))
+assert.equal(row.log.length,3)
+const saved=serialize([row,{...b,sample:true}],goals)
+assert.ok(!saved.includes('private')&&!saved.includes('blob:'))
+assert.equal(JSON.parse(saved).rows.length,1)
+element=()=>({children:[],style:{},elements:{speed:{},margin:{},measured:{}},setAttribute(){},append(child){this.children.push(child)},replaceChildren(){this.children=[]}})
+const dom={}
+const doc={createElement:element,querySelector:k=>dom[k]??=element()}
+let persisted=saved
+new Function('document','localStorage',script)(doc,{getItem:()=>persisted,setItem:(_,v)=>persisted=v})
+const buttons=dom['#list'].children[0].children
+buttons.find(b=>b.textContent==='Onayla ve kuyruğa al').onclick()
+assert.equal(JSON.parse(persisted).rows[0].approved,true)
+assert.equal(JSON.parse(persisted).rows[0].log.length,3)
+console.log('PASS URL cleanup, time series, eligibility, reapproval, simulated reload and queue save')

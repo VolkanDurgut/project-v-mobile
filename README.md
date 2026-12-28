@@ -216,3 +216,9 @@ Test: python -B reference_review_test.py
 
 ## Ekip · Aday önceliği
 EKIP-KATALOG.html dosyasını açıp Üç örnekle dene seçeneğini kullan. Hız 30, teknik uygunluk 40, teslim katkısı 30 puan. Saatlik hedef 1000, katkı hedefi %30 varsayımdır ve panelde değiştirilebilir. İzin, dört kontrol ve pozitif katkı olmadan aday bekler. Veriler elle girilir. Sekme kapanınca silinir. Test için node catalog-test.cjs çalıştır.
+
+## Ekip · Yerel trend takibi
+
+Start-Process ".\EKIP-KATALOG.html" ile aç. Ölçüm saatini ve iki izlenme sayısı arasındaki süreyi gir. İlk saat son ölçümden geçen süre çıkarılarak bulunur. Üçüncü ölçümü karttan ekleyince Hızlananlar görünümü kullanılabilir. 24 saatlik hız son iki ölçümün farkından ölçeklenir. İzin ve teknik kontroller tamamlanıp katkı pozitif olunca ekip onayı verilebilir. Düzenleme veya yeni ölçüm onayı kaldırır. Kuyruk içerik yayımlamaz.
+
+Önceki geçici kayıt açıklaması yerini tarayıcıdaki localStorage kaydına bıraktı. Aynı dosya yolu ve tarayıcı profili kullanılmalı. Yedek veya ortak sunucu yok. Klip, örnek aday ve bağlantı sorgu parametreleri kaydedilmez. Tek sekme kullan. Panelden dış platformlara otomatik istek yapılmaz.

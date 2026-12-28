@@ -77,3 +77,5 @@ Node 22.19.0 ile mevcut dokuz test dosyası 28 Aralık 2026 tarihinde geçti. SQ
 - [x] Ekip için çevrimdışı video inceleme. python -B reference_review.py ile çalışır. Sırada izinli 9 saniyelik özgün çekimin elle incelenmesi var.
 
 - [x] Ekip paneli aday önceliklendirmesi. node catalog-test.cjs. Hedefleri gerçek gözlemlerle değerlendir. Otomatik sosyal medya erişimi yok.
+
+- [x] Yerel trend takibi, saatlik hız farkı ve ekip onay kuyruğu. Gerçek tarayıcıda kaydet ve yeniden aç denemesi bekliyor. Yetkili sosyal platform veri girişi henüz otomatik değil.

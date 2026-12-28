@@ -276,3 +276,6 @@ reference_review.py ekip aracı hazır. Üç örnek, dört Python testi, gizli T
 
 ## Ekip · Aday sıralaması
 Ekip paneline açıklamalı puanlama, zorunlu koşullar ve sentetik örnekler eklendi. catalog-test, pilot-test ve reference_review_test geçti. Panel etkileşimleri simüle edildi. Gerçek tarayıcı testi yapılmadı. Mobil 4.0.9 değişmedi. Canlı işlem kapalı.
+
+## Yerel trend takibi · 28 Aralık 2026
+EKIP-KATALOG.html bağlantı, ölçüm geçmişi, hız karşılaştırması, onay ve yerel kuyruk kazandı. catalog-test.cjs ve pilot-test.cjs geçti. Depolama ve arayüz taklit nesnelerle sınandı. Gerçek tarayıcıda yeniden açma kontrolü bekliyor. Mobil 4.0.9 ve harcama sınırı değişmedi.
