@@ -1,5 +1,5 @@
 export default {
-  name: 'Project V', slug: 'project-v-mobile', version: '3.5.0',
+  name: 'Project V', slug: 'project-v-mobile', version: '4.0.0',
   orientation: 'portrait', userInterfaceStyle: 'dark',
   platforms: ['android', 'ios'],
   plugins: [

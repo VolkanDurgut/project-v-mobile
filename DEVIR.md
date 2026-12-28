@@ -234,3 +234,6 @@ SQLite demo_tokens defteri giderlerden ayrıldı. Belirsiz işlemde kullanıcıy
 
 ## 040-E tamamlandı · 28 Aralık 2026
 Sahte sağlayıcı, sabit referans, üçüncü aşamada durma, ret, zaman aşımı, aktif iptal ve iade sınandı. Yedi Node test dosyası geçti. Gerçek medya, ağ çağrısı veya harcama yok. Web tarayıcı testi ve fiziksel cihaz testi tekrarlanmadı. Çıktı referansları sadece dönüş değerinde. 040-F yerel servis ve mobil demo sırada. İptal sinyalini iş sahibine bağla. Gerçek sağlayıcıyı açma.
+
+## 040-F · 28 Aralık 2026
+Mobil 4.0.0 çevrimdışı demo ve ayrı yerel servis tamamlandı. Hesap doğrulaması yalnız test oturumları içindir. Dokuz Node test dosyası geçti. iOS Metro paketi HTTP 200, DemoScreen doğrulandı. Fiziksel cihaz ve web tarayıcı testi yapılmadı. Sırada 035-QA, izinli içerik ve 041-A hazırlığı var. Canlı API, kişisel medya aktarımı ve harcama kapalı.

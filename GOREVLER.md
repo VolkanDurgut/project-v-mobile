@@ -1,10 +1,10 @@
 # Project V | Buradan devam et
 
-28 Aralık 2026 · Son uygulama sürümü 3.5.0 · 040-A ile 040-E arası tamamlandı. Sırada 040-F var. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
+28 Aralık 2026 · Son uygulama sürümü 4.0.0 · 040-A ile 040-F arası demo tamamlandı. Sırada 035-QA ve 041-A hazırlığı var. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
 
 ## Yeni yapay zekâya ilk talimat
 
-Project V mobil uygulamasını geliştir. Önce AGENTS.md, README.md, DEVIR.md son kayıtları ve bu dosyayı oku. Git durumunu ve son commitleri incele. İlk iş 040-F. demo-worker.cjs dosyasını incele. job-service.cjs ve job-service-test.cjs üzerinden devam et. Çalışan kodu yeniden yazma. Ücretsiz, ağsız testlerle başla. Kullanıcıya Türkçe ve kısa cevap ver. Her teslimde değişiklikleri, geçen ve çalışmayan testleri, commit kimliğini ve sonraki görev kodunu bildir. GitHub push işlemini Volkan PowerShell ile yapıyor.
+Project V mobil uygulamasını geliştir. Önce AGENTS.md, README.md, DEVIR.md son kayıtları ve bu dosyayı oku. Git durumunu ve son commitleri incele. İlk iş 035-QA ve 041-A için ücretsiz hazırlık. Onaysız harcama yapma. demo-worker.cjs dosyasını incele. job-service.cjs ve job-service-test.cjs üzerinden devam et. Çalışan kodu yeniden yazma. Ücretsiz, ağsız testlerle başla. Kullanıcıya Türkçe ve kısa cevap ver. Her teslimde değişiklikleri, geçen ve çalışmayan testleri, commit kimliğini ve sonraki görev kodunu bildir. GitHub push işlemini Volkan PowerShell ile yapıyor.
 
 ## Değişmeyecek sınırlar
 
@@ -31,7 +31,7 @@ Project V mobil uygulamasını geliştir. Önce AGENTS.md, README.md, DEVIR.md s
 - [x] **040-C • Bütçe.** B sonrası. limits24 ile ortak muhasebe kur. Kullanıcı jetonları ve sağlayıcı giderleri ayrı defterler olsun. Fiyatı sunucu hesaplasın. Gerçek harcama sınırı sıfır kalsın. Sentetik maliyetle günlük limit, İstanbul gece yarısı ve eşzamanlı istekleri sına. Başlamayan aşama payını serbest bırak.
 - [x] **040-D • Deneme cüzdanı.** C sonrası. Rezervasyon, teslimde kesinleştirme, hatada tek iade. Aynı hata iki kez gelse de ikinci iade oluşmasın. Sahte bakiye 100, örnek rezervasyon 40 iken başarıda 60, hatada 100 bekle. Gerçek satış fiyatı belirleme.
 - [x] **040-E • FASHN hazırlığı.** B–D sonrası. Sahte sağlayıcıyı açıkça enjekte et. İlk görünümde Product-to-Model, diğerlerinde aynı sabit referansla Try-On Max akışını taklit et. Üçüncü aşama hata verince dördüncü başlamasın. Süre aşımı, iptal ve ret ayrı sınansın. Ağ ve kişisel medya kullanma.
-- [ ] **040-F • Yerel servis ve mobil demo.** E sonrası. Sunucuda doğrulanan oturum, iş sahipliği, girdi boyutu, istek sınırı ve hassas veri içermeyen hata kayıtları ekle. Önce bilgisayarda yerel test yap. Mobilde ağsız sahte bağdaştırıcıyla ücret özeti, ilerleme, iptal, iade ve sonuç ekranlarını göster. Demo etiketi görünür olsun. Telefonun localhost adresi bilgisayar değildir. Pilot sunucusunu izinsiz dış ağa açma.
+- [x] **040-F • Yerel servis ve mobil demo.** E sonrası. Sunucuda doğrulanan oturum, iş sahipliği, girdi boyutu, istek sınırı ve hassas veri içermeyen hata kayıtları ekle. Önce bilgisayarda yerel test yap. Mobilde ağsız sahte bağdaştırıcıyla ücret özeti, ilerleme, iptal, iade ve sonuç ekranlarını göster. Demo etiketi görünür olsun. Telefonun localhost adresi bilgisayar değildir. Pilot sunucusunu izinsiz dış ağa açma.
 
 ## Paralel cihaz ve içerik kontrolü
 
@@ -58,8 +58,10 @@ node pilot-test.cjs
 node job-budget-test.cjs
 node job-wallet-test.cjs
 node demo-worker-test.cjs
+node local-demo-test.cjs
+node mobile/demo-test.cjs
 if (Test-Path .\job-service-test.cjs) { node job-service-test.cjs }
 git diff --check
 ~~~
 
-Node 22.19.0 ile mevcut üç test dosyası 28 Aralık 2026 tarihinde geçti. SQLite deneysel uyarısı görüldü. Web regresyonu için AGENTS.md kapsamındaki node test.cjs geçici tarayıcı açar. Önceki otomatik inceleme engelini aşma. Çalıştırılamıyorsa raporla. Yeni bilgisayarda mobil bağımlılıklar gerekirse mobile içinde kilit dosyasından npm.cmd ci kullan. Kuruluysa yeniden kurma. Expo zaten açıksa ikinci sunucu başlatma. Gerekirse mobile içinde .\node_modules\.bin\expo.cmd start --go --lan --port 8082 kullan. Yeni QR’ı esas al.
+Node 22.19.0 ile mevcut dokuz test dosyası 28 Aralık 2026 tarihinde geçti. SQLite deneysel uyarısı görüldü. Web regresyonu için AGENTS.md kapsamındaki node test.cjs geçici tarayıcı açar. Önceki otomatik inceleme engelini aşma. Çalıştırılamıyorsa raporla. Yeni bilgisayarda mobil bağımlılıklar gerekirse mobile içinde kilit dosyasından npm.cmd ci kullan. Kuruluysa yeniden kurma. Expo zaten açıksa ikinci sunucu başlatma. Gerekirse mobile içinde .\node_modules\.bin\expo.cmd start --go --lan --port 8082 kullan. Yeni QR’ı esas al.

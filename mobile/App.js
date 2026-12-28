@@ -60,7 +60,54 @@ function Photo({uri}){
       </Text>:<Text style={s.copy}>Boyut bilgisi bekleniyor</Text>}
   </View>;
 }
+const {demo,start,price}=require('./demo');
+function DemoScreen({session,send,photos,title,seconds}){
+  const {status,balance,step,total}=session;
+  const running=status==='running',review=status==='review';
+  useEffect(()=>{
+    if(!running)return;
+    const timer=setTimeout(()=>send({type:'tick',step}),1600);
+    return ()=>clearTimeout(timer);
+  },[running,step,send]);
+  return <SafeAreaView style={s.bg}>
+    <ScrollView contentContainerStyle={s.page}>
+      <Text style={s.brand}>V  /  ÇEVRİMDIŞI DEMO</Text>
+      <Text style={s.title}>{title}</Text>
+      <Text style={s.kicker}>Kullanılabilir {balance} jeton{(running||review)?'   ·   '+price+' ayrıldı':''}</Text>
+      <Text style={s.copy}>Fotoğraflar cihazında kalır. Bu denemede ödeme alınmaz ve yapay zekâ videosu üretilmez.</Text>
+      {status==='quote'&&<View style={s.tile}>
+        <Text style={s.section}>İşlem özeti</Text>
+        <Text style={s.copy}>1 selfie · {photos.length-1} kombin · {seconds} sn</Text>
+        <Text style={s.name}>{price} deneme jetonu</Text>
+        <Text style={s.copy}>{balance>=price?'Onaylarsan '+(balance-price)+' jeton kalır. İptal ve hatada ayrılan jetonlar geri döner.':'Yeterli deneme jetonun yok. Uygulama yeniden yüklendiğinde demo bakiyesi sıfırlanır.'}</Text>
+        <Button primary disabled={balance<price} label="Demoyu başlat" onPress={()=>send({type:'begin',count:Math.max(1,photos.length-1)})}/>
+      </View>}
+      {running&&<>
+        <Text style={s.section}>{photos.length===1?'Portre':'Kombin '+(step+1)+' / '+total} · Simülasyon</Text>
+        <View style={{height:8,backgroundColor:'#403255',borderRadius:4}}>
+          <View style={{height:8,width:((step+1)/total*100)+'%',backgroundColor:'#c6abff',borderRadius:4}}/>
+        </View>
+        <Image style={s.photo} source={{uri:photos.length===1?photos[0]:photos[step+1]}} resizeMode="contain"/>
+        <Button label="Hata ve iadeyi dene" onPress={()=>send({type:'fail'})}/>
+      </>}
+      {review&&<>
+        <Text style={s.name}>Fotoğraf sırasını onayla</Text>
+        <ScrollView horizontal>{photos.map((uri,i)=><Image key={i} source={{uri}} style={{width:110,height:150,marginRight:8}} resizeMode="contain"/>)}</ScrollView>
+        <Button primary label="Onayla · 40 deneme jetonu" onPress={()=>send({type:'approve'})}/>
+      </>}
+      {status==='done'&&<>
+        <Text style={s.name}>Demo tamamlandı · Fotoğraf sırası</Text>
+        <Text style={s.copy}>{price} deneme jetonu kullanıldı.</Text>
+        <Preview photos={photos} seconds={seconds}/>
+      </>}
+      {(status==='fail'||status==='cancel')&&<Text style={s.name}>{status==='fail'?'Deneme başarısız oldu.':'Deneme iptal edildi.'} {price} jeton geri döndü.</Text>}
+      {(running||review)?<Button label="İptal et ve jetonları geri al" onPress={()=>send({type:'cancel'})}/>:
+        <Button label="Son kontrole dön" onPress={()=>send({type:'exit'})}/>}
+    </ScrollView>
+  </SafeAreaView>;
+}
 function Studio(){
+  const [session,send]=useReducer(demo,start);
   const [state,dispatch]=useReducer(update,initial);
   const [busy,lock]=useState(false),[preview,show]=useState(false);
   const gate=useRef(false),scroll=useRef(null);
@@ -89,6 +136,7 @@ function Studio(){
     }catch{Alert.alert('Medya açılamadı','İzinleri ve dosya biçimini kontrol edip tekrar dene.');}
     finally{gate.current=false;lock(false);}
   }
+  if(session.status!=='idle')return <DemoScreen session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(discover)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
@@ -108,6 +156,7 @@ function Studio(){
         {preview&&ready(state)?<View style={s.stack}>
           <Text style={s.brand}>03   SON KONTROL</Text>
           <Text style={s.copy}>Yüzün net mi? Kıyafetler bütünüyle görünüyor mu? Sırayı kontrol et.</Text>
+          <Button primary label={'Üretim demosu · '+session.balance+' jetonun var'} onPress={()=>send({type:'open'})}/>
           <Preview photos={[face,...looks]} seconds={seconds}/>
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>

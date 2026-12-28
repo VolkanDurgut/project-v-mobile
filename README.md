@@ -145,7 +145,7 @@ Keşfet içinde Outfit Spin, Weekly Outfits ve Luxury Walk sessiz 360×640 H.264
 Selfie veya tek kombin için galeriden seç ve kırp. Dolu kartta yeniden seçerek değiştir. iOS kırpması kare. Toplu seçim kırpmasız. Kısa kenar 720 px altında öneri gösterilir. Son kontrol yerel fotoğraf sırasıdır.
 
 ## Yeni oturum
-[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · Sıradaki görev 040-F.
+[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · Sıradaki adım 035-QA ve 041-A hazırlığı.
 
 ## 040-A · Yerel iş servisi
 node job-service-test.cjs ile doğrula. createJobService() içinde create(account, {requestId, template, face, looks}) ve get(account, id) bulunur. Görsel referansları sim_ ile başlar. 040-B ile varsayılan saklama SQLite oldu. Hesap kimliği test girdisidir. Ağ, ödeme, rezervasyon ve mobil bağlantı yok.
@@ -161,3 +161,8 @@ node job-wallet-test.cjs ile doğrula. wallet(account) başlangıç, kullanılab
 
 ## 040-E · Çevrimdışı sağlayıcı
 node demo-worker-test.cjs ile doğrula. demo-worker.cjs içindeki runNext(service, fakeFashn(), {signal, timeoutMs:5000}) sıradaki tek işi işler. Üretim yerine sentetik referanslar döner. failAt, rejectAt veya stallAt ile aşama seçilebilir. İlk çıktı sonraki tüm kombinlerin referansıdır. Onay için decide kullanılır. Zaman aşımı işin tamamına uygulanır. Başlamış belirsiz aşamanın maliyeti korunur.
+
+## 4.0.0 · Çevrimdışı üretim demosu
+Outfit Spin → Stüdyoda kullan → selfie ve iki kombin → Son kontrol ve önizleme → Üretim demosu. 100 jetonla başla. Önce hata veya iptal ile 100’e dönüşü, sonra onay ile 60 kalmasını doğrula. Çıktı yerel fotoğraf sırasıdır. Bakiye uygulama belleğindedir. Gerçek üretim ve ödeme yok.
+
+node local-demo-test.cjs bilgisayarda 127.0.0.1 üzerinde geçici port açar ve kapatır. localDemo(db) oturumları test kodundan oluşturulur. İstek sınırı servis genelinde dakikada 60, iş gövdesi en fazla 2048 bayt. Telefon bu servise bağlı değildir. Mobil simülasyonu node mobile/demo-test.cjs ile sına.
