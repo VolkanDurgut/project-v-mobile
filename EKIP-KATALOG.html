@@ -6,6 +6,14 @@
 <small>PROJECT V　 /　 EKİP · ÇEVRİMDIŞI</small>
 <h1>Hangi fikri çekelim?</h1>
 <p>İki ölçüm arasındaki izlenme artışını karşılaştır. Yalnızca kendi çekimini veya izinli örneği önizle. Bu araç hiçbir dosyayı yüklemez ve uygulamaya yayın yapmaz. Kayıtlar sekme kapanınca silinir.</p>
+<details><summary>Puanlar nasıl hesaplanıyor?</summary>
+<p>Önerilen pilot ağırlıkları • İzlenme hızı 30, teknik uygunluk 40, teslim katkısı 30 puan. Bunlar ekip önceliği için başlangıç varsayımlarıdır. Puan, viral olma olasılığını ölçmez. Benzer platform, hesap boyutu ve yayın yaşındaki adayları karşılaştır.</p>
+<p>Hız, saatlik hedefe kadar doğrusal artar. Dört teknik kontrolün her biri 10 puandır. Katkı oranı, kesinti sonrası gelirden teslim maliyeti düşülüp aynı gelire bölünerek hesaplanır. Hedefte tam puan alır. Sabit giderler bu hesaba dahil değildir. Hedef altında kalan pozitif katkılar ayrıca işaretlenir.</p>
+<p>İzin, pozitif katkı ve dört teknik kontrol zorunludur. Toplam puan bu koşulları geçersiz kılamaz. Yayın kararı ekibindir.</p></details>
+<form id="targets" class="grid">
+<label>Hedef izlenme / saat<input name="speed" type="number" min="1" max="1000000000" required value="1000"></label>
+<label>Hedef katkı (%)<input name="margin" type="number" min="1" max="100" required value="30"></label>
+<div><button>Hedefleri uygula</button></div></form>
 <form id="editor"><div class="grid">
 <label>Şablon adı<input name="titleText" required maxlength="60" pattern=".*\S.*"></label>
 <label>Kombin sayısı<input name="looks" type="number" required min="0" max="5" value="2"></label>
@@ -19,25 +27,60 @@
 <p>Net jeton değerini en indirimli paketin kesintiler sonrası tutarını jeton sayısına bölerek hesapla. Maliyete başarısız denemeleri dahil et.</p>
 <label>İsteğe bağlı yerel klip<input type="file" accept="video/*" name="clip"></label>
 <label><input type="checkbox" name="rights"> İçerik kullanım hakkını doğruladım.</label>
-<label><input type="checkbox" name="tested"> Aynı geçişi farklı kombinlerle başarıyla test ettim.</label>
+<fieldset><legend>Teknik kontroller</legend>
+<label><input type="checkbox" name="format"> Süre, çözünürlük ve kadraj kurgu planına uygun.</label>
+<label><input type="checkbox" name="motion"> Hareket net, geçiş anında kişi görünür.</label>
+<label><input type="checkbox" name="identity"> Denemede yüz ve kıyafet ayrıntıları korundu.</label>
+<label><input type="checkbox" name="tested"> Aynı geçişi farklı kombinlerle başarıyla test ettim.</label></fieldset>
 <button>Listeye ekle</button> <output id="notice"></output></form>
-<h2>Adaylar · Saatlik artışa göre</h2><div id="list"></div>
+<h2>Aday sıralaması</h2><p id="summary" aria-live="polite"></p>
+<button id="example" type="button">Üç örnekle dene</button><div id="list"></div>
 <script>
 const rows=[],editor=document.querySelector('form'),list=document.querySelector('#list')
-function score(x){
- const speed=(x.after-x.before)/x.hours,margin=x.net*x.tokens-x.cost
- const status=!x.rights?'İzin bekliyor':margin<=0?'Fiyatı gözden geçir':!x.tested?'Üretim testi bekliyor':'Ekip incelemesine hazır'
- return {speed,margin,status}
+let goals={speed:1000,margin:30}
+function score(x,g){
+ const speed=(x.after-x.before)/x.hours
+ const income=Math.round(x.net*x.tokens*100)/100
+ const margin=Math.round((income-x.cost)*100)/100
+ const ratio=income>0?100*margin/income:0
+ const checks=[['format','Kadraj ve süre'],['motion','Hareket'],['identity','Yüz ve kıyafet'],['tested','Farklı kombin testi']]
+ const missing=checks.filter(([key])=>!x[key]).map(([,title])=>title)
+ const tech=40-10*missing.length
+ const trend=30*Math.min(1,speed/g.speed)
+ const profit=30*Math.min(1,Math.max(0,ratio/g.margin))
+ if(margin<=0)missing.unshift('Pozitif katkı')
+ if(!x.rights)missing.unshift('Kullanım izni')
+ const ready=missing.length===0
+ const points=trend+tech+profit
+ return {speed,income,margin,ratio,tech,trend,profit,points,ready,missing}
 }
+function rank(input,g){
+ return input.map(row=>({row,...score(row,g)})).sort((a,b)=>Number(b.ready)-Number(a.ready)||b.points-a.points||b.margin-a.margin)
+}
+const targets=document.querySelector('#targets')
+targets.onsubmit=e=>{
+ e.preventDefault()
+ goals={speed:targets.elements.speed.valueAsNumber,margin:targets.elements.margin.valueAsNumber}
+ draw()
+}
+const fmt=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:2})
 function draw(){
  list.replaceChildren()
- for(const item of rows.sort((a,b)=>b.speed-a.speed)){
+ const ranked=rank(rows,goals)
+ document.querySelector('#summary').textContent=ranked.filter(v=>v.ready).length+' / '+rows.length+' incelemeye hazır · Uygulanan hedefler '+fmt(goals.speed)+' izlenme/saat ve %'+goals.margin+' katkı'
+ for(const item of ranked){
+   const x=item.row
    const card=document.createElement('article')
    const add=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;card.append(el);return el}
-   add('b',item.titleText+' · '+item.status)
-   add('p',item.speed.toFixed(1)+' izlenme/saat · '+item.looks+' kombin · '+item.tokens+' jeton · '+item.margin.toFixed(2)+' TL katkı')
-   if(item.url){const video=add('video','');video.src=item.url;video.controls=true;video.preload='none';video.muted=true}
-   add('button','Kaldır').onclick=()=>{if(item.url)URL.revokeObjectURL(item.url);rows.splice(rows.indexOf(item),1);draw()}
+   card.style.borderColor=item.ready?'#89ebca':'#f7d392'
+   add('b',x.titleText+' · '+(item.ready?fmt(item.points)+' / 100 · Ekip incelemesine hazır':'Beklemede'))
+   if(!item.ready)add('p','Eksikler · '+item.missing.join(' • '))
+   add('p','Hız '+fmt(item.trend)+'/30 · Teknik '+item.tech+'/40 · Katkı '+fmt(item.profit)+'/30')
+   add('p',fmt(item.speed)+' izlenme/saat · '+x.looks+' kombin · '+x.tokens+' jeton')
+   add('p',fmt(item.income)+' TL gelir − '+fmt(x.cost)+' TL gider = '+fmt(item.margin)+' TL katkı (%'+fmt(item.ratio)+')')
+   if(item.ratio<goals.margin)add('p','Katkı hedefinin altında.')
+   if(x.url){const video=add('video','');video.src=x.url;video.controls=true;video.preload='none';video.muted=true}
+   add('button','Kaldır').onclick=()=>{if(x.url)URL.revokeObjectURL(x.url);rows.splice(rows.indexOf(x),1);draw()}
    list.append(card)
  }
 }
@@ -48,7 +91,17 @@ editor.onsubmit=e=>{
  const notice=document.querySelector('#notice')
  if(x.after<x.before){notice.textContent='Son izlenme ilk değerden küçük.';return}
  if(x.clip.size&&!x.rights){notice.textContent='İzin doğrulanmadan klibi çıkar.';return}
- rows.push({...x,...score(x),url:x.clip.size?URL.createObjectURL(x.clip):null})
+ if(!x.titleText.trim()||![x.before,x.after,x.tokens].every(Number.isSafeInteger)||!Number.isSafeInteger(Math.round(x.net*x.tokens*100))||!Number.isSafeInteger(Math.round(x.cost*100))){notice.textContent='Adı ve sayısal değerleri kontrol et.';return}
+ rows.push({...x,url:x.clip.size?URL.createObjectURL(x.clip):null})
  editor.reset();notice.textContent='Eklendi';draw()
 }
+document.querySelector('#example').onclick=()=>{
+ const base={sample:true,before:1000,hours:2,tokens:40,net:2,looks:2,rights:true,format:true,motion:true,identity:true,tested:true}
+ if(!rows.some(x=>x.sample))rows.push(
+  {...base,titleText:'Örnek A · Dönüş',after:2500,cost:50},
+  {...base,titleText:'Örnek B · Dans',after:20000,cost:40,rights:false},
+  {...base,titleText:'Örnek C · Yürüyüş',after:8000,cost:95})
+ draw()
+}
+draw()
 </script></html>

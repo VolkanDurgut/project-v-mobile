@@ -273,3 +273,6 @@ HAREKET-041-A.md hazır. motion-plan-test ve pilot-review-test geçti. Standard 
 
 ## 041-A · Referans inceleme
 reference_review.py ekip aracı hazır. Üç örnek, dört Python testi, gizli Tkinter örnek yükleme ve kare çifti testi ile motion-plan-test.cjs geçti. Gerçek insan çekimi henüz sınanmadı. Mobil 4.0.9 değişmedi. Canlı harcama kapalı.
+
+## Ekip · Aday sıralaması
+Ekip paneline açıklamalı puanlama, zorunlu koşullar ve sentetik örnekler eklendi. catalog-test, pilot-test ve reference_review_test geçti. Panel etkileşimleri simüle edildi. Gerçek tarayıcı testi yapılmadı. Mobil 4.0.9 değişmedi. Canlı işlem kapalı.

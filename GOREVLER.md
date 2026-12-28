@@ -75,3 +75,5 @@ Node 22.19.0 ile mevcut dokuz test dosyası 28 Aralık 2026 tarihinde geçti. SQ
 - [x] 041-A hareket araştırması ve node motion-plan-test.cjs. Sırada izinli dokuz saniyelik ekip çekimi ve ölçüm. Canlı işlem ayrı izin gerektirir.
 
 - [x] Ekip için çevrimdışı video inceleme. python -B reference_review.py ile çalışır. Sırada izinli 9 saniyelik özgün çekimin elle incelenmesi var.
+
+- [x] Ekip paneli aday önceliklendirmesi. node catalog-test.cjs. Hedefleri gerçek gözlemlerle değerlendir. Otomatik sosyal medya erişimi yok.

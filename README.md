@@ -213,3 +213,6 @@ Kare farkı yüksekse aday işaretlenir. Adaya tıklayıp iki kareyi karşılaş
 
 Komut satırı örneği: python -B reference_review.py mobile/clips/weekly.mp4
 Test: python -B reference_review_test.py
+
+## Ekip · Aday önceliği
+EKIP-KATALOG.html dosyasını açıp Üç örnekle dene seçeneğini kullan. Hız 30, teknik uygunluk 40, teslim katkısı 30 puan. Saatlik hedef 1000, katkı hedefi %30 varsayımdır ve panelde değiştirilebilir. İzin, dört kontrol ve pozitif katkı olmadan aday bekler. Veriler elle girilir. Sekme kapanınca silinir. Test için node catalog-test.cjs çalıştır.
