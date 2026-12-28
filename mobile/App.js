@@ -116,6 +116,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
   </SafeAreaView>;
 }
 function Studio(){
+  const [picks,setPicks]=useState([]);
   const [client,setClient]=useState(null);
   const [session,send]=useReducer(demo,start);
   const [trial,tryDemo]=useReducer(demo,start);
@@ -167,7 +168,7 @@ function Studio(){
   if(trial.status!=='idle')return <DemoScreen quick session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(page===7)return <SafeAreaView style={s.bg}>
-    <SyncScreen client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
+    <SyncScreen setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
   </SafeAreaView>;
   if(page>=4)return <SafeAreaView style={s.bg}>
@@ -184,7 +185,7 @@ function Studio(){
   if(page===0)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+      <Discover picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={()=>{if(select(detailId))go(1);}} Player={Player}/>

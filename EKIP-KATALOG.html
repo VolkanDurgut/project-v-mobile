@@ -19,6 +19,17 @@ button{margin:4px}a{color:#c6abff;overflow-wrap:anywhere}select{font:inherit;bac
 <label>Kombin sayısı<input name="looks" type="number" required min="0" max="5" value="2"></label>
 <label>Instagram veya TikTok bağlantısı (isteğe bağlı)<input type="url" name="source" maxlength="500" placeholder="https://…"></label>
 <label>Son ölçüm (yerel saat)<input type="datetime-local" name="measured" required></label>
+<label>Mobil şablon<select name="mobileId">
+<option value="">Eşleştirme yok</option>
+<option value="0">Outfit Spin · 2–4</option>
+<option value="1">Fashion Transition · 3–5</option>
+<option value="2">Weekly Outfits · 5</option>
+<option value="3">Luxury Walk · 1</option>
+<option value="4">Flaş Portre · 0–1</option>
+<option value="5">Get Ready With Me · 3–5</option>
+<option value="6">Viral Dance · 1–3</option>
+<option value="7">Runway Collection · 2–5</option>
+</select></label>
 <label>İlk izlenme<input name="before" required type="number" min="0"></label>
 <label>Son izlenme<input name="after" required type="number" min="0"></label>
 <label>Geçen saat<input name="hours" max="87600" required type="number" min="0.1" step="any" value="24"></label>
@@ -35,6 +46,9 @@ button{margin:4px}a{color:#c6abff;overflow-wrap:anywhere}select{font:inherit;bac
 <label><input type="checkbox" name="identity"> Denemede yüz ve kıyafet ayrıntıları korundu.</label>
 <label><input type="checkbox" name="tested"> Aynı geçişi farklı kombinlerle başarıyla test ettim.</label></fieldset>
 <button>Listeye ekle</button><button type="button" id="cancel">Sıfırla</button> <output id="notice"></output></form>
+<h2>Mobil seçki</h2>
+<p>Yalnızca onaylı ve eşleşen adayların şablon numaraları puan sırasıyla aktarılır. Tekrarlar birleştirilir. Klipler, bağlantılar, adlar ve fiyatlar aktarılmaz. Boş seçki öne çıkanları kaldırır.</p>
+<p id="picks"></p><button type="button" id="export">Seçkiyi indir</button> <output id="exportStatus"></output>
 <h2>Trend takibi</h2><p>İzlenmeleri elle gir. 24 saatlik hız son iki ölçümden hesaplanır. Artış, önceki aralığın saatlik hızıyla karşılaştırılır. Kuyruğa almak yalnızca yerel bir ekip kararıdır.</p>
 <select id="view" aria-label="Liste görünümü"><option value="score">Ekip önceliği</option><option value="fast">En hızlı büyüyenler</option><option value="rising">Hızlananlar</option><option value="queue">Yayın kuyruğu</option></select><p id="summary" aria-live="polite"></p>
 <button id="example" type="button">Üç örnekle dene</button><div id="list"></div>
@@ -93,6 +107,16 @@ function selectRows(rows,g,mode){
  if(mode==='rising')return sorted.filter(i=>acceleration(i.row)>0).sort((a,b)=>acceleration(b.row)-acceleration(a.row))
  return sorted
 }
+const options=['Outfit Spin','Fashion Transition','Weekly Outfits','Luxury Walk','Flaş Portre','Get Ready With Me','Viral Dance','Runway Collection']
+function compatible(x){
+ if(!/^[0-7]$/.test(x.mobileId))return false
+ const [min,max]=[[2,4],[3,5],[5,5],[1,1],[0,1],[3,5],[1,3],[2,5]][x.mobileId]
+ return Number.isInteger(x.looks)&&x.looks>=min&&x.looks<=max
+}
+function publish(input,g){
+ const ids=selectRows(input,g,'queue').filter(({row})=>!row.sample&&row.approved===true&&compatible(row)).map(({row})=>Number(row.mobileId))
+ return {version:1,ids:[...new Set(ids)]}
+}
 const targets=document.querySelector('#targets')
 const key='project-v-team-v1',storage=document.querySelector('#storage'),view=document.querySelector('#view')
 const localTime=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
@@ -119,7 +143,20 @@ targets.onsubmit=e=>{
  save();draw()
 }
 const fmt=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:2})
+document.querySelector('#export').onclick=()=>{
+ const out=publish(rows,goals)
+ if(!out.ids.length&&!confirm('Seçki boş. Mobilde öne çıkanları temizlemek için boş liste indirilsin mi?'))return
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}))
+ link.download='project-v-catalog.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+ document.querySelector('#exportStatus').textContent='İndirdiğin dosyayı proje klasöründe project-v-catalog.json olarak kaydet.'
+}
 function draw(){
+ const picks=publish(rows,goals).ids
+ document.querySelector('#picks').textContent=picks.length?picks.map(id=>options[id]).join('  →  '):'Henüz onaylı mobil eşleşme yok.'
+ document.querySelector('#exportStatus').textContent=''
  list.replaceChildren()
  const ranked=selectRows(rows,goals,view.value)
  document.querySelector('#summary').textContent=ranked.filter(v=>v.ready).length+' / '+ranked.length+' görünür aday incelemeye hazır · Uygulanan hedefler '+fmt(goals.speed)+' izlenme/saat ve %'+goals.margin+' katkı'
@@ -135,6 +172,7 @@ function draw(){
    add('p',fmt(item.income)+' TL gelir − '+fmt(x.cost)+' TL gider = '+fmt(item.margin)+' TL katkı (%'+fmt(item.ratio)+')')
    if(item.ratio<goals.margin)add('p','Katkı hedefinin altında.')
    if(!x.sample){
+     add("p",compatible(x)?"Mobil · "+options[x.mobileId]:"Mobil eşleştirme yok")
      if(x.source){const link=add('a',x.source);link.href=x.source;link.target='_blank';link.rel='noopener noreferrer'}
      const delta=acceleration(x)
      add('p',fmt(item.speed*24)+' izlenme / 24 sa. hız'+(delta===null?' · Hız değişimi için bir ölçüm daha ekle.':' · Hız farkı '+(delta>0?'+':'')+fmt(delta)+' izlenme/saat'))
@@ -159,6 +197,7 @@ function draw(){
        const t=x.log.at(-1).time
        form.measured.value=new Date(t-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,16)
        for(const k of ['measured','before','after','hours'])form[k].readOnly=true
+       form.mobileId.value=x.mobileId??""
        form.source.readOnly=!!x.source;form.clip.value=''
        editing=x
        editor.querySelector('button').textContent='Güncelle ve onayı sıfırla'
@@ -184,6 +223,8 @@ editor.onsubmit=e=>{
  const x=Object.fromEntries(new FormData(editor))
  for(const k of ['before','after','hours','tokens','cost','net'])x[k]=Number(x[k])
  const notice=document.querySelector('#notice')
+ x.looks=Number(x.looks)
+ if(x.mobileId&&!compatible(x)){notice.textContent='Kombin sayısı seçili mobil şablona uymuyor.';return}
  if(x.after<x.before){notice.textContent='Son izlenme ilk değerden küçük.';return}
  if(x.clip.size&&!x.rights){notice.textContent='İzin doğrulanmadan klibi çıkar.';return}
  if(!x.titleText.trim()||![x.before,x.after,x.tokens].every(Number.isSafeInteger)||!Number.isSafeInteger(Math.round(x.net*x.tokens*100))||!Number.isSafeInteger(Math.round(x.cost*100))){notice.textContent='Adı ve sayısal değerleri kontrol et.';return}

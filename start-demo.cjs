@@ -3,7 +3,9 @@ const {privateIp}=require('./mobile/sync')
 const host=process.argv[2]||'127.0.0.1'
 if(!privateIp(host))throw Error('Local IPv4 required')
 const db=require('./job-service.cjs').createJobService()
-const api=require('./local-demo.cjs').localDemo(db,{host,delay:1400})
+const file=require('node:path').join(__dirname,'project-v-catalog.json')
+const catalog=()=>require('./catalog-source.cjs').readCatalog(file)
+const api=require('./local-demo.cjs').localDemo(db,{host,catalog,delay:1400})
 api.listen(4188).then(()=>{
   console.log('Project V | HTTP demo | 30 min | Do not share')
   console.log(host+':4188:'+api.session('mobile_demo'))

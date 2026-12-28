@@ -279,3 +279,6 @@ Ekip paneline açıklamalı puanlama, zorunlu koşullar ve sentetik örnekler ek
 
 ## Yerel trend takibi · 28 Aralık 2026
 EKIP-KATALOG.html bağlantı, ölçüm geçmişi, hız karşılaştırması, onay ve yerel kuyruk kazandı. catalog-test.cjs ve pilot-test.cjs geçti. Depolama ve arayüz taklit nesnelerle sınandı. Gerçek tarayıcıda yeniden açma kontrolü bekliyor. Mobil 4.0.9 ve harcama sınırı değişmedi.
+
+## 4.0.10 · Yerel ekip seçkisi
+Panel JSON çıktısı → yerel /sync → Keşfet sıralaması. Katalog, eşitleme, yerel servis, pilot, mobil testler ve iOS/Android Metro paketleri geçti. DevTools yedek sürümde. Fiziksel cihaz ve tarayıcıda dosya indirme testi bekliyor. Otomatik yayın veya canlı ödeme yok.

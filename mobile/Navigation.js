@@ -72,7 +72,7 @@ export function Profile({persistent,balance,count,go,trial}){
     <Text style={s.name}>Gizlilik ve oturum</Text>
     <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Yeniden başlatınca bakiye, geçmiş ve önizlemeler sıfırlanır. {persistent?'Favoriler cihazında kalır.':'Favoriler şu an kaydedilemiyor.'}</Text>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.lilac}>Fotoğrafsız dene   →</Text></Pressable>
-    <Text style={s.caption}>PROJECT V   /   4.0.9</Text>
+    <Text style={s.caption}>PROJECT V   /   4.0.10</Text>
   </ScrollView>;
 }
 const s=StyleSheet.create({

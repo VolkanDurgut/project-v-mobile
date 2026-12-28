@@ -222,3 +222,12 @@ EKIP-KATALOG.html dosyasını açıp Üç örnekle dene seçeneğini kullan. Hı
 Start-Process ".\EKIP-KATALOG.html" ile aç. Ölçüm saatini ve iki izlenme sayısı arasındaki süreyi gir. İlk saat son ölçümden geçen süre çıkarılarak bulunur. Üçüncü ölçümü karttan ekleyince Hızlananlar görünümü kullanılabilir. 24 saatlik hız son iki ölçümün farkından ölçeklenir. İzin ve teknik kontroller tamamlanıp katkı pozitif olunca ekip onayı verilebilir. Düzenleme veya yeni ölçüm onayı kaldırır. Kuyruk içerik yayımlamaz.
 
 Önceki geçici kayıt açıklaması yerini tarayıcıdaki localStorage kaydına bıraktı. Aynı dosya yolu ve tarayıcı profili kullanılmalı. Yedek veya ortak sunucu yok. Klip, örnek aday ve bağlantı sorgu parametreleri kaydedilmez. Tek sekme kullan. Panelden dış platformlara otomatik istek yapılmaz.
+
+## 4.0.10 · Ekip seçkisini Keşfet’te gösterme
+
+1. EKIP-KATALOG.html içinde kendi adayını oluştur veya Kontrolleri güncelle ile aç. Mobil şablonu ve uyumlu kombin sayısını seç. İzni ve testleri yalnız doğruladıysan işaretle. Pozitif katkılı hazır adayı onayla. Örnekler dışarı aktarılmaz.
+2. Mobil seçki sırasını kontrol et. Seçkiyi indir ile alınan project-v-catalog.json dosyasını start-demo.cjs ile aynı dizine koy. Bu dosya yalnız sürüm ve sıralı şablon numaraları içerir. Git kapsamı dışındadır.
+3. 4.0.8 bölümündeki özel ağ kurulumunu kullan. Profil → Yerel sunucu demosu → Bağlan veya Sunucudan yenile. Keşfet’te ekip seçimleri önce gelir. Seçilen şablonun klibi yoksa kapak gösterilir.
+4. Her değişiklik veya onay iptalinden sonra yeniden indir, dosyanın üzerine yaz ve yenile. Boş seçki veya dosya yokluğu varsayılan kataloğu getirir. Geçersiz dosyada son geçerli seçki korunur. Bağlantıyı kesmek seçkiyi sıfırlar.
+
+Bu işlem yeni medya veya fiyat yayımlamaz. node catalog-test.cjs ve node catalog-sync-test.cjs ile kontrol edilir.

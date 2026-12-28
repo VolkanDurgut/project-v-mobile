@@ -27,7 +27,7 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [count,filter]=React.useState(null);
   const [visible,setVisible]=React.useState(true);
   const bottom=useRef(380);
@@ -37,7 +37,7 @@ export default function Discover({clipTest,openDetail,saved,toggle,trial,videos,
   const [detail,setDetail]=React.useState(openDetail);
   const [feed,setFeed]=React.useState(false);
   const [all,showAll]=React.useState(false);
-  const results=require('./discovery').curate(search(count,category,query),demos,all||clipTest);
+  const results=require('./catalog').featured(search(count,category,query),picks,demos,all||clipTest);
   const playable=clips(results,videos,demos);
   function inspect(i){
     Keyboard.dismiss();
@@ -113,6 +113,7 @@ export default function Discover({clipTest,openDetail,saved,toggle,trial,videos,
         return <Pressable key={title} accessibilityRole="button" accessibilityState={{selected:id===i}}
           onPress={()=>inspect(i)}
           style={[s.card,{borderColor:id===i?colors[i]:'#302a3c'}]}>
+          {picks.includes(i)&&<Text style={s.brand}>✦ EKİP SEÇİMİ</Text>}
           <Poster id={i} seconds={duration}/>
           <Text style={[s.brand,{color:colors[i]}]}>{guides[i][0]}</Text>
           <Text style={s.heading}>{title}</Text>

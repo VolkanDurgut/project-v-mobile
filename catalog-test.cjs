@@ -67,3 +67,17 @@ buttons.find(b=>b.textContent==='Onayla ve kuyruğa al').onclick()
 assert.equal(JSON.parse(persisted).rows[0].approved,true)
 assert.equal(JSON.parse(persisted).rows[0].log.length,3)
 console.log('PASS URL cleanup, time series, eligibility, reapproval, simulated reload and queue save')
+const {publish,compatible,options}=new Function(script.slice(script.indexOf('function score'),script.indexOf('const targets='))+'return {publish,compatible,options}')()
+const {templates}=require('./mobile/studio')
+assert.deepEqual(options,templates.map(t=>t[0]))
+for(const [i,[,min,max]] of templates.entries()){
+  for(let n=0;n<7;n++)assert.equal(compatible({mobileId:String(i),looks:n}),n>=min&&n<=max)
+}
+const match={...a,looks:2,mobileId:'0',approved:true,source:'private',titleText:'internal'}
+const faster={...match,looks:1,mobileId:'3',after:12000}
+const candidates=[match,faster,match,{...match,mobileId:'7',rights:false},{...match,mobileId:'2'},
+ {...match,mobileId:'7',sample:true},{...match,mobileId:'7',cost:100}]
+assert.deepEqual(publish(candidates,goals),{version:1,ids:[3,0]})
+faster.approved=false
+assert.deepEqual(publish(candidates,goals).ids,[0])
+console.log('PASS approved mappings, metadata exclusion, order, revoked approval and deduplication')
