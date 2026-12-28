@@ -145,7 +145,7 @@ Keşfet içinde Outfit Spin, Weekly Outfits ve Luxury Walk sessiz 360×640 H.264
 Selfie veya tek kombin için galeriden seç ve kırp. Dolu kartta yeniden seçerek değiştir. iOS kırpması kare. Toplu seçim kırpmasız. Kısa kenar 720 px altında öneri gösterilir. Son kontrol yerel fotoğraf sırasıdır.
 
 ## Yeni oturum
-[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · Sıradaki görev 040-E.
+[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · Sıradaki görev 040-F.
 
 ## 040-A · Yerel iş servisi
 node job-service-test.cjs ile doğrula. createJobService() içinde create(account, {requestId, template, face, looks}) ve get(account, id) bulunur. Görsel referansları sim_ ile başlar. 040-B ile varsayılan saklama SQLite oldu. Hesap kimliği test girdisidir. Ağ, ödeme, rezervasyon ve mobil bağlantı yok.
@@ -158,3 +158,6 @@ node job-budget-test.cjs ile doğrula. createJobService(file,now,policy) için t
 
 ## 040-D · Deneme cüzdanı
 node job-wallet-test.cjs ile doğrula. wallet(account) başlangıç, kullanılabilir, ayrılmış, harcanmış jetonlar ve geçmişi verir. Test hesabına 100 jeton tanımlıdır. claim() başarılı olunca 40 ayrılır. Onay beklerken tutulur. completed teslimi kesinleştirir. Hata, onay aşamasında iptal veya recover() ile zaman aşımı tek iade oluşturur. Yetersiz bakiye işi sağlayıcı rezervasyonu olmadan durdurur. Bunlar satış fiyatı değildir.
+
+## 040-E · Çevrimdışı sağlayıcı
+node demo-worker-test.cjs ile doğrula. demo-worker.cjs içindeki runNext(service, fakeFashn(), {signal, timeoutMs:5000}) sıradaki tek işi işler. Üretim yerine sentetik referanslar döner. failAt, rejectAt veya stallAt ile aşama seçilebilir. İlk çıktı sonraki tüm kombinlerin referansıdır. Onay için decide kullanılır. Zaman aşımı işin tamamına uygulanır. Başlamış belirsiz aşamanın maliyeti korunur.

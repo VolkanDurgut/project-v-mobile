@@ -231,3 +231,6 @@ limits24 ve iş servisi aynı SQLite işlemini paylaşır. İki işçi tek büt�
 
 ## 040-D tamamlandı · 28 Aralık 2026
 SQLite demo_tokens defteri giderlerden ayrıldı. Belirsiz işlemde kullanıcıya iade edilirken başlayan sağlayıcı aşaması giderde korunur. Önceki sürümden rezervasyonsuz kalan aktif işler ücretsiz sonuçlanır. Cüzdan, kuyruk, bütçe, pilot ve iki mobil test geçti. Web tarayıcı testi tekrarlanmadı. 040-E sahte sağlayıcı sırada. Mobil bağlantı ve gerçek ödeme yok. Harcama 0 TL.
+
+## 040-E tamamlandı · 28 Aralık 2026
+Sahte sağlayıcı, sabit referans, üçüncü aşamada durma, ret, zaman aşımı, aktif iptal ve iade sınandı. Yedi Node test dosyası geçti. Gerçek medya, ağ çağrısı veya harcama yok. Web tarayıcı testi ve fiziksel cihaz testi tekrarlanmadı. Çıktı referansları sadece dönüş değerinde. 040-F yerel servis ve mobil demo sırada. İptal sinyalini iş sahibine bağla. Gerçek sağlayıcıyı açma.

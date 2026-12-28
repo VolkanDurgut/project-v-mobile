@@ -120,11 +120,11 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
   }
   function finish(id,ticket,status){
     return atomic(()=>{
-      if(!['awaiting_approval','failed'].includes(status)||!owns(id,ticket))return false
+      if(!['awaiting_approval','failed','cancelled'].includes(status)||!owns(id,ticket))return false
       const stages=budget.report(id)
       if(status==='awaiting_approval'&&(!stages.length||stages.some(x=>x.state!=='completed')))return false
       if(!budget.finish(id))return false
-      if(status==='failed')settle(id,'refund')
+      if(status!=='awaiting_approval')settle(id,'refund')
       db.prepare('UPDATE pv_jobs SET status=?,ticket=NULL,deadline=NULL WHERE id=?').run(status,id)
       return true
     })
