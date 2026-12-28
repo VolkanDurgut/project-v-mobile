@@ -247,3 +247,15 @@ defaults içinde credit, block, netToken ve cap değerleri binde bir USD cinsind
 PowerShell 5.1 ile alternatif senaryo
 
     node economics.cjs 50
+
+## 4.0.15 · Paket ve video maliyeti
+
+PowerShell içinde node pricing.cjs 50 çalıştırın. 50 örnek TL/USD kurudur, güncel kur girilebilir. Eski economics.cjs ayrı bir varsayım setidir. Bu rapor satış fiyatını değiştirmez.
+
+28 Aralık 2026 için incelenen tarifeler ve varsayımlar
+
+- https://help.fashn.ai/plans-and-pricing/api-pricing — Balanced 1K ilk Product-to-Model 1 kredi + yüz referansı 2 kredi, sonraki Try-On Max başına 1 kredi. Kredi 0,075 USD. Sıfır kombin için model seçilmedi.
+- https://fal.ai/models/fal-ai/kling-video/v2.5-turbo/standard/image-to-video ve https://fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video/api — 5 saniye Standard 0,21 ve Pro 0,35 USD. Hesap yalnız 5 saniyelik bağımsız klipler kullanır. Tek akışta toplam süre, ayrı üretimde eşit bölünen her sahne 5 saniyeye yukarı yuvarlanır. Tek akışın tüm kıyafetleri doğru gösterebildiği doğrulanmadı.
+- https://developer.apple.com/app-store/small-business-program/ ve https://support.google.com/googleplay/android-developer/answer/112622 — %15 ve %30 hassasiyet senaryolarıdır. Hesaba geçerli koşullar ayrıca doğrulanmalı.
+
+Paket başına kesinti sonrası jeton geliri 0,001 USD hassasiyetinde aşağı yuvarlanır. Hedef jeton en düşük getirili pakete, ayrı kliplere, %20 maliyet payına ve %25 katkı hedefine göre yukarı yuvarlanır. 1,50 USD maliyet sınırı ayrıca uygulanır. Vergi, kur farkı, iadeler, depolama ve diğer giderler ayrıca ölçülmelidir. Pilot sunucunun varsayılan gerçek sağlayıcı yolu sıfır bütçe nedeniyle kapalıdır. Bu rapor canlı üretim yetkisi vermez.

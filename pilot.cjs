@@ -107,6 +107,8 @@ function server(key='',run=generate,policy={}){
   ids.add(id)
   return respond(products)
  }
+ // No verified server-side sale or live budget. Never trust a client quote.
+ if(run===generate)return send(403,{error:'live_budget_zero'})
  const models=products.map((_,i)=>i?'tryon-max':'product-to-model')
  try{
   const denied=guard.reserve(id,models)

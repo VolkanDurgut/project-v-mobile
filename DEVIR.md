@@ -298,3 +298,7 @@ Son kontrolde cihazda boyut okuma, 720 px altı ve 2:1 üzeri kadraj uyarısı, 
 ## 4.0.14 · 28 Aralık 2026
 
 node economics.cjs çevrimdışı ekip raporu eklendi. Örnek varsayımlarda sekiz hazır şablonun hepsi en az bir kombin sayısında sınır veya marj kontrolünden kalıyor. economics-test, pilot-review-test ve pilot-test geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. Canlı çağrı yapılmadı. Sırada sağlayıcı ve model bazında gerçek birimlerin doğrulanması, ardından sunucu tarafında iş başlatmadan önce maliyet denetimi var. 035-QA iPhone testi açık.
+
+## 4.0.15 · 28 Aralık 2026
+
+pricing.cjs paket ve model senaryoları eklendi. pricing-test, pilot-test ve economics-test geçti. Varsayılan pilot sağlayıcısı rezervasyondan önce 403 live_budget_zero verir. Deneme sağlayıcılarına ait testler korundu. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. 035-QA açık. Sonraki iş gerçek mağaza net gelirini, döviz kurunu ve seçilen klip planını güvenilir sunucu verisiyle eşleştirmek. Doğrulanmış gelir ve harcama izni olmadan canlı bütçe sıfır kalacak.
