@@ -2,6 +2,18 @@ const assert=require('node:assert/strict')
 const {chooseMedia,quality}=require('./media')
 const {update,initial,ready}=require('./studio')
 async function test(){
+ const {inspectPhotos}=require('./media')
+ const checks=await inspectPhotos(['face','low','wide','face','missing','unknown'],async uri=>{
+   if(uri==='missing')throw Error('unreadable')
+   return {width:uri==='low'?719:720,height:uri==='wide'?1441:uri==='unknown'?0:1440}
+ })
+ assert.deepEqual(checks.map(r=>r.size),['ok','low','ok','ok','error','unknown'])
+ assert.deepEqual(checks.map(r=>r.duplicate),[false,false,false,true,false,false])
+ assert.equal(checks[0].wide,false)
+ assert.equal(checks[2].wide,true)
+ assert.equal(checks[5].name,'Kombin 5')
+ assert.equal((await inspectPhotos(['face'],async()=>({width:800,height:800}))).length,1)
+ console.log('PASS photo preflight, duplicates, missing files, aspect and size boundaries')
  let allowed=false,calls=0,options,result
  const launch=async opts=>{calls++;options=opts;return result}
  const picker={CameraType:{front:'front',back:'back'},requestCameraPermissionsAsync:async()=>({granted:allowed}),launchCameraAsync:launch,launchImageLibraryAsync:launch}

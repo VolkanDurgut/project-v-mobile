@@ -20,3 +20,20 @@ function quality(width,height){
   return Math.min(width,height)<720?'low':'ok';
 }
 module.exports={chooseMedia,quality};
+
+// Only technical checks. No face recognition or provider upload.
+async function inspectPhotos(photos,read){
+  return Promise.all(photos.map(async(uri,i)=>{
+    const name=i?'Kombin '+i:'Selfie';
+    const duplicate=photos.indexOf(uri)!==i;
+    try{
+      const {width,height}=await read(uri);
+      const size=quality(width,height);
+      const wide=size!=='unknown'&&Math.max(width,height)>2*Math.min(width,height);
+      return {name,size,wide,duplicate};
+    }catch{
+      return {name,size:'error',duplicate};
+    }
+  }));
+}
+module.exports.inspectPhotos=inspectPhotos;

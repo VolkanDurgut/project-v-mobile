@@ -290,3 +290,7 @@ Ekip aracı ve yerel medya kataloğu eklendi. Kullanıcı şablon yüklemez. Ger
 ## 4.0.12 · 28 Aralık 2026
 
 Ekip videosunda sessiz otomatik oynatma, hata halinde yeniden deneme ve aktif oynatmayı arka plandan dönüşte sürdürme eklendi. npm test (mobile), pilot-test ve team-media-test geçti. 1, 37, 100 jeton için iptal, hata, tekrar iade ve onay kontrol edildi. Web testi önceki otomatik inceleme engeli nedeniyle tekrarlanmadı. 035-QA açık. iPhone’da oynarken ve elle duraklatılmışken uygulamadan çıkıp dön. Bağlantı hatasında yeniden denemeyi, 37 jetonluk taslakta 100 → 63 → 100 iptal akışını ve yayından kaldırma sonrası yenilemeyi doğrula.
+
+## 4.0.13 · 28 Aralık 2026
+
+Son kontrolde cihazda boyut okuma, 720 px altı ve 2:1 üzeri kadraj uyarısı, tekrarlanan URI, okunamayan dosyada stüdyo işlem düğmelerini engelleme ve çevrimdışı jeton özeti eklendi. İçerik kontrolü manuel. FASHN ve fal.ai çağrısı yok. Mobil studio, media, demo, JSX ve pilot testleri geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. 035-QA iPhone’da düşük çözünürlük, tekrar seçim ve bakiye kontrolünü dene. Ardından 041-A için sağlayıcı maliyet simülasyonunu incele.

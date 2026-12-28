@@ -12,7 +12,7 @@ import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import * as Picker from 'expo-image-picker';
 import {useVideoPlayer,VideoView} from 'expo-video';
 const {templates,initial,ready,update}=require('./studio');
-const {chooseMedia,quality}=require('./media');
+const {chooseMedia,quality,inspectPhotos}=require('./media');
 
 function Button({label,onPress,primary,disabled}){
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
@@ -60,6 +60,36 @@ function Playback({retry,uri,compact=false,visible=true,feed=false}){
       <VideoView ref={view} style={feed?{flex:1}:compact?s.compact:s.player} player={player} nativeControls contentFit="contain"/>
       {!feed&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}
     </View>;
+}
+function PhotoCheck({photos,amount,balance,open,server}){
+  const key=JSON.stringify(photos);
+  const [result,setResult]=useState(null);
+  useEffect(()=>{
+    let active=true;
+    inspectPhotos(JSON.parse(key),uri=>Image.getSize(uri)).then(rows=>{
+      if(active)setResult({key,rows});
+    });
+    return ()=>{active=false;};
+  },[key]);
+  const rows=result?.key===key?result.rows:null;
+  const blocked=!rows||rows.some(r=>r.size==='error');
+  return <View style={s.stack}>
+    <Text style={s.copy}>Yüzün net ve aydınlık mı? Her karede tek kombin ve kıyafetin tamamı görünüyor mu? İçeriği sen kontrol et.</Text>
+    {!rows&&<Text style={s.copy}>Görseller kontrol ediliyor…</Text>}
+    {rows?.map(r=>{
+      const issues=[];
+      if(r.size==='error')issues.push('Okunamadı. Düzenlemeye dönüp yeniden seç.');
+      if(r.size==='unknown')issues.push('Boyut doğrulanamadı.');
+      if(r.size==='low')issues.push('Kısa kenar 720 pikselin altında.');
+      if(r.wide)issues.push('Uzun veya geniş kadraj. Kırpmayı kontrol et.');
+      if(r.duplicate)issues.push('Aynı dosya daha önce seçildi.');
+      return <Text key={r.name} style={issues.length?s.warn:s.copy}>{r.name} · {issues.join(' ')||'Boyut uygun'}</Text>;
+    })}
+    <Text style={s.kicker}>Çevrimdışı demo · {amount} jeton</Text>
+    <Text style={s.copy}>Bakiye {balance} · {balance>=amount?'Onay sonrası '+(balance-amount)+' jeton kalır.':(amount-balance)+' jeton eksik.'} Gerçek ödeme yok.</Text>
+    <Button primary disabled={blocked||balance<amount} label="İşlem özetini gör" onPress={open}/>
+    {server&&<Button disabled={blocked} label="Sunucu demosuna geç" onPress={server}/>}
+  </View>;
 }
 function Preview({photos,seconds}){
   const [index,set]=useState(0);
@@ -228,9 +258,8 @@ function Studio(){
         {!available&&<Text style={s.warn}>Şablon artık bağlı katalogda yok. Başka bir şablon seç.</Text>}
         {preview&&ready(state)&&available?<View style={s.stack}>
           <Text style={s.brand}>03   SON KONTROL</Text>
-          <Text style={s.copy}>Yüzün net mi? Kıyafetler bütünüyle görünüyor mu? Sırayı kontrol et.</Text>
-          <Button primary label={'Üretim demosu · '+session.balance+' jetonun var'} onPress={()=>send({type:'open',amount:state.custom?.tokens})}/>
-          {!state.custom&&<Button label="Sunucu demosuna geç" onPress={()=>go(7)}/> }
+          <PhotoCheck photos={[face,...looks]} amount={state.custom?.tokens??defaultPrice} balance={session.balance}
+            open={()=>send({type:'open',amount:state.custom?.tokens})} server={state.custom?null:()=>go(7)}/>
           <Preview photos={[face,...looks]} seconds={seconds}/>
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>
