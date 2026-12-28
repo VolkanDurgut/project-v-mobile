@@ -91,6 +91,23 @@ console.error('Trend checks passed')
 
 el('discover').click()
 console.error('margin test passed')
+el('qa21').open=true
+await until(()=>el('note21').textContent.includes('Henüz'),'qa boot')
+async function trial21(id,score,mode=0){
+ el('model21').value='Pilot';el('mode21').selectedIndex=mode;el('id21').value=id;el('cost21').value='10'
+ el('out21').selectedIndex=score?0:1;el('out21').onchange()
+ const all=el('marks21').querySelectorAll('select');ok(all.length===12,'12 scores')
+ all.forEach((s,i)=>s.value=i===7?String(score):'5')
+ await el('form21').onsubmit({preventDefault(){}})
+}
+await trial21('a',0);ok(el('totals21').textContent.includes('Kabul yok'),'zero pass')
+await trial21('b',3);await trial21('c',4);await trial21('c',5)
+ok(el('history21').children.length===3&&el('totals21').textContent.includes('1 / 3')&&el('totals21').textContent.includes('30,00'),'cost and duplicate')
+await trial21('a',5,1);ok(el('totals21').children.length===2,'separate modes')
+const qaButtons=el('history21').firstChild.querySelectorAll('button')
+qaButtons[0].click();await qaButtons[2].onclick()
+ok(el('totals21').children.length===1,'remove trial')
+el('qa21').open=false
 el('editTab').click()
 ok(!wardrobe.looks.length&&!wardrobe.face,'no autosave')
 const slots19test=el('slots19')

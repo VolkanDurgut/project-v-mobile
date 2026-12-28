@@ -114,3 +114,11 @@ PowerShell ile proje klasöründe node pilot.cjs çalıştır. http://127.0.0.1:
 
 Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sürüm iki aşamada yapay renk örneklerini /preview adresine gönderir. Fotoğraflar gönderilmez. Başarı durumunda yerel fotoğraf klibi hazırlanır. Giydirme ve hareket üretimi yoktur. Diğer kombin sayılarında yalnızca cüzdan denemesi yapılır. İptal jeton kullanmaz. Hata ve zaman aşımı aynı işlemde tek iade oluşturur. Örnek maliyet hesabı her iadeli işe tam birim maliyet yazar.
 28.12.2026 · node pilot-test.cjs, node test.cjs --app ve node test.cjs --pilot geçti. Bazı Edge açılışları zaman aşımına uğradı. Yerel HTTP testinde 6 istek, onay, iptal, zaman aşımı, tek iade, çift işlem engeli ve klip dışa aktarımı doğrulandı. Gerçek cihaz ve AI kalitesi test edilmedi. Sırada iki kombin için kalite değerlendirmesi var.
+
+## V2.1 · Kalite ve maliyet · 28 Aralık 2026
+
+Yönetim → Kalite ve maliyet bölümünde her denemeye veri türü içinde benzersiz işlem kodu ver. Aynı model ve sürüm adını aynı test koşullarında kullan. Toplam gerçek veya örnek gideri TL olarak yaz. Başarısız üretimleri de giderleriyle kaydet. Klip varsa isteğe bağlı yerel oynatıcıda incele. Puanlamayı elle yap. 1 kullanılamaz, 2 belirgin hata, 3 düzeltme gerekli, 4 küçük kusur, 5 gözle görülür kusur yok. Her iki kombinde yüz, renk, desen, kesim, anatomi ve klip genelinde hareket ile geçiş için ayrı ayrı en az 4 gerekir.
+
+Her model ve veri türü için toplam gider kabul sayısına bölünür. Kabul yoksa maliyet gösterilmez ve inceleme önerilir. Silinen kayıtların giderleri de toplamdan çıkar. Değerlendirmeler yerel quality21 kaydında tutulur. İnceleme videosu ve puanlar JSON yedeğine dahil edilmez.
+
+node pilot-test.cjs, node test.cjs --pilot ve node test.cjs --app geçti. Üretim hatası, kalite reddi, kabul, yinelenen kod, ayrı veri türü ve silme sınandı. Gerçek model ve cihaz testi bekliyor. Sırada kalite maliyetini fiyat simülasyonuyla karşılaştırma var.

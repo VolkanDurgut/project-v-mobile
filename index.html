@@ -84,6 +84,33 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 #usage18 button{margin:4px 0}
 #usedClips,#usedPhotos{display:block;margin:8px 0;color:#d6baff}
 </style>
+<style>
+#qa21{margin:14px 0;padding:15px;border:1px solid #5c4676;border-radius:18px;background:linear-gradient(140deg,#251939,#121019)}
+#qa21 summary{cursor:pointer;font-weight:700}
+#qa21 fieldset,#qa21 article{min-width:0;margin:12px 0;border:1px solid #46375a;border-radius:14px;padding:12px;overflow-wrap:anywhere}
+#qa21 label{display:block;margin:8px 0;font-size:14px}
+#qa21 input,#qa21 select{width:100%;min-width:0;max-width:100%;margin:5px 0}
+#qa21 video{width:100%;max-height:38vh;background:black;border-radius:12px}
+#qa21 output,#qa21 strong{display:block;color:#dac1ff;margin:10px 0}
+#qa21 article button{margin-top:8px}
+</style>
+<details id="qa21"><summary>Kalite ve maliyet · İki kombin</summary>
+<p>Elle değerlendirme · 1 çok zayıf, 5 çok iyi. Kabul için her ölçüt en az 4 olmalı. Aynı koşullardaki denemeleri aynı model adıyla kaydet.</p>
+<div id="totals21"></div>
+<form id="form21">
+<label>Veri türü<select id="mode21"><option>Simülasyon</option><option>Gerçek deneme</option></select></label>
+<label>Model ve sürüm<input required maxlength="48" id="model21" placeholder="Ör. Pilot A"></label>
+<label>İşlem kodu · her deneme için benzersiz<input required maxlength="50" id="id21" placeholder="Ör. A-001"></label>
+<label>Bu denemenin toplam gideri (TL)<input id="cost21" required type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></label>
+<label>Sonuç<select id="out21"><option>Klip hazır</option><option>Üretim başarısız</option></select></label>
+<div id="review21">
+<label>İsteğe bağlı yerel klip<input type="file" id="file21" accept="video/*"></label>
+<video id="video21" controls playsinline muted hidden></video>
+<div id="marks21"></div></div>
+<small>Yalnızca puanlar ve işlem bilgileri bu tarayıcıda saklanır. Video yüklenmez. Kişisel bilgi girme. Kayıtlar JSON yedeğine girmez.</small>
+<button class="big" id="add21">Değerlendirmeyi kaydet</button></form>
+<output id="note21" role="status"></output><div id="history21"></div>
+</details>
 <details id="usage18"><summary>Depolama ve gizlilik</summary>
 <strong id="total18" role="status">Ölçülüyor…</strong>
 <div id="meter18" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -195,7 +222,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 2.0 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 2.1 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -1562,5 +1589,108 @@ restore()
  fav.onclick=()=>{fav.setAttribute('aria-pressed',String(fav.getAttribute('aria-pressed')!=='true'));return draw()}
  el('closeArchive').onclick=()=>panel.close()
  panel.onclose=()=>{if(!panel.open)release()}
+})()
+
+;(()=>{
+ const form=el('form21'),panel=el('qa21'),video=el('video21'),note=el('note21'),scores=[]
+ const criteria=['Yüz benzerliği','Renk','Desen','Kesim','Anatomi']
+ for(const [title,fields] of [['Kombin 1',criteria],['Kombin 2',criteria],['Video',['Hareket doğallığı','Geçiş tutarlılığı']]]){
+  const box=document.createElement('fieldset'),legend=document.createElement('legend')
+  legend.textContent=title;box.append(legend)
+  for(const name of fields){
+   const label=document.createElement('label'),select=document.createElement('select')
+   select.required=true;select.add(new Option('Puan seç',''))
+   for(let i=1;i<=5;i++)select.add(new Option(String(i),String(i)))
+   label.append(name,select);scores.push(select);box.append(label)
+  }
+  el('marks21').append(box)
+ }
+ let url='',pending=false
+ function release(){
+  video.pause();video.removeAttribute('src');video.load();video.hidden=true
+  if(url)URL.revokeObjectURL(url)
+  url='';el('file21').value=''
+ }
+ el('file21').onchange=e=>{
+  const file=e.target.files[0];release()
+  if(file){url=URL.createObjectURL(file);video.src=url;video.hidden=false}
+ }
+ video.onerror=()=>{if(url)note.textContent='Klip açılamadı. Başka bir biçim dene.'}
+ el('out21').onchange=()=>{
+  const fail=el('out21').selectedIndex===1
+  el('review21').hidden=fail
+  scores.forEach(x=>x.disabled=fail)
+  if(fail)release()
+ }
+ const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'})
+ function display(rows){
+  const groups=new Map(),history=el('history21'),totals=el('totals21')
+  history.replaceChildren();totals.replaceChildren()
+  for(const r of rows){
+   const key=r.mode+' · '+r.model
+   if(!groups.has(key))groups.set(key,{sum:0,ok:0,n:0})
+   const g=groups.get(key),pass=r.values.length===12&&r.values.every(v=>v>=4)
+   g.sum+=r.cents;g.n++;if(pass)g.ok++
+   const card=document.createElement('article'),caption=document.createElement('strong')
+   caption.textContent=r.id+' · '+(pass?'Kabul':r.values.length?'Kalite reddi':'Üretim hatası')
+   card.append(caption,key+' · '+money(r.cents))
+   if(r.values.length){
+    const details=document.createElement('details'),summary=document.createElement('summary')
+    summary.textContent='Puanlar';details.append(summary)
+    r.values.forEach((v,i)=>{
+     const line=document.createElement('div')
+     line.textContent=(i<10?(1+Math.floor(i/5))+' · ':'')+scores[i].parentElement.firstChild.textContent+' · '+v+'/5'
+     details.append(line)
+    })
+    card.append(details)
+   }
+   const del=button('Sil',()=>{del.hidden=true;confirmation.hidden=false}),confirmation=document.createElement('div')
+   confirmation.hidden=true
+   confirmation.append('Kayıt ve gideri silinsin mi?',button('Vazgeç',()=>{confirmation.hidden=true;del.hidden=false}),button('Silmeyi onayla',()=>change(null,r.uid)))
+   card.append(del,confirmation);history.append(card)
+  }
+  for(const [key,g] of groups){
+   const card=document.createElement('article'),title=document.createElement('strong')
+   title.textContent=key
+   card.append(title,g.ok+' / '+g.n+' kabul · Toplam '+money(g.sum),document.createElement('br'),g.ok?'Kabul edilen klip başına '+money(g.sum/g.ok):'Kabul yok · Denemeyi durdur ve nedeni incele.')
+   totals.append(card)
+  }
+ }
+ async function change(entry,remove){
+  if(pending)return
+  pending=true;form.inert=true
+  try{
+   let duplicate=false
+   const list=await new Promise((resolve,reject)=>{
+    const tx=db.transaction('data',entry||remove?'readwrite':'readonly'),store=tx.objectStore('data'),q=store.get('quality21')
+    let rows
+    q.onsuccess=()=>{
+     rows=q.result||[]
+     if(entry){
+      duplicate=rows.some(r=>r.mode===entry.mode&&r.id===entry.id)
+      if(!duplicate)rows.unshift(entry)
+     }
+     if(remove)rows=rows.filter(r=>r.uid!==remove)
+     if((entry&&!duplicate)||remove)store.put(rows,'quality21')
+    }
+    tx.oncomplete=()=>resolve(rows);tx.onabort=()=>reject(tx.error)
+   })
+   display(list)
+   note.textContent=duplicate?'Bu işlem kodu zaten kayıtlı.':entry?'Kaydedildi.':remove?'Silindi.':list.length?'':'Henüz değerlendirme yok.'
+   if(entry&&!duplicate){
+    release();scores.forEach(s=>s.value='')
+    el('id21').value=el('cost21').value='';el('out21').selectedIndex=0;el('out21').onchange()
+   }
+  }catch{note.textContent='Yerel kayıtlara erişilemedi.'}
+  finally{pending=false;form.inert=false}
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const model=el('model21').value.trim(),id=el('id21').value.trim()
+  if(!form.reportValidity()||!model||!id){note.textContent='Zorunlu alanları tamamla.';return}
+  return change({model,id,uid:crypto.randomUUID(),mode:el('mode21').value,cents:Math.round(el('cost21').valueAsNumber*100),values:el('out21').selectedIndex?[]:scores.map(s=>+s.value)})
+ }
+ panel.ontoggle=()=>panel.open?change():release()
+ el('nav').addEventListener('click',()=>{if(tab!=='manage')release()})
 })()
 </script></html>
