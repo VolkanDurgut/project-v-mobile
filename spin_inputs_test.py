@@ -1,0 +1,60 @@
+import unittest
+from tempfile import TemporaryDirectory
+from spin_inputs import Image, Path, BytesIO, prepare, report, gui
+
+
+class Inputs(unittest.TestCase):
+    def test_orientation(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'a.jpg'
+            exif = Image.Exif()
+            exif[274], exif[271] = 6, 'private'
+            Image.new('RGB', (3000, 1500)).save(path, exif=exif)
+            size, data = prepare(path)
+            self.assertEqual(size, (1500, 3000))
+            with Image.open(BytesIO(data)) as im:
+                self.assertEqual(im.size, (1024, 2048))
+                self.assertFalse(im.getexif())
+            with Image.open(path) as original:
+                self.assertEqual(original.getexif()[271], 'private')
+
+    def test_input(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'a.png'
+            Image.new('RGBA', (200, 600)).save(path)
+            a = prepare(path)
+            self.assertEqual(Image.open(BytesIO(a[1])).getpixel((0,0)), (255,255,255))
+            msg, warnings = report([a, None, a])
+            self.assertIn('tekrar', msg)
+            self.assertEqual(len(warnings), 4)
+            with self.assertRaises(ValueError):
+                prepare('a.heic')
+
+    def test_gui(self):
+        import tkinter as tk
+        from unittest.mock import patch
+        with TemporaryDirectory() as folder:
+            paths = []
+            for color in ('red','green','blue'):
+                path = Path(folder)/(color+'.png')
+                Image.new('RGB',(720,960),color).save(path)
+                paths.append(str(path))
+            def run(root):
+                root.withdraw()
+                try:
+                    row = next(x for x in root.winfo_children() if isinstance(x,tk.Frame))
+                    for frame in row.winfo_children():
+                        frame.winfo_children()[0].invoke()
+                    status = root.winfo_children()[4]
+                    self.assertIn('tamam',status.cget('text'))
+                    root.winfo_children()[-2].invoke()
+                    root.winfo_children()[-1].invoke()
+                    self.assertIn('Eksik',status.cget('text'))
+                finally:
+                    root.destroy()
+            with patch('tkinter.filedialog.askopenfilename',side_effect=paths), patch.object(tk.Tk,'mainloop',run):
+                gui()
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,124 @@
+"""Local Outfit Spin input preparation. No uploads or media files written."""
+from io import BytesIO
+from pathlib import Path
+from PIL import Image, ImageOps
+
+ROLES = ('Selfie', 'Kombin 1', 'Kombin 2')
+
+
+def prepare(path):
+    path = Path(path)
+    if path.suffix.lower() in ('.heic', '.heif'):
+        raise ValueError('HEIC için önce JPEG olarak dışa aktar.')
+    if not path.is_file() or path.stat().st_size > 32 * 1024**2:
+        raise ValueError('En fazla 32 MB boyutunda bir dosya seç.')
+    with Image.open(path, formats=['JPEG', 'PNG', 'WEBP']) as src:
+        if getattr(src, 'is_animated', False) or src.width * src.height > 50_000_000:
+            raise ValueError('Tek kareli, en fazla 50 MP görsel seç.')
+        im = ImageOps.exif_transpose(src)
+        size = im.size
+        im.thumbnail((2048, 2048), Image.Resampling.LANCZOS)
+        clean = Image.new('RGB', im.size, 'white')
+        rgba = im.convert('RGBA')
+        clean.paste(rgba, mask=rgba.getchannel('A'))
+        buf = BytesIO()
+        clean.save(buf, 'JPEG', quality=95, subsampling=0)
+        return size, buf.getvalue()
+
+
+def report(items):
+    missing = []
+    notes = []
+    seen = set()
+    for role, item in zip(ROLES, items, strict=True):
+        if item is None:
+            missing.append(role)
+            continue
+        size, data = item
+        if data in seen:
+            missing.append(role + ' tekrar seçilmiş')
+        seen.add(data)
+        if min(size) < 720:
+            notes.append(role + ' • kısa kenar 720 px altında')
+        if max(size) > 2 * min(size):
+            notes.append(role + ' • kadrajı kontrol et')
+    return ('Eksik veya tekrarlı seçim • ' + ', '.join(missing) if missing else
+            'Seçim tamam • Yüz netliğini ve her karede tek kombin olduğunu kontrol et.'), notes
+
+
+def gui():
+    import tkinter as tk
+    from tkinter import filedialog
+    from PIL import ImageTk
+    root = tk.Tk()
+    root.title('Project V · Outfit Spin')
+    bg, panel, accent = '#100d19', '#241d34', '#c6abff'
+    root.configure(bg=bg)
+    items = [None] * 3
+    cards = []
+
+    def label(text, size, color='white'):
+        obj = tk.Label(root, text=text, bg=bg, fg=color, font=('Segoe UI', size))
+        obj.pack(pady=6)
+        return obj
+
+    label('V   /   OUTFIT SPIN     •     01   GÖRSELLER', 11, accent)
+    label('Bir selfie ve iki kombin seç', 20)
+    label('Yalnızca yerel önizleme • Görseller yüklenmez veya kaydedilmez.', 10)
+    row = tk.Frame(root, bg=bg)
+    row.pack(padx=14, pady=8)
+    status = label('', 11, accent)
+    notes = label('', 10)
+
+    def refresh():
+        for card, item in zip(cards, items):
+            card.photo = None
+            card.config(image='', text='+')
+            if item:
+                (w, h), data = item
+                with Image.open(BytesIO(data)) as im:
+                    im.thumbnail((200, 232))
+                    card.photo = ImageTk.PhotoImage(im)
+                card.config(image=card.photo, text=f'{w} × {h} px')
+        message, warnings = report(items)
+        status.config(text=message)
+        notes.config(text='\n'.join(warnings))
+
+    def choose(i):
+        path = filedialog.askopenfilename(filetypes=[('Fotoğraf', '*.jpg *.jpeg *.png *.webp *.heic *.heif')])
+        if not path:
+            return
+        try:
+            items[i] = prepare(path)
+        except (OSError, ValueError, Image.DecompressionBombError) as error:
+            status.config(text=str(error) if isinstance(error, ValueError) else 'Görsel okunamadı. Başka bir dosya seç.')
+            return
+        refresh()
+
+    for i, role in enumerate(ROLES):
+        frame = tk.Frame(row, bg=panel, width=220, height=310)
+        frame.pack(side='left', padx=6)
+        frame.pack_propagate(False)
+        tk.Button(frame, text=role + ' seç', command=lambda i=i: choose(i),
+                  bg=accent, relief='flat', pady=8).pack(fill='x')
+        card = tk.Label(frame, bg=panel, fg='white', compound='top')
+        card.pack(expand=True)
+        cards.append(card)
+
+    def swap():
+        items[1], items[2] = items[2], items[1]
+        refresh()
+
+    def clear():
+        items[:] = [None] * 3
+        refresh()
+
+    for title, action in [('Kombin sırasını değiştir', swap), ('Temizle', clear)]:
+        tk.Button(root, text=title, command=action, bg=panel, fg='white',
+                  relief='flat', padx=16, pady=6).pack(pady=4)
+    refresh()
+    root.mainloop()
+
+
+if __name__ == '__main__':
+    gui()
