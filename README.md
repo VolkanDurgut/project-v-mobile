@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.6 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.7 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak 1–5 kombinli akışı yalnızca sentetik verilerle test et, canlı API çağrısı yapma.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak 1–5 kombinli denemeye aşama bazlı sonuç ve hata ekranı ekle, canlı API çağrısı yapma.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -62,7 +62,7 @@ Stüdyoda gerekli ve isteğe bağlı fotoğrafları kontrol et. Boş kombin kart
 
 PowerShell ile proje klasöründe node pilot.cjs çalıştır. http://127.0.0.1:4187/ adresinde Outfit Spin seç. Bir selfie ve tam iki kombin ekle. Jetonla üretimi dene düğmesinden sırayı onayla. Sonuç menüsünde başarı, hata veya zaman aşımı seç. Sunucu yalnızca bu bilgisayarda çalışır. Kapatmak için Ctrl+C kullan. Bu adresin tarayıcı kayıtları dosya olarak açılan index.html kayıtlarından ayrıdır.
 
-Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sürüm iki aşamanın yapay renk örneklerini tek istekte /preview adresine gönderir. Fotoğraflar gönderilmez. Başarı durumunda yerel fotoğraf klibi hazırlanır. Giydirme ve hareket üretimi yoktur. Diğer kombin sayılarında yalnızca cüzdan denemesi yapılır. İptal jeton kullanmaz. Hata ve zaman aşımı aynı işlemde tek iade oluşturur. Örnek maliyet hesabı her iadeli işe tam birim maliyet yazar.
+Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sürüm seçilen kombin sayısı kadar yapay renk örneğini tek istekte /preview adresine gönderir. Fotoğraflar gönderilmez. Başarı durumunda yerel fotoğraf klibi hazırlanır. Giydirme ve hareket üretimi yoktur. Kombinsiz portrede yalnızca cüzdan denemesi yapılır. İptal jeton kullanmaz. Hata ve zaman aşımı aynı işlemde tek iade oluşturur. Örnek maliyet hesabı her iadeli işe tam birim maliyet yazar.
 
 ## V2.1 · Kalite ve maliyet · 28 Aralık 2026
 
@@ -99,3 +99,9 @@ V2.6 ile iş sonlandırıldığında başlamamış aşamaların payı serbest b�
 node pilot.cjs --report günlük toplamları ve aşamaları yerel sunucu veritabanından salt okunur biçimde gösterir. Ücretsiz demo kayıt oluşturmaz. Eski işlerin yalnızca günlük toplamları vardır. reserved ayrılan, started başlatılan, completed tamamlanan, uncertain maliyeti belirsiz, released serbest bırakılan tutarı gösterir. retainedKurus günlük limitten düşülen tutardır. Sağlayıcı faturası veya jeton iadesi olarak yorumlanmamalıdır.
 
 İş sonlandırılırken sadece reserved satırları serbest bırakılır. İşlem tekrarlanırsa ikinci kez düşüm yapılmaz. Ani süreç kapanışında açık kayıtlar incelemeye kadar korunur. İki kombinli sunucu akışı değişmedi. Beş aşama yalnızca bütçe testinde doğrulandı.
+
+## V2.7 · Bir selfie, 1–5 kombin · 28 Aralık 2026
+
+Stüdyoda şablonun izin verdiği sayıda kombin seç. Luxury Walk tek kombin, Outfit Spin 2–4, Weekly Outfits 5 kombin alır. Yeterli deneme jetonu varsa sıralamayı onayla. Ücretsiz demo renk örneklerini kullanır. Fotoğraflar tarayıcıda kalır. Çıktı yerel sessiz fotoğraf klibidir. Giydirme ve hareket üretimi kapalıdır.
+
+/preview sıralı products dizisi veya eski iki ürün biçimini alır. Anahtarlı yolda ilk aşama product-to-model, sonraki her aşama tryon-max olarak bütçelenir. İlk sonuç sonraki giysiler için sabit referanstır. İlk hatada sonraki çağrılar durur. Başlamayan aşamaların rezervasyonu serbest bırakılır.

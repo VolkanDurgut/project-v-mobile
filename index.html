@@ -232,7 +232,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 2.6 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 2.7 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -264,9 +264,9 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <dialog id="receipt" aria-label="İşlem özeti">
 <h2 id="rTitle"></h2><p id="rInfo"></p>
 <section hidden id="review20">
-<strong>İki kombin testi</strong>
-<div id="photos20" style="display:flex;gap:6px;margin:12px 0"></div>
-<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="approve20" style="width:20px;height:20px;flex:none">Selfie ve iki kombinin sırasını onaylıyorum.</label>
+<strong id="title27">Kombin testi</strong>
+<div id="photos20" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0"></div>
+<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="approve20" style="width:20px;height:20px;flex:none">Selfie ve kombin sırasını onaylıyorum.</label>
 </section>
 <div class="row">Mevcut bakiye <b id="rBefore"></b></div><div class="row">İşlem <b id="rDelta"></b></div><div class="row">İşlem sonrası <b id="rAfter"></b></div>
 <select id="resultType" aria-label="Deneme sonucu"><option value="ok">Başarılı üretimi dene</option><option value="fail">Hata ve otomatik iadeyi dene</option><option value="timeout">Zaman aşımı ve iadeyi dene</option></select>
@@ -867,20 +867,20 @@ function openWallet(message=''){
 el('pill').onclick=async()=>{if(recording)return;try{await writeBook();openWallet()}catch(e){openWallet(e.message)}}
 el('closeWallet').onclick=()=>walletV.close()
 let running20=null
-async function preview20(signal,status,post=fetch){
+async function preview20(signal,status,tx,post=fetch){
  const online=document.documentElement.dataset.pilot==='demo'&&location.hostname==='127.0.0.1'
  const c=document.createElement('canvas');c.width=c.height=8
  function sample(color){const g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,8,8);return c.toDataURL()}
- const product=sample('#ad7aff'),secondProduct=sample('#44dfcb')
- for(let i=0;i<2;i++){
+ const products=['#ad7aff','#44dfcb','#ffb384','#ff5991','#6a92ff'].slice(0,tx.count).map(sample)
+ for(let i=0;i<products.length;i++){
   signal.throwIfAborted()
-  status((i+1)+' / 2 · '+(online?'Yerel pilot':'Tarayıcı denemesi')+' · Renk örneği kontrol ediliyor…')
+  status((i+1)+' / '+products.length+' · '+(online?'Yerel pilot':'Tarayıcı denemesi')+' · Renk örneği kontrol ediliyor…')
   if(online&&i===0){
-   const payload={id:crypto.randomUUID(),product,secondProduct,consent:true,live:false,face:sample('#373046')}
+   const payload={id:tx.id,products,consent:true,live:false,face:sample('#373046')}
    const res=await post('/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal})
    if(!res.ok)throw Error()
    const result=await res.json()
-   if(result.live!==false||result.first!==product||result.src!==secondProduct)throw Error()
+   if(result.live!==false||!Array.isArray(result.outputs)||result.outputs.length!==products.length||products.some((p,j)=>result.outputs[j]!==p))throw Error()
   }
   await new Promise(resolve=>setTimeout(resolve,220))
  }
@@ -889,7 +889,9 @@ async function preview20(signal,status,post=fetch){
 function quote(pack){
  const topup=!!pack,qty=topup?pack[0]:price(),balance=totalV(ledger),short=!topup&&balance<qty
  pendingTx={id:crypto.randomUUID(),name:topup?qty+' jeton':T[t][0],qty,cents:topup?pack[1]:0,kind:topup?'pack':'ok'}
- pendingTx.pilot=!topup&&!short&&items.length===2
+ pendingTx.count=items.length
+ pendingTx.pilot=!topup&&!short&&items.length>=Math.max(1,T[t][1])&&items.length<=Math.min(5,T[t][2])
+ el('title27').textContent=items.length+' kombin · Sıra kontrolü'
  const review=pendingTx.pilot
  el('review20').hidden=!review;el('approve20').checked=false
  el('confirmTx').disabled=review
@@ -930,13 +932,13 @@ el('confirmTx').onclick=async()=>{
   el('closeTx').textContent='İptal et'
   const timer=setTimeout(()=>ctrl.abort('timeout'),kind==='timeout'?100:8000)
   try{
-   await preview20(ctrl.signal,msg=>el('receiptStatus').textContent=msg)
+   await preview20(ctrl.signal,msg=>el('receiptStatus').textContent=msg,tx)
    if(kind==='timeout')throw Error()
    if(kind==='ok'){
     el('receiptStatus').textContent='Klip hazırlanıyor…'
     await el('go').onclick()
     ctrl.signal.throwIfAborted()
-    if(frames.length!==3)throw Error()
+    if(frames.length!==tx.count+1)throw Error()
    }
   }catch{
    if(ctrl.signal.aborted&&ctrl.signal.reason!=='timeout'){

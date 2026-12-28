@@ -204,6 +204,15 @@ el('choose').click();ok(stats[0][1]===1,'clicks')
 face=screenV.toDataURL();paint(2400);items=[{src:screenV.toDataURL()},{src:face}];render();await el('go').onclick()
 ok(frames.length===3&&price()===150,'frames')
 ok(totalV(ledger)===150&&ledger.length===1,'initial')
+for(let n=1;n<=5;n++){
+ const steps=[]
+ await preview20(new AbortController().signal,m=>steps.push(m),{id:crypto.randomUUID(),count:n},async(url,opts)=>{
+  const body=JSON.parse(opts.body)
+  ok(body.products.length===n&&new Set(body.products).size===n&&body.face!==face&&body.live===false,'synthetic only')
+  return Response.json({outputs:body.products,live:false})
+ })
+ ok(steps.length===n&&steps[n-1].startsWith(n+' / '+n),'dynamic stages')
+}
 el('tryV').click();ok(receiptV.open&&!el('review20').hidden&&el('photos20').children.length===3,'dialog')
 await el('confirmTx').onclick();ok(ledger.length===1&&pendingTx,'approval gate')
 el('approve20').click()

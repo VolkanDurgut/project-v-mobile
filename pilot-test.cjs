@@ -17,7 +17,7 @@ for(let live of [false,true]){
  try{
  const origin='http://127.0.0.1:'+s.address().port
  const html=await(await fetch(origin)).text()
- assert(html.includes('İki kombin testi')&&!html.includes('LIVE_FLAG'))
+ assert(html.includes('Kombin testi')&&!html.includes('LIVE_FLAG'))
  if(!live)assert(html.includes('data-pilot="demo"')&&html.includes("connect-src 'self'"))
  const body={id:crypto.randomUUID(),face:pic,product:pic,secondProduct:other,consent:true,live}
  const post=(x={},from=origin)=>fetch(origin+'/preview',{method:'POST',headers:{'Content-Type':'application/json',origin:from},body:JSON.stringify({...body,...x})})
@@ -38,6 +38,7 @@ for(let live of [false,true]){
  assert.deepEqual(tasks.map(x=>x.model_name),live?['product-to-model','tryon-max']:[])
  }finally{s.close()}
 }
+await require('./sequence-test.cjs')()
 await require('./budget-test.cjs')()
 console.log('PASS provider, demo, simulated live')
 }

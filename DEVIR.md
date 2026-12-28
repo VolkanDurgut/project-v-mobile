@@ -112,7 +112,7 @@ Edge 390 × 844 node test.cjs --app CHECK PASS. Sekiz şablonda giriş sayısı,
 
 PowerShell ile proje klasöründe node pilot.cjs çalıştır. http://127.0.0.1:4187/ adresinde Outfit Spin seç. Bir selfie ve tam iki kombin ekle. Jetonla üretimi dene düğmesinden sırayı onayla. Sonuç menüsünde başarı, hata veya zaman aşımı seç. Sunucu yalnızca bu bilgisayarda çalışır. Kapatmak için Ctrl+C kullan. Bu adresin tarayıcı kayıtları dosya olarak açılan index.html kayıtlarından ayrıdır.
 
-Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sürüm iki aşamanın yapay renk örneklerini tek istekte /preview adresine gönderir. Fotoğraflar gönderilmez. Başarı durumunda yerel fotoğraf klibi hazırlanır. Giydirme ve hareket üretimi yoktur. Diğer kombin sayılarında yalnızca cüzdan denemesi yapılır. İptal jeton kullanmaz. Hata ve zaman aşımı aynı işlemde tek iade oluşturur. Örnek maliyet hesabı her iadeli işe tam birim maliyet yazar.
+Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sürüm seçilen kombin sayısı kadar yapay renk örneğini tek istekte /preview adresine gönderir. Fotoğraflar gönderilmez. Başarı durumunda yerel fotoğraf klibi hazırlanır. Giydirme ve hareket üretimi yoktur. Kombinsiz portrede yalnızca cüzdan denemesi yapılır. İptal jeton kullanmaz. Hata ve zaman aşımı aynı işlemde tek iade oluşturur. Örnek maliyet hesabı her iadeli işe tam birim maliyet yazar.
 28.12.2026 · node pilot-test.cjs, node test.cjs --app ve node test.cjs --pilot geçti. Bazı Edge açılışları zaman aşımına uğradı. Yerel HTTP testinde 6 istek, onay, iptal, zaman aşımı, tek iade, çift işlem engeli ve klip dışa aktarımı doğrulandı. Gerçek cihaz ve AI kalitesi test edilmedi. Sırada iki kombin için kalite değerlendirmesi var.
 
 ## V2.1 · Kalite ve maliyet · 28 Aralık 2026
@@ -159,3 +159,11 @@ node pilot.cjs --report günlük toplamları ve aşamaları yerel sunucu veritab
 İş sonlandırılırken sadece reserved satırları serbest bırakılır. İşlem tekrarlanırsa ikinci kez düşüm yapılmaz. Ani süreç kapanışında açık kayıtlar incelemeye kadar korunur. İki kombinli sunucu akışı değişmedi. Beş aşama yalnızca bütçe testinde doğrulandı.
 
 node pilot-test.cjs, node test.cjs --pilot, node test.cjs ve geçici SQLite rapor testi geçti. Sırada 1–5 kombinli sentetik pilot var.
+
+## V2.7 · Bir selfie, 1–5 kombin · 28 Aralık 2026
+
+Stüdyoda şablonun izin verdiği sayıda kombin seç. Luxury Walk tek kombin, Outfit Spin 2–4, Weekly Outfits 5 kombin alır. Yeterli deneme jetonu varsa sıralamayı onayla. Ücretsiz demo renk örneklerini kullanır. Fotoğraflar tarayıcıda kalır. Çıktı yerel sessiz fotoğraf klibidir. Giydirme ve hareket üretimi kapalıdır.
+
+/preview sıralı products dizisi veya eski iki ürün biçimini alır. Anahtarlı yolda ilk aşama product-to-model, sonraki her aşama tryon-max olarak bütçelenir. İlk sonuç sonraki giysiler için sabit referanstır. İlk hatada sonraki çağrılar durur. Başlamayan aşamaların rezervasyonu serbest bırakılır.
+
+node pilot-test.cjs, node test.cjs --pilot ve node test.cjs geçti. Sahte sağlayıcı ile 1–5 sıra, sabit referans ve üçüncü aşamada durma sınandı. Sırada aşama bazlı sonuç ve hata ekranı var.

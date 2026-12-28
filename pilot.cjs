@@ -87,7 +87,7 @@ function server(key='',run=generate,policy={}){
  function send(status,data){res.writeHead(status,{'Content-Type':typeof data==='string'?'text/html; charset=utf-8':'application/json','Cache-Control':'no-store','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'});res.end(typeof data==='string'?data:JSON.stringify(data))}
  if(req.headers.host!==host)return send(403,{})
  if(req.method==='GET'&&req.url==='/'){
- if(key)return send(200,'İki kombin testi')
+ if(key)return send(200,'Kombin testi')
  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
  return send(200,html.replace('<html lang="tr">','<html lang="tr" data-pilot="demo">').replace("default-src 'none';","default-src 'none'; connect-src 'self';"))
  }
@@ -95,30 +95,35 @@ function server(key='',run=generate,policy={}){
  let data
  try{let body='',size=0;for await(const b of req){size+=b.length;if(size>26000000)return send(413,{});body+=b}data=JSON.parse(body)}catch{return send(400,{})}
  const {id,face,base,product,secondProduct,consent,live}=data||{}
- if(typeof id!=='string'||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)||!image(product)||!image(face)||base!==undefined||!image(secondProduct)||live!==!!key||consent!==true)return send(400,{})
+ const legacy=data?.products===undefined
+ const products=legacy?[product,secondProduct]:data.products
+ if(!Array.isArray(products)||products.length<1||products.length>5||!products.every(image)||(!legacy&&(product!==undefined||secondProduct!==undefined)))return send(400,{})
+ const respond=outputs=>send(200,legacy?{first:outputs[0],src:outputs[1],live}:{outputs,live})
+ if(typeof id!=='string'||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)||!image(face)||base!==undefined||live!==!!key||consent!==true)return send(400,{})
  if(!guard){
   if(ids.has(id))return send(409,{error:'duplicate'})
   ids.add(id)
-  return send(200,{src:secondProduct,first:product,live:false})
+  return respond(products)
  }
- const job=task(face,null,product)
+ const models=products.map((_,i)=>i?'tryon-max':'product-to-model')
  try{
-  const denied=guard.reserve(id,[job.model_name,'tryon-max'])
+  const denied=guard.reserve(id,models)
   if(denied)return send(denied[0],{error:denied[1]})
  }catch{return send(503,{error:'budget_unavailable'})}
  try{
-  if(res.destroyed)return
-  guard.start(id,1)
-  const first=await run(job,key)
-  if(!image(first))throw Error('Invalid first result')
-  guard.complete(id,1)
-  if(res.destroyed)return
-  const second=task(null,first,secondProduct)
-  guard.start(id,2)
-  const src=await run(second,key)
-  if(!image(src))throw Error('Invalid second result')
-  guard.complete(id,2)
-  send(200,{src,first,live:true})}
+  const outputs=[]
+  for(const [i,item] of products.entries()){
+   if(res.destroyed)return
+   const job=task(i?null:face,outputs[0],item)
+   if(job.model_name!==models[i])throw Error('Unexpected model')
+   guard.start(id,i+1)
+   const src=await run(job,key)
+   if(!image(src))throw Error('Invalid result')
+   guard.complete(id,i+1)
+   outputs.push(src)
+  }
+  respond(outputs)
+ }
  catch{send(502,{})}
  finally{try{guard.finish(id)}catch{console.error('Pilot reservation requires review')}}
  })
