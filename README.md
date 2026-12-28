@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.2 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.3 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak deneme kayıtlarını şablon ve süreye göre ayır, canlı API çağrısı yapma.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak sunucu taraflı harcama sınırını sentetik işlemlerle test et, canlı API çağrısı yapma.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -66,12 +66,18 @@ Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sür
 
 ## V2.1 · Kalite ve maliyet · 28 Aralık 2026
 
-Yönetim → Kalite ve maliyet bölümünde her denemeye veri türü içinde benzersiz işlem kodu ver. Aynı model ve sürüm adını aynı test koşullarında kullan. Toplam gerçek veya örnek gideri TL olarak yaz. Başarısız üretimleri de giderleriyle kaydet. Klip varsa isteğe bağlı yerel oynatıcıda incele. Puanlamayı elle yap. 1 kullanılamaz, 2 belirgin hata, 3 düzeltme gerekli, 4 küçük kusur, 5 gözle görülür kusur yok. Her iki kombinde yüz, renk, desen, kesim, anatomi ve klip genelinde hareket ile geçiş için ayrı ayrı en az 4 gerekir.
+Yönetim → Kalite, maliyet ve bütçe bölümünde her denemeye veri türü içinde benzersiz işlem kodu ver. Aynı model ve sürüm adını aynı test koşullarında kullan. Toplam gerçek veya örnek gideri TL olarak yaz. Başarısız üretimleri de giderleriyle kaydet. Klip varsa isteğe bağlı yerel oynatıcıda incele. Puanlamayı elle yap. 1 kullanılamaz, 2 belirgin hata, 3 düzeltme gerekli, 4 küçük kusur, 5 gözle görülür kusur yok. Her iki kombinde yüz, renk, desen, kesim, anatomi ve klip genelinde hareket ile geçiş için ayrı ayrı en az 4 gerekir.
 
 Her model ve veri türü için toplam gider kabul sayısına bölünür. Kabul yoksa maliyet gösterilmez ve inceleme önerilir. Silinen kayıtların giderleri de toplamdan çıkar. Değerlendirmeler yerel quality21 kaydında tutulur. İnceleme videosu ve puanlar JSON yedeğine dahil edilmez.
 
 ## V2.2 · İki kombin için fiyat karşılaştırması
 
-Yönetim → Kalite ve maliyet bölümünde iki kombin destekleyen bir şablon seç. Her modelin kayıtlı kabul maliyetini seçilen şablonun deneme bedeliyle karşılaştır. Kayıtlar model ve veri türüne göre gruplandığından aynı model etiketi altında farklı süre veya şablonları karıştırma. Seçim bir fiyat senaryosudur. Kayıtları filtrelemez ve satış fiyatını değiştirmez.
+Yönetim → Kalite, maliyet ve bütçe bölümünde iki kombin destekleyen bir şablon seç. Her modelin kayıtlı kabul maliyetini seçilen şablonun deneme bedeliyle karşılaştır. Kayıtlar model ve veri türüne göre gruplandığından aynı model etiketi altında farklı süre veya şablonları karıştırma. V2.3 ile seçim eşleşen kayıtları filtreler. Satış fiyatını değiştirmez.
 
 Kabul başına gider tüm denemeleri içerir. Başabaş fiyatı giderin mağaza kesintisinden kalan orana bölünmesiyle bulunur. Hedef fiyat için bu orandan hedef marj da düşülür. Paket başına jeton eşiği küsuratlı fiyat üzerinden yukarı yuvarlanır. Gösterilen TL fiyatları ise ayrı olarak kuruşa yukarı yuvarlanır. Tüm paketleri kapsayan eşik en yüksek jeton gereksinimidir. Vergi, tanıtım ve girilmeyen giderler dahil değildir.
+
+## V2.3 · Deneme koşulları ve harcama planı
+
+Yönetim → Kalite, maliyet ve bütçe bölümünde şablonu ve desteklenen kombin sayısını (1–5) seç. Süre şablondan gelir. Her kombin için beş ve video için iki ölçüt puanlanır. Yeni kayıtları şablon numarası, adı, süresi ve kombin sayısı eşleştiğinde model ve veri türü bazında karşılaştır. Eski kayıtlar yalnızca geçmişte ve gider toplamında yer alır.
+
+Komisyon oranı brüt satıştan alınır ve mağaza kesintisine eklenir. Başarısız denemeler dahil tüm kayıtlı giderler seçilen veri türü için toplam sınırdan düşülür. Silinen kayıtlar gider toplamından çıkar. Komisyon ve bütçe sayfa yenilenince sıfırlanır. Uyarı yalnızca planlama içindir. Harici ödemeler veya API giderleri üzerinde denetim sağlamaz.

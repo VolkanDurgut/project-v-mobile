@@ -94,16 +94,22 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 #qa21 output,#qa21 strong{display:block;color:#dac1ff;margin:10px 0}
 #qa21 article button{margin-top:8px}
 </style>
-<details id="qa21"><summary>Kalite ve maliyet · İki kombin</summary>
+<details id="qa21"><summary>Kalite, maliyet ve bütçe</summary>
 <p>Elle değerlendirme · 1 çok zayıf, 5 çok iyi. Kabul için her ölçüt en az 4 olmalı. Aynı koşullardaki denemeleri aynı model adıyla kaydet.</p>
-<fieldset><legend>İki kombin için fiyat karşılaştırması</legend>
-<label>Şablon ve deneme bedeli<select id="template22"></select></label>
+<fieldset><legend>Deneme koşulları</legend>
+<label>Şablon ve süre<select id="template22"></select></label>
+<label>Kombin sayısı ve bedel<select id="count23"></select></label>
+<label>İçerik üreticisi komisyonu · brüt satış %<input id="commission23" required type="number" min="0" max="100" step="0.01" value="0"></label>
 <small id="terms22"></small>
-<p>Kabul başına gider tüm başarısız denemeleri içerir. Ek üretim payı yeniden eklenmez. Vergi, kampanya ve diğer giderleri ayrıca hesaba kat. Sonuçlar fiyatları değiştirmez.</p>
+<p>Kabul başına gider tüm başarısız denemeleri içerir. Ek üretim payı yeniden eklenmez. Vergi ve diğer giderleri ayrıca hesaba kat. Karşılaştırma yalnızca seçilen şablon, süre ve kombin sayısıyla eşleşen kayıtları içerir. Sonuçlar fiyatları değiştirmez.</p>
 </fieldset><div id="totals21"></div>
-<form id="form21">
+<div>
 <label>Veri türü<select id="mode21"><option>Simülasyon</option><option>Gerçek deneme</option></select></label>
-<label>Model ve sürüm<input required maxlength="48" id="model21" placeholder="Ör. Pilot A"></label>
+<fieldset id="sim23"><legend>Harcama simülasyonu</legend>
+<label>Toplam sınır (TL)<input type="number" min="0" step="0.01" max="10000000" value="0" id="budget23"></label>
+<label>Sonraki denemenin tahmini gideri (TL)<input type="number" min="0" step="0.01" max="1000000" id="next23"></label>
+<output id="status23"></output><small>Seçilen veri türündeki tüm kayıtlar dahildir. Sınır ve komisyon sayfa yenilendiğinde sıfırlanır. Bu hesap ödeme yapmaz ve dış harcamaları engellemez.</small></fieldset></div>
+<form id="form21"><label>Model ve sürüm<input required maxlength="48" id="model21" placeholder="Ör. Pilot A"></label>
 <label>İşlem kodu · her deneme için benzersiz<input required maxlength="50" id="id21" placeholder="Ör. A-001"></label>
 <label>Bu denemenin toplam gideri (TL)<input id="cost21" required type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></label>
 <label>Sonuç<select id="out21"><option>Klip hazır</option><option>Üretim başarısız</option></select></label>
@@ -226,7 +232,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 2.2 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 2.3 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -1599,16 +1605,20 @@ restore()
 ;(()=>{
  const form=el('form21'),panel=el('qa21'),video=el('video21'),note=el('note21'),scores=[]
  const criteria=['Yüz benzerliği','Renk','Desen','Kesim','Anatomi']
- for(const [title,fields] of [['Kombin 1',criteria],['Kombin 2',criteria],['Video',['Hareket doğallığı','Geçiş tutarlılığı']]]){
+ const motion23=['Hareket doğallığı','Geçiş tutarlılığı']
+ function rebuild23(n){
+ scores.length=0;el('marks21').replaceChildren()
+ for(const [title,fields] of [...Array.from({length:n},(_,i)=>['Kombin '+(i+1),criteria]),['Video',motion23]]){
   const box=document.createElement('fieldset'),legend=document.createElement('legend')
   legend.textContent=title;box.append(legend)
   for(const name of fields){
    const label=document.createElement('label'),select=document.createElement('select')
-   select.required=true;select.add(new Option('Puan seç',''))
+   select.disabled=el('out21').selectedIndex===1;select.required=true;select.add(new Option('Puan seç',''))
    for(let i=1;i<=5;i++)select.add(new Option(String(i),String(i)))
    label.append(name,select);scores.push(select);box.append(label)
   }
   el('marks21').append(box)
+ }
  }
  let url='',pending=false
  function release(){
@@ -1628,27 +1638,52 @@ restore()
   if(fail)release()
  }
  const selector=el('template22')
- let cache22=[]
+ const count23=el('count23'),commission23=el('commission23')
+ let cache22=[],active23=''
+ const signature23=()=>{const i=+selector.value;return JSON.stringify([i,T[i]?.[0],T[i]?.[3],+count23.value])}
+ function variants23(){
+  const old=count23.value||'2'
+  count23.replaceChildren()
+  if(selector.value){
+   const [,min,max,,base,extra]=T[+selector.value]
+   for(let n=Math.max(1,min);n<=max;n++)count23.add(new Option(n+' kombin · '+(base+(n-min)*extra)+' jeton',n))
+   if([...count23.options].some(x=>x.value===old))count23.value=old
+  }
+  if(active23!==signature23()){active23=signature23();rebuild23(+count23.value)}
+  display(cache22)
+ }
+ function budget23(){
+  const mode=el('mode21').value,spent=cache22.filter(x=>x.mode===mode).reduce((a,x)=>a+x.cents,0)
+  const read=id=>{const input=el(id);return input.value&&input.validity.valid?Math.round(input.valueAsNumber*100):null}
+  const limit=read('budget23'),next=read('next23'),out=el('status23')
+  if(limit===null){out.textContent='Geçerli bir sınır gir.';return}
+  const left=limit-spent
+  out.textContent=mode+' · Gider '+money(spent)+' · '+(left<0?'Aşım '+money(-left):'Kalan '+money(left))+' · '+(left<=0?'Durdur':next===null?'Tahmini gider gir':next>left?'Durdur · Sınır aşılır':next===0?'Ücretsiz deneme':Math.floor(left/next)+' deneme sığar')
+ }
+ for(const id of ['budget23','next23','mode21'])el(id).oninput=budget23
+ count23.onchange=variants23
+ commission23.oninput=()=>display(cache22)
  function sync22(){
   const previous=selector.value
   selector.replaceChildren()
   for(const i of order){
    const [name,min,max,,base,extra]=T[i]
-   if(!hidden[i]&&min<=2&&max>=2)selector.add(new Option(name+' · '+(base+(2-min)*extra)+' jeton',i))
+   if(!hidden[i]&&max>=1)selector.add(new Option(name+' · '+T[i][3]+' sn',i))
   }
   if(previous&&[...selector.options].some(x=>x.value===previous))selector.value=previous
-  display(cache22)
+  variants23()
  }
- selector.onchange=()=>display(cache22)
+ selector.onchange=variants23
  document.addEventListener('pricing22',()=>{if(panel.open)sync22()})
  function compare22(card,g){
   const [,fee,,goal]=modelM.common
   if(!g.ok)return
-  if(!selector.value||![fee,goal].every(Number.isFinite)){
-   card.append(document.createElement('p'),'İki kombinlik şablonu ve marj ayarlarını kontrol et.');return
+  if(!selector.value||!commission23.validity.valid||![fee,goal].every(Number.isFinite)){
+   card.append(document.createElement('p'),'Komisyon ve marj ayarlarını kontrol et.');return
   }
-  const [,min,,,base,extra]=T[+selector.value],qty=base+(2-min)*extra
-  const scale=1000000n,keep=scale-BigInt(Math.round(fee*10000)),room=keep-BigInt(Math.round(goal*10000))
+  const [,min,,,base,extra]=T[+selector.value],qty=base+(+count23.value-min)*extra
+  const scale=1000000n,keep=scale-BigInt(Math.round(fee*10000))-BigInt(Math.round(commission23.valueAsNumber*10000)),room=keep-BigInt(Math.round(goal*10000))
+  if(keep<=0n){card.append('Zarar riski · Kesintiler %100 veya üzerinde. Başabaş fiyatı hesaplanamaz.');return}
   const cost=BigInt(g.sum)*scale,count=BigInt(g.ok)
   const ceil=(a,b)=>Number((a+b-1n)/b)
   const target=room>0n?money(ceil(cost,count*room)):'Ulaşılamaz'
@@ -1678,24 +1713,25 @@ restore()
  }
  const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'})
  function display(rows){
-  cache22=rows
+  cache22=rows;budget23()
   el('terms22').textContent='Mağaza kesintisi %'+(modelM.common[1]??'—')+' · Hedef katkı marjı %'+(modelM.common[3]??'—')+' · Marj ayarlarından değiştirilebilir.'
   const groups=new Map(),history=el('history21'),totals=el('totals21')
   history.replaceChildren();totals.replaceChildren()
   for(const r of rows){
    const key=r.mode+' · '+r.model
-   if(!groups.has(key))groups.set(key,{sum:0,ok:0,n:0})
-   const g=groups.get(key),pass=r.values.length===12&&r.values.every(v=>v>=4)
-   g.sum+=r.cents;g.n++;if(pass)g.ok++
+   const matched=r.scope===signature23()
+   if(matched&&!groups.has(key))groups.set(key,{sum:0,ok:0,n:0})
+   const g=groups.get(key),pass=r.values.length===5*(r.looks??2)+2&&r.values.every(v=>v>=4)
+   if(matched){g.sum+=r.cents;g.n++;if(pass)g.ok++}
    const card=document.createElement('article'),caption=document.createElement('strong')
    caption.textContent=r.id+' · '+(pass?'Kabul':r.values.length?'Kalite reddi':'Üretim hatası')
-   card.append(caption,key+' · '+money(r.cents))
+   card.append(caption,key+' · '+money(r.cents)+' · '+(r.scope?r.title+' · '+r.seconds+' sn · '+r.looks+' kombin':'Eski kayıt · Şablon bilinmiyor'))
    if(r.values.length){
     const details=document.createElement('details'),summary=document.createElement('summary')
     summary.textContent='Puanlar';details.append(summary)
     r.values.forEach((v,i)=>{
      const line=document.createElement('div')
-     line.textContent=(i<10?(1+Math.floor(i/5))+' · ':'')+scores[i].parentElement.firstChild.textContent+' · '+v+'/5'
+     line.textContent=(i<r.values.length-2?(1+Math.floor(i/5))+' · '+criteria[i%5]:motion23[i-r.values.length+2])+' · '+v+'/5'
      details.append(line)
     })
     card.append(details)
@@ -1705,6 +1741,7 @@ restore()
    confirmation.append('Kayıt ve gideri silinsin mi?',button('Vazgeç',()=>{confirmation.hidden=true;del.hidden=false}),button('Silmeyi onayla',()=>change(null,r.uid)))
    card.append(del,confirmation);history.append(card)
   }
+  if(!groups.size)totals.textContent='Bu seçim için henüz eşleşen deneme yok.'
   for(const [key,g] of groups){
    const card=document.createElement('article'),title=document.createElement('strong')
    title.textContent=key
@@ -1743,8 +1780,10 @@ restore()
  form.onsubmit=e=>{
   e.preventDefault()
   const model=el('model21').value.trim(),id=el('id21').value.trim()
-  if(!form.reportValidity()||!model||!id){note.textContent='Zorunlu alanları tamamla.';return}
-  return change({model,id,uid:crypto.randomUUID(),mode:el('mode21').value,cents:Math.round(el('cost21').valueAsNumber*100),values:el('out21').selectedIndex?[]:scores.map(s=>+s.value)})
+  const valid=form.reportValidity()
+  if(!valid||!model||!id){note.textContent='Zorunlu alanları tamamla.';return}
+  if(!selector.value||!count23.value){note.textContent='Şablon seç.';return}
+  return change({model,id,scope:signature23(),title:T[+selector.value][0],seconds:T[+selector.value][3],looks:+count23.value,uid:crypto.randomUUID(),mode:el('mode21').value,cents:Math.round(el('cost21').valueAsNumber*100),values:el('out21').selectedIndex?[]:scores.map(s=>+s.value)})
  }
  panel.ontoggle=()=>{if(!panel.open)return release();sync22();return change()}
  el('nav').addEventListener('click',()=>{if(tab!=='manage')release()})
