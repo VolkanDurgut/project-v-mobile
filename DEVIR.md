@@ -27,7 +27,7 @@ V1.3 değişiklikleri çekim rehberi ve üç çıktı çözünürlüğü. V1.2 a
 ## Öncelikler
 
 1. Görev 024 tamamlandı. Kampanya sahibinin izni olmadan paylaşım yapılmayacak.
-2. Kullanıcı kontrollü üretim geçmişi. Gerçek iOS ve Android cihazlarda dosya seçme ve klip oynatma testi.
+2. Yerel depolama kullanımı. Gerçek iOS ve Android cihazlarda dosya seçme ve klip oynatma testi.
 3. Görev 025. Bütçe izni sonrası iki kombinle FASHN Product to Model ve Try-On Max deneyi, sonra iki kare arası hareket testi. Model başarısı ve maliyeti ölçülmedi.
 4. Görev 026. Mobil istemci, kimlik doğrulama, güvenli sunucu ve mağaza ödeme doğrulaması. Demo defteri gerçek para için kullanılmaz.
 
@@ -52,3 +52,11 @@ node test.cjs --app Edge 390 × 844 üzerinde CHECK PASS verdi. Türkçe karakte
 Keşfet ekranında önizlemenin altında kartları yana kaydır. Trendler ilk sekiz şablondan elle seçilen dört örneği gösterir. Canlı Instagram verisi kullanılmaz. Moda en az bir kombin isteyen, Portre ise kombinsiz çalışabilen şablonları gösterir. Arama ve filtreler kart sayılarını günceller. Alttaki şablon kartına dokunarak önizlemeye dön. Tümünü gör seçimi ve aramayı temizler.
 
 Edge 390 × 844 node test.cjs --app CHECK PASS. Yatay taşma, kategori seçimi, arama, filtre, önizleme, oynatma ve yedekleme sınandı. node pilot-test.cjs geçti. Fiziksel cihaz testi bekliyor. Sırada kullanıcı kontrollü üretim geçmişi var.
+
+## V1.7 · Klip arşivi · 28 Aralık 2026
+
+Stüdyoda videoyu hazırla ve “Bu tarayıcıda arşive kaydet” düğmesine dokun. Arşiv sekmesinde oynat, indir, favorileri süz veya silmeyi onayla. Şablonu kullan düğmesi güncel şablonu açar. Arşivden kaynak selfie ve kombinler geri yüklenmez. Mevcut stüdyo seçimleri korunur.
+
+Klipler görsel içerir. Aynı tarayıcı profilinden erişilebilir. Arşiv uygulamanın JSON yedeğinin dışında kalır ve gardıroptan ayrı silinir. Tarayıcı verileri temizlenirse kaybolabilir. İndirilen dosyalar ayrıca yönetilir.
+
+IndexedDB data / clips17. Edge 390 × 844 node test.cjs --app CHECK PASS. İsteğe bağlı kayıt, tekrar kontrolü, indirme bağlantısı, favori, yenileme sonrası oynatma, şablon seçimi, silme ve vazgeçme sınandı. node pilot-test.cjs geçti. Fiziksel cihaz ve diske indirme doğrulanmadı. Sırada yerel depolama kullanımı var.

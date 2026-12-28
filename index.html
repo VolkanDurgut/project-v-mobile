@@ -51,7 +51,24 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 @media(max-height:690px){.feed main{padding:6px 10px}header{margin-bottom:3px}#nav{margin:0}#filters{margin:5px 0}#nav button,#filters button{padding:7px 10px}.feed #hero{height:calc(100svh - 263px);min-height:292px}.feed #choose{margin-top:6px;min-height:42px;padding:10px}.feed #movie{object-fit:contain}}
 @media(prefers-reduced-motion:no-preference){.arrive{animation:rise .24s ease-out}@keyframes rise{from{opacity:.65;transform:translateY(var(--dy,12px))}}}
 </style><header><em>V</em> PROJECT V <button id="pill" aria-label="Deneme cüzdanını aç">◈ Demo</button></header>
-<nav id="nav"><button id="discover">Keşfet</button><button id="editTab">Stüdyo</button><button id="closetTab">Gardırop</button><button id="manage">Yönetim</button></nav>
+<nav id="nav"><button id="discover">Keşfet</button><button id="editTab">Stüdyo</button><button id="closetTab">Gardırop</button><button id="manage">Yönetim</button><button id="archiveTab">Arşiv</button></nav>
+<style>
+#nav button{min-width:0;padding-inline:1px;font-size:clamp(11px,3.1vw,13px)}
+#archiveV{width:min(94vw,460px);max-height:90svh;overflow:auto;background:#100e18;color:white;border:1px solid #49395f;border-radius:24px;padding:18px}
+#archiveV::backdrop{background:#05030bd9}
+#archiveV article{background:linear-gradient(135deg,#2b1c40,#17141e);padding:15px;border-radius:18px;margin:12px 0;overflow-wrap:anywhere}
+#archiveV h2,#archiveV h3{margin:4px 0}
+#archiveV button,#archiveV a{display:inline-block;margin:4px 3px 4px 0;padding:10px;font-size:13px;color:#efe8ff}
+#archiveV video{display:block;margin:8px auto;width:min(100%,24vh);border-radius:12px}
+#archiveV [aria-pressed=true],#keepV{background:#61329c;color:white}
+#keepV{width:100%;margin-bottom:12px}
+#archiveV .danger{color:#ffbac9}
+</style>
+<dialog id="archiveV" aria-label="Klip arşivim">
+<div class="row"><h2>Klip arşivim</h2><button id="closeArchive">Kapat</button></div>
+<p>Kaydettiğin klipleri bu tarayıcıyı kullananlar görebilir. Arşiv yedeğe girmez. Tarayıcı verileri silinmeden önce saklamak istediğin klipleri indir.</p>
+<button id="onlyFavV" aria-pressed="false">♥ Favoriler</button>
+<small id="archiveNote" role="status"></small><div id="archiveRows"></div></dialog>
 <div id="notice" role="status"></div>
 <section id="admin" hidden>
 <h1>Şablon yönetimi</h1><p>Yalnızca bu tarayıcıdaki kayıtlar. Gerçek kullanıcı veya satış verisi yok.</p>
@@ -134,7 +151,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <div class="strip" id="cardsV" role="group" aria-label="Koleksiyon seç"></div>
 <p>Trendler editör seçkisidir. Sayılar etkin filtrelere göre değişir.</p>
 <h2 id="pickTitle"></h2><div class="strip" id="picksV" role="group" aria-labelledby="pickTitle"></div>
-</section><label hidden id="qualityBox"><small>Klip çözünürlüğü · Dikey / sessiz</small><select id="quality"><option value="480">480p · 480 × 854</option><option value="720" selected>720p · 720 × 1280</option><option value="1080">1080p · 1080 × 1920</option></select></label><button hidden id="export">Sessiz video hazırla · Ücretsiz</button><a hidden id="save">Videoyu indir ↓</a>
+</section><label hidden id="qualityBox"><small>Klip çözünürlüğü · Dikey / sessiz</small><select id="quality"><option value="480">480p · 480 × 854</option><option value="720" selected>720p · 720 × 1280</option><option value="1080">1080p · 1080 × 1920</option></select></label><button hidden id="export">Sessiz video hazırla · Ücretsiz</button><a hidden id="save">Videoyu indir ↓</a><button id="keepV" hidden>Bu tarayıcıda arşive kaydet</button>
 <section id="studio" hidden><div class="row"><h2>Fotoğraf klibi</h2><button id="reset">Temizle</button></div><p>Önce selfie, ardından kombinler sırayla gösterilir. Bu ücretsiz sürümde sanal giydirme ve hareket aktarımı yoktur.</p>
 <button id="openCloset">Gardıroptan seç ↗</button><h2>01　Selfie</h2><details style="margin:0 0 14px"><summary style="cursor:pointer;color:#c4a1ff">İyi bir sonuç için çekim rehberi</summary><p>Yüzünü gün ışığında, filtresiz çek. Kombin fotoğrafında ayakkabıları ve kıyafetin tamamını göster. Başkasının yüzünü yüklemeden önce kırp. Bu sürüm seçtiğin fotoğraflardan sessiz bir klip hazırlar.</p></details><label class="pick" id="self"><span>＋</span><img hidden alt="Selfie"><div id="st">Yüzünün net göründüğü, önden çekilmiş bir selfie seç</div><input type="file" accept="image/*" id="portrait"></label><button id="saveSelf" hidden>Selfieyi kaydet</button>
 <div class="row"><h2>02　Kombinler</h2><b id="count"></b></div>
@@ -143,7 +160,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 1.6 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 1.7 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -326,6 +343,11 @@ el('apply').onclick=()=>{items[ci].src=jpg(source,...rect());items[ci].box=slide
 el('crop').onclose=()=>{source=null;el('cv').width=1};
 el('reset').onclick=()=>{items=[];face='';el('msg').textContent='';render()};
 const screenV=el('movie'),ctx=screenV.getContext('2d'),W=540,H=960;
+let draftV=null
+function clearDraftV(){
+ draftV=null
+ const b=el('keepV');b.hidden=true;b.disabled=false;b.textContent='Bu tarayıcıda arşive kaydet'
+}
 let frames=[],started=0,playing=true,elapsed=0,recording=false,output='',templateIndex=0
 const palettes=['#bc2348','#ede2c0','#28695a','#7163d5','#e65d35']
 function demo(k,motion=0){
@@ -360,7 +382,7 @@ function paint(ms){
 }
 function tick(now){if(playing&&!document.hidden&&screenV.offsetWidth){if(!started)started=now-elapsed;elapsed=now-started;paint(elapsed)}requestAnimationFrame(tick)}
 function resetMovie(){if(screenV.width!==W){screenV.width=W;screenV.height=H}
- if(output)URL.revokeObjectURL(output);output='';el('save').hidden=true;frames=[];templateIndex=t;started=elapsed=0;playing=true;el('toggle').textContent='Duraklat';el('kind').textContent='Örnek akış · Stil illüstrasyonu';el('qualityBox').hidden=el('export').hidden=true;paint(0)
+ if(output)URL.revokeObjectURL(output);output='';clearDraftV();el('save').hidden=true;frames=[];templateIndex=t;started=elapsed=0;playing=true;el('toggle').textContent='Duraklat';el('kind').textContent='Örnek akış · Stil illüstrasyonu';el('qualityBox').hidden=el('export').hidden=true;paint(0)
 }
 el('toggle').onclick=()=>{playing=!playing;started=0;el('toggle').textContent=playing?'Duraklat':'Oynat'}
 el('choose').onclick=()=>el('self').scrollIntoView({behavior:'smooth',block:'center'})
@@ -380,7 +402,7 @@ function resolutionV(width){
 }
 el('quality').onchange=()=>{
  if(output)URL.revokeObjectURL(output)
- output='';el('save').hidden=true;el('kind').textContent='Yeni boyutta kaydetmek için klibi yeniden hazırla.'
+ output='';clearDraftV();el('save').hidden=true;el('kind').textContent='Yeni boyutta kaydetmek için klibi yeniden hazırla.'
 }
 el('export').onclick=()=>{
  if(recording)return
@@ -399,10 +421,13 @@ el('export').onclick=()=>{
  finish()
  if(cancelled||!parts.length){el('kind').textContent='Kayıt kesildi. Sekmeyi açık tutarak yeniden dene.';return}
  if(output)URL.revokeObjectURL(output)
- output=URL.createObjectURL(new Blob(parts,{type:mime}));let link=el('save');link.href=output;link.download='Project-V.'+(mime.includes('mp4')?'mp4':'webm');link.hidden=false;metric(templateIndex,2);el('kind').textContent='Sessiz fotoğraf klibi hazır · '+screenV.width+' × '+screenV.height
+ const clip=new Blob(parts,{type:mime})
+ draftV={clip,id:crypto.randomUUID(),date:Date.now(),index:templateIndex,name:T[templateIndex][0],width:screenV.width,height:screenV.height,fav:false}
+ el('keepV').hidden=false
+ output=URL.createObjectURL(clip);let link=el('save');link.href=output;link.download='Project-V.'+(mime.includes('mp4')?'mp4':'webm');link.hidden=false;metric(templateIndex,2);el('kind').textContent='Sessiz fotoğraf klibi hazır · '+screenV.width+' × '+screenV.height
  }
  document.onvisibilitychange=()=>{if(document.hidden&&recorder.state==='recording'){cancelled=true;recorder.stop()}}
- el('save').hidden=true;el('kind').textContent='Kaydediliyor… Bu sekmede kal.';playing=true;started=elapsed=0;el('toggle').textContent='Duraklat';recording=true;document.querySelector('main').inert=true;recorder.start()
+ clearDraftV();el('save').hidden=true;el('kind').textContent='Kaydediliyor… Bu sekmede kal.';playing=true;started=elapsed=0;el('toggle').textContent='Duraklat';recording=true;document.querySelector('main').inert=true;recorder.start()
  stopId=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},T[t][3]*1000)
  }catch{finish();el('kind').textContent='Kayıt desteklenmiyor. Edge veya Chrome dene.'}
 }
@@ -530,7 +555,7 @@ heroV.addEventListener('wheel',e=>{
  lastStep=performance.now();stepV(Math.sign(e.deltaY))
 },{passive:false})
 document.addEventListener('keydown',e=>{
- if(closet.open||saveLook.open||removeLook.open||walletV.open||receiptV.open||tab!=='discover'||e.altKey||e.ctrlKey||e.metaKey||e.repeat||feedEmpty)return
+ if(el('archiveV').open||closet.open||saveLook.open||removeLook.open||walletV.open||receiptV.open||tab!=='discover'||e.altKey||e.ctrlKey||e.metaKey||e.repeat||feedEmpty)return
  if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();stepV(e.key==='ArrowUp'?-1:1)}
 })
 function showPrice(){
@@ -603,7 +628,7 @@ el('toggle').onclick=()=>{if(video.hidden)return toggleMovie()
  if(video.paused){video.play().then(()=>el('toggle').textContent='Duraklat').catch(()=>warn('Video oynatılamadı.'))}
  else{video.pause();el('toggle').textContent='Oynat'}}
 setInterval(()=>{
- if(closet.open||saveLook.open||removeLook.open||walletV.open||receiptV.open||tab!=='discover'||document.hidden||seen||!el('hero').getClientRects().length)return
+ if(el('archiveV').open||closet.open||saveLook.open||removeLook.open||walletV.open||receiptV.open||tab!=='discover'||document.hidden||seen||!el('hero').getClientRects().length)return
  let r=el('hero').getBoundingClientRect()
  if(Math.min(innerHeight,r.bottom)-Math.max(0,r.top)<r.height/2)return
  if(video.hidden?!playing:video.paused||video.readyState<2)return
@@ -1284,5 +1309,85 @@ restore()
   }
  })
  next()
+})()
+
+;(()=>{
+ const panel=el('archiveV'),rows=el('archiveRows'),note=el('archiveNote'),keep=el('keepV'),fav=el('onlyFavV')
+ const key='clips17'
+ let urls=[],generation=0
+ function transact(change){
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction('data',change?'readwrite':'readonly'),store=tx.objectStore('data'),q=store.get(key)
+   let result
+   q.onsuccess=()=>{
+    result=q.result||[]
+    if(change){change(result);store.put(result,key)}
+   }
+   tx.oncomplete=()=>resolve(result)
+   tx.onabort=()=>reject(tx.error)
+  })
+ }
+ keep.onclick=async()=>{
+  const draft=draftV
+  if(!draft||keep.disabled)return
+  keep.disabled=true
+  try{
+   await transact(list=>{if(!list.some(x=>x.id===draft.id))list.unshift(draft)})
+   if(draft===draftV)keep.textContent='Arşive kaydedildi ✓'
+  }catch{
+   if(draft===draftV){keep.disabled=false;keep.textContent='Kaydedilemedi · Alanı kontrol et veya indir'}
+  }
+ }
+ function release(){
+  generation++
+  rows.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()})
+  rows.replaceChildren()
+  urls.forEach(url=>URL.revokeObjectURL(url));urls=[]
+ }
+ async function draw(change){
+  const run=++generation
+  try{
+   const list=await transact(change)
+   if(!panel.open||run!==generation)return
+   release()
+   const selected=list.filter(x=>fav.getAttribute('aria-pressed')!=='true'||x.fav)
+   note.textContent=selected.length?selected.length+' klip':list.length?'Favorin yok.':'Henüz kaydedilmiş klip yok.'
+   for(const x of selected){
+    const box=document.createElement('article'),title=document.createElement('h3'),info=document.createElement('p')
+    title.textContent=x.name
+    info.textContent=new Date(x.date).toLocaleString('tr-TR')+' · '+x.width+' × '+x.height
+    const v=document.createElement('video'),link=document.createElement('a')
+    v.controls=true;v.playsInline=true;v.muted=true;v.preload='none'
+    v.onplay=()=>rows.querySelectorAll('video').forEach(other=>{if(other!==v)other.pause()})
+    v.src=link.href=URL.createObjectURL(x.clip);urls.push(v.src)
+    link.download='Project-V-'+x.date+(x.clip.type.includes('mp4')?'.mp4':'.webm');link.textContent='İndir ↓'
+    const like=button(x.fav?'♥ Favoride':'♡ Favori',()=>draw(data=>{
+     const entry=data.find(y=>y.id===x.id);if(entry)entry.fav=!x.fav
+    }))
+    like.setAttribute('aria-pressed',String(x.fav))
+    const reuse=button('Şablonu kullan',()=>{
+     if(items.length>T[x.index][2]){note.textContent='Önce stüdyodaki kombin sayısını azalt.';return}
+     panel.close();t=x.index;navigate('editTab')
+    })
+    if(hidden[x.index]||T[x.index]?.[0]!==x.name){reuse.disabled=true;reuse.textContent='Şablon kullanılamıyor'}
+    const remove=button('Sil',()=>{confirm.hidden=false;remove.hidden=true})
+    remove.className='danger'
+    const confirm=document.createElement('div')
+    confirm.hidden=true
+    confirm.append('Klip bu tarayıcıdan silinsin mi? ',button('Vazgeç',()=>{confirm.hidden=true;remove.hidden=false}),button('Evet, sil',()=>draw(data=>{
+     const i=data.findIndex(y=>y.id===x.id);if(i>=0)data.splice(i,1)
+    })))
+    box.append(title,info,v,like,link,reuse,remove,confirm);rows.append(box)
+   }
+   if(draftV&&!list.some(x=>x.id===draftV.id)){keep.disabled=false;keep.textContent='Bu tarayıcıda arşive kaydet'}
+  }catch{note.textContent='Arşive erişilemedi. Tarayıcı depolamasını kontrol et.'}
+ }
+ el('archiveTab').onclick=()=>{
+  if(busy||recording)return
+  fav.setAttribute('aria-pressed','false');panel.showModal();note.textContent='Açılıyor…';return draw()
+ }
+ fav.onclick=()=>{fav.setAttribute('aria-pressed',String(fav.getAttribute('aria-pressed')!=='true'));return draw()}
+ el('closeArchive').onclick=()=>panel.close()
+ panel.onclose=()=>{if(!panel.open)release()}
 })()
 </script></html>
