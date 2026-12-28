@@ -1,3 +1,4 @@
+import {Heart} from './Navigation';
 import React,{useEffect,useRef} from 'react';
 import {Animated,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {templates,catalog}=require('./studio');
@@ -23,7 +24,7 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [count,filter]=React.useState(null);
   const [visible,setVisible]=React.useState(true);
   const bottom=useRef(380);
@@ -42,7 +43,10 @@ export default function Discover({trial,videos,id,clear,select,video,choose,ente
       <Player compact visible={visible} key={id+'-'+source} uri={source}/>
       <Text style={[s.info,{textAlign:'center',marginTop:8}]}>{video?'Galeriden seçildi':'İllüstrasyon demo · Yapay zekâ çıktısı değildir'}</Text>
     </View>:<Cover key={id} id={id}/>}
-    <Text style={s.name}>{name}</Text>
+    <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
+      <Text style={[s.name,{flex:1}]}>{name}</Text>
+      <Heart name={name} saved={saved} toggle={toggle}/>
+    </View>
     <Text style={s.info}>{time} sn   ·   1 selfie   ·   {min===max?min:min+'–'+max} kombin</Text>
     <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={enter}>
       <Text style={s.label}>Stüdyoda kullan   →</Text>

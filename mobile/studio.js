@@ -36,4 +36,8 @@ function catalog(count){
     return count===null || (count>=min && count<=max);
   });
 }
-module.exports={catalog,templates,initial,ready,update};
+function toggleFavorite(ids,id){
+  if(!Number.isInteger(id)||!templates[id])return ids;
+  return ids.includes(id)?ids.filter(i=>i!==id):[id,...ids];
+}
+module.exports={toggleFavorite,catalog,templates,initial,ready,update};

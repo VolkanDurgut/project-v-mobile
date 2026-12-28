@@ -1,3 +1,4 @@
+import {Tabs,Welcome,Library,Profile} from './Navigation';
 import Discover from './Discover';
 import React,{useReducer,useRef,useState,useEffect} from 'react';
 import {Alert,AppState,Image,Pressable,ScrollView,StatusBar,StyleSheet,Text,View} from 'react-native';
@@ -121,11 +122,15 @@ function Studio(){
   const [state,dispatch]=useReducer(update,initial);
   const [busy,lock]=useState(false),[preview,show]=useState(false);
   const gate=useRef(false),scroll=useRef(null);
-  const [discover,browse]=useState(true);
+  const [page,setPage]=useState(-1);
+  const [favorites,toggle]=useReducer(require('./studio').toggleFavorite,[]);
+  const go=id=>{show(false);setPage(id);};
+  const trialStart=()=>tryDemo({type:'sample'});
+  const tabs=<Tabs page={page} go={go} disabled={busy}/>;
   const {face,looks,template,videos}=state,video=videos[template];
   function select(id){
     if(looks.length>templates[id][2])return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
-    change({type:'template',id});
+    change({type:'template',id});return true;
   }
   const [title,min,max,seconds]=templates[template],remaining=max-looks.length;
   const change=action=>{show(false);dispatch(action);};
@@ -148,17 +153,25 @@ function Studio(){
   }
   if(trial.status!=='idle')return <DemoScreen quick session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
-  if(discover)return <SafeAreaView style={s.bg}>
+  if(page!==0&&page!==1)return <SafeAreaView style={s.bg}>
+    <StatusBar barStyle="light-content"/>
+    {page===-1?<Welcome go={go} trial={trialStart}/>:page===2?
+      <Library favorites={favorites} toggle={toggle} go={go} open={id=>{if(select(id))go(0);}}/>:
+      <Profile balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
+    {page!==-1&&tabs}
+  </SafeAreaView>;
+  if(page===0)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover trial={()=>tryDemo({type:'sample'})} clear={()=>change({type:'video',uri:null})} videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>browse(false)} Player={Player}/>
+      <Discover saved={favorites.includes(template)} toggle={()=>toggle(template)} trial={trialStart} clear={()=>change({type:'video',uri:null})} videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>go(1)} Player={Player}/>
     </View>
+    {tabs}
   </SafeAreaView>;
   const missing=[!face?'1 selfie':'',min>looks.length?(min-looks.length)+' kombin':''].filter(Boolean);
   return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <ScrollView ref={scroll} contentContainerStyle={s.page}>
-      <View style={[s.row,{paddingRight:50}]}><Button label="‹  Keşfet" disabled={busy} onPress={()=>{show(false);browse(true);}}/>
+      <View style={[s.row,{paddingRight:50}]}><Button label="‹  Keşfet" disabled={busy} onPress={()=>{show(false);go(0);}}/>
         <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve tüm örnek klipler oturumdan kaldırılır. Galerideki dosyalar korunur.',[
           {text:'Vazgeç',style:'cancel'},{text:'Temizle',style:'destructive',onPress:()=>change({type:'reset'})}])}/></View>
       <View pointerEvents={busy?'none':'auto'} style={s.stack}>
@@ -205,6 +218,7 @@ function Studio(){
       </View>
     </ScrollView>
     {!preview&&<View style={s.dock}><Button primary disabled={busy||!ready(state)} label={busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Son kontrol ve önizleme  →'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
+    {tabs}
   </SafeAreaView>;
 }
 export default function App(){return <SafeAreaProvider><Studio/></SafeAreaProvider>;}

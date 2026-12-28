@@ -243,3 +243,6 @@ PILOT-041-A.md ve çevrimdışı pilot-review.cjs hazır. node pilot-review-test
 
 ## 4.0.1 · 035-QA hazırlığı
 Üç mobil test ve iOS paket kontrolü geçti. Üç örnek JPEG sunucudan doğrulandı. Demo ilerlemesi arka planda durur. Fiziksel cihaz, gerçek galeri ve Android testleri bekliyor. 041-B kapalı.
+
+## 4.0.2 · 035-QA hazırlığı
+Karşılama, alt menü, oturumluk favoriler ve misafir profili eklendi. Üç mobil test ve iOS Metro paketi doğrulandı. iPhone’da sekmeler arası seçim koruması, büyük yazı ve profil bakiye kontrolü bekliyor. Android ve web tarayıcı testi yapılmadı. 041-B kapalı.

@@ -172,3 +172,6 @@ node local-demo-test.cjs bilgisayarda 127.0.0.1 üzerinde geçici port açar ve 
 
 ## 4.0.1 · Fotoğrafsız dene
 Keşfet üzerindeki Outfit Spin demosu uygulamanın kendi illüstrasyon klibinden alınan üç görseli kullanır. Her açılışta 100 ayrı deneme jetonuyla başlar. Onaydan sonra hazır klip gösterilir. Stüdyo bakiyesi korunur.
+
+## 4.0.2 · Karşılama ve sekmeler
+Keşfet’te şablon adının yanındaki kalp favoriye ekler. Favorilerden önizlemeye dön. Profilde Stüdyo deneme bakiyesi ve favori sayısı görünür. Favoriler oturumluk. Fotoğrafsız deneme ayrı bakiye kullanır.

@@ -1,0 +1,85 @@
+import React from 'react';
+import {Image,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+const {templates}=require('./studio');
+const tabs=[['Keşfet','✦'],['Stüdyo','◫'],['Favoriler','♡'],['Profil','◎']];
+export function Tabs({page,go,disabled}){
+  return <View style={s.tabs}>{tabs.map(([label,icon],i)=>
+    <Pressable key={label} accessibilityRole="tab" accessibilityLabel={label}
+      accessibilityState={{selected:page===i}} disabled={disabled} onPress={()=>go(i)}
+      style={[s.tab,page===i&&s.active]}>
+      <Text style={[s.icon,page===i&&s.lilac]}>{icon}</Text>
+      <Text style={[s.caption,page===i&&s.lilac]}>{label}</Text>
+    </Pressable>)}</View>;
+}
+function Action({text,onPress}){
+  return <Pressable accessibilityRole="button" onPress={onPress}
+    style={({pressed})=>[s.button,{opacity:pressed?0.7:1}]}><Text style={s.action}>{text}</Text></Pressable>;
+}
+export function Welcome({go,trial}){
+  return <ScrollView contentContainerStyle={s.page}>
+    <Text style={s.brand}>V    /    PROJECT V</Text>
+    <View style={s.art}>
+      <Image style={[s.print,{transform:[{rotate:'-10deg'}]}]} source={require('./clips/look0.jpg')}/>
+      <Image style={[s.print,{marginLeft:-24,marginTop:28,transform:[{rotate:'10deg'}]}]} source={require('./clips/look1.jpg')}/>
+    </View>
+    <Text style={s.title}>Tarzını harekete getir.</Text>
+    <Text style={s.copy}>Bir şablon seç, selfie ve kombinlerini sırala. Önizleme ve jeton denemesi ücretsiz.</Text>
+    <Action text="Şablonları keşfet   →" onPress={()=>go(0)}/>
+    <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.name}>Fotoğrafsız dene</Text></Pressable>
+    <Text style={s.copy}>Demo sürümü · Fotoğraflar cihazında kalır. Gerçek video üretimi kapalı.</Text>
+  </ScrollView>;
+}
+export function Heart({saved,toggle,name}){
+  return <Pressable accessibilityRole="button" accessibilityState={{selected:saved}}
+    accessibilityLabel={name+(saved?' favorilerden çıkar':' favorilere ekle')} style={s.heart} onPress={toggle}>
+    <Text style={[s.icon,s.lilac]}>{saved?'♥':'♡'}</Text>
+  </Pressable>;
+}
+export function Library({favorites,toggle,open,go}){
+  return <ScrollView contentContainerStyle={s.page}>
+    <Text style={s.brand}>V    /    KOLEKSİYON</Text><Text style={s.title}>Favoriler</Text>
+    <Text style={s.copy}>{favorites.length?'Şablonlar bu oturum boyunca burada kalır.':'Keşfet’te şablon adının yanındaki kalbe dokunarak buraya ekle.'}</Text>
+    {favorites.map(id=>{
+      const [name,min,max,time]=templates[id];
+      return <View key={id} style={s.row}>
+        <Pressable accessibilityRole="button" style={{flex:1,gap:6}} onPress={()=>open(id)}>
+          <Text style={s.name}>{name}</Text>
+          <Text style={s.copy}>{time} sn · {min===max?min:min+'–'+max} kombin</Text>
+          <Text style={s.lilac}>Önizle  →</Text>
+        </Pressable>
+        <Heart name={name} saved toggle={()=>toggle(id)}/>
+      </View>;
+    })}
+    <Action text="Şablonları keşfet" onPress={()=>go(0)}/>
+  </ScrollView>;
+}
+export function Profile({balance,count,go,trial}){
+  return <ScrollView contentContainerStyle={s.page}>
+    <Text style={s.brand}>V    /    MİSAFİR</Text><Text style={s.title}>Profil</Text>
+    <View style={s.panel}>
+      <Text style={s.brand}>STÜDYO BAKİYESİ</Text>
+      <Text style={s.title}>{balance} jeton</Text>
+      <Text style={s.copy}>Deneme jetonları ücretsizdir. Fotoğrafsız demo ayrı bakiye kullanır.</Text>
+    </View>
+    <Action text="Stüdyoyu aç" onPress={()=>go(1)}/>
+    <Pressable accessibilityRole="button" style={s.row} onPress={()=>go(2)}><Text style={s.name}>Favoriler</Text><Text style={s.lilac}>{count}   →</Text></Pressable>
+    <Text style={s.name}>Gizlilik ve oturum</Text>
+    <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Uygulama yeniden yüklendiğinde seçimler, favoriler ve deneme bakiyesi sıfırlanır.</Text>
+    <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.lilac}>Fotoğrafsız dene   →</Text></Pressable>
+    <Text style={s.caption}>PROJECT V   /   4.0.2</Text>
+  </ScrollView>;
+}
+const s=StyleSheet.create({
+  tabs:{flexDirection:'row',padding:6,borderTopWidth:1,borderColor:'#342842'},
+  tab:{flex:1,alignItems:'center',paddingVertical:7,borderRadius:16,gap:2},
+  active:{backgroundColor:'#302047'},icon:{fontSize:23,color:'#cec6dc'},caption:{fontSize:12,color:'#cec6dc',fontWeight:'600'},
+  page:{padding:22,gap:18,flexGrow:1},brand:{fontSize:13,letterSpacing:2,color:'#c6abff',fontWeight:'800'},
+  art:{height:288,flexDirection:'row',justifyContent:'center',alignItems:'center',overflow:'hidden',backgroundColor:'#241739',borderRadius:32},
+  print:{width:130,height:231,borderRadius:18,borderWidth:2,borderColor:'#fff'},
+  title:{fontSize:36,lineHeight:41,color:'#fff',fontWeight:'800'},copy:{fontSize:15,lineHeight:22,color:'#cec6dc'},
+  button:{padding:18,backgroundColor:'#c6abff',borderRadius:18},action:{textAlign:'center',fontSize:16,fontWeight:'800',color:'#181227'},
+  name:{color:'white',fontSize:18,fontWeight:'700'},lilac:{color:'#c6abff',fontWeight:'700'},
+  link:{minHeight:44,alignItems:'center',justifyContent:'center'},heart:{width:48,height:48,alignItems:'center',justifyContent:'center',backgroundColor:'#302047',borderRadius:24},
+  row:{flexDirection:'row',padding:18,alignItems:'center',justifyContent:'space-between',gap:10,backgroundColor:'#201a2d',borderRadius:20},
+  panel:{backgroundColor:'#302047',borderRadius:24,padding:22,gap:12}
+});
