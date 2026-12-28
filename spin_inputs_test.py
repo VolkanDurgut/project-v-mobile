@@ -1,6 +1,6 @@
 import unittest
 from tempfile import TemporaryDirectory
-from spin_inputs import Image, Path, BytesIO, prepare, report, gui
+from spin_inputs import Image, Path, BytesIO, prepare, report, gui, preview_requests
 
 
 class Inputs(unittest.TestCase):
@@ -39,6 +39,15 @@ class Inputs(unittest.TestCase):
                 path = Path(folder)/(color+'.png')
                 Image.new('RGB',(720,960),color).save(path)
                 paths.append(str(path))
+            items = list(map(prepare, paths))
+            a, b = preview_requests(items)
+            self.assertEqual((a['model'],a['ratio'],a['mode']), ('product-to-model','9:16','balanced'))
+            self.assertEqual((b['model'],b['pending']), ('tryon-max',True))
+            self.assertNotIn('base64', str([a,b]))
+            with self.assertRaises(ValueError):
+                preview_requests([items[0]]*3)
+            with self.assertRaises(ValueError):
+                preview_requests([None]*3)
             def run(root):
                 root.withdraw()
                 try:
@@ -47,6 +56,9 @@ class Inputs(unittest.TestCase):
                         frame.winfo_children()[0].invoke()
                     status = root.winfo_children()[4]
                     self.assertIn('tamam',status.cget('text'))
+                    with patch('tkinter.messagebox.showinfo') as dialog:
+                        root.winfo_children()[-3].invoke()
+                        self.assertIn('tryon-max',dialog.call_args.args[1])
                     root.winfo_children()[-2].invoke()
                     root.winfo_children()[-1].invoke()
                     self.assertIn('Eksik',status.cget('text'))

@@ -46,6 +46,22 @@ def report(items):
             'Seçim tamam • Yüz netliğini ve her karede tek kombin olduğunu kontrol et.'), notes
 
 
+def preview_requests(items):
+    import json
+    import subprocess
+    if len(items) != 3 or any(item is None for item in items):
+        raise ValueError('Üç görseli de seç.')
+    if len({data for _, data in items}) != 3:
+        raise ValueError('Tekrarlanan görseli değiştir.')
+    # Send only JPEG bytes via a local pipe. No command-line media or temporary files.
+    packets = b''.join(len(data).to_bytes(4, 'big') + data for _, data in items)
+    run = subprocess.run(['node', 'spin-preview.cjs'], cwd=Path(__file__).resolve().parent,
+                         input=packets, capture_output=True, timeout=15)
+    if run.returncode:
+        raise ValueError('Hazırlık başarısız. Görselleri ve Node.js kurulumunu kontrol et.')
+    return json.loads(run.stdout)
+
+
 def gui():
     import tkinter as tk
     from tkinter import filedialog
@@ -113,6 +129,26 @@ def gui():
         items[:] = [None] * 3
         refresh()
 
+    def preview():
+        import subprocess
+        from tkinter import messagebox
+        try:
+            a, b = preview_requests(items)
+        except ValueError as error:
+            status.config(text=str(error))
+            return
+        except (OSError, subprocess.SubprocessError):
+            status.config(text='Yerel Node.js çalıştırılamadı.')
+            return
+        messagebox.showinfo('Outfit Spin · Çevrimdışı prova',
+            f"1. {a['model']} · Selfie + Kombin 1\n"
+            f"2. {b['model']} · İlk sonuç + Kombin 2\n\n"
+            f"{a['mode']} · {a['resolution']} · {a['ratio']}\n"
+            "İkinci adım için ilk görselin üretilmesi gerekiyor.\n"
+            "Fotoğraf gönderilmedi. Üretim ve harcama kapalı.")
+
+    tk.Button(root, text='Giydirme adımlarını kontrol et', command=preview,
+              bg=accent, relief='flat', padx=16, pady=6).pack(pady=4)
     for title, action in [('Kombin sırasını değiştir', swap), ('Temizle', clear)]:
         tk.Button(root, text=title, command=action, bg=panel, fg='white',
                   relief='flat', padx=16, pady=6).pack(pady=4)

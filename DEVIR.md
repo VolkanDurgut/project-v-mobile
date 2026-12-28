@@ -356,3 +356,7 @@ spin_edit_test.py, motion-plan-test ve pilot-test geçti. Web ve cihaz testi yap
 ## 041-G · Yerel görsel hazırlığı
 python -B spin_inputs.py ile bir selfie ve iki kombin seç. JPEG, PNG ve WebP desteklenir. HEIC için JPEG kopyası gerekir. Yön düzeltme, en uzun kenar 2048 px, EXIF temizleme ve aynı hazırlanmış görsel kontrolü bellekte yapılır. Yüz ve kıyafet içeriği elle kontrol edilir. Disk çıktısı, mobil bağlantı veya API yok.
 spin_inputs_test.py sentetik görseller ve gizli panelle geçti. spin_edit_test.py ve pilot-test.cjs geçti. Web ve iPhone testi yapılmadı. Bütçe 0 TL.
+
+## 041-G · Giydirme provası
+python -B spin_inputs.py → üç ayrı görsel seç → Giydirme adımlarını kontrol et. Yerel Node süreci pilot.cjs task ile Balanced 1k isteğini hazırlar. Product to Model selfie ve birinci kombinle 9:16 görsel planlar. Try-On Max ikinci kombin için henüz üretilmeyen ilk görseli bekler. Yer tutucu yalnız provada kullanılır. Fotoğraf çıktısı, ağ çağrısı, anahtar veya harcama yok. Quality maliyet senaryosu ayrıdır.
+spin_inputs_test.py ve pilot-test.cjs geçti. Fiziksel cihaz, web ve canlı model denenmedi. Bütçe 0 TL.

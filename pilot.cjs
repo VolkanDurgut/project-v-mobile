@@ -134,7 +134,7 @@ function server(key='',run=generate,policy={}){
  app.once('close',()=>guard?.close())
  return app
 }
-module.exports={server,generate,limits24}
+module.exports={server,generate,limits24,task}
 if(require.main===module&&process.argv[2]==='--report'){
  const file=path.join(__dirname,'pilot-budget.sqlite')
  if(!fs.existsSync(file))console.log('Henüz sunucu bütçe kaydı yok.')
