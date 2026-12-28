@@ -270,3 +270,6 @@ MIU ekran notlarında kullanıcıdan örnek klip istendiği görülmedi. Ekip se
 
 ## 041-A hareket araştırması
 HAREKET-041-A.md hazır. motion-plan-test ve pilot-review-test geçti. Standard hareket aktarımı önerildi. Gerçek görüntü üretilmedi. 4.0.9 değişmedi. 041-B ve harcama kapalı.
+
+## 041-A · Referans inceleme
+reference_review.py ekip aracı hazır. Üç örnek, dört Python testi, gizli Tkinter örnek yükleme ve kare çifti testi ile motion-plan-test.cjs geçti. Gerçek insan çekimi henüz sınanmadı. Mobil 4.0.9 değişmedi. Canlı harcama kapalı.

@@ -73,3 +73,5 @@ Node 22.19.0 ile mevcut dokuz test dosyası 28 Aralık 2026 tarihinde geçti. SQ
 - [x] 4.0.8 isteğe bağlı yerel demo istemcisi ve node sync-test.cjs tamamlandı. 035-QA için gerçek cihazda bağlantı ve kesinti testi bekleniyor.
 
 - [x] 041-A hareket araştırması ve node motion-plan-test.cjs. Sırada izinli dokuz saniyelik ekip çekimi ve ölçüm. Canlı işlem ayrı izin gerektirir.
+
+- [x] Ekip için çevrimdışı video inceleme. python -B reference_review.py ile çalışır. Sırada izinli 9 saniyelik özgün çekimin elle incelenmesi var.

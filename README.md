@@ -204,3 +204,12 @@ Stüdyo seçimini tamamladıktan sonra Son kontrol → Sunucu demosuna geç. Ger
 Güncel akışta kullanıcı hazır klibi seçer, kendi videosunu yüklemez. Normal Keşfet önce üç illüstrasyon klibini sunar. Beş kapak isteğe bağlıdır. Galeri klip denemesi yalnız geliştirmede EXPO_PUBLIC_CLIP_TEST=1 ile açılır. EKIP-KATALOG.html yerel aday karşılaştırması içindir. Aday ve fiyat girişleri geçicidir, satış veya yayın yapmaz.
 
 [Outfit Spin çekim ve maliyet planı](HAREKET-041-A.md) · node motion-plan.cjs
+
+## 041-A · Ekip için yerel referans analizi
+
+PowerShell’de proje kökünde python -B reference_review.py komutunu çalıştır. Örnekle dene veya kullanım hakkın olan yerel MP4, MOV, M4V çekimini seç. En fazla 120 saniye. Python, Tkinter, OpenCV, NumPy ve Pillow gerekir. Fiyat senaryoları Node.js ile motion-plan.cjs üzerinden okunur.
+
+Kare farkı yüksekse aday işaretlenir. Adaya tıklayıp iki kareyi karşılaştır. Geçiş tespiti kesin değildir. Değişken kare hızlı videolarda süre ve arama yaklaşık sonuç verir. Başlangıç saniyesi 9 saniyelik çekim içinde iki örtüşen 5 saniyelik pencereyi planlar. Dosya kesilmez, yüklenmez veya kaydedilmez. Fiyatlar dosya süresinden bağımsız, iki kombinli pilot tahminidir.
+
+Komut satırı örneği: python -B reference_review.py mobile/clips/weekly.mp4
+Test: python -B reference_review_test.py
