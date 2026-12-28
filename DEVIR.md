@@ -339,3 +339,12 @@ python -B reference_review.py → Örnekle dene → sahne ve model seç → Tasl
 node benchmark.cjs ve node benchmark-test.cjs. İki kombin, 6 FASHN kredisi ve 2 × 5 sn Kling 2.6 Motion Control. HAREKET-041-A.md kaynaklarındaki 0,075 USD/kredi ve Standard 0,07 veya Pro 0,112 USD/sn varsayımı. Demo fiyatı değişmedi. Quality 3/3 kabulde %20 payla Standard 64, Pro 87 jeton. Pro pilot onayı kapalı. Gerçek ölçüm yok.
 benchmark.cjs paired([{id:1,standard,pro}, ...]) için aynı izinli girdiler, en fazla üç farklı id (1–3). Her modelde cost binde USD, seconds toplam süre, critical kimlik hatası, scores yüz, kıyafet, anatomi, hareket ve geçiş için 1–5. Başarısızsa [] veya yalnız üç görsel puanı. Tekrarları maliyet ve süreye ekle. Her model tek başına değerlendirildiği için ortak görselleri iki kez faturalama. İki modeli birlikte üç kez çalıştırmak ortak görsellerle bile 6,81 USD, 4,50 USD pilot sınırını aşar. Onay ve ayrı bütçe olmadan çağrı yapma.
 Python, benchmark, motion-plan ve pilot testleri geçti. Web ve cihaz testi yapılmadı. Sıradaki adım izinli 9 sn çekim ve çevrimdışı kalite doğrulaması. Canlı limit 0.
+
+## 041-G · Tek video denemesi için kısa kayıt
+Yeni fiyat simülasyonlarına ara ver. Outfit Spin, bir selfie, iki kombin, izinli 9 sn çekim, Standard, 8 sn çıktı. Önce kaynakta 4,5 sn geçişini kontrol et. Canlı limit 0. Ayrı harcama onayından sonra tek deneme yap, otomatik tekrarlama. Sağlayıcı kullanım dökümünden yalnız bu işe ait bedelleri al. Ön ödeme tutarını veya uygulama jetonunu maliyet sayma.
+
+| Deneme | Görseller USD | Klip A USD | Klip B USD | Diğer USD | Toplam USD | Paylaşılır mı, neden? |
+|---|---|---|---|---|---|---|
+| 01 | — | — | — | — | — | Henüz çalıştırılmadı |
+
+İlk sonuçta yüz, iki kombin ve geçişi değerlendir. Başarısızsa harcamayı kaydet ve hatayı incele. Kişisel içerikleri ve fatura bilgilerini depoya ekleme.
