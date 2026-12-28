@@ -202,3 +202,5 @@ Stüdyo seçimini tamamladıktan sonra Son kontrol → Sunucu demosuna geç. Ger
 
 ## 4.0.9 · Ekip seçkisi
 Güncel akışta kullanıcı hazır klibi seçer, kendi videosunu yüklemez. Normal Keşfet önce üç illüstrasyon klibini sunar. Beş kapak isteğe bağlıdır. Galeri klip denemesi yalnız geliştirmede EXPO_PUBLIC_CLIP_TEST=1 ile açılır. EKIP-KATALOG.html yerel aday karşılaştırması içindir. Aday ve fiyat girişleri geçicidir, satış veya yayın yapmaz.
+
+[Outfit Spin çekim ve maliyet planı](HAREKET-041-A.md) · node motion-plan.cjs

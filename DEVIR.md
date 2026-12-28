@@ -267,3 +267,6 @@ Profil ve Stüdyo için isteğe bağlı sunucu ekranı, /sync, start-demo.cjs ve
 
 ## 4.0.9 · Katalog ayrımı
 MIU ekran notlarında kullanıcıdan örnek klip istendiği görülmedi. Ekip seçim yöntemi bilinmiyor. Project V galeri klibi denemesi varsayılan kapalı. Ekip için EKIP-KATALOG.html eklendi. Üç mobil test, iOS ve Android Metro paketleri, ekip aracı hesapları geçti. Tarayıcı görünümü ve fiziksel telefon doğrulanmadı. Canlı pilot kapalı.
+
+## 041-A hareket araştırması
+HAREKET-041-A.md hazır. motion-plan-test ve pilot-review-test geçti. Standard hareket aktarımı önerildi. Gerçek görüntü üretilmedi. 4.0.9 değişmedi. 041-B ve harcama kapalı.

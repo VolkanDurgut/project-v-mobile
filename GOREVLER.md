@@ -71,3 +71,5 @@ Node 22.19.0 ile mevcut dokuz test dosyası 28 Aralık 2026 tarihinde geçti. SQ
 - [x] 4.0.7 yerel servis kurtarma ve bekleyen onay iadesi. node recovery-test.cjs ile kontrol et. Gerçek hesap entegrasyonu ve mobil senkronizasyon açık kalıyor.
 
 - [x] 4.0.8 isteğe bağlı yerel demo istemcisi ve node sync-test.cjs tamamlandı. 035-QA için gerçek cihazda bağlantı ve kesinti testi bekleniyor.
+
+- [x] 041-A hareket araştırması ve node motion-plan-test.cjs. Sırada izinli dokuz saniyelik ekip çekimi ve ölçüm. Canlı işlem ayrı izin gerektirir.
