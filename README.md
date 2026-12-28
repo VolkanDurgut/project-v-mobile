@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak mobil bağımlılıklar için izin durumunu kontrol et ve izin varsa paketlemeyi doğrula, canlı API çağrısı yapma.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak iPhone üzerinde Expo Go ile ilk açılışı ve medya seçimini doğrula, canlı API çağrısı yapma.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -125,3 +125,7 @@ Bağımlılıksız kural testi proje kökünden node mobile/studio-test.cjs ile 
 Kamera izni reddedilirse galeri kullanılabilir. İptal, geçersiz medya veya seçim sınırı aşımında önceki seçim korunur. Fotoğraf önizlemesi arka planda ilerlemez. Seçimler bellekte tutulur. Android kamera açıkken uygulamayı kapatırsa seçimlerin geri yüklenmesi henüz desteklenmiyor.
 
 Proje kökünden node mobile/studio-test.cjs ve node mobile/media-test.cjs ile çevrimdışı testleri çalıştır. İkinci test kamera ve galeri yanıtlarını taklit eder. Fiziksel cihazda izin reddi, galeri iptali, beş kombin seçimi, video oynatma, ekran kilidi ve geri dönüşü ayrıca doğrula.
+
+## V3.1 · Kurulum güncellemesi · 28 Aralık 2026
+
+470 paket kuruldu. Sürümler mobile/package-lock.json dosyasına kaydedildi. Node 22.19 ve npm 10.9.3 ile şablon ve medya simülasyon testleri geçti. Android JavaScript dışa aktarımı tamamlandı. iOS için Metro metadata ve Hermes dosyası oluştu ancak otomatik inceleme komut sonucunu engelledi. Bunlar mağaza kurulum dosyaları değildir. Gerçek iPhone testi bekleniyor.
