@@ -1,10 +1,10 @@
 # Project V | Buradan devam et
 
-28 Aralık 2026 · Son uygulama sürümü 3.5.0 · GitHub main üzerinde doğrulanan kod 62d8745. Bu liste bir plan. 4.0 henüz uygulanmadı. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
+28 Aralık 2026 · Son uygulama sürümü 3.5.0 · Devir noktası 03019d0. 040-A tamamlandı. Sırada 040-B var. Daha yeni commit varsa önce farkları oku. Sonraki geliştirici bitirdiği satırı işaretleyip kanıt ve sıradaki işi DEVIR.md sonuna yazsın.
 
 ## Yeni yapay zekâya ilk talimat
 
-Project V mobil uygulamasını geliştir. Önce AGENTS.md, README.md, DEVIR.md son kayıtları ve bu dosyayı oku. Git durumunu ve son commitleri incele. İlk iş 040-A. Çalışan kodu yeniden yazma. Ücretsiz, ağsız testlerle başla. Kullanıcıya Türkçe ve kısa cevap ver. Her teslimde değişiklikleri, geçen ve çalışmayan testleri, commit kimliğini ve sonraki görev kodunu bildir. GitHub push işlemini Volkan PowerShell ile yapıyor.
+Project V mobil uygulamasını geliştir. Önce AGENTS.md, README.md, DEVIR.md son kayıtları ve bu dosyayı oku. Git durumunu ve son commitleri incele. İlk iş 040-B. job-service.cjs ve job-service-test.cjs üzerinden devam et. Çalışan kodu yeniden yazma. Ücretsiz, ağsız testlerle başla. Kullanıcıya Türkçe ve kısa cevap ver. Her teslimde değişiklikleri, geçen ve çalışmayan testleri, commit kimliğini ve sonraki görev kodunu bildir. GitHub push işlemini Volkan PowerShell ile yapıyor.
 
 ## Değişmeyecek sınırlar
 
@@ -26,7 +26,7 @@ Project V mobil uygulamasını geliştir. Önce AGENTS.md, README.md, DEVIR.md s
 
 ## Öncelik 1 • 4.0 ücretsiz üretim altyapısı
 
-- [ ] **040-A • İlk teslim.** pilot.cjs içindeki reserve, transition ve finish davranışlarını incele. Yeni job-service.cjs ve job-service-test.cjs içinde ağsız iş oluşturma ve sorgulama geliştir. Girdi olarak test hesabı, istek kimliği, şablon kimliği, sentetik selfie ve sıralı kombin referansları kullan. Sınırlar mobile/studio.js ile aynı olsun. İlk örnek Outfit Spin ve iki kombin. Aynı hesap ve istek kimliği aynı işi döndürsün. Değişen içerikle tekrar reddedilsin. Başka hesap işi okuyamasın. Geçersiz sayıda iş veya rezervasyon oluşmasın. Testte ağ erişimini hata yap. İlk teslim yalnız bu kapsamı ve testleri içersin.
+- [x] **040-A • İlk teslim.** pilot.cjs içindeki reserve, transition ve finish davranışlarını incele. Yeni job-service.cjs ve job-service-test.cjs içinde ağsız iş oluşturma ve sorgulama geliştir. Girdi olarak test hesabı, istek kimliği, şablon kimliği, sentetik selfie ve sıralı kombin referansları kullan. Sınırlar mobile/studio.js ile aynı olsun. İlk örnek Outfit Spin ve iki kombin. Aynı hesap ve istek kimliği aynı işi döndürsün. Değişen içerikle tekrar reddedilsin. Başka hesap işi okuyamasın. Geçersiz sayıda iş veya rezervasyon oluşmasın. Testte ağ erişimini hata yap. İlk teslim yalnız bu kapsamı ve testleri içersin.
 - [ ] **040-B • Kalıcı kuyruk.** A sonrası. SQLite üzerinde sırada → çalışıyor → görünüm onayı → tamamlandı, hata veya iptal. Tek işçiyle başla. Aynı işi iki işçi alamamalı. Yeniden başlatma ve yarım iş kurtarma testleri ekle. Durumu belirsiz ücretli işi körlemesine yineleme.
 - [ ] **040-C • Bütçe.** B sonrası. limits24 ile ortak muhasebe kur. Kullanıcı jetonları ve sağlayıcı giderleri ayrı defterler olsun. Fiyatı sunucu hesaplasın. Gerçek harcama sınırı sıfır kalsın. Sentetik maliyetle günlük limit, İstanbul gece yarısı ve eşzamanlı istekleri sına. Başlamayan aşama payını serbest bırak.
 - [ ] **040-D • Deneme cüzdanı.** C sonrası. Rezervasyon, teslimde kesinleştirme, hatada tek iade. Aynı hata iki kez gelse de ikinci iade oluşmasın. Sahte bakiye 100, örnek rezervasyon 40 iken başarıda 60, hatada 100 bekle. Gerçek satış fiyatı belirleme.

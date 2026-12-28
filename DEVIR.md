@@ -219,3 +219,6 @@ Yerel seçicide isteğe bağlı kırpma, sıra koruyan değiştirme ve boyut uya
 
 ## 3.5 sonrası devir · 28 Aralık 2026
 62d8745 GitHub main ile eşleşti. GOREVLER.md üzerinden 040-A ile başla. 4.0 henüz uygulanmadı. Mobil stüdyo, medya simülasyonu ve pilot testleri yeniden geçti. Web tarayıcı testi ve fiziksel cihaz testi bu devirde yapılmadı. Bütçe 0 TL.
+
+## 040-A tamamlandı · 28 Aralık 2026
+job-service.cjs ve job-service-test.cjs eklendi. Sekiz şablon, aynı isteğin tekrarı, içerik çakışması, sahiplik ve sıra testleri geçti. Mobil stüdyo, medya ve pilot testleri geçti. Web tarayıcı testi tekrarlanmadı. Mobil 3.5 değişmedi. Sırada 040-B var. SQLite ile iş ve tekrar kaydını birlikte kalıcılaştır, yeniden açma ve iki işçi testleri ekle. Test hesabı gerçek kimlik doğrulaması sağlamaz. 0 TL.

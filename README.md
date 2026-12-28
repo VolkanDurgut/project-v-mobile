@@ -145,4 +145,7 @@ Keşfet içinde Outfit Spin, Weekly Outfits ve Luxury Walk sessiz 360×640 H.264
 Selfie veya tek kombin için galeriden seç ve kırp. Dolu kartta yeniden seçerek değiştir. iOS kırpması kare. Toplu seçim kırpmasız. Kısa kenar 720 px altında öneri gösterilir. Son kontrol yerel fotoğraf sırasıdır.
 
 ## Yeni oturum
-[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · İlk görev 040-A.
+[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · Sıradaki görev 040-B.
+
+## 040-A · Yerel iş servisi
+node job-service-test.cjs ile doğrula. createJobService() içinde create(account, {requestId, template, face, looks}) ve get(account, id) bulunur. Görsel referansları sim_ ile başlar. Bellekte çalışır. Hesap kimliği test girdisidir. Ağ, ödeme, rezervasyon ve mobil bağlantı yok.
