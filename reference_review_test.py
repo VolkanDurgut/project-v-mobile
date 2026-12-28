@@ -31,7 +31,7 @@ class ReferenceTests(unittest.TestCase):
 
     def test_draft(self):
         for n, model, cost, tokens, allowed in [
-                (2,'Standard',864,40,True),(2,'Pro',1200,56,True),
+                (2,'Standard',864,40,True),(2,'Pro',1200,56,False),
                 (3,'Standard',1206,56,True),(3,'Pro',1710,79,False),
                 (4,'Standard',1548,72,False),(4,'Pro',2220,103,False)]:
             item = draft(n,'avlu',model)

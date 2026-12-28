@@ -96,7 +96,8 @@ def draft(looks, scene, model):
     const plan=require('./trend-brief.cjs').brief('donus',Number(n),scene)
     const offer=require('./offers.cjs').offer(0,plan.looks,model)
     const {cost}=require('./pricing.cjs').quote(plan.looks,8,model)
-    console.log(JSON.stringify({plan,offer,cost}))
+    const pilot=plan.looks===2?require('./benchmark.cjs').forecast(model.toLowerCase(),3):null
+    console.log(JSON.stringify({plan,offer,cost,pilot}))
     """
     raw = subprocess.check_output(['node','-e',js,str(looks),scene,model],
                                   cwd=ROOT, timeout=10)
@@ -105,6 +106,7 @@ def draft(looks, scene, model):
 
 def can_review(item, notes, sample):
     return (not sample and not notes and item['offer']['reason'] is None
+            and (item['pilot'] is None or item['pilot']['withinCap'])
             and item['plan']['liveLimit'] == 0 and not item['plan']['publish'])
 
 
@@ -246,9 +248,16 @@ def gui():
             return
         offer, recipe = item['offer'], item['plan']
         lines = [f"Outfit Spin   /   {looks.get()} kombin   /   {scene.get()}   /   {model.get()}",
-                 f"Tahmini maliyet {item['cost']/1000:.3f} USD   ·   Hedef {offer['amount']} jeton",
+                 f"Demo hesabı {item['cost']/1000:.3f} USD   ·   Hedef {offer['amount']} jeton",
                  "50 TL/USD · %30 kesinti · %20 maliyet payı · Vergi hariç",
                  "Çevrimdışı tahmin · Üretim ve yayın kapalı", ""]
+        if item['pilot']:
+            pilot = item['pilot']
+            lines.append(f"Quality pilotu · 3/3 kabul · %20 pay dahil {pilot['reserve']/1000:.3f} USD · {pilot['target']} jeton")
+            if not pilot['withinCap']:
+                lines.append('DUR · Quality pilotu 1,50 USD sınırını aşıyor.')
+        else:
+            lines.append('Quality pilot hesabı yalnızca iki kombin için mevcut.')
         if offer['reason']:
             lines.append('DUR · 1,50 USD maliyet sınırı aşıldı.')
         if state['sample']:
