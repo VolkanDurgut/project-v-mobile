@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.8 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.9 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak beş kombinli denemeyi küçük telefon ekranlarında doğrula, canlı API çağrısı yapma.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak mobil istemci için yerel cihaz testlerinin koşullarını kontrol et ve ilk mobil uygulama iskeletini hazırla, canlı API çağrısı yapma.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -109,3 +109,7 @@ Stüdyoda şablonun izin verdiği sayıda kombin seç. Luxury Walk tek kombin, O
 ## V2.8 · Kombin ilerlemesi ve sonuç ekranı
 
 Stüdyoda en az bir kombinle Jetonla üretimi dene seçeneğini aç. Hata ve otomatik iade seçeneğinde durulacak kombini belirle. Sırayı onayla ve simülasyonu başlat. İlerleme çubuğu yerel renk kontrolünü gösterir. Kartlardaki fotoğraflar seçilen kaynaklardır. Sağlayıcıdan canlı ilerleme alınmaz. İptalde jeton kullanılmaz. Hata veya zaman aşımı sonrası iade, deftere yazılınca gösterilir. Başarıda Fotoğraf klibini izle düğmesi yerel sessiz kurguyu baştan oynatır.
+
+## V2.9 · Küçük ekran ve kesintiler
+
+320 piksel genişlikte kombin kartları tek sütuna geçer. İşlem düğmeleri onay penceresinin altında görünür kalır. Deneme sürerken sayfa gizlendiğinde veya sayfadan çıkıldığında yerel simülasyon iptal edilir. Jeton kaydı başladıktan sonra iptal uygulanmaz. Bu davranış uzaktaki ücretli işleri durdurma garantisi vermez.

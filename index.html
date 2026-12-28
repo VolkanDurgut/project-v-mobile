@@ -232,7 +232,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 2.8 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 2.9 · Yerel deneme. Kaydettiğin klipler, selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -268,6 +268,30 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <h2>Jeton paketleri</h2><small>Fiyatlar örnektir. Kart bilgisi istenmez.</small>
 <div id="packs"></div><h2>İşlem geçmişi</h2><div id="flow"></div>
 </dialog>
+<style>
+#receipt #actions29{position:sticky;bottom:-1px;background:#100f16;display:flex;gap:8px;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:2}
+#receipt #actions29 button{margin:0;min-height:44px;min-width:0;flex:1;padding:8px;font-size:14px;white-space:normal}
+#receipt #actions29 #closeTx{flex:.65}
+#receipt{padding-bottom:1px;scroll-padding-bottom:80px;overscroll-behavior:contain}
+#receiptStatus{overflow-wrap:anywhere}
+@media(max-width:400px){
+ #receipt{padding:12px 12px 1px;max-height:94dvh}
+ #receipt #photos20{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #photos20 img{width:100%!important;height:68px!important}
+ #receipt .row{margin:7px 0}
+ #receipt #rTitle{font-size:19px;overflow-wrap:anywhere}
+ #receipt select{max-width:100%;min-height:44px;font-size:16px}
+ #list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #list article{min-width:0}
+ #list article .row{flex-wrap:wrap;gap:3px}
+ #list article button{min-height:40px;padding:6px}
+ #nav button{min-height:44px;font-size:12px}
+}
+@media(max-width:350px){
+ #list{grid-template-columns:1fr}
+ #list article button{min-height:44px}
+}
+</style>
 <dialog id="receipt" aria-label="İşlem özeti">
 <h2 id="rTitle"></h2><p id="rInfo"></p>
 <section hidden id="review20">
@@ -284,7 +308,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <div id="rows28"></div>
 </section>
 <p id="receiptStatus" role="status"></p>
-<button class="big" id="watch28" hidden>Fotoğraf klibini izle</button><button class="big" id="confirmTx">Onayla</button><button id="closeTx">Vazgeç</button>
+<div id="actions29"><button class="big" id="watch28" hidden>Fotoğraf klibini izle</button><button class="big" id="confirmTx">Onayla</button><button id="closeTx">Vazgeç</button></div>
 </dialog>
 <style>
 #admin #openTr{margin:12px 0;padding:16px 14px;border:1px solid #705497;width:100%;background:linear-gradient(112deg,#3b245f,#191624);font-size:16px}
@@ -880,6 +904,11 @@ function openWallet(message=''){
 el('pill').onclick=async()=>{if(recording)return;try{await writeBook();openWallet()}catch(e){openWallet(e.message)}}
 el('closeWallet').onclick=()=>walletV.close()
 let running20=null
+function interrupt29(){
+ if(running20&&!running20.signal.aborted)running20.abort('background')
+}
+window.addEventListener('pagehide',interrupt29)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt29()})
 function stage28(tx,index,state){
  const panel=el('rows28'),labels={wait:'Bekliyor',active:'Kontrol ediliyor',done:'Tamamlandı',error:'Hata',timeout:'Zaman aşımı',cancel:'İptal',skip:'Başlatılmadı'}
  if(index===0&&state==='active'){
@@ -954,7 +983,7 @@ function quote(pack){
  el('resultType').hidden=topup||short;el('resultType').value='ok'
  el('receiptStatus').textContent=short?(qty-balance)+' jeton eksik.':''
  el('confirmTx').hidden=false;el('confirmTx').textContent=short?'Paketleri gör':topup?'Ücretsiz deneme yüklemesi':'Simülasyonu başlat'
- el('closeTx').textContent='Vazgeç';receiptV.showModal()
+ el('closeTx').textContent='Vazgeç';receiptV.showModal();receiptV.scrollTop=0
 }
 el('resultType').onchange=()=>{el('stopLabel28').hidden=!pendingTx?.pilot||el('resultType').value!=='fail';el('rAfter').textContent=(totalV(ledger)-(el('resultType').value!=='ok'?0:pendingTx.qty))+' ◈'}
 packagesV.forEach(p=>{const b=button(p[0]+' jeton',()=>quote(p)),cost=document.createElement('span');cost.textContent=tl(p[1]);b.append(cost);el('packs').append(b)})
@@ -991,7 +1020,7 @@ el('confirmTx').onclick=async()=>{
    const atStage=tx.current<tx.count
    if(atStage)stage28(tx,tx.current,cancelled?'cancel':ctrl.signal.reason==='timeout'?'timeout':'error')
    if(cancelled){
-    el('receiptStatus').textContent='İptal edildi. Jeton kullanılmadı.'
+    el('receiptStatus').textContent=ctrl.signal.reason==='background'?'Deneme arka planda durduruldu. Jeton kullanılmadı.':'İptal edildi. Jeton kullanılmadı.'
     el('rAfter').textContent=totalV(ledger)+' ◈'
     return
    }
@@ -1007,7 +1036,7 @@ el('confirmTx').onclick=async()=>{
  if(reason&&outcome==='fail')el('receiptStatus').textContent=reason+tx.qty+' deneme jetonu iade edildi.'
  if(outcome==='pack')walletV.scrollTop=0
  }catch(e){el('receiptStatus').textContent=e.message;el('rAfter').textContent='—'}
- finally{locking=false;receiptV.inert=false;el('approve20').disabled=el('resultType').disabled=false;el('resultType').hidden=el('confirmTx').hidden=true;el('closeTx').textContent='Tamam'}
+ finally{locking=false;receiptV.inert=false;el('approve20').disabled=el('resultType').disabled=false;el('resultType').hidden=el('confirmTx').hidden=true;el('closeTx').textContent='Tamam';if(tx.pilot)el('receiptStatus').scrollIntoView({block:'center'})}
 }
 
 const globalM=[['Kur · TL / USD',50,.01,100000],['Mağaza kesintisi %',15,0,99.99],['Ek üretim payı %',20,0,500],['Hedef marj %',40,0,99.99]]

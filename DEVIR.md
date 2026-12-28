@@ -173,3 +173,11 @@ node pilot-test.cjs, node test.cjs --pilot ve node test.cjs geçti. Sahte sağla
 Stüdyoda en az bir kombinle Jetonla üretimi dene seçeneğini aç. Hata ve otomatik iade seçeneğinde durulacak kombini belirle. Sırayı onayla ve simülasyonu başlat. İlerleme çubuğu yerel renk kontrolünü gösterir. Kartlardaki fotoğraflar seçilen kaynaklardır. Sağlayıcıdan canlı ilerleme alınmaz. İptalde jeton kullanılmaz. Hata veya zaman aşımı sonrası iade, deftere yazılınca gösterilir. Başarıda Fotoğraf klibini izle düğmesi yerel sessiz kurguyu baştan oynatır.
 
 node pilot-test.cjs, node test.cjs --pilot ve node test.cjs geçti. İptal, zaman aşımı, seçilen aşamada hata, iade, oynatma, arşiv ve yedekleme doğrulandı. Fiziksel cihaz ve canlı AI testi yapılmadı. Sırada beş kombinli dar ekran testi var.
+
+## V2.9 · Küçük ekran ve kesintiler
+
+320 piksel genişlikte kombin kartları tek sütuna geçer. İşlem düğmeleri onay penceresinin altında görünür kalır. Deneme sürerken sayfa gizlendiğinde veya sayfadan çıkıldığında yerel simülasyon iptal edilir. Jeton kaydı başladıktan sonra iptal uygulanmaz. Bu davranış uzaktaki ücretli işleri durdurma garantisi vermez.
+
+28.12.2026 · node test.cjs --compact --app ile 320×568, 360×640 ve 375×667 sanal alanlarda beşinci kombin ve düğme erişimi geçti. En dar ekranda sentetik pagehide, 325 jeton iadesi ve altı kareli önizleme doğrulandı. node test.cjs --pilot, node pilot-test.cjs ve sözdizimi kontrolleri geçti. İki ek tarayıcı çalıştırması olası telemetri sebebiyle otomatik incelemede reddedildi.
+
+Mobil geçiş incelemesi: Depoda henüz iOS veya Android projesi yok. IndexedDB kayıtları tarayıcıya bağlı. Cihaz geçişinde yedek uyumluluğunu kontrol et. Arşiv klipleri yedek dışında. Canvas captureStream ve MediaRecorder için cihazda kodlama, indirme, uygulama arka planı ve kesinti testi gerekli. Yerel pilot adresi bilgisayarın geri döngü adresidir. Gerçek telefonda güvenli bir test bağlantısı gerekecek. Cüzdan ve bütçe mekanizmaları gerçek ödeme için kullanılmamalı. Sıradaki hedef V3.0 mobil iskeleti.
