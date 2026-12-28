@@ -132,3 +132,6 @@ Proje kökünden node mobile/studio-test.cjs ve node mobile/media-test.cjs ile �
 
 ## Mobil 3.2.0 · Keşfet
 Sekiz hareketli kapak arasından şablon seçip Stüdyoya geç. Her şablona galeriden ayrı örnek video eklenebilir. Klipler yalnızca oturumda tutulur. Temizle tüm şablonlardaki klipleri, selfie ve kombin seçimlerini sıfırlar. Hazır video kataloğu, AI üretimi ve ödeme yok.
+
+## Mobil 3.3.0
+Keşfet kataloğunu selfie veya 1–5 kombin için filtrele. Kart seçip galeriden eklediğin klibi tam ekranda izle. Filtre yalnızca kart listesini değiştirir.

@@ -204,3 +204,6 @@ Otomatik inceleme, telemetriyi azaltan ayarlara rağmen Visual Studio telemetri 
 
 ## 3.2.0 · 28 Aralık 2026
 3.1 Stüdyo açılışı iPhone ekran görüntüsüyle doğrulandı. 3.2 Keşfet ilk ekran oldu. Şablon başına oturumluk örnek klip, hareketli kapak ve Stüdyoya geçiş eklendi. mobile/studio-test.cjs, mobile/media-test.cjs ve pilot-test.cjs geçti. Metro iOS manifest ve paket HTTP 200. Yeni sürümde iPhone galeri, klip değiştirme ve geri dönüş testi bekliyor. Web değişmedi, tarayıcı testi tekrarlanmadı. Harcama yok.
+
+## 3.3.0 · 28 Aralık 2026
+İki sütunlu katalog, kombin filtresi ve yerel klip için tam ekran düğmesi eklendi. Mobil testler, pilot ve iOS Metro paket kontrolü geçti. DevTools yedek sürümü kullanıldı. iPhone oynatma testi bekliyor. Web değişmedi, tarayıcı testi tekrarlanmadı.

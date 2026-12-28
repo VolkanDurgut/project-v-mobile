@@ -12,7 +12,14 @@ function Button({label,onPress,primary,disabled}){
     style={({pressed})=>[s.button,primary&&s.primary,{opacity:disabled ? 0.4 : pressed ? 0.68 : 1}]}>
     <Text style={s.buttonText}>{label}</Text></Pressable>;
 }
-function Player({uri}){
+function Player({uri,compact=false}){
+  const view=useRef(null);
+  async function fullscreen(){
+    try{
+      await view.current?.enterFullscreen();
+      player.play();
+    }catch{Alert.alert('Tam ekran açılamadı','Klibi ekrandaki oynatıcıdan izleyebilirsin.');}
+  }
   const player=useVideoPlayer(uri,p=>{p.loop=true;p.muted=true;});
   const [error,setError]=useState(false);
   useEffect(()=>{
@@ -21,7 +28,10 @@ function Player({uri}){
     return ()=>{sub.remove();status.remove();};
   },[player]);
   return error?<Text style={s.copy}>Video açılamadı. Başka bir klip seç.</Text>:
-    <VideoView style={s.player} player={player} nativeControls contentFit="contain"/>;
+    <View style={s.stack}>
+      <VideoView ref={view} style={compact?s.compact:s.player} player={player} nativeControls contentFit="contain"/>
+      <Button label="Tam ekranda izle" onPress={fullscreen}/>
+    </View>;
 }
 function Preview({photos,seconds}){
   const [index,set]=useState(0);
@@ -66,7 +76,7 @@ function Studio(){
   if(discover)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>browse(false)} Player={Player}/>
+      <Discover videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>browse(false)} Player={Player}/>
     </View>
   </SafeAreaView>;
   const missing=[!face?'1 selfie':'',min>looks.length?(min-looks.length)+' kombin':''].filter(Boolean);
@@ -126,6 +136,7 @@ const s=StyleSheet.create({
   rail:{gap:10},card:{width:146,minHeight:110,justifyContent:'space-between',backgroundColor:'#211a30',padding:14,borderRadius:20,borderWidth:1,borderColor:'#403255'},
   selected:{backgroundColor:'#48217e',borderColor:'#c194ff'},name:{color:'white',fontSize:17,fontWeight:'700'},
   kicker:{color:'#dbc2ff',fontSize:12,letterSpacing:1,fontWeight:'700'},tile:{gap:10,padding:12,backgroundColor:'#1b1624',borderRadius:18},
+  compact:{width:'100%',height:268,backgroundColor:'black',borderRadius:20},
   photo:{width:'100%',height:182,backgroundColor:'#08070a',borderRadius:16},player:{width:'100%',aspectRatio:9/16,backgroundColor:'black',borderRadius:18},
   dock:{padding:14,borderTopWidth:1,borderColor:'#342842'}
 });

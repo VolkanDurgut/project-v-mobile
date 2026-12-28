@@ -1,6 +1,6 @@
 import React,{useEffect,useRef} from 'react';
 import {Animated,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
-const {templates}=require('./studio');
+const {templates,catalog}=require('./studio');
 const colors=['#c6abff','#ffae96','#d5ef82','#f7d392','#ffacd3','#99dbff','#89ebca','#c1bfff'];
 function Cover({id}){
   const phase=useRef(new Animated.Value(0)).current;
@@ -18,12 +18,15 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({id,select,video,choose,enter,Player}){
+export default function Discover({videos,id,select,video,choose,enter,Player}){
+  const [count,filter]=React.useState(null);
+  const results=catalog(count);
+  const page=useRef(null);
   const [name,min,max,time]=templates[id];
-  return <ScrollView contentContainerStyle={s.page}>
+  return <ScrollView ref={page} contentContainerStyle={s.page}>
     <Text style={s.brand}>V   /   PROJECT V</Text>
     <Text style={s.title}>Keşfet</Text>
-    {video?<Player key={video} uri={video}/>:<Cover key={id} id={id}/>}
+    {video?<Player compact key={id+video} uri={video}/>:<Cover key={id} id={id}/>}
     <Text style={s.name}>{name}</Text>
     <Text style={s.info}>{time} sn   ·   1 selfie   ·   {min===max?min:min+'–'+max} kombin</Text>
     <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={enter}>
@@ -32,15 +35,30 @@ export default function Discover({id,select,video,choose,enter,Player}){
     <Pressable accessibilityRole="button" onPress={choose} style={s.link}>
       <Text style={s.info}>{video?'Örnek videoyu değiştir':'+  Galeriden örnek video seç'}</Text>
     </Pressable>
-    <Text style={s.heading}>Tüm şablonlar</Text>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10}}>
-      {templates.map(([title,,,duration],i)=><Pressable key={title} accessibilityRole="button"
-        accessibilityState={{selected:id===i}} onPress={()=>select(i)}
-        style={[s.card,{borderColor:id===i?colors[i]:'#302a3c'}]}>
-        <Text style={[s.brand,{color:colors[i]}]}>0{i+1}   /   {duration} sn</Text>
-        <Text style={s.heading}>{title}</Text>
+    <Text style={s.heading}>Kombin sayısına göre ara</Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
+      {[null,0,1,2,3,4,5].map(n=><Pressable key={String(n)} accessibilityRole="button"
+        accessibilityState={{selected:count===n}} onPress={()=>filter(n)}
+        style={[s.chip,count===n&&{backgroundColor:'#c6abff'}]}>
+        <Text style={[s.label,count!==n&&{color:'white'}]}>{n===null?'Tümü':n===0?'Selfie':n}</Text>
       </Pressable>)}
     </ScrollView>
+    <Text style={s.info}>{results.length} şablon  ·  Önizlemek için seç</Text>
+    <View style={s.grid}>
+      {results.map(i=>{
+        const [title,low,high,duration]=templates[i];
+        return <Pressable key={title} accessibilityRole="button" accessibilityState={{selected:id===i}}
+          onPress={()=>{select(i);page.current?.scrollTo({y:0});}}
+          style={[s.card,{borderColor:id===i?colors[i]:'#302a3c'}]}>
+          <View style={[s.strip,{backgroundColor:colors[i]}]}>
+            <Text style={s.label}>0{i+1}</Text><Text style={s.label}>{duration} sn</Text>
+          </View>
+          <Text style={s.heading}>{title}</Text>
+          <Text style={s.info}>{low===high?low:low+'–'+high} kombin</Text>
+          <Text style={{color:colors[i],fontWeight:'700'}}>{videos[i]?'▶  Klip hazır':'Hareketli kapak'}</Text>
+        </Pressable>;
+      })}
+    </View>
     <Text style={s.info}>Örnek videolar yalnızca bu oturumda, seçtiğin şablonda görünür.</Text>
   </ScrollView>;
 }
@@ -53,5 +71,8 @@ const s=StyleSheet.create({
   number:{fontSize:72,fontWeight:'900',letterSpacing:-4,color:'#191227'},
   info:{color:'#cec6dc',lineHeight:20},cta:{borderRadius:18,padding:17},label:{color:'#181227',textAlign:'center',fontWeight:'800',fontSize:16},
   link:{minHeight:44,alignItems:'center',justifyContent:'center'},heading:{fontSize:18,color:'white',fontWeight:'700'},
-  card:{width:154,minHeight:122,padding:14,borderWidth:1.5,borderRadius:20,backgroundColor:'#201a2d',justifyContent:'space-between'}
+  chip:{minWidth:44,minHeight:44,justifyContent:'center',paddingHorizontal:12,borderRadius:22,backgroundColor:'#282035'},
+  grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:12},
+  strip:{flexDirection:'row',justifyContent:'space-between',padding:10,borderRadius:12},
+  card:{width:'48%',minHeight:182,padding:10,gap:8,borderWidth:1.5,borderRadius:20,backgroundColor:'#201a2d',justifyContent:'space-between'}
 });

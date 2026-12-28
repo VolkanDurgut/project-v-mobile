@@ -26,4 +26,10 @@ function update(s,a){
     default: return s;
   }
 }
-module.exports={templates,initial,ready,update};
+function catalog(count){
+  return templates.map((_,id)=>id).filter(id=>{
+    const [,min,max]=templates[id];
+    return count===null || (count>=min && count<=max);
+  });
+}
+module.exports={catalog,templates,initial,ready,update};
