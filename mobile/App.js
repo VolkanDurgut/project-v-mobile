@@ -7,7 +7,7 @@ const favoriteFile=()=>new File(Paths.document,'project-v-favorites-v1.json');
 import {Tabs,Welcome,Library,Profile} from './Navigation';
 import Discover from './Discover';
 import React,{useReducer,useRef,useState,useEffect} from 'react';
-import {Alert,AppState,Image,Pressable,ScrollView,StatusBar,StyleSheet,Text,View} from 'react-native';
+import {useWindowDimensions,Alert,AppState,Image,Pressable,ScrollView,StatusBar,StyleSheet,Text,View} from 'react-native';
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import * as Picker from 'expo-image-picker';
 import {useVideoPlayer,VideoView} from 'expo-video';
@@ -24,6 +24,7 @@ function Player(props){
   return <Playback key={attempt} {...props} retry={retry}/>;
 }
 function Playback({retry,uri,compact=false,visible=true,feed=false}){
+  const {height,width}=useWindowDimensions();
   const view=useRef(null);
   async function fullscreen(){
     try{
@@ -57,7 +58,7 @@ function Playback({retry,uri,compact=false,visible=true,feed=false}){
     <Button label="Tekrar dene" onPress={retry}/>
   </View>:
     <View style={feed?{flex:1}:s.stack}>
-      <VideoView ref={view} style={feed?{flex:1}:compact?s.compact:s.player} player={player} nativeControls contentFit="contain"/>
+      <VideoView ref={view} style={feed?{flex:1}:compact?[s.compact,{height:Math.min(width*1.45,Math.max(240,height*0.46))}]:s.player} player={player} nativeControls contentFit="contain"/>
       {!feed&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}
     </View>;
 }
@@ -179,6 +180,7 @@ function Studio(){
   const [client,setClient]=useState(null);
   const [session,send]=useReducer(demo,start);
   const [trial,tryDemo]=useReducer(demo,start);
+  const [switching,setSwitching]=useState(false);
   const [slot,focusSlot]=useState(-1);
   const [state,dispatch]=useReducer(update,initial);
   const [busy,lock]=useState(false),[preview,show]=useState(false);
@@ -203,7 +205,7 @@ function Studio(){
   const detailId=inspected??template;
   function select(id){
     if(looks.length>templates[id][2])return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
-    change({type:'template',id});return true;
+    setSwitching(false);change({type:'template',id});return true;
   }
   const available=!state.custom||team.some(t=>t.id===state.custom.id);
   const [title,min,max,seconds]=require('./studio').current(state),remaining=max-looks.length;
@@ -279,13 +281,16 @@ function Studio(){
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>
         </View>:<>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
+          <Pressable accessibilityRole="button" accessibilityState={{expanded:switching}} onPress={()=>setSwitching(!switching)} style={{minHeight:44,justifyContent:'center'}}>
+            <Text style={s.kicker}>{switching?'Listeyi kapat  −':'Şablonu değiştir  ＋'}</Text>
+          </Pressable>
+          {switching&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
             {templates.map(([name,,,time],i)=><Pressable key={name} accessibilityRole="button" accessibilityState={{selected:!state.custom&&i===template}}
               style={[s.card,!state.custom&&template===i&&s.selected]} onPress={()=>select(i)}>
               <Text style={s.kicker}>{String(i+1).padStart(2,'0')}   /   {time} sn</Text>
               <Text style={s.name}>{name}</Text>
             </Pressable>)}
-          </ScrollView>
+          </ScrollView>}
           {clipTest&&<>
           {video&&<Player key={video} uri={video}/>}
           <View style={s.row}><Button label={video?'Klibi değiştir':'Örnek video seç'} onPress={()=>pick('video')}/>
@@ -309,15 +314,15 @@ function Studio(){
           {slot===-1&&<>
           <Guide face/>
           {face&&<Photo key={face} uri={face}/>}
-          <Button label="Galeriden seç ve kırp" onPress={()=>pick('face',false,true)}/>
-          <View style={s.row}><Button label="Kamera" onPress={()=>pick('face',true)}/><Button label="Galeriden seç" onPress={()=>pick('face')}/></View>
+
+          <View style={s.row}><Button label="Kamera" onPress={()=>pick('face',true)}/><Button label="Galeriden seç ve kırp" onPress={()=>pick('face',false,true)}/></View>
           </>}
           {client&&!state.custom&&looks.length>=min&&offers.length>0&&<View style={s.stack}>
             <Text style={s.brand}>SUNUCU DEMOSU · SON TEKLİF</Text>
             {offers.filter(q=>q.template===template&&q.count===looks.length).map(q=>
               <Text key={q.model} style={s.copy}>{q.model} · {q.reason==='cap'?'Maliyet sınırı aşıldı':q.reason?'Kombin gerekli':q.amount+' test jetonu'}</Text>)}
           </View>}
-          {remaining>0&&<Text style={s.copy}>Pinterest’ten kaydettiğin kombinleri galeriden seçebilirsin. Her görselde tek kombin olsun.</Text>}
+          {remaining>0&&<Text style={s.copy}>Pinterest’ten kaydettiğin her görselde tek kombin olsun.</Text>}
           {slot>=0&&<Guide/>}
           {looks.map((uri,i)=>slot===i&&<View key={i} style={s.tile}>
             <Photo key={uri} uri={uri}/>
@@ -349,7 +354,7 @@ const s=StyleSheet.create({
   rail:{gap:10},card:{width:146,minHeight:110,justifyContent:'space-between',backgroundColor:'#211a30',padding:14,borderRadius:20,borderWidth:1,borderColor:'#403255'},
   selected:{backgroundColor:'#48217e',borderColor:'#c194ff'},name:{color:'white',fontSize:17,fontWeight:'700'},
   kicker:{color:'#dbc2ff',fontSize:12,letterSpacing:1,fontWeight:'700'},tile:{gap:10,padding:12,backgroundColor:'#1b1624',borderRadius:18},
-  compact:{width:'100%',height:268,backgroundColor:'black',borderRadius:20},
+  compact:{alignSelf:'center',aspectRatio:9/16,backgroundColor:'black',borderRadius:20,overflow:'hidden'},
   photo:{width:'100%',height:182,backgroundColor:'#08070a',borderRadius:16},player:{width:'100%',aspectRatio:9/16,backgroundColor:'black',borderRadius:18},
   dock:{padding:14,borderTopWidth:1,borderColor:'#342842'}
 });

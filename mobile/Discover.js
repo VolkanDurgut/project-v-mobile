@@ -34,6 +34,7 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
   const [visible,setVisible]=React.useState(true);
   const bottom=useRef(380);
   const source=video??demos[id];
+  const [filters,expand]=React.useState(false);
   const [query,setQuery]=React.useState('');
   const [category,setCategory]=React.useState('');
   const [detail,setDetail]=React.useState(openDetail);
@@ -64,12 +65,21 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
     detail={item=>{setFeed(false);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
   return <ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
+    {detail?<Pressable style={[s.link,{alignSelf:'flex-start'}]} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.heading}>‹  Keşfet</Text></Pressable>:<>
     <Text style={s.brand}>V   /   PROJECT V</Text>
-    <Text style={s.title}>{detail?'Şablon detayı':'Keşfet'}</Text>
-    {detail?<Pressable style={s.link} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.brand}>‹  Tüm sonuçlara dön</Text></Pressable>:<>
-    {playable.length>0&&<Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{Keyboard.dismiss();setFeed(true);}}>
-      <Text style={s.label}>▶   Akışı izle   ·   {playable.length} klip</Text>
-    </Pressable>}
+    <View style={s.line}>
+      <Text style={s.title}>Keşfet</Text>
+      {playable.length>0&&<Pressable accessibilityRole="button" style={[s.chip,{backgroundColor:'#c6abff'}]} onPress={()=>{Keyboard.dismiss();setFeed(true);}}>
+        <Text style={s.label}>▶  Akışı izle · {playable.length}</Text>
+      </Pressable>}
+    </View>
+    <View style={s.line}>
+      <Text style={s.info}>{results.length+extra.length} şablon{category?' · '+category:''}{count!==null?' · '+count+' kombin':''}</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{expanded:filters}} style={s.chip} onPress={()=>{Keyboard.dismiss();expand(!filters);}}>
+        <Text style={s.heading}>{filters?'Kapat':query||category||count!==null?'Filtreler •':'Ara ve filtrele'}</Text>
+      </Pressable>
+    </View>
+    {filters&&<>
     <TextInput style={[s.info,s.input]} value={query} onChangeText={setQuery} maxLength={60} autoCorrect={false}
       accessibilityLabel="Şablon ara" placeholder="Şablon, stil veya hareket ara" placeholderTextColor="#b9aecb" clearButtonMode="while-editing"/>
     <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
@@ -86,18 +96,16 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
         <Text style={[s.label,count!==n&&{color:'white'}]}>{n===null?'Tümü':n===0?'Selfie':n}</Text>
       </Pressable>)}
     </ScrollView>
-    <Pressable accessibilityRole="button" style={s.link} onPress={trial}>
-      <Text style={s.info}>Fotoğrafsız dene  →  Outfit Spin</Text>
+    <Pressable accessibilityRole="button" style={s.link} onPress={()=>{setQuery('');setCategory('');filter(null);}}>
+      <Text style={s.info}>Filtreleri temizle</Text>
     </Pressable>
-    {!clipTest&&<Pressable accessibilityRole="button" style={s.link} onPress={()=>showAll(!all)}>
-      <Text style={s.brand}>{all?'Yalnız hazır klipler':'Hareketli kapakları da göster'}</Text>
-    </Pressable>}
+    </>}
     {!results.length&&!extra.length&&<Pressable accessibilityRole="button" onPress={()=>{setQuery('');setCategory('');filter(null);showAll(true);}} style={s.link}>
       <Text style={s.info}>Eşleşme yok. Filtreleri temizle  ↺</Text>
     </Pressable>}
     </>}
     {detail&&<>
-    {source?<View onLayout={({nativeEvent:{layout}})=>{bottom.current=layout.y+268;}}>
+    {source?<View onLayout={({nativeEvent:{layout}})=>{bottom.current=layout.y+layout.height;}}>
       <Player compact visible={visible} key={id+'-'+source} uri={source}/>
       <Text style={[s.info,{textAlign:'center',marginTop:8}]}>{video?'Galeriden seçildi':'İllüstrasyon demo · Yapay zekâ çıktısı değildir'}</Text>
     </View>:<Cover key={id} id={id}/>}
@@ -107,11 +115,11 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
     </View>
     <Text style={s.info}>{time} sn   ·   1 selfie   ·   {min===max?min:min+'–'+max} kombin</Text>
     <Text style={s.brand}>Çevrimdışı demo · {price} deneme jetonu</Text>
-    <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
-    <Text style={s.info}>{guides[id][1]}</Text>
     <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={()=>enter(id)}>
       <Text style={s.label}>Stüdyoda kullan   →</Text>
     </Pressable>
+    <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
+    <Text style={s.info}>{guides[id][1]}</Text>
     {clipTest&&<>
     <Pressable accessibilityRole="button" onPress={choose} style={s.link}>
       <Text style={s.info}>{video?'Örnek videoyu değiştir':'+  Galeriden örnek video seç'}</Text>
@@ -130,7 +138,7 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
         <Text style={s.info}>{t.seconds} sn · {t.tokens} deneme jetonu</Text>
       </Pressable>)}
     </ScrollView>}
-    <Text style={s.info}>{results.length+extra.length} şablon  ·  Önizlemek için seç</Text>
+
     <View style={s.grid}>
       {results.map(i=>{
         const [title,low,high,duration]=templates[i];
@@ -149,12 +157,20 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
     </View>
 
     </>}
-    <Text style={s.info}>Hazır örnekleri ücretsiz izle. Stüdyoda yalnızca selfie ve şablona uygun kombin fotoğraflarını seç.</Text>
+    {!detail&&<>
+    <Pressable accessibilityRole="button" style={s.link} onPress={trial}>
+      <Text style={s.info}>Fotoğrafsız dene  →  Outfit Spin</Text>
+    </Pressable>
+    {!clipTest&&<Pressable accessibilityRole="button" style={s.link} onPress={()=>showAll(!all)}>
+      <Text style={s.brand}>{all?'Yalnız hazır klipler':'Hareketli kapakları da göster'}</Text>
+    </Pressable>}
+    </>}
   </ScrollView>;
 }
 const s=StyleSheet.create({
-  input:{backgroundColor:"#201a2d",borderRadius:16,padding:14,fontSize:16},page:{padding:18,gap:12,paddingBottom:38},brand:{color:'#c6abff',fontWeight:'800',letterSpacing:2,fontSize:12},
-  title:{color:'white',fontSize:36,fontWeight:'800'},name:{color:'white',fontSize:27,fontWeight:'700'},
+  line:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:6},
+  input:{backgroundColor:"#201a2d",borderRadius:16,padding:14,fontSize:16},page:{padding:18,gap:12,paddingBottom:38},brand:{color:'#c6abff',fontWeight:'800',letterSpacing:1,fontSize:12},
+  title:{color:'white',fontSize:32,letterSpacing:-1,fontWeight:'800'},name:{color:'white',fontSize:27,fontWeight:'700'},
   cover:{height:218,borderRadius:26,overflow:'hidden',padding:16,justifyContent:'space-between',alignItems:'flex-start'},
   ring:{borderRadius:120,borderWidth:3,borderColor:'#211634',height:250,position:'absolute',top:5,left:65},
   tag:{fontWeight:'800',fontSize:11,letterSpacing:1,backgroundColor:'#191227',color:'white',padding:9,borderRadius:12},

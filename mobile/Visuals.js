@@ -43,7 +43,7 @@ export function Progress({active,step,total,quick,send}){
 }
 const s=StyleSheet.create({
   track:{height:8,backgroundColor:'#403255',borderRadius:4},
-  poster:{height:170,flexDirection:'row',borderRadius:14,overflow:'hidden',backgroundColor:'#302047'},
+  poster:{width:"100%",aspectRatio:0.7,flexDirection:'row',borderRadius:14,overflow:'hidden',backgroundColor:'#302047'},
   time:{position:'absolute',bottom:8,right:8,backgroundColor:'#181227',paddingHorizontal:9,paddingVertical:4,borderRadius:10,color:'white',fontWeight:'700',fontSize:12},
   guide:{backgroundColor:'#201a2d',borderRadius:18,padding:12,gap:10},
   line:{flexDirection:'row',alignItems:'center',gap:12},label:{flex:1,fontSize:16,fontWeight:'700',color:'white'},

@@ -314,3 +314,7 @@ Keşfet akışında filtrelenmiş ekip klipleri önce gösterilir. Stüdyoda kul
 ## 4.0.18 · 28 Aralık 2026
 
 Keşfet akış düğmesi aramanın üstüne taşındı. Stüdyoda selfie ve kombinler tek satırda. Seçili görselin düzenleme alanı açılıyor. Pinterest görseli önce galeriye kaydedilir. studio, media, demo, sync, pilot, JSX geçti. iOS Metro paketi HTTP 200. 035-QA fiziksel iPhone testi açık. Beş kombinle dar ekran, seçim, sıra, silme ve bakiye kontrolü yap. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı.
+
+## 4.0.19 · 29 Aralık 2026
+
+Beş iPhone görüntüsü incelendi. Keşfet filtreleri ve Stüdyo şablon listesi açılır hale geldi. Dikey oynatıcı 9:16, Profil tek vurgulu eylem kullanıyor. Selfie kutusu doğrudan galeriye gider. studio, media, demo, pilot ve JSX geçti. Çalışan Metro iOS paketinde yeni ekran kodları HTTP 200 ile doğrulandı. Sunucu manifesti 4.0.18 gösterdi. Sürüm için Expo yeniden başlatılmalı. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. 035-QA açık. Yeni görünümü cihazda kontrol et. Özellikle Keşfet, video detayı ve beş kombinli Stüdyo.

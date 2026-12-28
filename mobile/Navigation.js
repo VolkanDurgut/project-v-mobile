@@ -24,10 +24,10 @@ export function Welcome({go,trial}){
       <Image style={[s.print,{position:'absolute',transform:[{rotate:'-2deg'}]}]} source={require('./clips/luxury0.jpg')}/>
     </View>
     <Text style={s.title}>Bir selfie.{'\n'}Senin tarzın.</Text>
-    <Text style={s.copy}>Sekiz şablonu keşfet. Kombinlerini sırala ve önizle. İstersen önce hazır çizimlerle dene.</Text>
+    <Text style={s.copy}>Şablonunu seç, kombinlerini sırala ve önizle.</Text>
     <Action text="Şablonları keşfet   →" onPress={()=>go(0)}/>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.name}>Fotoğrafsız dene</Text></Pressable>
-    <Text style={s.copy}>Demo sürümü · Fotoğraflar cihazında kalır. Gerçek video üretimi kapalı.</Text>
+    <Text style={s.copy}>Demo · Fotoğrafların cihazında kalır. Video üretimi kapalı.</Text>
   </ScrollView>;
 }
 export function Heart({saved,toggle,name}){
@@ -62,17 +62,15 @@ export function Profile({persistent,balance,count,go,trial}){
       <Text style={s.title}>{balance} jeton</Text>
       <Text style={s.copy}>Deneme jetonları ücretsizdir. Fotoğrafsız demo ayrı bakiye kullanır.</Text>
     </View>
-    <Action text="Yerel sunucu demosu" onPress={()=>go(7)}/>
     <Action text="Jeton mağazası · Demo" onPress={()=>go(4)}/>
-    {['İşlem geçmişi','Üretimlerim'].map((label,i)=><Pressable key={label} accessibilityRole="button" style={s.row} onPress={()=>go(5+i)}>
+    {[[6,'Üretimlerim'],[5,'İşlem geçmişi'],[1,'Stüdyoyu aç'],[7,'Yerel sunucu demosu']].map(([id,label])=><Pressable key={id} accessibilityRole="button" style={s.row} onPress={()=>go(id)}>
       <Text style={s.name}>{label}</Text><Text style={s.lilac}>→</Text>
     </Pressable>)}
-    <Action text="Stüdyoyu aç" onPress={()=>go(1)}/>
     <Pressable accessibilityRole="button" style={s.row} onPress={()=>go(2)}><Text style={s.name}>Favoriler</Text><Text style={s.lilac}>{count}   →</Text></Pressable>
     <Text style={s.name}>Gizlilik ve oturum</Text>
     <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Yeniden başlatınca bakiye, geçmiş ve önizlemeler sıfırlanır. {persistent?'Favoriler cihazında kalır.':'Favoriler şu an kaydedilemiyor.'}</Text>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.lilac}>Fotoğrafsız dene   →</Text></Pressable>
-    <Text style={s.caption}>PROJECT V   /   4.0.18</Text>
+    <Text style={s.caption}>PROJECT V   /   4.0.19</Text>
   </ScrollView>;
 }
 const s=StyleSheet.create({
