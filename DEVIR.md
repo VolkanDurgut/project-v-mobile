@@ -222,3 +222,6 @@ Yerel seçicide isteğe bağlı kırpma, sıra koruyan değiştirme ve boyut uya
 
 ## 040-A tamamlandı · 28 Aralık 2026
 job-service.cjs ve job-service-test.cjs eklendi. Sekiz şablon, aynı isteğin tekrarı, içerik çakışması, sahiplik ve sıra testleri geçti. Mobil stüdyo, medya ve pilot testleri geçti. Web tarayıcı testi tekrarlanmadı. Mobil 3.5 değişmedi. Sırada 040-B var. SQLite ile iş ve tekrar kaydını birlikte kalıcılaştır, yeniden açma ve iki işçi testleri ekle. Test hesabı gerçek kimlik doğrulaması sağlamaz. 0 TL.
+
+## 040-B tamamlandı · 28 Aralık 2026
+SQLite kuyruk, hesap ve istek benzersizliği, iki işçi, yeniden açma, sıra, onay, iptal, hata ve belirsiz işlem testleri geçti. Mobil stüdyo, medya ve pilot geçti. Web testi tekrarlanmadı. Node SQLite deneysel uyarısı var. 60 saniye yalnız simülasyon varsayımı. 040-C için pilot.cjs limits24 ile bütçe ve iş kimliğini eşleştir. Belirsiz aşamayı ücretsiz varsayma. Canlı harcama kapalı.
