@@ -1,0 +1,1143 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>Project V · Keşfet</title>
+<style>
+*{box-sizing:border-box}body{background:#08080c;color:#faf9ff;font:15px system-ui;margin:0}main{max-width:510px;margin:auto;padding:22px 18px 55px;background:radial-gradient(ellipse at top right,#301952,transparent 42%)}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:700;letter-spacing:2px;font-size:12px}em{font:bold italic 36px Arial;color:#c3a3ff}small,p{color:#b9b4c9;line-height:1.5}h1{letter-spacing:-1.3px;font-size:31px;margin:23px 0 4px}h2{font-size:17px;margin:22px 0 12px}button,select,.pick{color:white;background:#211e2c;padding:12px;border:1px solid #3b3549;border-radius:14px;font:600 14px system-ui;cursor:pointer;text-align:center}select,.big{width:100%;font-size:16px;padding:15px}.big{background:linear-gradient(110deg,#7043eb,#994dea);margin-top:14px;border-radius:30px}button:disabled{opacity:.42}button:focus-visible,.pick:focus-within{outline:2px solid #be96ff}.pick{display:block;position:relative;overflow:hidden;border:1px dashed #9670de;background:#1d162c;color:#dcc7ff}.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}#self{display:flex;align-items:center;gap:14px;text-align:left}#self img{height:88px;width:74px;object-fit:cover;border-radius:10px}#self span{font-size:32px;padding:16px;background:#38265a;border-radius:12px}#list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}article{border-radius:16px;overflow:hidden;background:#191821;padding:7px;min-width:0}article img{width:100%;aspect-ratio:4/5;object-fit:contain;background:#0e0d13;border-radius:10px}article button{padding:9px;flex:1}article .row{gap:4px;margin-top:4px}#msg{color:#ffc79e}dialog{background:#13121b;border:1px solid #433555;color:white;border-radius:20px;width:min(94%,440px);padding:16px}dialog::backdrop{background:#000d}canvas{display:block;max-height:44vh;max-width:100%;margin:auto}input[type=range]{width:100%;accent-color:#b08aff}#stage{display:block;margin:12px auto;width:min(100%,32vh);aspect-ratio:9/16;object-fit:contain;background:#09090e}#sum{padding:16px;background:#191820;border-radius:14px}#sum b{color:#caafff}footer{margin-top:24px;font-size:12px;color:#aaa3bb}
+#movie{width:min(100%,33vh);border-radius:18px;display:block;margin:12px auto}#kind{display:block;text-align:center;margin:12px 0}#save{display:block;text-align:center;color:#c9afff;padding:18px;font-weight:bold}#save[hidden]{display:none}#export{width:100%;margin-top:8px}#spec{margin:9px 0;text-align:center}h1{margin:10px 0}main{padding-top:12px}</style>
+<main><style>
+[hidden]{display:none!important}main{max-width:560px;min-height:100vh}header{margin-bottom:14px}#nav{display:flex;gap:4px;background:#171420;border-radius:18px;padding:4px;margin-bottom:18px}#nav button{flex:1;background:none;border:none;color:#b6adc8;padding:11px 4px}#nav .on{background:#39304e;color:#fff}#rail{display:flex;overflow:auto;gap:9px;padding:9px 0;scrollbar-width:thin}#rail button{min-width:130px;text-align:left;font-size:13px;line-height:1.6;border-top:3px solid #c97585;background:#1a1722}#rail .selected{background:#35254f;border-color:#ad81ff}#rail small{display:block;font-size:11px}#hero{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse,#4e355d,#100e16 75%);margin:8px 0}#movie,#refvideo{width:min(100%,30vh);aspect-ratio:9/16;display:block;margin:auto;border-radius:0;object-fit:contain;background:#0a0910}#hero button{position:absolute;bottom:10px;right:10px;background:#09080ddd;font-size:12px}#choose{width:100%;margin-top:2px}#title{font-size:25px;overflow-wrap:anywhere}#spec{text-align:left;color:#beb6d0;font-size:13px}#admin article{margin:10px 0;padding:14px}#admin input:not([type=checkbox]),#admin select{background:#121018;border:1px solid #494155;border-radius:12px;padding:11px;color:white;width:100%;min-width:0;font:inherit}#admin label{display:block;flex:1;margin:8px 0;color:#ccc4df;font-size:13px}#admin form{background:#17141e;padding:14px;border-radius:17px}#admin button{font-size:12px}#admin strong{overflow-wrap:anywhere}#admin small{display:block;margin:8px 0}#notice{color:#ecc591;font-size:13px}#pill{font:600 11px system-ui;background:#2e2442;border-radius:15px;padding:8px;color:#d4bafa;letter-spacing:.5px}#metric{background:linear-gradient(125deg,#442871,#1b1826);border-radius:16px;padding:17px;display:flex;justify-content:space-around}#metric b{font-size:22px}#metric small{margin:0}#back{font-size:12px}#studio p{font-size:13px}
+</style>
+<style>body{background:radial-gradient(ellipse at 50% 15%,#221937,#09090d 63%);color:#f8f7fc}main{width:100%;padding:14px 16px 32px}header{margin-bottom:10px}header em{font:italic 1000 32px Arial;letter-spacing:-4px}button:focus-visible{outline:2px solid #cfbaff}#nav{border:1px solid #ffffff10;background:#121117;margin-bottom:12px}#nav .on{background:#33244f;color:#decaff}
+.feed main{max-width:490px;background:#0b0a10;min-height:100svh;padding-bottom:14px}
+.feed #rail,.feed #player>.row,.feed #spec,.feed #kind,.feed footer{display:none}
+#filters{display:flex;align-items:center;gap:6px;margin:8px 0 12px;overflow:auto;scrollbar-width:none}
+#filters button{background:transparent;border:1px solid #ffffff1a;white-space:nowrap;border-radius:30px;font-size:12px;padding:9px 13px;color:#c3bbd3}
+#filters .active{background:#faf7ff;color:#181021}
+.feed #hero{isolation:isolate;margin:0;position:relative;height:clamp(365px,calc(100svh - 265px),735px);border:1px solid #ffffff1c;border-radius:26px;background:#121019;touch-action:pan-x pinch-zoom;user-select:none}
+.feed #movie,.feed #refvideo{width:100%;height:100%;object-fit:contain;background:transparent;margin:0;position:absolute;inset:0}
+.feed #movie{object-fit:cover}
+#glass{position:absolute;inset:0;background:linear-gradient(#08050e88,transparent 19%,transparent 52%,#08060acc 81%,#07060c 100%);pointer-events:none}
+#glass .caption{position:absolute;left:19px;right:64px;bottom:22px}
+#glass strong{display:block;font-size:clamp(22px,6vw,32px);letter-spacing:-1px;line-height:1.08;overflow-wrap:anywhere}
+#glass small{color:#e4dfea;display:block;margin-top:8px;font-size:12px}
+#glass aside{position:absolute;top:19px;left:17px;background:#09090c77;border:1px solid #fff3;padding:7px 11px;border-radius:25px;font-size:11px;letter-spacing:1px}
+#hero #toggle,.feed #hero .tool{border:1px solid #ffffff3b;background:#0c09178c;backdrop-filter:blur(12px);color:white;border-radius:30px;right:12px;pointer-events:auto}
+.feed #hero #toggle{top:14px;bottom:auto;padding:10px 13px}
+.feed #hero .tool{font:23px Arial;padding:0;width:42px;height:42px;display:grid;place-items:center}
+#hero #fav{bottom:124px}#hero #prev{bottom:74px}#hero #next{bottom:24px}#hero #fav[aria-pressed=true]{color:#ffd3f0;background:#8f3670}
+#progress{position:absolute;height:3px;bottom:6px;left:18px;right:18px;background:#ffffff25;border-radius:8px;overflow:hidden}#progress i{display:block;transform-origin:left;background:#d5bbff;height:100%}
+.feed #choose{background:linear-gradient(98deg,#743ff1,#a467fb);font-size:15px;letter-spacing:-.2px;margin-top:12px;min-height:51px}
+#detail{font-size:11px;text-align:center;color:#c4bdd3;margin:8px 0 0}
+#none{text-align:center;padding:74px 16px;color:#cbbede}
+body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
+@media(max-height:690px){.feed main{padding:6px 10px}header{margin-bottom:3px}#nav{margin:0}#filters{margin:5px 0}#nav button,#filters button{padding:7px 10px}.feed #hero{height:calc(100svh - 213px);min-height:292px}.feed #choose{margin-top:6px;min-height:42px;padding:10px}.feed #movie{object-fit:contain}}
+@media(prefers-reduced-motion:no-preference){.arrive{animation:rise .24s ease-out}@keyframes rise{from{opacity:.65;transform:translateY(var(--dy,12px))}}}
+</style><header><em>V</em> PROJECT V <button id="pill" aria-label="Deneme cüzdanını aç">◈ Demo</button></header>
+<nav id="nav"><button id="discover">Keşfet</button><button id="editTab">Stüdyo</button><button id="closetTab">Gardırop</button><button id="manage">Yönetim</button></nav>
+<div id="notice" role="status"></div>
+<section id="admin" hidden>
+<h1>Şablon yönetimi</h1><p>Yalnızca bu tarayıcıdaki kayıtlar. Gerçek kullanıcı veya satış verisi yok.</p>
+<button id="openBackup">Yedekleme ve aktarım ↗</button><button class="row" id="openTr">Trend merkezi <span>Takip ve üretim sırası ↗</span></button><div id="metric"></div><style>
+#margin{background:linear-gradient(155deg,#251c37,#16151e 44%);border:1px solid #46335d;border-radius:20px;padding:16px;margin-top:14px}
+#margin h2{margin:4px 0;font-size:21px}#margin h3{font-size:14px;margin:16px 0 6px}
+#margin .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#margin input,#margin select{margin-top:5px}
+#margin .fig{padding:13px;background:#100f18;border-radius:12px;margin:12px 0}
+#margin .row{font-size:13px;margin:8px 0;flex-wrap:wrap}
+#margin b{font-variant-numeric:tabular-nums}#margin table{border-collapse:collapse;width:100%;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+#margin td,#margin th{padding:9px 2px;border-bottom:1px solid #ffffff12}#margin td:first-child,#margin th:first-child{text-align:left}
+#margin button{margin:4px 0;width:100%}#margin .fields>*{min-width:0}
+.redV{color:#ff98aa}.greenV{color:#86ebc6}.amberV{color:#ffd084}#margin summary{cursor:pointer;font-size:13px;margin:12px 0}
+#margin .statusV{line-height:1.4;font-size:14px;font-weight:700}#margin th{font-weight:500;color:#c4bacf}
+#margin details{overflow:auto}#margin .fig strong{font-size:26px;letter-spacing:-1px}
+</style>
+<section id="margin">
+<h2>Şablon kârlılığı</h2>
+<small>Planlama simülasyonu · Gerçek ödeme yok. Başlangıç değerleri örnektir. Her şablonun tüm kombin sayıları 5 paketle karşılaştırılır.</small>
+<div id="overview" class="row"></div>
+<label>Şablon<select id="pickM"></select></label>
+<h3>Tüm şablonlar</h3>
+<div class="fields" id="sharedM"></div>
+<h3>Seçilen şablon</h3>
+<div class="fields" id="specificM"></div>
+<small>Asgari görsel bedeli en düşük kombin sayısında bir kez alınır. Fazla her kombin için ek tutar uygulanır. Video bedeli şablon süresiyle çarpılır.</small>
+<div id="reportM" aria-live="polite"></div>
+<button id="approveM">Fiyatı test için onayla</button>
+<button id="adjustM">Şablonun jetonlarını düzenle</button>
+<button id="defaultsM">Bu şablonun örnek giderlerini geri yükle</button>
+<small id="savedM" role="status"></small>
+<details><summary>Hesaplama ve sınırlar</summary><small>Brüt gelir, kullanılan jetonların paket içindeki oransal bedelidir. Hediye jetonlara gelir yazılmaz ve hediye kampanyaları bu senaryoya dahil değildir. API gideri, görsel ve video bedelinin TL karşılığına ücretli tekrar payı eklenerek hesaplanır. %20 pay, 100 teslimat için 20 ek tam üretim demektir. Diğer gider teslimat başınadır. Katkı, brüt gelirden komisyon ve değişken giderler düşülünce kalır. Marj, katkının brüt gelire oranıdır. Vergiler, pazarlama ve sabit giderler hariçtir. Onay yalnızca yerel fiyat kontrolüdür. Listeleme, ücretsiz klipler ve deneme cüzdanı satış değildir.</small></details>
+</section>
+<section id="economy"><h2>Cüzdan denemeleri · ayrı hesap</h2>
+<small>Gerçek tahsilat ve harcama 0 TL. Hesap yalnızca bu tarayıcıdaki denemeleri kapsar.</small>
+<div class="row"><label>Deneme maliyeti (TL)<input type="number" id="unitCost" value="0" min="0" max="100000" step="0.01" required></label><label>Kesinti (%)<input type="number" id="commission" value="15" min="0" max="100" step="0.01" required></label></div>
+<div class="row">Örnek paket satışı<b id="gross"></b></div><div class="row">Üretimler<b id="jobs"></b></div>
+<div class="row">Model gideri<b id="modelCost"></b></div><div class="row">Kesinti ve gider sonrası<b id="netCash"></b></div>
+<small>Her deneme için aynı maliyet varsayılır. İade edilenler de dahildir. Kullanılmamış jetonlar, vergiler ve diğer giderler hesaba katılmadığından sonuç kârı göstermez. Girdiler sayfa yenilenince sıfırlanır.</small></section>
+<h2 id="formTitle">Yeni şablon</h2>
+<form id="formV">
+<label>Şablon adı<input id="vName" maxlength="36" required></label>
+<label>Önizleme videosu · MP4 veya WebM, en fazla 25 MB<input type="file" id="vFile" accept="video/mp4,video/webm" required></label>
+<small>Yalnızca izinli, 3–30 saniyelik videolar. Dosya bu tarayıcıda saklanır. Stüdyo, örnekteki hareketi kopyalamaz. Fotoğrafları seçtiğin geçişle birleştirir.</small>
+<div class="row"><label>En az kombin<input id="vMin" type="number" min="0" max="5" value="2" required></label><label>En fazla kombin<input id="vMax" type="number" min="1" max="5" value="4" required></label></div>
+<div class="row"><label>Taban jeton<input id="vFee" type="number" min="0" max="9999" value="150" required></label><label>Ek kombin başına<input id="vExtra" type="number" min="0" max="9999" value="45" required></label></div>
+<label>Geçiş<select id="fx"><option>Yana kaydır</option><option>Çapraz geçiş</option><option>Dairesel açılış</option><option>Yukarı kaydır</option></select></label>
+<label><input type="checkbox" id="rights"> Eklediğim videoyu kullanma hakkım var.</label>
+<div id="formError" role="alert"></div><button class="big" id="submitV">Kaydet</button><button type="button" id="cancelV" hidden>Vazgeç</button></form>
+<h2>Sıra ve performans</h2><small>İzleme, seçili örnek görünürken 2 saniye oynadığında kaydedilir. Seçim, şablonu kullan düğmesine basılmasıdır. Klip, başarılı video kaydıdır.</small>
+<div id="rows"></div></section>
+<section id="player"><div id="filters"></div><section hidden id="none"><h2>Bu listede şablon yok</h2><p>Yönetimden izinli bir video ekle veya keşfette kalbe dokunarak favorilerini oluştur.</p><button id="allV">Tümünü gör</button> <button id="uploadV">Video ekle</button></section><div id="rail"></div><select hidden id="tpl" aria-label="Şablon"></select>
+<div class="row"><h1 id="title"></h1><button id="back" hidden>Örneğe dön</button></div>
+<p id="spec"></p><div id="hero"><canvas id="movie" width="540" height="960" aria-label="Hareketli önizleme"></canvas><video muted playsinline loop id="refvideo" hidden></video><div id="glass"><aside id="numberV"></aside><div class="caption" aria-live="polite"><strong id="nameV"></strong><small id="descV"></small></div><button class="tool" id="fav" aria-label="Favori">♡</button><button class="tool" id="prev" aria-label="Önceki şablon">↑</button><button class="tool" id="next" aria-label="Sonraki şablon">↓</button><div id="progress"><i id="barV"></i></div></div><button id="toggle">Duraklat</button></div>
+<small id="kind" role="status"></small>
+<button id="choose" class="big">Bu şablonu kullan</button><p id="detail"></p><label hidden id="qualityBox"><small>Klip çözünürlüğü · Dikey / sessiz</small><select id="quality"><option value="480">480p · 480 × 854</option><option value="720" selected>720p · 720 × 1280</option><option value="1080">1080p · 1080 × 1920</option></select></label><button hidden id="export">Sessiz video hazırla · Ücretsiz</button><a hidden id="save">Videoyu indir ↓</a>
+<section id="studio" hidden><div class="row"><h2>Fotoğraf klibi</h2><button id="reset">Temizle</button></div><p>Önce selfie, ardından kombinler sırayla gösterilir. Bu ücretsiz sürümde sanal giydirme ve hareket aktarımı yoktur.</p>
+<button id="openCloset">Gardıroptan seç ↗</button><h2>01　Selfie</h2><details style="margin:0 0 14px"><summary style="cursor:pointer;color:#c4a1ff">İyi bir sonuç için çekim rehberi</summary><p>Yüzünü gün ışığında, filtresiz çek. Kombin fotoğrafında ayakkabıları ve kıyafetin tamamını göster. Başkasının yüzünü yüklemeden önce kırp. Bu sürüm seçtiğin fotoğraflardan sessiz bir klip hazırlar.</p></details><label class="pick" id="self"><span>＋</span><img hidden alt="Selfie"><div id="st">Yüzünün net göründüğü, önden çekilmiş bir selfie seç</div><input type="file" accept="image/*" id="portrait"></label><button id="saveSelf" hidden>Selfieyi kaydet</button>
+<div class="row"><h2>02　Kombinler</h2><b id="count"></b></div>
+<small>Pinterest’ten telefonuna indirdiğin veya kendi çektiğin, kullanma hakkın olan görselleri seç. Her fotoğrafta tek kombin olsun. Kendi tam boy fotoğrafını da kullanabilirsin. Başka biri kıyafeti giyiyorsa yüzünü Kırp ile kadrajdan çıkar.</small>
+<div id="list"></div><label class="pick" id="add">＋　Galeriden kombin ekle<input type="file" multiple accept="image/*" id="files"></label>
+<p id="msg" role="status"></p>
+<div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
+<button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
+</section></section><footer>V 1.3 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+<dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
+
+<style>
+#pill{border:1px solid #7856ab;color:#f3e7ff;background:#291e40;font-size:12px;padding:8px 12px}
+#wallet,#receipt{background:#100f16;border:1px solid #403949;padding:18px;width:min(96vw,460px);max-height:90dvh;overflow:auto}
+#wallet h2,#receipt h2{margin:10px 0}#wallet p,#receipt p,#economy p{font-size:13px}
+#balanceCard{margin:16px 0;padding:18px;border:1px solid #8662c7;border-radius:20px;background:radial-gradient(circle at 100% 0,#a76aff,#492493 47%,#251640);line-height:1.55}
+#balanceCard strong{display:block;font-size:36px;letter-spacing:-1px}
+#balanceCard small{color:#e2daff}
+#packs button{width:100%;margin:4px 0;display:flex;justify-content:space-between;background:#1c1926;padding:14px}
+#packs button span,#flow b{color:#ceacff}
+#flow .row{border-top:1px solid #ffffff15;padding:12px 0;overflow-wrap:anywhere}
+#flow small{display:block;font-size:11px}
+#flow b{white-space:nowrap}#flow b.plus{color:#79e2ba}
+#tryV{width:100%;margin-top:10px;color:#d4bdff}#tryV:disabled{display:none}
+#economy{background:#1a1721;border:1px solid #38323f;padding:15px;border-radius:18px;margin:14px 0}
+#economy h2{margin:0}#economy .row{margin:6px 0;font-size:13px;flex-wrap:wrap}
+#receipt .row{margin:12px 0}#receipt select{font-size:14px}
+#receipt button{margin:8px 0;width:100%}#receiptStatus,#walletStatus{color:#91e7cb;font-size:14px;overflow-wrap:anywhere}
+#book{max-width:100%;font-size:13px}
+</style>
+<dialog id="wallet" aria-label="Deneme cüzdanı">
+<div class="row"><b>Deneme cüzdanı</b><button id="closeWallet">Kapat</button></div>
+<div id="balanceCard">Kullanılabilir bakiye<strong id="balance"></strong><small>Simülasyon · Gerçek ödeme yok</small></div>
+<p id="walletStatus" role="status"></p>
+<h2>Jeton paketleri</h2><small>Fiyatlar örnektir. Kart bilgisi istenmez.</small>
+<div id="packs"></div><h2>İşlem geçmişi</h2><div id="flow"></div>
+</dialog>
+<dialog id="receipt" aria-label="İşlem özeti">
+<h2 id="rTitle"></h2><p id="rInfo"></p>
+<div class="row">Mevcut bakiye <b id="rBefore"></b></div><div class="row">İşlem <b id="rDelta"></b></div><div class="row">İşlem sonrası <b id="rAfter"></b></div>
+<select id="resultType" aria-label="Deneme sonucu"><option value="ok">Başarılı üretimi dene</option><option value="fail">Hata ve otomatik iadeyi dene</option></select>
+<p id="receiptStatus" role="status"></p>
+<button class="big" id="confirmTx">Onayla</button><button id="closeTx">Vazgeç</button>
+</dialog>
+<style>
+#admin #openTr{margin:12px 0;padding:16px 14px;border:1px solid #705497;width:100%;background:linear-gradient(112deg,#3b245f,#191624);font-size:16px}
+#tr{padding:16px;width:min(96vw,550px);max-height:94dvh;overflow:auto;background:#0e0d14;color:#fff;border:1px solid #383443}
+#tr h2{font-size:22px;margin:6px 0;letter-spacing:-.8px}
+#tr .row{flex-wrap:wrap}#tr button{font-size:13px;padding:11px}
+#tr input,#tr select{display:block;color:#fff;background:#191721;border:1px solid #40384a;border-radius:11px;width:100%;min-width:0;padding:11px;font-size:16px;margin-top:5px}
+#tr label{font-size:13px;display:block;min-width:0;color:#c6c0d5;margin-top:10px}
+#tr .pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#tr article{padding:15px;margin:12px 0;background:#1a1823;border-radius:17px;border:1px solid #2f293c;overflow-wrap:anywhere}
+#tr article b{font-size:17px}#tr a{color:#cdaaff;font-size:13px}
+#tr small{display:block;margin:7px 0}#tr summary{cursor:pointer;font-size:13px;padding:9px 0;color:#d7baff}
+#tr .tag{background:#332353;color:#dfcaff;padding:7px 10px;border-radius:13px;font-size:13px}
+#tr .good{color:#7ce3bb}#tr .hold{color:#ffd595}#tr article button{font-size:12px;margin:3px 0}
+#tr .ticket{font-size:13px;border-top:1px solid #383246;padding-top:10px;margin:10px 0}
+#trNav{position:sticky;top:-16px;z-index:2;background:#0e0d14;padding:10px 0}
+#trNote{color:#f1d2a4;font-size:13px}#trForm{padding:0;background:transparent}
+#tr .headline{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:400px){#tr .pair{grid-template-columns:1fr}#tr .numbers{grid-template-columns:1fr 1fr}}
+</style>
+<dialog id="tr" aria-label="Trend merkezi">
+<div class="row" id="trNav"><h2>Trend merkezi</h2><button id="closeTr">Kapat</button></div>
+<div id="trNote" role="status"></div>
+<section id="trHome">
+<small>Instagram ve TikTok · Elle takip · Yalnızca bu cihaz</small>
+<div id="trSummary" class="row"></div>
+<button class="big" id="newTr">＋ Trend ekle</button>
+<div class="pair"><label>Durum<select id="trFilter"><option>Tümü</option><option>Takipte</option><option>Hazır</option><option>Üretim sırası</option><option>Beklemede</option></select></label><label>Kategori<select id="trCatFilter"><option>Tüm kategoriler</option></select></label></div>
+<details><summary>Öncelik puanı nasıl hesaplanır?</summary><small>En az bir saat arayla alınan son iki ölçüm kullanılır. Saatlik yeni izlenme 10.000’e kadar 60 puan, son toplam etkileşim oranı %10’a kadar 40 puan getirir. Etkileşim = (beğeni + yorum) / izlenme. Puan yalnızca sıralama içindir, başarı olasılığı değildir. Son ölçüm 7 günü geçince yeniden ölçüm gerekir.</small></details>
+<div id="trRows"></div><button id="trExport">Takip listesini indir · JSON</button>
+</section>
+<form id="trForm" hidden>
+<div class="row"><b id="trCaption"></b><button type="button" id="trBack">Vazgeç</button></div>
+<label>Akım adı<input required maxlength="70" id="trName" placeholder="Örn. Tek dönüşte beş kombin"></label>
+<label>Paylaşım bağlantısı<input type="url" required maxlength="1000" id="trUrl" placeholder="https://www.instagram.com/reel/…"></label>
+<div class="pair"><label>Kategori<select id="trCat"></select></label><label>Maliyet referansı<select id="trModel"></select></label></div>
+<small>Referans şablonun gider ve fiyat varsayımları kullanılır. Yeni akımın gerçek gideri farklı olabilir.</small>
+<label>İçerik hakkı<select id="trRights"><option value="none">İzin yok / belirsiz</option><option value="asked">İzin istendi</option><option value="own">Kendi özgün çekimimiz</option><option value="license">Ticari lisans mevcut</option></select></label>
+<label>Çekim veya izin kaydı<input id="trProof" maxlength="160" placeholder="Dosya adı veya lisans kayıt numarası"></label>
+<small>Yalnızca bağlantı kaydedilir. Video ve müzik indirilmez. Haklar beyanınıza dayanır.</small>
+<label>Özgün uygulama fikri<input maxlength="240" id="trIdea" placeholder="Örn. Kendi çekimimizde ceketle kadrajı kapat"></label>
+<div id="trRead">
+<label>Ölçüm zamanı · yerel saat<input type="datetime-local" id="trTime" required></label>
+<label>Toplam izlenme<input type="number" min="1" max="999999999999" required id="trViews"></label>
+<div class="pair numbers"><label>Beğeni<input type="number" min="0" max="999999999999" required id="trLikes"></label><label>Yorum<input type="number" min="0" max="999999999999" required id="trComments"></label></div>
+</div><button id="trSubmit" class="big">Kaydet</button></form></dialog>
+<style>
+#nav button{font-size:13px}#openCloset{width:100%;background:#261a39;color:#e4cdff;border-color:#633e88}
+#closet,#saveLook,#removeLook{width:min(96vw,492px);max-height:93dvh;padding:16px;background:#100f17;color:#fff;border:1px solid #393047;overscroll-behavior:contain}
+#closet h2{font-size:23px;letter-spacing:-1px;margin:0}
+#closet button,#list .keep{font-size:13px;padding:10px}
+#closet .topC{background:#100f17;position:sticky;top:-16px;padding:12px 0;z-index:3}
+#closet .profileC{background:linear-gradient(110deg,#40266c,#1f172d);border:1px solid #5d4285;border-radius:20px;padding:14px;display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
+#avatarC{width:76px;height:92px;border-radius:17px;flex:none;display:grid;place-items:center;font-size:35px;font-style:italic;background:#170e2844;overflow:hidden}
+#avatarC img,#cardsC img,#saveLook img{width:100%;height:100%;object-fit:cover}
+.profileC small{display:block;color:#d2c4e9;margin:6px 0}.profileC strong{font-size:19px}
+#closet input,#saveLook input,#saveLook select,#closet select{background:#201d29;color:#fff;width:100%;border-radius:12px;border:1px solid #474155;min-width:0;padding:11px;font:16px system-ui}
+#closet label,#saveLook label{display:block;color:#cdc6dd;font-size:13px;margin:13px 0 6px}
+#closet .toolsC{display:flex;gap:6px;margin-top:14px}#closet .toolsC button{white-space:nowrap}#onlyFav[aria-pressed=true]{color:#ffcbe0;border-color:#da74ab}
+#cardsC{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}#cardsC article{padding:7px;position:relative;overflow-wrap:anywhere}
+#cardsC article.selected{outline:2px solid #b588ff;background:#2e2245}
+#cardsC .chooseC{width:100%;display:block;padding:0;border:0;background:#0e0d12;aspect-ratio:3/4;overflow:hidden}
+#cardsC img{display:block;object-fit:contain}#cardsC .heartC{position:absolute;right:12px;top:12px;background:#100d1ed9;border-radius:50%;color:#ffc1e6;font-size:22px;width:38px;height:38px;padding:0}
+#cardsC strong,#cardsC small{display:block;margin:5px 1px}#cardsC .row{gap:4px}#cardsC .row button{flex:1;padding:9px 4px;font-size:12px}
+#cardsC .markC{position:absolute;left:12px;top:12px;background:#8049ed;border-radius:22px;pointer-events:none;padding:6px 10px}
+#usePanel{position:sticky;bottom:-16px;padding:10px 0 14px;background:#100f17;border-top:1px solid #312a3c}
+#closet #useC{font-size:15px;padding:14px;margin-top:7px}#saveLook img{height:22vh;object-fit:contain}
+#closet p,#saveLook p,#removeLook p{font-size:13px}
+#closet #wipeC,#removeC{color:#ffb5c3}#closet #wipeC{margin:10px 0;width:100%}
+#noteC,#saveNote,#delNote{color:#ffd399;font-size:13px}#saveSelf,.keep{color:#dfbdff}#saveSelf{width:100%;margin:8px 0}#list .keep{width:100%;margin-top:6px}
+</style>
+<dialog id="closet" aria-label="Profil ve gardırop">
+<div class="row topC"><h2>Gardırobum</h2><button id="closeC">Kapat</button></div>
+<section class="profileC"><div id="avatarC">V</div><div><strong id="userC">Profilim</strong><small id="countsC"></small><button id="changeC">Profili düzenle</button></div></section>
+<form id="profileC" hidden><label for="nickC">Görünen ad · isteğe bağlı</label><div class="row"><input maxlength="32" id="nickC" autocomplete="off"><button>Kaydet</button></div><button id="delSelf" type="button">Kayıtlı selfieyi sil</button></form>
+<p>Selfie ve kombinleri Stüdyo’daki kaydet düğmeleriyle ekle. Bu tarayıcıyı kullanan diğer kişiler kayıtları görebilir.</p>
+<div class="toolsC"><select id="filterC" aria-label="Kombin kategorisi"><option value="">Tüm stiller</option></select><button id="onlyFav" aria-pressed="false">♡ Favoriler</button></div>
+<div id="cardsC"></div><button id="toStudio">Stüdyoda fotoğraf ekle</button>
+<button id="wipeC">Profil ve gardırop kayıtlarını sil</button>
+<div id="usePanel"><div id="noteC" role="status"></div><small id="limitC"></small><button id="useFace" aria-pressed="false"></button><button id="useC" class="big">Stüdyoya ekle</button></div>
+</dialog>
+<dialog id="saveLook"><form id="saveForm"><b id="saveTitle"></b><img id="previewC" alt="Kaydedilecek fotoğraf">
+<div id="metadataC"><label for="lookName">Kombin adı</label><input maxlength="40" id="lookName" autocomplete="off"><label for="styleC">Stil</label><select id="styleC"></select></div>
+<p id="saveText"></p><div id="saveNote" role="status"></div><div class="row"><button type="button" id="cancelSave">Vazgeç</button><button id="commitC">Bu tarayıcıya kaydet</button></div></form></dialog>
+<dialog id="removeLook"><b>Silme onayı</b><p id="delText"></p><div id="delNote" role="status"></div><div class="row"><button id="cancelDelete">Vazgeç</button><button id="removeC">Sil</button></div></dialog>
+<style>
+#backup{background:#121019;color:#fff;width:min(94vw,490px);max-height:91dvh;overflow:auto;padding:20px;border-radius:22px;border:1px solid #463855}
+#backup h2{margin:0}#backup h3{margin:20px 0 5px}#backup p,#backup label{font-size:14px;line-height:1.5}
+#backup label{display:block;margin:12px 0}#backup input{accent-color:#ac7aff}#backup input[type=file]{width:100%;padding:12px 0}
+#backup .panelB{background:linear-gradient(130deg,#30214d,#1c1928);border-radius:15px;padding:14px;margin-top:16px;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+#backup .big{margin-top:6px}#backup small{display:block;margin:8px 0}#backupStatus{color:#ffd6a4;overflow-wrap:anywhere}
+#admin #openBackup{width:100%;text-align:left;border:1px solid #544566;font-size:14px;margin:5px 0}
+</style>
+<dialog id="backup" aria-label="Yedekleme ve aktarım">
+<div class="row"><h2>Yedekleme ve aktarım</h2><button id="exitB">Kapat</button></div>
+<div class="panelB" id="currentB"></div>
+<h3>Yedek oluştur</h3>
+<p>Şablonlar ve videoları, favoriler, sayaçlar, maliyet ayarları, trend kayıtları ve deneme cüzdanı kaydedilir. Stüdyodaki geçici seçimler hariçtir.</p>
+<label><input type="checkbox" id="privateB"> Profil adımı, kayıtlı selfie ve gardırobumu da ekle</label>
+<small>Dosya şifrelenmez. Videolar veya izin notları kişisel bilgi içerebilir. Yalnızca güvendiğin bir yerde sakla.</small>
+<button id="exportB" class="big">JSON yedeğini indir</button>
+<p id="outB" role="status"></p>
+<h3>Yedeği geri yükle</h3>
+<small>Project V yedek biçimi 1 · En fazla 120 MB. Yalnızca kendi dosyanı kullan. Diğer Project V sekmelerini kapat.</small>
+<input id="fileB" type="file" accept=".json,application/json" aria-label="Yedek dosyası">
+<div id="backupStatus" role="status"></div>
+<div hidden id="reviewB">
+<div id="detailsB" class="panelB"></div>
+<label hidden id="restoreLabel"><input type="checkbox" id="restorePrivate"> Mevcut profil ve gardırobu da yedektekiyle değiştir</label>
+<p id="privateHint"></p>
+<small>Geri yükleme sırasında fiyat onayları sıfırlanır. Üretim sırasındaki kayıtları yeniden kontrol et. Kaydedilmemiş stüdyo seçimleri silinir.</small>
+<label><input type="checkbox" id="agreeB"> Mevcut şablonların, video kayıtlarının, ayarların, trendlerin ve deneme cüzdanının değişmesini onaylıyorum.</label>
+<button id="importB" class="big" disabled>Geri yükle ve yeniden aç</button>
+</div></dialog>
+<script>
+const el=id=>document.getElementById(id),T=[['Outfit Spin',2,4,8,150,45],['Fashion Transition',3,5,10,195,50],['Weekly Outfits',5,5,15,325,0],['Luxury Walk',1,1,6,125,0],['Flaş Portre',0,1,6,75,35],['Get Ready With Me',3,5,12,210,50],['Viral Dance',1,3,10,150,65],['Runway Collection',2,5,15,230,60]];
+T.forEach((a,i)=>el('tpl').add(new Option(a[0],i)));
+let t=0,face='',items=[],busy=false,ci,source,timer;
+const price=()=>T[t][4]+Math.max(0,items.length-T[t][1])*T[t][5];
+function render(){
+let [,min,max,sec]=T[t],n=items.length;
+el('spec').textContent=sec+' sn　·　9:16　·　'+(min==max?min:min+'–'+max)+' kombin';
+let p=document.querySelector('#self img');p.hidden=!face;if(face)p.src=face;else p.removeAttribute('src');document.querySelector('#self span').hidden=!!face;
+el('st').textContent=face?'Selfie seçildi · Değiştir':'Önden çekilmiş net bir fotoğraf seç';
+el('count').textContent=n+' / '+max;el('list').replaceChildren();
+items.forEach((a,i)=>{let card=document.createElement('article');card.innerHTML='<img alt="Kombin '+(i+1)+'"><div class="row"><button aria-label="Öne al">←</button><button aria-label="Sona doğru taşı">→</button><button aria-label="Sil">×</button></div><div class="row"><button>Kırp · '+(i+1)+'</button></div>';card.firstChild.src=a.src;
+let [l,r,x,c]=card.querySelectorAll('button');l.disabled=!i;r.disabled=i===n-1;
+function swap(j){[items[i],items[j]]=[items[j],items[i]];render()}
+l.onclick=()=>swap(i-1);r.onclick=()=>swap(i+1);x.onclick=()=>{items.splice(i,1);render()};c.onclick=()=>openCrop(i);let keep=button('Kaydet',()=>askSave('new',a.src));keep.className='keep';card.append(keep);el('list').append(card)});
+el('add').style.display=n===max?'none':'block';el('fee').textContent=price()+' jeton';el('go').disabled=busy||!face||n<min;
+el('hint').textContent=busy?'Fotoğraflar hazırlanıyor…':!face?'Selfie ekle.':n<min?(min-n)+' kombin daha seç.':'Oklarla sırayı değiştirebilirsin.';
+for(let id of ['tpl','portrait','files','reset'])el(id).disabled=busy;el('tryV').disabled=el('go').disabled;el('list').inert=busy;syncC();resetMovie();player()}
+el('tpl').onchange=e=>{let next=+e.target.value;if(items.length>T[next][2]){el('msg').textContent='Bu şablon en fazla '+T[next][2]+' kombin alıyor. Önce fazladan kombinleri kaldır.';e.target.value=t;return}t=next;el('msg').textContent='';render()};
+async function loadImage(src){let im=new Image();im.src=src;await im.decode();return im}
+function jpg(im,x,y,w,h){let c=document.createElement('canvas'),k=Math.min(1,1800/Math.max(w,h));c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(im,x,y,w,h,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.94)}
+async function addFiles(files,self=false){busy=true;render();let errors=0,extra=0;
+for(let f of files){if(!self&&items.length>=T[t][2]){extra++;continue}
+let url=URL.createObjectURL(f);try{if(f.size>20*1024*1024||!/^image\/(jpeg|png|webp|avif)$/i.test(f.type))throw Error();let im=await loadImage(url),src=jpg(im,0,0,im.width,im.height);if(self)face=src;else items.push({src,original:src,box:[0,0,0,0]})}catch{errors++}finally{URL.revokeObjectURL(url)}}
+el('msg').textContent=(errors?errors+' fotoğraf açılamadı. 20 MB altı JPG, PNG, WebP veya AVIF seç. ':'')+(extra?extra+' fotoğraf şablon sınırını aştı.':'');busy=false;render()}
+for(let id of ['portrait','files'])el(id).onchange=e=>{let f=Array.from(e.target.files);e.target.value='';addFiles(f,id==='portrait')};
+let sliders=['Üst','Alt','Sol','Sağ'].map(name=>{let l=document.createElement('label');l.textContent=name;let r=document.createElement('input');r.type='range';r.min=0;r.max=94;r.oninput=()=>{let i=sliders.indexOf(r);r.value=Math.min(+r.value,94-sliders[i^1].value);draw()};l.append(r);el('sl').append(l);return r});
+function rect(){let [u,d,l,r]=sliders.map(s=>+s.value/100),w=source.width,h=source.height;return [l*w,u*h,(1-l-r)*w,(1-u-d)*h]}
+function draw(){let c=el('cv'),g=c.getContext('2d'),[x,y,w,h]=rect();g.drawImage(source,0,0);g.fillStyle='#000b';g.fillRect(0,0,c.width,c.height);g.drawImage(source,x,y,w,h,x,y,w,h);g.strokeStyle='#fff';g.lineWidth=c.width/150;g.strokeRect(x,y,w,h)}
+async function openCrop(i){ci=i;source=await loadImage(items[i].original);sliders.forEach((s,j)=>s.value=items[i].box[j]);el('cv').width=source.width;el('cv').height=source.height;draw();el('crop').showModal()}
+el('apply').onclick=()=>{items[ci].src=jpg(source,...rect());items[ci].box=sliders.map(s=>+s.value);el('crop').close();render()};
+el('crop').onclose=()=>{source=null;el('cv').width=1};
+el('reset').onclick=()=>{items=[];face='';el('msg').textContent='';render()};
+const screenV=el('movie'),ctx=screenV.getContext('2d'),W=540,H=960;
+let frames=[],started=0,playing=true,elapsed=0,recording=false,output='',templateIndex=0
+const palettes=['#bc2348','#ede2c0','#28695a','#7163d5','#e65d35']
+function demo(k,motion=0){
+ const c=ctx,color=palettes[k%5],g=c.createLinearGradient(0,0,500,H)
+ g.addColorStop(0,color);g.addColorStop(1,'#100d1a');c.fillStyle=g;c.fillRect(0,0,W,H)
+ c.strokeStyle='#ffffff60';c.lineWidth=2;c.beginPath();c.arc(270,375,204,Math.PI,Math.PI*2);c.lineTo(474,810);c.lineTo(66,810);c.closePath();c.stroke()
+ c.save();c.translate(270,436+Math.sin(motion*Math.PI)*10);c.rotate((motion-.5)*.07)
+ c.shadowColor='#12092788';c.shadowBlur=35;c.shadowOffsetY=24
+ const paths=['M-45 -210 L-110 -180 -164 28 -120 43 -83 -89 -68 -25 -136 237 136 237 68 -25 83 -89 120 43 164 28 110 -180 45 -210 Q0 -155 -45 -210Z','M-70 -200 L-124 -175 -169 -70 -105 -42 -83 -81 -59 -12 -146 202 Q0 238 146 202 L59 -12 83 -81 105 -42 169 -70 124 -175 70 -200 Q0 -115 -70 -200Z','M-72 -121 L64 -219 99 -200 62 -20 110 275 -124 275 -58 -20Z']
+ let p=new Path2D(paths[k%3]);let fabric=c.createLinearGradient(-130,0,140,0)
+ ;[color,'#ffffff',color,'#241829',color].forEach((x,i)=>fabric.addColorStop(i/4,x))
+ c.fillStyle=color;c.fill(p);c.shadowColor='transparent';c.globalAlpha=.33;c.fillStyle=fabric;c.fill(p);c.globalAlpha=1;c.strokeStyle='#fff8';c.stroke(p);c.clip(p);for(let n=0;n<17;n++){let x=-136+n*17;c.strokeStyle=n%2?"#ffffff24":"#10062326";c.lineWidth=4;c.beginPath();c.moveTo(x*.48,-18);c.quadraticCurveTo(x*.65,65,x,300);c.stroke()}
+ c.fillStyle='#170d1c80';c.fillRect(-100,-30,200,16);c.strokeStyle='#ffdfa2';c.strokeRect(-17,-34,34,24)
+ c.restore();c.fillStyle='white';c.textAlign='center';c.font='bold 24px Arial';c.fillText('V    /    L O O K    0'+(k+1),270,121);c.font='bold 39px Arial';if(tab!=='discover')c.fillText(T[templateIndex][0],270,877)
+}
+function scene(k,progress){
+ const c=ctx,im=frames[k];c.save();c.translate(270,480)
+ let zoom=1+progress*.045;c.scale(zoom,zoom);c.translate(-270,-480)
+ if(!im)demo(k+templateIndex%3,progress)
+ else{c.fillStyle='#111019';c.fillRect(0,0,W,H);let f=Math.min(W/im.width,H/im.height)*.95,w=im.width*f,h=im.height*f;c.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+ c.restore()
+}
+function paint(ms){
+ const total=T[templateIndex][3]*1000,n=frames.length||Math.max(2,T[templateIndex][2]),v=(ms%total)/total*n,k=Math.floor(v),p=v-k,u=Math.max(0,(p-.72)/.28),a=u*u*(3-2*u)
+ ctx.fillStyle='#100e16';ctx.fillRect(0,0,W,H);scene(k,p)
+ if(a>0){ctx.save();let effect=effects[templateIndex]??templateIndex%4
+ if(effect===0){ctx.translate(W*(1-a),0)}
+ if(effect===1){ctx.globalAlpha=a}
+ if(effect===2){ctx.beginPath();ctx.arc(W/2,H/2,560*a,0,7);ctx.clip()}
+ if(effect===3){ctx.translate(0,H*(1-a))}
+ scene((k+1)%n,0);ctx.restore()}
+}
+function tick(now){if(playing&&!document.hidden&&screenV.offsetWidth){if(!started)started=now-elapsed;elapsed=now-started;paint(elapsed)}requestAnimationFrame(tick)}
+function resetMovie(){if(screenV.width!==W){screenV.width=W;screenV.height=H}
+ if(output)URL.revokeObjectURL(output);output='';el('save').hidden=true;frames=[];templateIndex=t;started=elapsed=0;playing=true;el('toggle').textContent='Duraklat';el('kind').textContent='Örnek akış · Stil illüstrasyonu';el('qualityBox').hidden=el('export').hidden=true;paint(0)
+}
+el('toggle').onclick=()=>{playing=!playing;started=0;el('toggle').textContent=playing?'Duraklat':'Oynat'}
+el('choose').onclick=()=>el('self').scrollIntoView({behavior:'smooth',block:'center'})
+el('go').onclick=async()=>{
+ if(busy)return;busy=true;render();try{
+ const results=await Promise.all([face,...items.map(x=>x.src)].map(loadImage))
+ busy=false;render();frames=results;player();el('kind').textContent='Kendi fotoğraf kurgun · Giydirme yok';el('qualityBox').hidden=el('export').hidden=false;window.scrollTo(0,0)
+ }catch{busy=false;render();el('msg').textContent='Fotoğraflar açılamadı.'}
+}
+let recorder,stopId
+function resolutionV(width){
+ const height={480:854,720:1280,1080:1920}[width]
+ if(!height)throw Error('Çözünürlük geçersiz')
+ screenV.width=width;screenV.height=height
+ ctx.setTransform(width/W,0,0,height/H,0,0)
+ paint(0)
+}
+el('quality').onchange=()=>{
+ if(output)URL.revokeObjectURL(output)
+ output='';el('save').hidden=true;el('kind').textContent='Yeni boyutta kaydetmek için klibi yeniden hazırla.'
+}
+el('export').onclick=()=>{
+ if(recording)return
+ if(!window.MediaRecorder||!screenV.captureStream){el('kind').textContent='Video kaydı için masaüstü Edge veya Chrome kullan.';return}
+ let stream,parts=[],cancelled=false
+ function finish(){
+ clearTimeout(stopId);stream?.getTracks().forEach(x=>x.stop());recording=false;document.querySelector('main').inert=false;document.onvisibilitychange=null
+ }
+ try{
+ const mime=['video/webm;codecs=vp8','video/webm','video/mp4'].find(x=>MediaRecorder.isTypeSupported(x))
+ if(!mime)throw Error()
+ resolutionV(+el("quality").value);stream=screenV.captureStream(30);recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:screenV.width*6500})
+ recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+ recorder.onerror=()=>{cancelled=true;finish();el('kind').textContent='Kayıt başarısız.'}
+ recorder.onstop=()=>{
+ finish()
+ if(cancelled||!parts.length){el('kind').textContent='Kayıt kesildi. Sekmeyi açık tutarak yeniden dene.';return}
+ if(output)URL.revokeObjectURL(output)
+ output=URL.createObjectURL(new Blob(parts,{type:mime}));let link=el('save');link.href=output;link.download='Project-V.'+(mime.includes('mp4')?'mp4':'webm');link.hidden=false;metric(templateIndex,2);el('kind').textContent='Sessiz fotoğraf klibi hazır · '+screenV.width+' × '+screenV.height
+ }
+ document.onvisibilitychange=()=>{if(document.hidden&&recorder.state==='recording'){cancelled=true;recorder.stop()}}
+ el('save').hidden=true;el('kind').textContent='Kaydediliyor… Bu sekmede kal.';playing=true;started=elapsed=0;el('toggle').textContent='Duraklat';recording=true;document.querySelector('main').inert=true;recorder.start()
+ stopId=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},T[t][3]*1000)
+ }catch{finish();el('kind').textContent='Kayıt desteklenmiyor. Edge veya Chrome dene.'}
+}
+requestAnimationFrame(tick)
+
+let db,tab='discover',editing=-1,refUrl='',stats=[],order=[],videos=[],effects=[],hidden=[],watch=0,seen=false,epoch=0
+const video=el('refvideo'),defaultNames=T.map(a=>a[0])
+function warn(s){el('notice').textContent=s}
+let filterV=0,likes=[],feedEmpty=false,lastStep=-Infinity,dragV=null
+const heroV=el('hero'),listV=()=>order.filter(i=>!hidden[i]&&(!filterV||[false,!!videos[i],T[i][2]===5,likes.includes(i)][filterV]))
+function badgeV(){
+ el('fav').textContent=likes.includes(t)?'♥':'♡';el('fav').setAttribute('aria-pressed',String(likes.includes(t)))
+}
+function feedV(){
+ document.body.classList.toggle('feed',tab==='discover')
+ const ids=listV(),show=tab==='discover'
+ feedEmpty=show&&!ids.length
+ el('none').hidden=!feedEmpty;heroV.hidden=feedEmpty;el('choose').hidden=!show||feedEmpty;el('detail').hidden=feedEmpty
+ for(const [i,b] of Array.from(el('filters').children).entries()){b.classList.toggle('active',i===filterV);b.setAttribute('aria-pressed',String(i===filterV))}
+ if(!show||feedEmpty){if(feedEmpty)clearVideo();return}
+ let [name,min,max,s,fee,extra]=T[t]
+ badgeV()
+ el('numberV').textContent=(ids.indexOf(t)+1)+' / '+ids.length+'　·　'+(videos[t]?'VİDEO':'ÇİZİM')
+ el('nameV').textContent=name
+ el('descV').textContent=s+' sn　·　1 selfie　·　'+(min===max?min:min+'–'+max)+' kombin'
+ el('choose').textContent='Bu şablonu kullan  →'
+ el('detail').textContent='Ücretsiz fotoğraf klibi  ·  Örnek AI bedeli '+fee+(max>min&&extra?'–'+(fee+(max-min)*extra):'')+' jeton'
+ el('prev').disabled=el('next').disabled=ids.length<=1
+ heroV.classList.remove('arrive');void heroV.offsetWidth;heroV.classList.add('arrive')
+}
+function browseV(index){
+ if(recording||busy||tab!=='discover')return
+ warn('');let ids=listV()
+ if(!ids.length){feedV();return}
+ t=ids.includes(index)?index:ids[0];rail();render()
+}
+function stepV(direction){
+ const ids=listV();if(ids.length<2||tab!=='discover')return
+ heroV.style.setProperty('--dy',direction*16+'px')
+ browseV(ids[(ids.indexOf(t)+direction+ids.length)%ids.length])
+}
+;['Tümü','Videolar','5 kombin','Favoriler'].forEach((v,i)=>el('filters').append(button(v,()=>{filterV=i;browseV(t)})))
+el('next').onclick=()=>stepV(1);el('prev').onclick=()=>stepV(-1)
+el('fav').onclick=()=>{
+ if(likes.includes(t))likes=likes.filter(x=>x!==t);else likes.push(t)
+ persist();badgeV();if(filterV===3&&!likes.includes(t))browseV(t)
+}
+el('allV').onclick=()=>el('filters').firstChild.click()
+el('uploadV').onclick=()=>{navigate('manage');el('formTitle').scrollIntoView()}
+heroV.addEventListener('pointerdown',e=>{
+ if(tab!=='discover'||e.target.closest('button')||!e.isPrimary)return
+ dragV=[e.clientX,e.clientY];if(heroV.hasPointerCapture(e.pointerId)||e.isTrusted)heroV.setPointerCapture(e.pointerId)
+})
+heroV.onpointercancel=()=>dragV=null
+heroV.addEventListener('pointerup',e=>{
+ if(!dragV||!e.isPrimary)return
+ const dx=e.clientX-dragV[0],dy=e.clientY-dragV[1];dragV=null
+ if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx))stepV(dy<0?1:-1)
+ else if(Math.hypot(dx,dy)<9)el('toggle').click()
+})
+heroV.addEventListener('wheel',e=>{
+ if(tab!=='discover'||e.ctrlKey||Math.abs(e.deltaY)<3||listV().length<2)return
+ e.preventDefault()
+ if(performance.now()-lastStep<480)return
+ lastStep=performance.now();stepV(Math.sign(e.deltaY))
+},{passive:false})
+document.addEventListener('keydown',e=>{
+ if(closet.open||saveLook.open||removeLook.open||walletV.open||receiptV.open||tab!=='discover'||e.altKey||e.ctrlKey||e.metaKey||e.repeat||feedEmpty)return
+ if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();stepV(e.key==='ArrowUp'?-1:1)}
+})
+function showPrice(){
+ if(items.length>T[t][2]){warn('Önce stüdyoda kombin sayısını '+T[t][2]+' veya altına indir. Seçimlerin korunuyor.');return false}
+ return true
+}
+function progressV(){
+ if(tab==='discover'&&!feedEmpty&&!document.hidden){
+ let p=video.hidden?(elapsed%(T[t][3]*1000))/(T[t][3]*1000):video.currentTime/(video.duration||1)
+ el('barV').style.transform='scaleX('+p+')'
+ }
+ requestAnimationFrame(progressV)
+}
+requestAnimationFrame(progressV)
+
+function initDefaults(){T.forEach((_,i)=>{order.push(i);effects.push(i%4);stats.push([0,0,0]);hidden.push(false);videos.push(null)})}
+initDefaults()
+function persist(){
+ if(!db){warn('Geçici mod · Bu tarayıcıda değişiklikler sayfa kapanınca silinir.');return}
+ try{const tx=db.transaction('data','readwrite')
+ tx.objectStore('data').put({T,order,effects,stats,hidden,videos,likes},'v6')
+ tx.onabort=()=>warn('Kaydedilemedi. Tarayıcı depolama alanını kontrol et.')}
+ catch{warn('Değişiklikler bu oturumda geçerli.')}
+}
+function metric(i,k){stats[i][k]++;persist()}
+function button(name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=fn;return b}
+function clearVideo(){
+ epoch++;video.pause();video.removeAttribute('src');video.load();if(refUrl)URL.revokeObjectURL(refUrl);refUrl='';video.hidden=true;screenV.hidden=false
+}
+function player(){
+ clearVideo();watch=0;seen=false
+ el('title').textContent=T[t][0];el('back').hidden=!frames.length
+ el('choose').hidden=tab!=='discover'
+ el('choose').textContent='Bu şablonu kullan · '+T[t][4]+' jetondan itibaren'
+ el('rail').hidden=tab!=='discover'
+ feedV();if(tab==='manage'||feedEmpty)return
+ if(!frames.length&&videos[t]){
+  video.hidden=false;screenV.hidden=true;refUrl=URL.createObjectURL(videos[t]);video.src=refUrl;video.muted=true
+  let key=epoch;video.play().catch(()=>{if(key===epoch)el('toggle').textContent='Oynat'})
+  el('kind').textContent='Referans video · Ücretsiz çıktı fotoğraf kurgusudur'
+ }
+}
+function rail(){
+ el('rail').replaceChildren();el('tpl').replaceChildren()
+ for(let i of order){if(hidden[i])continue
+ el('tpl').add(new Option(T[i][0],i))
+ let b=button(T[i][0],()=>selectV(i)),s=document.createElement('small')
+ s.textContent=T[i][3]+' sn · '+T[i][4]+' jeton';b.append(s);b.className=i===t?'selected':'';el('rail').append(b)}
+ el('tpl').value=t
+ const current=el('rail').querySelector('.selected');if(current)el('rail').scrollLeft=Math.max(0,current.offsetLeft-el('rail').offsetLeft-12)
+}
+function selectV(i){
+ if(busy||recording)return
+ if(items.length>T[i][2]){warn('Bu şablon en fazla '+T[i][2]+' kombin alıyor. Stüdyodan fazla fotoğrafları kaldır.');return}
+ warn('');t=i;rail();render()
+}
+function navigate(next){
+ if(busy||recording)return
+ if(next==='discover'&&(!listV().includes(t)))filterV=0;if(next==='editTab'&&(hidden[t]||T[t][2]<items.length))t=order.find(i=>!hidden[i]&&T[i][2]>=items.length)??t;tab=next;el('admin').hidden=tab!=='manage';el('player').hidden=tab==='manage';el('studio').hidden=tab!=='editTab'
+ for(let b of el('nav').children)b.className=b.id===tab?'on':''
+ if(tab==='manage'){feedV();clearVideo();adminRows()}
+ else{if(hidden[t])t=order.find(i=>!hidden[i]);rail();render()}
+ window.scrollTo(0,0)
+}
+for(let b of el('nav').children)b.onclick=()=>navigate(b.id)
+el('choose').onclick=()=>{if(!showPrice())return;metric(t,1);navigate('editTab');el('studio').scrollIntoView({behavior:'smooth'})}
+el('back').onclick=()=>{render()}
+const toggleMovie=el('toggle').onclick
+el('toggle').onclick=()=>{if(video.hidden)return toggleMovie()
+ if(video.paused){video.play().then(()=>el('toggle').textContent='Duraklat').catch(()=>warn('Video oynatılamadı.'))}
+ else{video.pause();el('toggle').textContent='Oynat'}}
+setInterval(()=>{
+ if(closet.open||saveLook.open||removeLook.open||walletV.open||receiptV.open||tab!=='discover'||document.hidden||seen||!el('hero').getClientRects().length)return
+ let r=el('hero').getBoundingClientRect()
+ if(Math.min(innerHeight,r.bottom)-Math.max(0,r.top)<r.height/2)return
+ if(video.hidden?!playing:video.paused||video.readyState<2)return
+ if(++watch>=8){metric(t,0);seen=true}
+},250)
+function adminRows(){
+ const rows=el('rows');rows.replaceChildren();el('metric').replaceChildren()
+ ;['İzleme','Seçim','Klip'].forEach((txt,k)=>{let b=document.createElement('b'),s=document.createElement('small');b.textContent=stats.reduce((sum,x)=>sum+x[k],0);s.textContent=txt;b.append(s);el('metric').append(b)})
+ order.forEach((i,n)=>{
+ let a=document.createElement('article'),name=document.createElement('strong'),info=document.createElement('small'),bar=document.createElement('div');bar.className='row'
+ name.textContent=(n+1)+'. '+T[i][0]+(hidden[i]?' · Gizli':'')
+ info.textContent=T[i][4]+' jeton + '+T[i][5]+' / ek kombin · '+stats[i][0]+' izleme · '+stats[i][1]+' seçim · '+stats[i][2]+' klip'
+ function move(d){[order[n],order[n+d]]=[order[n+d],order[n]];persist();adminRows()}
+ let up=button('↑',()=>move(-1)),down=button('↓',()=>move(1));up.disabled=!n;down.disabled=n===order.length-1
+ bar.append(up,down,button('Düzenle',()=>edit(i)),button(hidden[i]?'Göster':'Gizle',()=>{
+ if(!hidden[i]&&!order.some(j=>j!==i&&!hidden[j]&&T[j][2]>=items.length)){warn('Mevcut kombinlere uygun en az bir şablon açık kalmalı.');return}
+ hidden[i]=!hidden[i];persist();adminRows()}))
+ const risk=button('',()=>{selectM(i);el('margin').scrollIntoView()});risk.id='risk'+i;a.append(name,info,bar,risk)
+ if(videos[i]){let del=button('Yerel videoyu kaldır',()=>{
+ if(!confirm('Video bu tarayıcıdan kaldırılsın mı?'))return
+ videos[i]=null;hidden[i]=i>=defaultNames.length
+ if(!order.some(j=>!hidden[j]&&T[j][2]>=items.length))hidden[2]=false
+ persist();adminRows()});a.append(del)}
+ if(!videos[i]&&i>=defaultNames.length){bar.lastChild.disabled=true;info.textContent+=' · Yeni video gerekli'}
+ rows.append(a)
+ });selectM(currentM)
+}
+const form=el('formV')
+function edit(i){
+ editing=i;form.reset();el('formError').textContent='';el('formTitle').textContent=i<0?'Yeni şablon':'Şablonu düzenle';el('cancelV').hidden=i<0
+ el('vFile').required=i<0||(!videos[i]&&i>=defaultNames.length)
+ if(i<0)return
+ const [name,min,max,sec,fee,extra]=T[i]
+ for(let [key,val] of Object.entries({vName:name,vMin:min,vMax:max,vFee:fee,vExtra:extra,fx:effects[i]}))key==='fx'?el(key).selectedIndex=val:el(key).value=val
+ el('formTitle').scrollIntoView()
+}
+el('cancelV').onclick=()=>edit(-1)
+async function duration(file){
+ if(file.size>25*1024*1024||!['video/mp4','video/webm'].includes(file.type))throw Error('MP4 veya WebM seç. Sınır 25 MB.')
+ let v=document.createElement('video'),url=URL.createObjectURL(file);v.muted=true;v.playsInline=true
+ try{return await new Promise((resolve,reject)=>{
+ let time=setTimeout(()=>reject(Error('Video okunamadı.')),12000)
+ v.onerror=()=>{clearTimeout(time);reject(Error('Video biçimi desteklenmiyor.'))}
+ v.ondurationchange=v.onloadedmetadata=()=>{
+ if(v.duration===Infinity){if(v.currentTime<1000)v.currentTime=1e8;return}
+ if(!Number.isFinite(v.duration))return
+ clearTimeout(time);resolve(Math.round(v.duration*10)/10)}
+ v.src=url;v.load()
+ })}finally{v.ondurationchange=v.onloadedmetadata=v.onerror=null;v.removeAttribute('src');v.load();URL.revokeObjectURL(url)}
+}
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return
+ const i=editing<0?T.length:editing,file=el('vFile').files[0],name=el('vName').value.trim(),min=+el('vMin').value,max=+el('vMax').value
+ busy=true;el('admin').inert=true
+ try{
+ if(!name||min>max)throw Error('Ad ve kombin aralığını kontrol et.')
+ if(i===t&&items.length>max)throw Error('Önce stüdyodaki fazla kombinleri kaldır.')
+ if(file&&!el('rights').checked)throw Error('Video kullanım iznini onayla.')
+ const sec=file?await duration(file):T[i][3]
+ if(sec<3||sec>30)throw Error('3–30 saniyelik bir video seç.')
+ if(editing<0){stats.push([0,0,0]);order.unshift(i);hidden.push(false)}
+ if(file){videos[i]=file;hidden[i]=false}
+ effects[i]=el('fx').selectedIndex
+ delete modelM.signed[i];currentM=i;T[i]=[name,min,max,sec,+el('vFee').value,+el('vExtra').value]
+ persist();adminRows();saveM();edit(-1);el('formError').textContent='Şablon listeye işlendi.'
+ }catch(err){el('formError').textContent=err.message}
+ finally{busy=false;el('admin').inert=false}
+}
+const packagesV=[[100,9999],[320,29999],[550,49999],[1150,99999],[2400,199999]]
+const tl=k=>(k/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'})
+const totalV=rows=>rows.reduce((v,r)=>v+r.delta,0)
+let ledger=[],pendingTx=null,locking=false
+const walletV=el('wallet'),receiptV=el('receipt')
+function updateBook(rows,tx){
+ if(!tx)return 'read'
+ if(rows.some(x=>x.id===tx.id))return 'duplicate'
+ const {id,name,qty,kind,cents}=tx
+ if(!Number.isSafeInteger(qty)||qty<0||!['pack','ok','fail'].includes(kind))throw Error('İşlem geçersiz')
+ if(kind==='pack'&&!packagesV.some(([q,c])=>qty===q&&cents===c))throw Error('Paket geçersiz')
+ if(kind!=='pack'&&totalV(rows)<qty)return 'low'
+ const at=Date.now()
+ rows.push({id,at,name,kind,delta:kind==='pack'?qty:-qty,cents:kind==='pack'?cents:0})
+ if(kind==='fail')rows.push({id,at,name,kind:'refund',delta:qty,cents:0})
+ return kind
+}
+async function writeBook(tx){
+ if(!db)throw Error('Tarayıcı depolaması kapalı. Deneme işlemi yapılamıyor.')
+ return new Promise((resolve,reject)=>{
+ const batch=db.transaction('data','readwrite'),store=batch.objectStore('data'),read=store.get('wallet08')
+ let rows,out
+ batch.oncomplete=()=>{ledger=rows;walletUI();resolve(out)}
+ batch.onabort=()=>reject(Error('Tarayıcı kaydı başarısız. İşlem uygulanmadı.'))
+ read.onsuccess=()=>{
+ rows=read.result||[]
+ if(!rows.length)rows.push({id:'welcome',kind:'welcome',at:Date.now(),delta:150,cents:0,name:'Hoş geldin hediyesi'})
+ try{out=updateBook(rows,tx);if(!read.result||['pack','ok','fail'].includes(out))store.put(rows,'wallet08')}
+ catch{batch.abort()}
+ }
+ })
+}
+function walletUI(){
+ const amount=totalV(ledger)
+ el('balance').textContent=amount+' jeton';el('pill').textContent='◈ '+amount+' · Demo'
+ el('flow').replaceChildren()
+ const names={welcome:'Hediye',pack:'Paket',ok:'Deneme üretimi',fail:'Başarısız deneme',refund:'Otomatik iade'}
+ for(const r of ledger.slice().reverse()){
+ const row=document.createElement('div'),text=document.createElement('div'),detail=document.createElement('small'),val=document.createElement('b')
+ row.className='row';text.textContent=r.name;detail.textContent=names[r.kind]+' · '+new Date(r.at).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+(r.cents?' · '+tl(r.cents):'')
+ val.textContent=(r.delta>0?'+':'')+r.delta+' ◈';val.className=r.delta>0?'plus':''
+ text.append(detail);row.append(text,val);el('flow').append(row)
+ }
+ economics()
+}
+function economics(){
+ const gross=ledger.reduce((a,r)=>a+r.cents,0)
+ const count=ledger.filter(x=>x.kind==='ok').length,fail=ledger.filter(x=>x.kind==='refund').length
+ const costs=Math.round((count+fail)*100*Number(el('unitCost').value)),cut=Math.round(gross*Number(el('commission').value)/100)
+ el('gross').textContent=tl(gross)
+ el('jobs').textContent=count+' başarılı · '+fail+' iade'
+ const valid=['unitCost','commission'].every(id=>el(id).value!==''&&el(id).checkValidity())
+ el('modelCost').textContent=valid?tl(costs):'—'
+ el('netCash').textContent=valid?tl(gross-cut-costs):'Girdileri düzelt'
+ el('netCash').style.color=gross-cut-costs<0?'#ffa0ac':'#99edcc'
+}
+for(let id of ['unitCost','commission'])el(id).oninput=economics
+function openWallet(message=''){
+ el('walletStatus').textContent=message
+ if(!walletV.open)walletV.showModal()
+ walletV.scrollTop=0
+}
+el('pill').onclick=async()=>{if(recording)return;try{await writeBook();openWallet()}catch(e){openWallet(e.message)}}
+el('closeWallet').onclick=()=>walletV.close()
+function quote(pack){
+ const topup=!!pack,qty=topup?pack[0]:price(),balance=totalV(ledger),short=!topup&&balance<qty
+ pendingTx={id:crypto.randomUUID(),name:topup?qty+' jeton':T[t][0],qty,cents:topup?pack[1]:0,kind:topup?'pack':'ok'}
+ el('rTitle').textContent=pendingTx.name
+ el('rInfo').textContent=topup?'Örnek paket fiyatı '+tl(pack[1])+'. Gerçek ödeme 0 TL.':'Yalnızca jeton hareketini test eder. Fotoğraf yüklenmez, yapay zekâ videosu üretilmez.'
+ el('rBefore').textContent=balance+' ◈';el('rDelta').textContent=(topup?'+':'−')+qty+' ◈'
+ el('rAfter').textContent=short?'Yetersiz bakiye':(balance+(topup?qty:-qty))+' ◈'
+ el('resultType').hidden=topup||short;el('resultType').value='ok'
+ el('receiptStatus').textContent=short?(qty-balance)+' jeton eksik.':''
+ el('confirmTx').hidden=false;el('confirmTx').textContent=short?'Paketleri gör':topup?'Ücretsiz deneme yüklemesi':'Simülasyonu başlat'
+ el('closeTx').textContent='Vazgeç';receiptV.showModal()
+}
+el('resultType').onchange=()=>el('rAfter').textContent=(totalV(ledger)-(el('resultType').value==='fail'?0:pendingTx.qty))+' ◈'
+packagesV.forEach(p=>{const b=button(p[0]+' jeton',()=>quote(p)),cost=document.createElement('span');cost.textContent=tl(p[1]);b.append(cost);el('packs').append(b)})
+el('tryV').onclick=()=>{if(!busy&&!recording&&!el('go').disabled)quote()}
+el('closeTx').onclick=()=>receiptV.close()
+receiptV.oncancel=e=>{if(locking)e.preventDefault()}
+el('confirmTx').onclick=async()=>{
+ if(!pendingTx||locking)return
+ let tx=pendingTx
+ if(tx.kind!=='pack'&&tx.qty>totalV(ledger)){pendingTx=null;receiptV.close();openWallet('Jeton ekledikten sonra stüdyoya dön.');return}
+ pendingTx=null;locking=true;receiptV.inert=true
+ try{
+ const kind=tx.kind==='pack'?'pack':el('resultType').value
+ const outcome=await writeBook({...tx,kind})
+ el('receiptStatus').textContent=({low:'Bakiye yetersiz. Jeton alınmadı.',ok:'Deneme tamamlandı.',fail:'Üretim hatası simüle edildi. '+tx.qty+' jeton iade edildi.',pack:'Deneme jetonları eklendi.',duplicate:'Bu işlem daha önce kaydedildi.'})[outcome]
+ el('rAfter').textContent=totalV(ledger)+' ◈'
+ if(outcome==='pack')walletV.scrollTop=0
+ }catch(e){el('receiptStatus').textContent=e.message;el('rAfter').textContent='—'}
+ finally{locking=false;receiptV.inert=false;el('resultType').hidden=el('confirmTx').hidden=true;el('closeTx').textContent='Tamam'}
+}
+
+const globalM=[['Kur · TL / USD',50,.01,100000],['Mağaza kesintisi %',15,0,99.99],['Ek üretim payı %',20,0,500],['Hedef marj %',40,0,99.99]]
+const localM=[['İlk görsel · USD',.225,0,1000],['İlave kombin · USD',.075,0,1000],['Video · USD / sn',.084,0,1000],['Diğer gider · TL',3,0,100000]]
+let modelM={common:globalM.map(x=>x[1]),custom:{},signed:{}},currentM=0
+const cashM=v=>tl(Math.round(v*100)),pctM=v=>Number.isFinite(v)?'%'+(100*v).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}):'—'
+function fieldM(name,list,target){
+ list.forEach(([txt,n,min,max],i)=>{
+ const label=document.createElement('label'),input=document.createElement('input')
+ label.textContent=txt;input.type='number';input.min=min;input.max=max;input.step='0.0001';input.required=true;input.id=name+i;input.value=n
+ input.oninput=()=>{let arr=name==='gM'?modelM.common:modelM.custom[currentM];arr[i]=input.validity.valid?input.valueAsNumber:null;modelM.signed=name==='gM'?{}:modelM.signed;delete modelM.signed[currentM];saveM()}
+ label.append(input);el(target).append(label)
+ })
+}
+fieldM('gM',globalM,'sharedM');fieldM('cM',localM,'specificM')
+function costsM(i){return modelM.custom[i]??[.225+.075*Math.max(0,T[i][1]-1),.075,.084,3]}
+function fingerprintM(i){return JSON.stringify([T[i],costsM(i),modelM.common,packagesV])}
+function calcM(i){
+ const [name,min,max,sec,start,add]=T[i],values=costsM(i)
+ if([...modelM.common,...values].some(x=>!Number.isFinite(x)))return null
+ const [rate,fee,repeat,goal]=modelM.common,[base,extra,second,other]=values,keep=1-fee/100,target=goal/100
+ let records=[]
+ for(let n=min;n<=max;n++){
+ const qty=start+(n-min)*add,api=(base+extra*(n-min)+second*sec)*rate,cost=api*(1+repeat/100)+other
+ for(const [pack,cents] of packagesV){
+ const unit=cents/(100*pack),gross=qty*unit,cut=gross*fee/100,profit=gross*keep-cost,margin=gross?profit/gross:-Infinity
+ const threshold=keep>target+1e-10?Math.max(1,Math.ceil(cost/((keep-target)*unit)-1e-9)):null
+ records.push({n,pack,unit,qty,api,cost,gross,cut,profit,margin,breakEven:cost/keep,threshold})
+ }}
+ const worst=records.reduce((a,b)=>b.margin<a.margin||b.margin===a.margin&&b.profit<a.profit?b:a)
+ const loss=records.some(x=>x.profit< -1e-8),blocked=records.some(x=>!x.qty||x.threshold===null||x.qty<x.threshold)
+ const signed=!blocked&&modelM.signed[i]===fingerprintM(i)
+ const status=loss?'Zarar riski':blocked?'Hedef karşılanmıyor':signed?'Test fiyatı onaylı':'Hedef karşılanıyor'
+ return {records,worst,blocked,signed,status,cls:loss?'redV':blocked?'amberV':'greenV'}
+}
+function selectM(i){
+ currentM=i;el('pickM').replaceChildren()
+ for(const j of order)el('pickM').add(new Option(T[j][0]+(hidden[j]?' · Gizli':''),j))
+ el('pickM').value=i
+ modelM.custom[i]=costsM(i)
+ modelM.common.forEach((n,k)=>el('gM'+k).value=n??'')
+ modelM.custom[i].forEach((n,k)=>el('cM'+k).value=n??'')
+ showM()
+}
+function showM(){
+ const all=T.map((_,i)=>calcM(i)),safe=all.filter(a=>a&&!a.blocked).length
+ el('overview').textContent=safe+' / '+T.length+' şablon hedefte · '+all.filter(a=>a?.signed).length+' onaylı'
+ all.forEach((a,i)=>{const b=el('risk'+i);if(b){b.textContent=a?a.status+' · '+pctM(a.worst.margin):'Eksik maliyet';b.className=a?a.cls:'redV'}})
+ const result=all[currentM],panel=el('reportM'),btn=el('approveM')
+ btn.disabled=!result||result.blocked||result.signed
+ btn.textContent=!result||result.blocked?'Fiyat onayı kilitli':result.signed?'Test fiyatı onaylandı':'Fiyatı test için onayla'
+ if(!result){panel.textContent='Eksik veya geçersiz giriş var. Sınırları kontrol et.';return}
+ const {worst:w,records,cls,status}=result,[rate,fee,repeat,goal]=modelM.common
+ const row=(title,value)=>'<div class="row"><span>'+title+'</span><b>'+value+'</b></div>'
+ const counts=[...new Set(records.map(r=>r.n))]
+ const lines=counts.map(n=>records.filter(r=>r.n===n).sort((x,y)=>x.unit-y.unit)[0])
+ const need=x=>x.threshold===null?'Yok':x.threshold
+ const shade=x=>x.profit< -1e-8?'redV':x.threshold===null||x.qty<x.threshold?'amberV':'greenV'
+ const needed=w.threshold===null?null:Math.max(0,...lines.map(x=>x.threshold-x.qty))
+ panel.innerHTML='<div class="fig"><div class="statusV '+cls+'">'+status+'</div><strong>'+pctM(w.margin)+'</strong> · En düşük marj<small>'+w.n+' kombin · '+T[currentM][3]+' sn · '+w.pack+' jetonluk paket</small>'+
+ row('Brüt gelir · '+w.qty+' jeton',cashM(w.gross))+row('Mağaza kesintisi',cashM(w.cut))+row('İlk üretim',cashM(w.api))+row('Ek üretim payı',cashM(w.api*repeat/100))+row('Diğer gider',cashM(costsM(currentM)[3]))+row('Toplam değişken gider',cashM(w.cost))+row('Katkı',cashM(w.profit))+row('Başabaş brüt fiyat',cashM(Math.ceil(w.breakEven*100-1e-8)/100))+row('Başabaş jeton',Math.ceil(w.breakEven/w.unit-1e-9))+'</div>'+
+ '<h3>En indirimli pakette gereken jeton</h3><table><tr><th>Kombin</th><th>Mevcut</th><th>Hedef</th><th>Marj</th></tr>'+lines.map(x=>'<tr><td>'+x.n+'</td><td>'+x.qty+'</td><td>'+need(x)+'</td><td class="'+shade(x)+'">'+pctM(x.margin)+'</td></tr>').join('')+'</table><small>'+
+ (needed===null?'Kesinti ve hedef toplamını %100 altına indir.':needed?'Ek kombin fiyatı sabitken taban fiyatı en az '+(T[currentM][4]+needed)+' jetona çıkar.':'Tüm paket ve kombinler hedefi karşılıyor.')+'</small>'+
+ '<details><summary>Tüm senaryolar ('+records.length+')</summary><table><tr><th>Kombin</th><th>Paket</th><th>Katkı</th><th>Marj</th></tr>'+records.map(x=>'<tr><td>'+x.n+'</td><td>'+x.pack+'</td><td>'+cashM(x.profit)+'</td><td class="'+shade(x)+'">'+pctM(x.margin)+'</td></tr>').join('')+'</table></details>'
+}
+function saveM(){
+ showM();const msg=el('savedM')
+ if(!db){msg.textContent='Geçici mod. Ayarlar kaydedilmedi.';return}
+ try{const tx=db.transaction('data','readwrite');tx.objectStore('data').put(modelM,'margin09')
+ tx.oncomplete=()=>msg.textContent='Ayarlar bu tarayıcıda kayıtlı.'
+ tx.onabort=()=>msg.textContent='Tarayıcı ayarları kaydedemedi.'}catch{msg.textContent='Kaydedilemedi.'}
+}
+function loadM(){return new Promise(resolve=>{
+ if(!db)return resolve()
+ const req=db.transaction('data').objectStore('data').get('margin09')
+ req.onsuccess=()=>{if(req.result)modelM=req.result;resolve()};req.onerror=()=>resolve()
+})}
+el('pickM').onchange=e=>selectM(+e.target.value)
+el('adjustM').onclick=()=>edit(currentM)
+el('defaultsM').onclick=()=>{delete modelM.custom[currentM];delete modelM.signed[currentM];selectM(currentM);saveM()}
+el('approveM').onclick=()=>{const r=calcM(currentM);if(!r||r.blocked)return;modelM.signed[currentM]=fingerprintM(currentM);saveM()}
+
+let trends=[],trKey=null,trMode='',trBusy=false
+const trendCats=['Kombin dönüşümü','Podyum','Dans','Portre','Sinematik','Diğer']
+for(let s of trendCats)for(let id of ['trCat','trCatFilter'])el(id).add(new Option(s,s))
+function cleanTr(raw){
+ const u=new URL(raw),h=u.hostname.replace(/^(www|m)\./,'')
+ if(u.protocol!=='https:'||u.username||u.password||u.port)throw Error()
+ let m=u.pathname.match(/^\/(reel|reels|p|tv)\/([a-zA-Z0-9_-]+)\/?$/)
+ if(h==='instagram.com'&&m)return 'https://www.instagram.com/'+(m[1]==='reels'?'reel':m[1])+'/'+m[2]+'/'
+ if(h==='tiktok.com'&&/^\/(@[\w.-]+\/video\/\d+|t\/[\w-]+)\/?$/.test(u.pathname))return 'https://www.tiktok.com'+u.pathname.replace(/\/$/,'')
+ if(['vm.tiktok.com','vt.tiktok.com'].includes(h)&&/^\/[\w-]+\/?$/.test(u.pathname))return 'https://'+h+u.pathname
+ throw Error()
+}
+function calcTr(x,now=Date.now()){
+ const a=x.log.at(-1),b=x.log.at(-2),rate=(a.likes+a.comments)/a.views,hours=b?(a.at-b.at)/36e5:0
+ const speed=hours>=1?(a.views-b.views)/hours:null
+ const score=speed===null?null:Math.round(60*Math.min(1,speed/10000)+40*Math.min(1,rate/.1))
+ const model=T[x.model]?calcM(x.model):null,notes=[]
+ if(!['own','license'].includes(x.right)||!x.proof)notes.push('Hak kaydı gerekli')
+ if(!x.idea)notes.push('Uygulama fikri eksik')
+ if(score===null)notes.push('İkinci ölçüm gerekli')
+ if(now-a.at>7*864e5)notes.push('Ölçümü yenile')
+ if(!model||model.blocked)notes.push('Maliyet kontrolü gerekli')
+ else if(!model.signed)notes.push('Test fiyatını onayla')
+ if(hidden[x.model])notes.push('Şablon gizli')
+ const state=notes.length?(x.queued?'Beklemede':'Takipte'):(x.queued?'Üretim sırası':'Hazır')
+ return {speed,rate,score,model,notes,state}
+}
+function trShow(s=''){el('trNote').textContent=s;el('tr').scrollTop=0}
+function trLine(parent,tag,value,cls=''){let n=document.createElement(tag);n.textContent=value;n.className=cls;parent.append(n);return n}
+const numTr=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:1})
+function trList(message=''){
+ el('trHome').hidden=false;el('trForm').hidden=true;trShow(message)
+ const rows=el('trRows');rows.replaceChildren()
+ const all=trends.map(x=>({x,...calcTr(x)})).sort((a,b)=>(b.score??-1)-(a.score??-1))
+ el('trSummary').textContent=all.length+' kayıt · '+all.filter(y=>y.state==='Üretim sırası').length+' sırada · '+all.filter(y=>y.state==='Beklemede').length+' beklemede'
+ el('trExport').disabled=!all.length
+ for(let {x,state,notes,speed,rate,score,model} of all){
+ if(el('trFilter').selectedIndex&&el('trFilter').value!==state||el('trCatFilter').selectedIndex&&el('trCatFilter').value!==x.cat)continue
+ const a=document.createElement('article'),z=x.log.at(-1),head=trLine(a,'div','','headline')
+ trLine(head,'b',x.name);trLine(head,'span',score===null?'—':score+'/100','tag')
+ const url=trLine(a,'a',x.url.includes('instagram.com/')?'Instagram ↗':'TikTok ↗');url.href=cleanTr(x.url);url.target='_blank';url.rel='noreferrer noopener'
+ trLine(a,'small',x.cat+' · '+numTr(z.views)+' izlenme · '+pctM(rate)+' etkileşim')
+ trLine(a,'div',speed===null?'Hız için bir ölçüm daha ekle':'+'+numTr(speed)+' izlenme / saat')
+ trLine(a,'small',new Date(z.at).toLocaleString('tr-TR')+' · '+x.log.length+' ölçüm')
+ let history=trLine(a,'details','');trLine(history,'summary','Ölçümler ve izin kaydı')
+ for(let m of x.log.slice().reverse())trLine(history,'small',new Date(m.at).toLocaleString('tr-TR')+' · '+numTr(m.views)+' izlenme · '+numTr(m.likes)+' beğeni · '+numTr(m.comments)+' yorum')
+ trLine(history,'small',el('trRights').querySelector('option[value="'+x.right+'"]').textContent+' · '+(x.proof||'Kayıt yok'))
+ if(x.idea)trLine(a,'div',x.idea,'ticket')
+ trLine(a,'small',(T[x.model]?.[0]||'Şablon yok')+(model?' · '+cashM(model.worst.cost)+' gider · '+pctM(model.worst.margin)+' marj (en düşük)':''))
+ trLine(a,'div',state+(notes.length?' · '+notes.join(' / '):''),'ticket '+(notes.length?'hold':'good'))
+ const controls=trLine(a,'div','','row')
+ const q=button(x.queued?'Sıradan çıkar':'Sıraya al',()=>toggleTr(x.id));q.disabled=!!notes.length&&!x.queued
+ controls.append(button('Ölçüm ekle',()=>trEdit(x,'measure')),button('Düzenle',()=>trEdit(x,'edit')),q)
+ a.append(button('Maliyeti incele',()=>{el('tr').close();selectM(x.model);el('margin').scrollIntoView()}))
+ history.append(button('Kaydı sil',()=>{if(confirm('Bu trend ve tüm ölçümleri silinsin mi?'))trSave(trends.filter(y=>y.id!==x.id))}))
+ rows.append(a)
+ }
+ if(!rows.children.length)trLine(rows,'p',trends.length?'Bu filtrede kayıt yok.':'İlk bağlantını ekle. En az bir saat sonra aynı paylaşımı yeniden ölç.')
+}
+function trEdit(x,mode){
+ trMode=mode;trKey=x?.id;el('trForm').reset();el('trForm').hidden=false;el('trHome').hidden=true;trShow()
+ el('trCaption').textContent=mode==='new'?'Yeni trend':mode==='edit'?'Trendi düzenle':'Yeni ölçüm'
+ el('trModel').replaceChildren();T.forEach((v,i)=>el('trModel').add(new Option(v[0],i)))
+ for(let [id,k] of Object.entries({trName:'name',trUrl:'url',trCat:'cat',trModel:'model',trRights:'right',trProof:'proof',trIdea:'idea'})){
+ if(x)el(id).value=x[k]
+ el(id).disabled=mode==='measure'||id==='trUrl'&&mode!=='new'
+ }
+ el('trRead').hidden=mode==='edit'
+ for(let e of el('trRead').querySelectorAll('input'))e.disabled=mode==='edit'
+ const now=new Date();el('trTime').value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,16)
+ if(mode==='measure')trShow('Son ölçüm '+new Date(x.log.at(-1).at).toLocaleString('tr-TR')+' · '+numTr(x.log.at(-1).views)+' izlenme')
+}
+async function trSave(next){
+ if(trBusy)return
+ if(!db){trShow('Tarayıcı depolaması kapalı. Kayıt yapılamadı.');return}
+ trBusy=true;el('tr').inert=true
+ try{
+ await new Promise((ok,fail)=>{let tx=db.transaction('data','readwrite');tx.objectStore('data').put(next,'trends10');tx.oncomplete=ok;tx.onabort=fail})
+ trends=next;el('trFilter').selectedIndex=el('trCatFilter').selectedIndex=0;trList('Kaydedildi.')
+ }catch{trShow('Kayıt tamamlanmadı. Tarayıcı depolamasını kontrol et.')}
+ finally{trBusy=false;el('tr').inert=false}
+}
+function toggleTr(id){
+ const x=trends.find(y=>y.id===id)
+ if(!x||!x.queued&&calcTr(x).notes.length)return trList('Önce eksikleri tamamla.')
+ return trSave(trends.map(y=>y===x?{...x,queued:!x.queued}:y))
+}
+el('trForm').onsubmit=async e=>{
+ e.preventDefault();let url
+ try{url=cleanTr(el('trUrl').value)}catch{return trShow('Geçerli bir Instagram gönderi veya TikTok video bağlantısı gir.')}
+ if(trends.some(x=>x.id!==trKey&&x.url===url))return trShow('Bu bağlantı kayıtlı. Ölçüm ekle seçeneğini kullan.')
+ const old=trends.find(x=>x.id===trKey)
+ const x={id:trKey||crypto.randomUUID(),name:el('trName').value.trim(),url,cat:el('trCat').value,model:+el('trModel').value,right:el('trRights').value,proof:el('trProof').value.trim(),idea:el('trIdea').value.trim(),log:[...(old?.log||[])],queued:old?.queued||false}
+ if(!x.name)return trShow('Akım adı gerekli.')
+ if(trMode!=='edit'){
+ const a={at:new Date(el('trTime').value).getTime(),views:+el('trViews').value,likes:+el('trLikes').value,comments:+el('trComments').value},last=x.log.at(-1)
+ if(!Number.isFinite(a.at)||a.at>Date.now())return trShow('Geçmiş veya bugünkü bir saat seç.')
+ if(a.likes>a.views)return trShow('Beğeni sayısı izlenmeyi aşamaz.')
+ if(last&&(a.at-last.at<36e5||a.views<last.views))return trShow('En az bir saat sonraki ölçümü ve azalmayan toplam izlenmeyi gir.')
+ x.log.push(a)
+ }
+ await trSave(old?trends.map(y=>y===old?x:y):[x,...trends])
+}
+el('trExport').onclick=()=>{let a=document.createElement('a');a.download='Project-V-Trendler.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(trends,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+el('newTr').onclick=()=>trEdit(null,'new')
+el('trBack').onclick=()=>trList()
+el('closeTr').onclick=()=>el('tr').close()
+el('trFilter').onchange=el('trCatFilter').onchange=()=>trList()
+el('openTr').onclick=()=>{el('tr').showModal();trList()}
+async function loadTr(){
+ if(!db)return
+ await new Promise(resolve=>{const req=db.transaction('data').objectStore('data').get('trends10');req.onsuccess=()=>{trends=req.result||[];resolve()};req.onerror=resolve})
+}
+
+const closet=el('closet'),saveLook=el('saveLook'),removeLook=el('removeLook')
+let wardrobe={name:'',face:'',looks:[],rev:0},picked=[],takeFace=false,cPending=false,cDraft=null,cDelete=null
+const stylesC=['Günlük','Klasik','Gece','Spor','Ofis','Diğer']
+for(const s of stylesC)for(const id of ['styleC','filterC'])el(id).add(new Option(s,s))
+const foundC=id=>wardrobe.looks.find(l=>l.id===id)
+const inStudio=l=>items.some(a=>a.src===l.src||a.original===l.src)
+function loadC(){
+ if(!db)return Promise.resolve()
+ return new Promise(resolve=>{
+ const req=db.transaction('data').objectStore('data').get('wardrobe11')
+ req.onsuccess=()=>{if(req.result)wardrobe=req.result;resolve()}
+ req.onerror=()=>{warn('Gardırop okunamadı.');resolve()}
+ })
+}
+async function commitCloset(changes,node){
+ if(cPending)return false
+ if(!db){el(node).textContent='Yerel depolama kapalı. Kayıt yapılamadı.';return false}
+ cPending=true
+ const dialog=document.querySelector('dialog[open]:last-of-type')||[removeLook,saveLook,closet].find(x=>x.open)
+ if(dialog)dialog.inert=true
+ try{
+ const next={...wardrobe,...changes,rev:wardrobe.rev+1}
+ await new Promise((resolve,reject)=>{
+ const tr=db.transaction('data','readwrite'),store=tr.objectStore('data'),req=store.get('wardrobe11')
+ tr.oncomplete=resolve;tr.onabort=()=>reject(Error('Depolama başarısız. Alanı kontrol et ve sayfayı yenile.'))
+ req.onsuccess=()=>{
+ if((req.result?.rev||0)!==wardrobe.rev){reject(Error('Başka sekmede değişiklik var. Sayfayı yenile.'));tr.abort();return}
+ store.put(next,'wardrobe11')
+ }
+ })
+ wardrobe=next;return true
+ }catch(e){el(node).textContent=e.message;return false}
+ finally{if(dialog)dialog.inert=false;cPending=false}
+}
+function showCloset(){
+ if(recording||busy)return
+ picked=[];takeFace=false;el('filterC').value='';el('onlyFav').setAttribute('aria-pressed','false');el('profileC').hidden=true
+ closet.showModal();drawC();closet.scrollTop=0
+}
+el('closetTab').onclick=el('openCloset').onclick=showCloset
+el('closeC').onclick=()=>closet.close()
+el('changeC').onclick=()=>{el('profileC').hidden=!el('profileC').hidden;el('nickC').value=wardrobe.name}
+el('profileC').onsubmit=async e=>{e.preventDefault();if(await commitCloset({name:el('nickC').value.trim()},'noteC')){el('profileC').hidden=true;drawC('Profil kaydedildi.')}}
+function drawC(msg=''){
+ const {looks}=wardrobe
+ el('noteC').textContent=msg;el('avatarC').textContent='V'
+ if(wardrobe.face)el('avatarC').replaceChildren(img(wardrobe.face))
+ el('userC').textContent=wardrobe.name||'Profilim'
+ el('countsC').textContent=looks.length+' kombin · '+looks.filter(l=>l.fav).length+' favori'
+ el('delSelf').hidden=!wardrobe.face
+ el('wipeC').hidden=!(looks.length||wardrobe.face||wardrobe.name)
+ const cards=el('cardsC'),fav=el('onlyFav').getAttribute('aria-pressed')==='true',filter=el('filterC').value
+ cards.replaceChildren()
+ for(const l of looks){
+ if((filter&&filter!==l.style)||(fav&&!l.fav))continue
+ const card=document.createElement('article'),idx=picked.indexOf(l.id)
+ const select=button('',()=>{
+ if(idx>=0)picked.splice(idx,1)
+ else if(inStudio(l)){el('noteC').textContent='Zaten stüdyoda.';return}
+ else if(picked.length+items.length>=T[t][2]){el('noteC').textContent='Şablon sınırına ulaştın. Önce bir kombini kaldır.';return}
+ else picked.push(l.id)
+ drawC()
+ })
+ select.className='chooseC';select.setAttribute('aria-pressed',String(idx>=0));select.setAttribute('aria-label',l.name+' seçimini değiştir');select.append(img(l.src))
+ const heart=button(l.fav?'♥':'♡',async()=>{
+ if(await commitCloset({looks:looks.map(a=>a.id===l.id?{...a,fav:!a.fav}:a)},'noteC'))drawC()
+ })
+ heart.className='heartC';heart.setAttribute('aria-label','Favori '+l.name);heart.setAttribute('aria-pressed',String(l.fav))
+ card.append(select,heart)
+ if(idx>=0){card.className='selected';trLine(card,'span',idx+1,'markC')}
+ trLine(card,'strong',l.name);trLine(card,'small',l.style+(inStudio(l)?' · Stüdyoda':''))
+ const buttons=trLine(card,'div','','row')
+ buttons.append(button('Düzenle',()=>askSave('edit',l.src,l)),button('Sil',()=>askDelete(l.id)))
+ cards.append(card)
+ }
+ if(!cards.children.length)trLine(cards,'p',looks.length?'Filtreye uygun kombin yok.':'Henüz kayıtlı kombin yok.')
+ el('useFace').hidden=!wardrobe.face||face===wardrobe.face
+ el('useFace').textContent=takeFace?'✓ Selfie seçildi':face?'Selfieyi kayıtlı olanla değiştir':'＋ Kayıtlı selfieyi kullan'
+ el('useFace').setAttribute('aria-pressed',String(takeFace))
+ el('limitC').textContent=T[t][0]+' · '+items.length+' mevcut + '+picked.length+' seçili / '+T[t][2]+' kombin'
+ el('useC').disabled=!picked.length&&!takeFace
+ el('useC').textContent=picked.length?picked.length+' kombini stüdyoya ekle':'Selfieyi stüdyoya ekle'
+}
+el('useFace').onclick=()=>{takeFace=!takeFace;drawC()}
+el('onlyFav').onclick=()=>{let b=el('onlyFav');b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));drawC()}
+el('filterC').onchange=()=>drawC()
+function backStudio(){closet.close();navigate('editTab');el('studio').scrollIntoView()}
+el('toStudio').onclick=backStudio
+el('useC').onclick=()=>{
+ if(cPending||picked.length+items.length>T[t][2])return
+ for(const id of picked){const l=foundC(id);if(l&&!inStudio(l))items.push({src:l.src,original:l.src,box:[0,0,0,0]})}
+ if(takeFace&&wardrobe.face)face=wardrobe.face
+ el('msg').textContent='';backStudio()
+}
+function askSave(type,src,l){
+ if(!src||busy||recording)return
+ const selfie=type==='face'
+ cDraft={type,src,id:l?.id}
+ el('saveTitle').textContent=selfie?'Profil selfiesi':l?'Kombini düzenle':'Gardıroba ekle'
+ el('previewC').src=src;el('lookName').value=l?.name||'Kombin '+(wardrobe.looks.length+1)
+ el('styleC').value=l?.style||stylesC[0];el('metadataC').hidden=selfie
+ el('saveText').textContent=(selfie?(wardrobe.face?'Önceki profil selfiesi değiştirilecek. ':''):'Yalnızca görüntülenen kadraj kaydedilir. ')+'Bu fotoğraf yalnızca bu tarayıcıda tutulur. Tarayıcı verileri temizlendiğinde silinebilir.'
+ el('saveNote').textContent='';saveLook.showModal()
+}
+el('saveSelf').onclick=()=>askSave('face',face)
+el('cancelSave').onclick=()=>saveLook.close()
+saveLook.onclose=()=>{cDraft=null;el('previewC').removeAttribute('src');el('lookName').value=''}
+el('saveForm').onsubmit=async e=>{
+ e.preventDefault()
+ if(!cDraft||cPending)return
+ const {type,src,id}=cDraft,name=el('lookName').value.trim(),style=el('styleC').value
+ if(type!=='face'&&!name){el('saveNote').textContent='Kombine bir ad ver.';return}
+ if(type==='new'&&wardrobe.looks.some(l=>l.src===src)){el('saveNote').textContent='Bu kombin zaten kayıtlı.';return}
+ let changes=type==='face'?{face:src}:type==='edit'?{looks:wardrobe.looks.map(a=>a.id===id?{...a,name,style}:a)}:{looks:[{id:crypto.randomUUID(),src,name,style,fav:false},...wardrobe.looks]}
+ if(await commitCloset(changes,'saveNote')){
+ saveLook.close()
+ if(closet.open)drawC('Kombin güncellendi.')
+ else{el('msg').textContent=type==='face'?'Profil selfiesi kaydedildi.':'Gardıroba kaydedildi.';el('saveSelf').textContent=wardrobe.face===face?'Selfie kayıtlı':'Selfieyi kaydet'}
+ }
+}
+function askDelete(id){
+ cDelete=id;el('delNote').textContent=''
+ el('delText').textContent=(id==='all'?'Profil ve bütün gardırop':id==='face'?'Profil selfiesi':foundC(id).name)+' silinecek. Stüdyodaki geçici kopyalar ve indirdiğin videolar korunur.'
+ removeLook.showModal()
+}
+el('wipeC').onclick=()=>askDelete('all')
+el('delSelf').onclick=()=>askDelete('face')
+el('cancelDelete').onclick=()=>removeLook.close()
+el('removeC').onclick=async()=>{
+ const id=cDelete
+ if(!id)return
+ const change=id==='all'?{face:'',name:'',looks:[]}:id==='face'?{face:''}:{looks:wardrobe.looks.filter(l=>l.id!==id)}
+ if(await commitCloset(change,'delNote')){
+ removeLook.close();cDelete=null;takeFace=false;picked=picked.filter(foundC)
+ el('nickC').value=wardrobe.name;el('saveSelf').textContent='Selfieyi kaydet';drawC('Kayıt silindi.')
+ }
+}
+for(let d of [closet,saveLook,removeLook])d.oncancel=e=>{if(cPending)e.preventDefault()}
+function syncC(){
+ el('saveSelf').hidden=!face;el('saveSelf').disabled=busy
+ el('saveSelf').textContent=face&&face===wardrobe.face?'Selfie kayıtlı':'Selfieyi kaydet'
+}
+function img(src){const image=new Image();image.src=src;image.alt='';return image}
+
+let stagedB=null,workingB=false
+const maxB=120000000
+function requireB(ok){if(!ok)throw Error('Yedek eksik, geçersiz veya desteklenmiyor.')}
+function shapeB(d){
+ const int=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max,txt=(s,n=1000)=>typeof s==='string'&&s.length<=n,bool=x=>typeof x==='boolean',array=(a,n)=>Array.isArray(a)&&a.length===n
+ const {T:templates,order,effects,stats,hidden,likes,videos}=d.v6,n=templates.length,ix=i=>int(i,n-1)
+ requireB(n>=8&&n<=5000&&Array.isArray(templates)&&array(order,n)&&order.every(ix)&&new Set(order).size===n&&array(hidden,n)&&hidden.every(bool)&&hidden.includes(false)&&array(effects,n)&&effects.every(x=>int(x,3))&&array(stats,n)&&stats.every(a=>array(a,3)&&a.every(x=>int(x)))&&Array.isArray(likes)&&likes.every(ix)&&array(videos,n))
+ templates.forEach((a,i)=>{
+ requireB(array(a,6)&&txt(a[0],36)&&a[0].trim()&&int(a[1],5)&&int(a[2],5)&&a[2]>0&&a[1]<=a[2]&&Number.isFinite(a[3])&&a[3]>=3&&a[3]<=30&&int(a[4],9999)&&int(a[5],9999))
+ const v=videos[i];requireB(v===null?i<8||hidden[i]:txt(v,34000000)&&/^data:video\/(mp4|webm);base64,[a-zA-Z0-9+/]+=*$/.test(v))
+ })
+ const m=d.margin09,valid=(v,fields)=>array(v,4)&&v.every((x,k)=>Number.isFinite(x)&&x>=fields[k][2]&&x<=fields[k][3])
+ requireB(valid(m.common,globalM)&&m.custom&&typeof m.custom==='object'&&!Array.isArray(m.custom))
+ for(const [k,v] of Object.entries(m.custom))requireB(ix(+k)&&String(+k)===k&&valid(v,localM))
+ const ledger=d.wallet08,ids=new Set()
+ requireB(Array.isArray(ledger)&&ledger.length&&ledger[0].kind==='welcome')
+ let balance=0
+ ledger.forEach((r,i)=>{
+ requireB(txt(r.name)&&txt(r.id,100)&&int(r.at)&&Number.isSafeInteger(r.delta)&&int(r.cents))
+ if(r.kind==='refund')requireB(i&&ledger[i-1].kind==='fail'&&ledger[i-1].id===r.id&&ledger[i-1].delta===-r.delta&&!r.cents)
+ else{
+ requireB(!ids.has(r.id));ids.add(r.id)
+ if(r.kind==='welcome')requireB(!i&&r.delta===150&&!r.cents)
+ else if(r.kind==='pack')requireB(packagesV.some(([q,c])=>q===r.delta&&c===r.cents))
+ else requireB((r.kind==='ok'||r.kind==='fail'&&ledger[i+1]?.kind==='refund')&&r.delta<=0&&!r.cents)
+ }
+ balance+=r.delta;requireB(int(balance))
+ })
+ requireB(Array.isArray(d.trends10))
+ for(const x of d.trends10){
+ requireB(txt(x.id)&&txt(x.name,70)&&txt(x.url)&&cleanTr(x.url)===x.url&&trendCats.includes(x.cat)&&ix(x.model)&&['none','asked','own','license'].includes(x.right)&&txt(x.proof,160)&&txt(x.idea,240)&&bool(x.queued)&&Array.isArray(x.log)&&x.log.length)
+ x.log.forEach((a,j)=>requireB(int(a.at)&&int(a.views)&&a.views>0&&int(a.comments)&&int(a.likes,a.views)&&(!j||a.at-x.log[j-1].at>=3600000&&a.views>=x.log[j-1].views)))
+ }
+ if(d.wardrobe11!==undefined){
+ const w=d.wardrobe11,pic=x=>txt(x,20000000)&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(x)
+ requireB(txt(w.name,32)&&(!w.face?w.face==='':pic(w.face))&&Array.isArray(w.looks)&&w.looks.every(l=>txt(l.id)&&txt(l.name,40)&&pic(l.src)&&bool(l.fav)&&stylesC.includes(l.style)))
+ }
+}
+async function digestB(data){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(data)))
+ return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')
+}
+function readVideoB(v){
+ return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve('data:'+v.type.split(';')[0]+';base64,'+r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(v)})
+}
+async function makeB(include){
+ if(videos.reduce((n,x)=>n+(x?.size||0),0)>maxB*.75)throw Error('Video boyutu 120 MB yedek sınırını aşıyor.')
+ const d=structuredClone({v6:{T,order,effects,stats,hidden,likes,videos},wallet08:ledger,margin09:{common:modelM.common,custom:modelM.custom,signed:{}},trends10:trends,...(include?{wardrobe11:wardrobe}:{})})
+ d.v6.videos=await Promise.all(d.v6.videos.map(v=>v?readVideoB(v):null))
+ if([...d.margin09.common,...Object.values(d.margin09.custom).flat()].includes(null))throw Error('Önce eksik maliyet alanlarını doldur.')
+ shapeB(d)
+ const payload={version:1,app:'Project V',created:new Date().toISOString(),data:d}
+ const file=new Blob([JSON.stringify({payload,checksum:await digestB(payload)})],{type:'application/json'})
+ if(file.size>maxB)throw Error('120 MB sınırı aşıldı. Daha küçük videolarla dene.')
+ return file
+}
+async function decodeB(file){
+ requireB(file.size<=maxB)
+ const {payload:p,checksum}=JSON.parse(await file.text())
+ requireB(p?.version===1&&p.app==='Project V'&&Number.isFinite(Date.parse(p.created)))
+ if(await digestB(p)!==checksum)throw Error('Dosya bütünlüğü doğrulanamadı.')
+ const d=p.data;shapeB(d);d.margin09.signed={}
+ for(let i=0;i<d.v6.videos.length;i++){
+ const src=d.v6.videos[i];if(!src)continue
+ const raw=atob(src.split(',')[1]),bytes=new Uint8Array(raw.length)
+ for(let j=0;j<bytes.length;j++)bytes[j]=raw.charCodeAt(j)
+ const v=new Blob([bytes],{type:src.slice(5,src.indexOf(';'))})
+ const sec=await duration(v);requireB(sec>=3&&sec<=30&&Math.abs(sec-d.v6.T[i][3])<.25)
+ d.v6.videos[i]=v
+ }
+ if(d.wardrobe11)for(const src of [d.wardrobe11.face,...d.wardrobe11.looks.map(x=>x.src)])if(src)await loadImage(src)
+ return p
+}
+function commitB(d,replace){
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('data','readwrite'),s=tx.objectStore('data')
+ tx.oncomplete=resolve;tx.onabort=()=>reject(Error('İşlem geri alındı. Depolama alanını kontrol et.'))
+ try{
+ for(const k of ['v6','margin09','trends10','wallet08'])s.put(d[k],k)
+ if(replace&&d.wardrobe11)s.put({...d.wardrobe11,rev:Date.now()},'wardrobe11')
+ }catch(e){tx.abort();reject(e)}
+ })
+}
+function summaryB(v,w,tr,l){
+ return v.T.length+' şablon · '+v.videos.filter(Boolean).length+' video · '+tr.length+' trend · '+totalV(l)+' deneme jetonu · '+(w?w.looks.length+' kombin'+(w.face?' ve selfie':''):'Profil ve fotoğraf yok')
+}
+function clearB(){stagedB=null;el('reviewB').hidden=true;el('agreeB').checked=el('restorePrivate').checked=false;el('importB').disabled=true;el('backupStatus').textContent=''}
+function lockB(status){workingB=status;el('backup').inert=status}
+el('openBackup').onclick=()=>{
+ clearB();el('privateB').checked=false;el('fileB').value='';el('outB').textContent=''
+ el('currentB').textContent='Bu tarayıcıda · '+summaryB({T,videos},wardrobe,trends,ledger)
+ el('backup').showModal();el('backup').scrollTop=0
+}
+el('exitB').onclick=()=>el('backup').close()
+el('backup').oncancel=e=>{if(workingB)e.preventDefault()}
+el('backup').onclose=()=>{clearB();el('fileB').value=''}
+el('exportB').onclick=async()=>{
+ if(workingB)return
+ const status=el('outB');lockB(true);status.textContent='Yedek hazırlanıyor…'
+ try{
+ const blob=await makeB(el('privateB').checked),link=document.createElement('a')
+ link.href=URL.createObjectURL(blob);link.download='Project-V-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ status.textContent='İndirme başlatıldı. Devam etmeden önce dosyayı kontrol et.'
+ }catch(e){status.textContent=e.message}finally{lockB(false)}
+}
+el('fileB').onchange=async e=>{
+ clearB();const file=e.target.files[0];if(!file)return
+ lockB(true);el('backupStatus').textContent='Dosya doğrulanıyor…'
+ try{
+ if(!db)throw Error()
+ const p=await decodeB(file),d=p.data
+ el('detailsB').textContent=new Date(p.created).toLocaleString('tr-TR')+' · '+summaryB(d.v6,d.wardrobe11,d.trends10,d.wallet08)
+ el('restoreLabel').hidden=!d.wardrobe11
+ el('restorePrivate').onchange()
+ stagedB=d;el('reviewB').hidden=false;el('backupStatus').textContent='Yedek doğrulandı. Henüz değişiklik yapılmadı.'
+ }catch{el('backupStatus').textContent='Dosya açılamadı. Biçimi, bütünlüğü, medya dosyalarını ve tarayıcı depolamasını kontrol et. Kayıtlar değiştirilmedi.'}
+ finally{lockB(false)}
+}
+el('restorePrivate').onchange=()=>{el('privateHint').textContent=el('restorePrivate').checked?'Mevcut kişisel kayıtların üzerine yazılacak.':'Mevcut profil ve gardırop korunacak.';el('agreeB').checked=false;el('importB').disabled=true}
+el('agreeB').onchange=()=>el('importB').disabled=!stagedB||!el('agreeB').checked
+el('importB').onclick=async()=>{
+ if(workingB||!stagedB||!el('agreeB').checked)return
+ lockB(true)
+ try{await commitB(stagedB,el('restorePrivate').checked);location.reload()}
+ catch{lockB(false);el('backupStatus').textContent='Aktarım tamamlanamadı. Önceki kayıtlar korundu.'}
+}
+
+async function restore(){
+ document.querySelector('main').inert=true
+ try{
+ const state=await new Promise((yes,no)=>{
+ const req=indexedDB.open('project-v-local-06',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onerror=req.onblocked=no
+ req.onsuccess=()=>{db=req.result;let q=db.transaction('data').objectStore('data').get('v6');q.onsuccess=()=>yes(q.result);q.onerror=no}
+ })
+ if(state){likes=state.likes||[];T.splice(0,T.length,...state.T);({order,effects,stats,hidden,videos}=state)}
+ }catch{warn('Geçici mod · Tarayıcı depolaması kullanılamıyor.')}
+ await loadC();await loadM();await loadTr();try{await writeBook()}catch(e){warn(e.message)};document.querySelector('main').inert=false;t=order.find(i=>!hidden[i]);navigate('discover');window.readyV=true
+}
+restore()
+
+</script></html>

@@ -1,0 +1,13 @@
+*.tmp.*
+.env*
+*.json
+*.webm
+*.mp4
+*.jpeg
+*.jpg
+*.png
+*.webp
+*.zip
+*.bundle
+node_modules/
+.DS_Store

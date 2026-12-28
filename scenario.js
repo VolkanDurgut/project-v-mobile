@@ -1,0 +1,151 @@
+console.error('start07');const nap=ms=>new Promise(r=>setTimeout(r,ms))
+async function until(fn,msg){for(let i=0;i<140;i++){if(fn())return;await nap(100)}throw Error(msg)}
+function ok(x,msg){if(!x)throw Error(msg)}
+await until(()=>window.readyV,'boot')
+console.error('boot07');if(sessionStorage.done){ok(!calcM(2).signed,909);ok(trends.length===1&&calcTr(trends[0]).state==='Beklemede','trend restore');
+ ok(totalV(ledger)===100&&ledger.length===5,123);ok(T.length===9&&videos[8]&&T[8][4]===88&&t===8,'reload')
+ await until(()=>video.currentTime>0,'playback')
+ ok(likes.includes(0),'saved favorite');ok(!face&&!items.length,'privacy')
+ ok(wardrobe.name==='Tester'&&wardrobe.face&&wardrobe.looks.length===2&&wardrobe.looks[0].fav,'persist')
+el('closetTab').click();askDelete(wardrobe.looks[0].id);await el('removeC').onclick()
+ok(wardrobe.looks.length===1,'single delete')
+el('wipeC').click();await el('removeC').onclick();await loadC()
+ok(!wardrobe.face&&!wardrobe.looks.length&&!wardrobe.name&&totalV(ledger)===100,'wipe')
+console.error('profile persistence and removal passed')
+
+ report('PASS export, import, playback, ordering, visibility, counters, price, persistence');return
+}
+el('manage').click()
+const setM=(id,n)=>{el(id).value=n;el(id).oninput()}
+ok(!el('margin').hidden&&calcM(0).records.length===15,'15 cases')
+ok(T.reduce((v,x,i)=>v+calcM(i).records.length,0)===100,'case count')
+const v=calcM(0).worst
+ok(v.pack===2400&&v.n===2&&v.threshold===164&&Math.abs(v.cost-61.32)<.00001,'pricing')
+ok(el('approveM').disabled,'target lock')
+setM('gM0',100);ok(calcM(0).status==='Zarar riski','loss')
+setM('gM0','');ok(calcM(0)===null&&el('approveM').disabled,'invalid')
+setM('gM0',50);setM('gM1',60);ok(calcM(0).worst.threshold===null,'impossible')
+setM('gM1',15);setM('cM2',.04);el('approveM').click();ok(calcM(0).signed,'approve')
+setM('gM2',21);ok(!calcM(0).signed,'revoke')
+setM('gM2',20);el('defaultsM').click();selectM(2);ok(!calcM(2).blocked,'weekly')
+el('approveM').click();ok(calcM(2).signed,'signed')
+el('openTr').click();el('newTr').click()
+const dateTr=h=>new Date(Date.now()-h*36e5-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)
+const submitTr=()=>el('trForm').onsubmit({preventDefault(){}})
+el('trUrl').value='https://www.instagram.com/reel/DEMO123/?utm_source=test'
+el('trName').value='Test';el('trModel').value=2;el('trIdea').value='Test fikri';el('trTime').value=dateTr(3)
+el('trViews').value=10000;el('trLikes').value=500;el('trComments').value=100
+await submitTr()
+ok(trends.length===1&&trends[0].url.endsWith('DEMO123/'),'trend create')
+const key=trends[0].id
+await toggleTr(key);ok(!trends[0].queued,'rights lock')
+el('newTr').click();el('trUrl').value='https://instagram.com/reel/DEMO123';await submitTr();ok(el('trNote').textContent.includes('kayıtlı'),'duplicate trend')
+trEdit(trends[0],'measure');el('trTime').value=dateTr(2.8);el('trViews').value=20000;el('trLikes').value=900;el('trComments').value=100
+await submitTr();ok(trends[0].log.length===1,'early')
+el('trTime').value=dateTr(1);await submitTr()
+ok(calcTr(trends[0]).score===50,'score')
+trEdit(trends[0],'edit');el('trRights').value='own';el('trProof').value='test file';await submitTr()
+await toggleTr(key);ok(calcTr(trends[0]).state==='Üretim sırası','queue')
+ok(calcTr(trends[0],Date.now()+8*864e5).state==='Beklemede','stale')
+el('closeTr').click();setM('gM0',200);ok(calcTr(trends[0]).state==='Beklemede','cost lock')
+setM('gM0',50);selectM(2);el('approveM').click()
+console.error('Trend checks passed')
+
+el('discover').click()
+console.error('margin test passed')
+el('editTab').click()
+ok(!wardrobe.looks.length&&!wardrobe.face,'no autosave')
+const pic=n=>{paint(n);return screenV.toDataURL('image/jpeg')}
+const saveC=async()=>{await el('saveForm').onsubmit({preventDefault(){}});await nap(40)}
+face=pic(0);const uno=pic(2400),dos=pic(5100)
+items=[{src:uno,original:face,box:[10,0,0,0]},{src:dos,original:dos,box:[0,0,0,0]}];render()
+el('saveSelf').click();el('cancelSave').click();await nap(60);ok(!wardrobe.face,'cancel')
+el('saveSelf').click();await saveC()
+for(let i=0;i<2;i++){document.querySelectorAll('.keep')[i].click();await saveC()}
+ok(wardrobe.looks.length===2&&wardrobe.looks[1].src===uno&&!wardrobe.looks[1].original,'save crop')
+el('reset').click();el('closetTab').click();ok(closet.open,'dialog')
+el('nickC').value='Tester';await el('profileC').onsubmit({preventDefault(){}})
+await document.querySelector('.heartC').onclick();el('onlyFav').click()
+ok(el('cardsC').children.length===1,'favorite')
+el('onlyFav').click();el('useFace').click()
+document.querySelectorAll('.chooseC')[1].click();document.querySelectorAll('.chooseC')[0].click();el('useC').click()
+ok(items.length===2&&items[0].src===uno&&items[1].src===dos&&face===wardrobe.face,'ordered')
+el('reset').click();selectV(3);el('openCloset').click()
+document.querySelectorAll('.chooseC')[1].click();document.querySelectorAll('.chooseC')[0].click()
+ok(picked.length===1,'limit')
+el('closeC').click();selectV(0);el('discover').click()
+console.error('wardrobe checks passed')
+
+function swipe(y1,y2){
+ for(const [event,y] of [['pointerdown',y1],['pointerup',y2]])heroV.dispatchEvent(new PointerEvent(event,{clientY:y,clientX:110,isPrimary:true,pointerType:'touch'}))
+}
+ok(window.innerWidth<=510,'mobile width '+window.innerWidth)
+ok(el('choose').getBoundingClientRect().bottom<=innerHeight,'CTA '+innerHeight+' '+el('choose').getBoundingClientRect().bottom)
+swipe(360,100);ok(t===1,'swipe up')
+swipe(100,360);ok(t===0,'swipe down')
+el('prev').click();ok(t===7,'wrap')
+el('next').click();ok(t===0,'next')
+el('filters').children[1].click();ok(feedEmpty&&heroV.hidden,'empty')
+el('allV').click();el('fav').click();el('filters').children[3].click();ok(listV().length===1&&t===0,'fav')
+el('filters').children[2].click();ok(t===1&&T[t][2]===5,'filter 5')
+el('filters').firstChild.click();el('prev').click();ok(t===0,'return')
+
+console.error('views07');await nap(2600);ok(stats[0][0]===1,'views')
+el('choose').click();ok(stats[0][1]===1,'clicks')
+face=screenV.toDataURL();paint(2400);items=[{src:screenV.toDataURL()},{src:face}];render();await el('go').onclick()
+ok(frames.length===3&&price()===150,'frames')
+ok(totalV(ledger)===150&&ledger.length===1,'initial')
+el('tryV').click();ok(receiptV.open,'dialog');el('resultType').value='fail'
+await Promise.all([el('confirmTx').onclick(),el('confirmTx').onclick()])
+ok(totalV(ledger)===150&&ledger.length===3&&ledger[2].kind==='refund','refund')
+el('closeTx').click();el('tryV').click()
+const same={...pendingTx}
+await Promise.all([el('confirmTx').onclick(),el('confirmTx').onclick()])
+ok(await writeBook(same)==='duplicate'&&totalV(ledger)===0&&ledger.length===4,'duplicate')
+el('closeTx').click();el('tryV').click();await el('confirmTx').onclick()
+ok(walletV.open&&totalV(ledger)===0,'low')
+el('packs').firstChild.click();el('closeTx').click();ok(totalV(ledger)===0,'cancel')
+el('packs').firstChild.click();await Promise.all([el('confirmTx').onclick(),el('confirmTx').onclick()])
+ok(totalV(ledger)===100&&ledger.length===5,'pack');el('closeTx').click();el('closeWallet').click()
+el('unitCost').value='15';economics();ok(el('netCash').textContent===tl(5499),'net')
+ok(await writeBook({...same,id:crypto.randomUUID()})==='low','locked low')
+console.error('wallet checks passed')
+for(const w of [480,1080,720]){resolutionV(w);ok(screenV.width===w&&screenV.height==={480:854,1080:1920,720:1280}[w],'resolution')}
+el('export').click()
+await until(()=>output,'export '+el('kind').textContent)
+ok(stats[0][2]===1,'clip')
+console.error('blob07');const blob=await fetch(output).then(x=>x.blob())
+const playback=document.createElement('video');playback.src=output;await until(()=>playback.videoWidth>0,'decode');ok(playback.videoWidth===720&&playback.videoHeight===1280,'actual dimensions')
+let dt=new DataTransfer();dt.items.add(new File([blob],'video.webm',{type:'video/webm'}))
+el('manage').click();el('vName').value='Test';el('vFile').files=dt.files
+await form.onsubmit({preventDefault(){}})
+ok(T.length===8,'rights')
+el('rights').checked=true;await form.onsubmit({preventDefault(){}})
+ok(T.length===9,el('formError').textContent)
+edit(8);el('vFee').value=88;await form.onsubmit({preventDefault(){}})
+function action(n,k){el('rows').children[n].querySelectorAll('button')[k].click()}
+action(0,1);ok(order[1]===8,'down');action(1,0);action(0,3);ok(hidden[8],'hidden');action(0,3)
+console.error('reload07');await nap(600);el('openBackup').click()
+ok(!el('privateB').checked,'photo opt-out')
+const plain=await makeB(false),full=await makeB(true)
+const first=await decodeB(plain)
+ok(!first.data.wardrobe11&&!(await plain.text()).includes(wardrobe.face),'excluded')
+const corrupt=JSON.parse(await plain.text());corrupt.payload.data.wallet08[0].delta=999
+const chooseBackup=async f=>el('fileB').onchange({target:{files:[f]}})
+await chooseBackup(new Blob([JSON.stringify(corrupt)]));ok(!stagedB&&el('importB').disabled,'checksum')
+corrupt.checksum=await digestB(corrupt.payload)
+await chooseBackup(new Blob([JSON.stringify(corrupt)]));ok(!stagedB&&totalV(ledger)===100,'shape')
+await chooseBackup(full)
+ok(stagedB&&stagedB.wardrobe11.looks.length===2&&!el('restorePrivate').checked,'review')
+ok(el('importB').disabled,'consent')
+await commitCloset({name:'Unchanged'},'noteC')
+await commitB(first.data,false);await loadC();ok(wardrobe.name==='Unchanged','preserve')
+const bad=structuredClone(first.data);bad.wallet08=[{bad:true}];bad.trends10=()=>{}
+let rejected=false
+try{await commitB(bad,false)}catch{rejected=true}
+await writeBook();ok(rejected&&totalV(ledger)===100,'rollback')
+el('agreeB').click();el('restorePrivate').click();ok(el('importB').disabled,'reconfirm')
+console.error('backup checks passed');el('agreeB').click();sessionStorage.done='yes';await el('importB').onclick()
+
+
+

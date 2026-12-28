@@ -1,0 +1,37 @@
+# Devir kaydı · 28 Aralık 2026
+
+## Ürün kararı
+
+Türkiye öncelikli, iOS ve Android hedefli Project V. Siyah ve mor görsel dil onaylandı. Kullanıcı örneği ücretsiz izler, selfie ve şablona uygun sayıda kombin seçer. Stüdyoda fotoğrafları kırpar ve sıralar. Deneme fiyatı gösterilir. Gerçek üretim açılırsa önce sabit görünüm onayı, ardından ücretli hareket üretimi ve hata iadesi hedefleniyor.
+
+## Mevcut kaynaklar
+
+- index.html uygulamanın tek çalışma dosyası. CSS ve JavaScript gömülü. Dış kaynak gerektirmez.
+- scenario.js sentetik arayüz, cüzdan ve yedek testlerini içerir. test.cjs geçici Edge profilini yönetir.
+- IndexedDB project-v-local-06 / data. v6 şablonları, wallet08 deneme defterini, margin09 fiyat ayarlarını, trends10 trendleri, wardrobe11 kişisel kayıtları tutar.
+- Yedek biçimi 1, üst sınır 120 MB. Fiyat onayları geri yükleme sonrası yenilenir.
+- pilot.cjs önceki bağımsız iki kombin sunucu denemesidir. API simülasyonu için node pilot-test.cjs kullanılır. Ana uygulamaya bağlı değildir. Gerçek servis doğrulanmadı.
+
+## MIU incelemesi
+
+30 kullanıcı ekran görüntüsünden gözlenenler aşağıdadır. Görseller ve marka materyalleri depoya alınmadı.
+
+- Onboarding içinde tek selfie ve dört kombin örneği, farklı görünüm ve çift kişili sahneler bulunuyor. Her şablonun giriş sayısı aynı değil.
+- Ana ekranda öne çıkan içerik, kategoriler, yatay koleksiyonlar ve kayıt simgeleri var. Şablonlar, akış, oluşturma, geçmiş ve araçlar ayrılmış.
+- Bir üretim ekranında 480p, 720p ve 1080p ile selfie ve giyim girişleri, 30 jetonluk işlem görünüyor. Bu sayı bütün ürünlere genellenmemeli.
+- Kıyafet referanslarında başka yüzlerin kadraj dışında kalması ve kişinin kendi tam boy fotoğrafının kabulü özellikle anlatılıyor. Kamera, galeri ve dosya seçenekleri var.
+- Haftalık ve yıllık paketler ile indirim ekranı gözlendi. Model sağlayıcısı ve gerçek maliyet bu görüntülerden doğrulanamaz.
+
+V1.3 değişiklikleri çekim rehberi ve üç çıktı çözünürlüğü. V1.2 akışı, mor marka dili ve ücretsiz kullanım korundu.
+
+## Öncelikler
+
+1. Görev 024. İçerik üreticisi panelinde sentetik davet kodu, tıklama, satın alma, iade ve net komisyon hesabı. Aynı işlem iki kez sayılmamalı. Kampanya sahibinin izni olmadan paylaşım yapılmayacak.
+2. Özgün koleksiyon kartları, arama ve kullanıcı kontrollü üretim geçmişi. Gerçek iOS ve Android cihazlarda dosya seçme ve klip oynatma testi.
+3. Görev 025. Bütçe izni sonrası iki kombinle FASHN Product to Model ve Try-On Max deneyi, sonra iki kare arası hareket testi. Model başarısı ve maliyeti ölçülmedi.
+4. Görev 026. Mobil istemci, kimlik doğrulama, güvenli sunucu ve mağaza ödeme doğrulaması. Demo defteri gerçek para için kullanılmaz.
+
+## Devam kuralı
+
+Önce git status ve son commit kontrol edilir. Her anlamlı teslimde bu kayıt, test sonuçları ve sıradaki adım güncellenir. Gerçek kullanıcı fotoğrafları, API anahtarları ve kişisel yedekler Git dışındadır.
+V1.3 doğrulaması 28.12.2026. Edge 390 × 844 penceresinde node test.cjs --app başarılı. Üç tuval boyutu ve 720p dosyanın yeniden oynatılması doğrulandı. node pilot-test.cjs başarılı. Gerçek telefon testi bekliyor.

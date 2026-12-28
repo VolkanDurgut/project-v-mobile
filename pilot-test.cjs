@@ -1,0 +1,36 @@
+const {server,generate}=require('./pilot.cjs'),assert=require('node:assert/strict')
+const pic='data:image/jpeg;base64,YQ=='
+async function main(){
+let posts=0,status=0
+const call=async(url,opt)=>{
+ if(opt.method==='POST'){posts++;return Response.json({id:'test'})}
+ status++
+ if(status===1)throw Error('offline')
+ return Response.json(status===2?{status:'processing'}:{status:'completed',output:[pic]})
+}
+assert.equal(await generate({},'fake',call,async()=>{}),pic);assert.equal(posts,1);assert.equal(status,3)
+await assert.rejects(generate({},'fake',async(u,o)=>Response.json(o.method==='POST'?{id:'x'}:{status:'failed'}),async()=>{}))
+for(let live of [false,true]){
+ let tasks=[]
+ let s=server(live?'fake':'',async task=>{tasks.push(task);return pic})
+ await new Promise(r=>s.listen(0,'127.0.0.1',r))
+ try{
+ const origin='http://127.0.0.1:'+s.address().port
+ const html=await(await fetch(origin)).text()
+ assert(html.includes('İki kombin testi')&&!html.includes('LIVE_FLAG'))
+ const body={id:crypto.randomUUID(),face:pic,product:pic,consent:true,live}
+ const post=(x={},from=origin)=>fetch(origin+'/preview',{method:'POST',headers:{'Content-Type':'application/json',origin:from},body:JSON.stringify({...body,...x})})
+ assert.equal((await post({consent:false})).status,400)
+ assert.equal((await post({live:!live})).status,400)
+ assert.equal((await post({},'https://example.com')).status,403)
+ assert.equal((await post({product:'invalid'})).status,400)
+ assert.equal((await post()).status,200)
+ assert.equal((await post()).status,409)
+ assert.equal((await post({id:crypto.randomUUID(),base:pic,face:null})).status,200)
+ assert.deepEqual(tasks.map(x=>x.model_name),live?['product-to-model','tryon-max']:[])
+ }finally{s.close()}
+}
+console.log('PASS provider, demo, simulated live')
+}
+main().catch(e=>{console.error(e);process.exitCode=1})
+
