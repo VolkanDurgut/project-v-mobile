@@ -1,6 +1,7 @@
+const {packs}=require('./account')
 const price=40
 const start={balance:100,status:'idle',step:0}
-function demo(s,a){
+function transition(s,a){
   const active=s.status==='running'||s.status==='review'
   switch(a.type){
     case 'sample':return s.status==='idle'?{...start,status:'quote'}:s
@@ -17,5 +18,23 @@ function demo(s,a){
     case 'exit':return active?s:{...start,balance:s.balance}
     default:return s
   }
+}
+function demo(s,a){
+  if(a.type==='sample')return transition(s,a)
+  const history=s.history||[]
+  const productions=s.productions||[]
+  if(a.type==='clearPhotos')return {...s,productions:[]}
+  if(a.type==='pack'){
+    const pack=packs[a.index]
+    if(s.status!=='idle'||!Number.isInteger(a.index)||!pack||a.version!==history.length)return s
+    const balance=s.balance+pack.tokens
+    return {...s,balance,history:[{label:'Demo paketi',delta:pack.tokens,balance},...history]}
+  }
+  const next=transition(s,a)
+  if(next===s)return s
+  const label={begin:'Ayrıldı',fail:'Hata iadesi',cancel:'İptal iadesi',approve:'Teslim · rezervasyon kullanıldı'}[a.type]
+  const entry={label,delta:next.balance-s.balance,balance:next.balance,title:a.title}
+  return {...next,history:label?[entry,...history]:history,
+    productions:a.type==='approve'&&a.photos?[{title:a.title,seconds:a.seconds,photos:[...a.photos]},...productions].slice(0,10):productions}
 }
 module.exports={demo,start,price}

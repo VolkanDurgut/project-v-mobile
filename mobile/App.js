@@ -1,3 +1,7 @@
+import {File,Paths} from 'expo-file-system';
+import Account from './AccountScreen';
+const {readFavorites,writeFavorites}=require('./account');
+const favoriteFile=()=>new File(Paths.document,'project-v-favorites-v1.json');
 import {Tabs,Welcome,Library,Profile} from './Navigation';
 import Discover from './Discover';
 import React,{useReducer,useRef,useState,useEffect} from 'react';
@@ -90,7 +94,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
         <Text style={s.copy}>1 selfie · {photos.length-1} kombin · {seconds} sn</Text>
         <Text style={s.name}>{price} deneme jetonu</Text>
         <Text style={s.copy}>{balance>=price?'Onaylarsan '+(balance-price)+' jeton kalır. İptal ve hatada ayrılan jetonlar geri döner.':'Yeterli deneme jetonun yok. Uygulama yeniden yüklendiğinde demo bakiyesi sıfırlanır.'}</Text>
-        <Button primary disabled={balance<price} label="Demoyu başlat" onPress={()=>send({type:'begin',count:Math.max(1,photos.length-1)})}/>
+        <Button primary disabled={balance<price} label="Demoyu başlat" onPress={()=>send({type:'begin',title,count:Math.max(1,photos.length-1)})}/>
       </View>}
       {running&&<>
         <Text style={s.section}>{photos.length===1?'Portre':'Kombin '+(step+1)+' / '+total} · Simülasyon</Text>
@@ -103,7 +107,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
       {review&&<>
         <Text style={s.name}>Fotoğraf sırasını onayla</Text>
         <ScrollView horizontal>{photos.map((uri,i)=><Image key={i} source={imageSource(i)} style={{width:110,height:150,marginRight:8}} resizeMode="contain"/>)}</ScrollView>
-        <Button primary label="Onayla · 40 deneme jetonu" onPress={()=>send({type:'approve'})}/>
+        <Button primary label="Onayla · 40 deneme jetonu" onPress={()=>send({type:'approve',title,seconds,photos:quick?null:photos})}/>
       </>}
       {status==='done'&&<>
         <Text style={s.name}>{quick?'Demo tamamlandı · Hazır örnek klip':'Demo tamamlandı · Fotoğraf sırası'}</Text>
@@ -123,10 +127,19 @@ function Studio(){
   const [busy,lock]=useState(false),[preview,show]=useState(false);
   const gate=useRef(false),scroll=useRef(null);
   const [page,setPage]=useState(-1);
-  const [favorites,toggle]=useReducer(require('./studio').toggleFavorite,[]);
+  const [saved,setSaved]=useState(()=>{
+    try{return {ids:readFavorites(favoriteFile()),ok:true};}
+    catch{return {ids:[],ok:false};}
+  });
+  const favorites=saved.ids;
+  function toggle(id){
+    const ids=require('./studio').toggleFavorite(favorites,id);
+    try{writeFavorites(favoriteFile(),ids);setSaved({ids,ok:true});}
+    catch{setSaved({ids,ok:false});Alert.alert('Kaydedilemedi','Favoriler bu oturumda kullanılabilir.');}
+  }
   const go=id=>{show(false);setPage(id);};
   const trialStart=()=>tryDemo({type:'sample'});
-  const tabs=<Tabs page={page} go={go} disabled={busy}/>;
+  const tabs=<Tabs page={page>=4?3:page} go={go} disabled={busy}/>;
   const {face,looks,template,videos}=state,video=videos[template];
   function select(id){
     if(looks.length>templates[id][2])return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
@@ -153,11 +166,15 @@ function Studio(){
   }
   if(trial.status!=='idle')return <DemoScreen quick session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
+  if(page>=4)return <SafeAreaView style={s.bg}>
+    <Account key={page} page={page} session={session} send={send} go={go} Preview={Preview}/>
+    {tabs}
+  </SafeAreaView>;
   if(page!==0&&page!==1)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     {page===-1?<Welcome go={go} trial={trialStart}/>:page===2?
-      <Library favorites={favorites} toggle={toggle} go={go} open={id=>{if(select(id))go(0);}}/>:
-      <Profile balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
+      <Library persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{if(select(id))go(0);}}/>:
+      <Profile persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
   if(page===0)return <SafeAreaView style={s.bg}>
@@ -172,8 +189,8 @@ function Studio(){
     <StatusBar barStyle="light-content"/>
     <ScrollView ref={scroll} contentContainerStyle={s.page}>
       <View style={[s.row,{paddingRight:50}]}><Button label="‹  Keşfet" disabled={busy} onPress={()=>{show(false);go(0);}}/>
-        <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve tüm örnek klipler oturumdan kaldırılır. Galerideki dosyalar korunur.',[
-          {text:'Vazgeç',style:'cancel'},{text:'Temizle',style:'destructive',onPress:()=>change({type:'reset'})}])}/></View>
+        <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve örnek klipler ve Üretimlerim önizlemeleri oturumdan kaldırılır. Galerideki dosyalar korunur.',[
+          {text:'Vazgeç',style:'cancel'},{text:'Temizle',style:'destructive',onPress:()=>{send({type:'clearPhotos'});change({type:'reset'});}}])}/></View>
       <View pointerEvents={busy?'none':'auto'} style={s.stack}>
         <Text style={s.title}>{title}</Text>
         <Text style={s.copy}>{seconds} sn  ·  1 selfie  ·  {min===max?min:min+'–'+max} kombin</Text>

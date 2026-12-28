@@ -246,3 +246,6 @@ PILOT-041-A.md ve çevrimdışı pilot-review.cjs hazır. node pilot-review-test
 
 ## 4.0.2 · 035-QA hazırlığı
 Karşılama, alt menü, oturumluk favoriler ve misafir profili eklendi. Üç mobil test ve iOS Metro paketi doğrulandı. iPhone’da sekmeler arası seçim koruması, büyük yazı ve profil bakiye kontrolü bekliyor. Android ve web tarayıcı testi yapılmadı. 041-B kapalı.
+
+## 4.0.3 · 035-QA hazırlığı
+Üç mobil test ve iOS Metro paketi geçti. Favori dosyası taklit nesneyle sınandı. Expo’nun kurulu expo-file-system modülü Metro üzerinden çözüldü. iPhone’da yeniden başlatma sonrası favorileri, mağazayı ve Üretimlerim ekranını kontrol et. Android ve web tarayıcı testi yapılmadı. 041-B kapalı.

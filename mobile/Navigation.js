@@ -35,10 +35,10 @@ export function Heart({saved,toggle,name}){
     <Text style={[s.icon,s.lilac]}>{saved?'♥':'♡'}</Text>
   </Pressable>;
 }
-export function Library({favorites,toggle,open,go}){
+export function Library({persistent,favorites,toggle,open,go}){
   return <ScrollView contentContainerStyle={s.page}>
     <Text style={s.brand}>V    /    KOLEKSİYON</Text><Text style={s.title}>Favoriler</Text>
-    <Text style={s.copy}>{favorites.length?'Şablonlar bu oturum boyunca burada kalır.':'Keşfet’te şablon adının yanındaki kalbe dokunarak buraya ekle.'}</Text>
+    <Text style={s.copy}>{favorites.length?(persistent?'Favorilerin bu cihazda saklanır.':'Yalnızca bu oturumda kullanılabilir.'):'Keşfet’te şablon adının yanındaki kalbe dokunarak buraya ekle.'}</Text>
     {favorites.map(id=>{
       const [name,min,max,time]=templates[id];
       return <View key={id} style={s.row}>
@@ -53,7 +53,7 @@ export function Library({favorites,toggle,open,go}){
     <Action text="Şablonları keşfet" onPress={()=>go(0)}/>
   </ScrollView>;
 }
-export function Profile({balance,count,go,trial}){
+export function Profile({persistent,balance,count,go,trial}){
   return <ScrollView contentContainerStyle={s.page}>
     <Text style={s.brand}>V    /    MİSAFİR</Text><Text style={s.title}>Profil</Text>
     <View style={s.panel}>
@@ -61,12 +61,16 @@ export function Profile({balance,count,go,trial}){
       <Text style={s.title}>{balance} jeton</Text>
       <Text style={s.copy}>Deneme jetonları ücretsizdir. Fotoğrafsız demo ayrı bakiye kullanır.</Text>
     </View>
+    <Action text="Jeton mağazası · Demo" onPress={()=>go(4)}/>
+    {['İşlem geçmişi','Üretimlerim'].map((label,i)=><Pressable key={label} accessibilityRole="button" style={s.row} onPress={()=>go(5+i)}>
+      <Text style={s.name}>{label}</Text><Text style={s.lilac}>→</Text>
+    </Pressable>)}
     <Action text="Stüdyoyu aç" onPress={()=>go(1)}/>
     <Pressable accessibilityRole="button" style={s.row} onPress={()=>go(2)}><Text style={s.name}>Favoriler</Text><Text style={s.lilac}>{count}   →</Text></Pressable>
     <Text style={s.name}>Gizlilik ve oturum</Text>
-    <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Uygulama yeniden yüklendiğinde seçimler, favoriler ve deneme bakiyesi sıfırlanır.</Text>
+    <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Yeniden başlatınca bakiye, geçmiş ve önizlemeler sıfırlanır. {persistent?'Favoriler cihazında kalır.':'Favoriler şu an kaydedilemiyor.'}</Text>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.lilac}>Fotoğrafsız dene   →</Text></Pressable>
-    <Text style={s.caption}>PROJECT V   /   4.0.2</Text>
+    <Text style={s.caption}>PROJECT V   /   4.0.3</Text>
   </ScrollView>;
 }
 const s=StyleSheet.create({

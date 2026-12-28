@@ -175,3 +175,6 @@ Keşfet üzerindeki Outfit Spin demosu uygulamanın kendi illüstrasyon klibinde
 
 ## 4.0.2 · Karşılama ve sekmeler
 Keşfet’te şablon adının yanındaki kalp favoriye ekler. Favorilerden önizlemeye dön. Profilde Stüdyo deneme bakiyesi ve favori sayısı görünür. Favoriler oturumluk. Fotoğrafsız deneme ayrı bakiye kullanır.
+
+## 4.0.3 · Profil ve demo mağazası
+Profil üzerinden ücretsiz paket ekle, işlem geçmişini ve son 10 onaylı Stüdyo fotoğraf sırasını incele. Fiyatlar örnek, ödeme yok. Stüdyoda Temizle önizlemeleri de kaldırır. Yalnız favori şablon kimlikleri Expo dosya sistemine yazılır. Geçmiş, bakiye ve fotoğraf referansları oturumluktur.
