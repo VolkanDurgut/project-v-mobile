@@ -30,3 +30,21 @@ if(require.main===module){
   }
   console.log('A/B shared stills USD/3',(compare().three/1000).toFixed(3),'LIVE LIMIT $0')
 }
+
+// Original continuous take with a half-second handle at either end.
+// All ranges are zero-based and end-exclusive. No pricing or provider calls.
+function spinRecipe(count){
+  const [,min,max,seconds]=require('./mobile/studio').templates[0]
+  if(!Number.isInteger(count)||count<min||count>max)throw Error('INVALID_LOOK_COUNT')
+  const fps=24,frames=seconds*fps,window=5*fps,lead=fps/2
+  const master=frames+2*lead
+  const shots=Array.from({length:count},(_,i)=>{
+    const start=Math.round(i*frames/count),end=Math.round((i+1)*frames/count)
+    const offset=Math.max(0,Math.min(master-window,Math.floor((start+end+2*lead-window)/2)))
+    return {look:i+1,reference:[offset,offset+window],
+      trim:[start+lead-offset,end+lead-offset],output:[start,end]}
+  })
+  return {template:'Outfit Spin',fps,masterFrames:master,frames,shots,keepAudio:false,
+    liveLimit:0,publish:false}
+}
+module.exports.spinRecipe=spinRecipe

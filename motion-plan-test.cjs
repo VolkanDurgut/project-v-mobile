@@ -23,3 +23,24 @@ assert.equal(compare().one,1850)
 assert.throws(()=>storyboard('unknown'))
 assert.throws(()=>storyboard('standard','unknown'))
 console.log('PASS 041-A: 192 contiguous reference frames, shared stills, pricing and caps')
+const {spinRecipe}=require('./motion-plan.cjs')
+for(const n of [2,3,4]){
+  const p=spinRecipe(n)
+  const timeline=[]
+  assert.equal(p.shots.length,n)
+  for(const [i,s] of p.shots.entries()){
+    assert.equal(s.look,i+1)
+    assert.equal(s.output[0],timeline.length)
+    assert.equal(s.reference[1]-s.reference[0],120)
+    assert.ok(s.reference[0]>=0&&s.reference[1]<=216)
+    assert.ok(s.trim[0]>=0&&s.trim[1]<=120)
+    for(let f=s.trim[0];f<s.trim[1];f++)timeline.push(s.reference[0]+f)
+    assert.equal(s.output[1],timeline.length)
+  }
+  assert.deepEqual(timeline,Array.from({length:192},(_,i)=>i+12))
+  assert.equal(p.publish,false)
+  assert.equal(p.liveLimit,0)
+}
+assert.deepEqual(spinRecipe(2).shots,storyboard().shots)
+for(const n of [0,1,2.5,5,'3'])assert.throws(()=>spinRecipe(n))
+console.log('PASS Outfit Spin 2-4 looks, continuous 192 frames, no publishing')

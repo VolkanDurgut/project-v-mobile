@@ -318,3 +318,7 @@ Keşfet akış düğmesi aramanın üstüne taşındı. Stüdyoda selfie ve komb
 ## 4.0.19 · 29 Aralık 2026
 
 Beş iPhone görüntüsü incelendi. Keşfet filtreleri ve Stüdyo şablon listesi açılır hale geldi. Dikey oynatıcı 9:16, Profil tek vurgulu eylem kullanıyor. Selfie kutusu doğrudan galeriye gider. studio, media, demo, pilot ve JSX geçti. Çalışan Metro iOS paketinde yeni ekran kodları HTTP 200 ile doğrulandı. Sunucu manifesti 4.0.18 gösterdi. Sürüm için Expo yeniden başlatılmalı. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. 035-QA açık. Yeni görünümü cihazda kontrol et. Özellikle Keşfet, video detayı ve beş kombinli Stüdyo.
+
+## 041-B · 29 Aralık 2026
+
+OUTFIT-SPIN.md ve spinRecipe(2–4) eklendi. motion-plan-test ve pilot-test geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. Mobil sürüm 4.0.19. Sıradaki iş izinli 9 saniyelik referans çekiminde kesim noktalarının kontrolü. Üretim, canlı limit ve yayın kapalı.
