@@ -32,6 +32,7 @@ function limits24(policy={},file=':memory:',now=()=>new Date()){
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'})
  const db=new (require('node:sqlite').DatabaseSync)(file)
  db.exec("CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, day TEXT NOT NULL, amount INTEGER NOT NULL, active INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS request_day ON requests(day)")
+ db.exec("CREATE TABLE IF NOT EXISTS stages(job TEXT NOT NULL, position INTEGER NOT NULL, model TEXT NOT NULL, cents INTEGER NOT NULL, state TEXT NOT NULL, PRIMARY KEY(job,position))")
  function reserve(id,model){
   const stages=Array.isArray(model)?model:[model]
   if(!stages.length||!daily||!perJob||!perRequest)return [403,'disabled']
@@ -51,11 +52,32 @@ function limits24(policy={},file=':memory:',now=()=>new Date()){
    const spent=db.prepare('SELECT coalesce(sum(amount),0) AS n FROM requests WHERE day=?').get(date).n
    if(amount>daily-spent)return [429,'daily_limit']
    db.prepare('INSERT INTO requests VALUES (?,?,?,1)').run(id,date,amount)
+   const insert=db.prepare("INSERT INTO stages VALUES (?,?,?,?,'reserved')")
+   stages.forEach((name,i)=>insert.run(id,i+1,name,prices.get(name)))
    db.exec('COMMIT')
    return null
   }finally{if(db.isTransaction)db.exec('ROLLBACK')}
  }
- return {reserve,finish:id=>db.prepare('UPDATE requests SET active=0 WHERE id=?').run(id),close:()=>db.close()}
+ function transition(id,n,from,to){
+  const change=db.prepare("UPDATE stages SET state=? WHERE job=? AND position=? AND state=? AND NOT EXISTS (SELECT 1 FROM stages WHERE job=? AND position<? AND state!='completed') AND EXISTS (SELECT 1 FROM requests WHERE id=? AND active=1)")
+  if(change.run(to,id,n,from,id,n,id).changes!==1)throw Error('Invalid stage transition')
+ }
+ function finish(id){
+  db.exec('BEGIN IMMEDIATE')
+  try{
+   const active=db.prepare('SELECT active FROM requests WHERE id=?').get(id)
+   if(!active?.active)return false
+   const release=db.prepare("SELECT coalesce(sum(cents),0) AS n FROM stages WHERE job=? AND state='reserved'").get(id).n
+   db.prepare("UPDATE stages SET state=CASE state WHEN 'reserved' THEN 'released' WHEN 'started' THEN 'uncertain' ELSE state END WHERE job=?").run(id)
+   db.prepare('UPDATE requests SET active=0,amount=amount-? WHERE id=?').run(release,id)
+   db.exec('COMMIT')
+   return true
+  }finally{if(db.isTransaction)db.exec('ROLLBACK')}
+ }
+ return {reserve,finish,start:(id,n)=>transition(id,n,'reserved','started'),
+  complete:(id,n)=>transition(id,n,'started','completed'),
+  report:id=>db.prepare('SELECT position,model,cents,state FROM stages WHERE job=? ORDER BY position').all(id),
+  close:()=>db.close()}
 }
 function server(key='',run=generate,policy={}){
  const guard=key?limits24(policy,policy.file||path.join(__dirname,'pilot-budget.sqlite')):null
@@ -85,11 +107,17 @@ function server(key='',run=generate,policy={}){
   if(denied)return send(denied[0],{error:denied[1]})
  }catch{return send(503,{error:'budget_unavailable'})}
  try{
+  if(res.destroyed)return
+  guard.start(id,1)
   const first=await run(job,key)
   if(!image(first))throw Error('Invalid first result')
+  guard.complete(id,1)
   if(res.destroyed)return
-  const src=await run(task(null,first,secondProduct),key)
+  const second=task(null,first,secondProduct)
+  guard.start(id,2)
+  const src=await run(second,key)
   if(!image(src))throw Error('Invalid second result')
+  guard.complete(id,2)
   send(200,{src,first,live:true})}
  catch{send(502,{})}
  finally{try{guard.finish(id)}catch{console.error('Pilot reservation requires review')}}
@@ -98,7 +126,18 @@ function server(key='',run=generate,policy={}){
  return app
 }
 module.exports={server,generate,limits24}
-if(require.main===module){
+if(require.main===module&&process.argv[2]==='--report'){
+ const file=path.join(__dirname,'pilot-budget.sqlite')
+ if(!fs.existsSync(file))console.log('Henüz sunucu bütçe kaydı yok.')
+ else{
+  const db=new (require('node:sqlite').DatabaseSync)(file,{readOnly:true})
+  try{
+   const hasStages=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='stages'").get()
+   if(hasStages)console.table(db.prepare("SELECT day,position,model,state,count(*) AS jobs,sum(cents) AS kurus FROM stages JOIN requests ON requests.id=stages.job GROUP BY day,position,model,state ORDER BY day DESC,position").all())
+   console.table(db.prepare('SELECT day,sum(amount) AS retainedKurus,sum(active) AS active FROM requests GROUP BY day ORDER BY day DESC').all())
+  }finally{db.close()}
+ }
+}else if(require.main===module){
  const demo=server()
  demo.listen(4187,'127.0.0.1',()=>console.log('Project V demo http://127.0.0.1:4187/'))
 }

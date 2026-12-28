@@ -141,7 +141,7 @@ Komisyon oranı brüt satıştan alınır ve mağaza kesintisine eklenir. Başar
 
 node pilot.cjs yalnızca ücretsiz demoyu açar. V2.3 tarayıcı ayarları sunucu limitlerini değiştirmez. Anahtarlı /preview yolunda daily ve perRequest varsayılan 0 kuruş, parallel varsayılan 1. Sunucudaki rates tablosunda bedeli olmayan model reddedilir. Model başına belirlenen üst tutar çağrıdan önce İstanbul gününe ayrılır. Bu tahmin sağlayıcı faturası değildir. V2.5 ile iki aşama tek iş olarak ayrılır. Aynı UUID yeniden kullanılamaz. Farklı UUID ile aynı içerik yeni iş sayılır.
 
-Ortak pilot-budget.sqlite dosyasında yalnızca işlem kimliği, gün, kuruş ve etkinlik durumu vardır. Hatalı çağrının bedeli bütçede kalır. Süreç beklenmedik kapanırsa açık işlem eşzamanlılık sınırını tutar. Sağlayıcı sonucu incelenmeden yeniden başlatma veya iade yapılmamalı. Node 22.19 üzerinde node:sqlite deneysel uyarısı verir.
+Ortak pilot-budget.sqlite dosyasında işlem kimliği, gün, kuruş, etkinlik durumu, aşama sırası, model adı ve durum tutulur. Hatalı çağrının bedeli bütçede kalır. Süreç beklenmedik kapanırsa açık işlem eşzamanlılık sınırını tutar. Sağlayıcı sonucu incelenmeden yeniden başlatma veya iade yapılmamalı. Node 22.19 üzerinde node:sqlite deneysel uyarısı verir.
 
 node pilot-test.cjs (budget-test.cjs dahil), node test.cjs --pilot ve node test.cjs --app geçti. İki bağlantı, yeniden açılış, İstanbul gün değişimi, bütçe aşımı, mükerrer istek ve sağlayıcı hatası sentetik olarak doğrulandı. Canlı servis kullanılmadı. Sırada iki aşamanın maliyetini ilk istekten önce birlikte ayırma var.
 
@@ -149,5 +149,13 @@ node pilot-test.cjs (budget-test.cjs dahil), node test.cjs --pilot ve node test.
 
 /preview tek UUID, face, product ve secondProduct bekler. Önceki tek ürün isteği ve istemciden base kabul edilmez. Ücretsiz demo yalnızca renk örneği döndürür. Anahtarlı pilotta sunucu product-to-model ve tryon-max için tanımlanan üst maliyetleri toplar. perRequest her aşamayı, perJob toplamı sınırlar. perJob verilmezse daily kullanılır. Varsayılan harcama sıfırdır. İlk çağrıdan önce tüm tutar tek SQLite işleminde ayrılır. İkinci aşamada ilk sonuç kullanılır. Hareket ve video servisleri bu tutara dahil değildir.
 
-Hata veya bağlantı kesilmesi halinde başlatılmayan ikinci aşama dahil rezervasyon günlük limitte kalır. Bu korumacı hesap sağlayıcı faturası değildir. Tarayıcı deneme jetonu iadesi rezervasyonu çözmez.
+V2.6 ile iş sonlandırıldığında başlamamış aşamaların payı serbest bırakılır. Bu korumacı hesap sağlayıcı faturası değildir. Tarayıcı deneme jetonu iadesi rezervasyonu çözmez.
 node pilot-test.cjs, node test.cjs --pilot ve node test.cjs geçti. --app zaman aşımına uğradı. 201 kuruşluk test işinde 150 kuruş günlük bütçe, eksik fiyat ve aşama veya iş sınırı aşımı sıfır sağlayıcı çağrısıyla reddedildi. Sırada kullanılmayan ikinci aşama rezervasyonu var.
+
+## V2.6 · Aşama bütçeleri · 28 Aralık 2026
+
+node pilot.cjs --report günlük toplamları ve aşamaları yerel sunucu veritabanından salt okunur biçimde gösterir. Ücretsiz demo kayıt oluşturmaz. Eski işlerin yalnızca günlük toplamları vardır. reserved ayrılan, started başlatılan, completed tamamlanan, uncertain maliyeti belirsiz, released serbest bırakılan tutarı gösterir. retainedKurus günlük limitten düşülen tutardır. Sağlayıcı faturası veya jeton iadesi olarak yorumlanmamalıdır.
+
+İş sonlandırılırken sadece reserved satırları serbest bırakılır. İşlem tekrarlanırsa ikinci kez düşüm yapılmaz. Ani süreç kapanışında açık kayıtlar incelemeye kadar korunur. İki kombinli sunucu akışı değişmedi. Beş aşama yalnızca bütçe testinde doğrulandı.
+
+node pilot-test.cjs, node test.cjs --pilot, node test.cjs ve geçici SQLite rapor testi geçti. Sırada 1–5 kombinli sentetik pilot var.
