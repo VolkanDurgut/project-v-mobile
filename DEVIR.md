@@ -302,3 +302,7 @@ node economics.cjs çevrimdışı ekip raporu eklendi. Örnek varsayımlarda sek
 ## 4.0.15 · 28 Aralık 2026
 
 pricing.cjs paket ve model senaryoları eklendi. pricing-test, pilot-test ve economics-test geçti. Varsayılan pilot sağlayıcısı rezervasyondan önce 403 live_budget_zero verir. Deneme sağlayıcılarına ait testler korundu. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. 035-QA açık. Sonraki iş gerçek mağaza net gelirini, döviz kurunu ve seçilen klip planını güvenilir sunucu verisiyle eşleştirmek. Doğrulanmış gelir ve harcama izni olmadan canlı bütçe sıfır kalacak.
+
+## 4.0.16 · 28 Aralık 2026
+
+Yerel demo teklifleri, Standard ve Pro seçimi, değişken rezervasyon ve iade eklendi. Eski iş kayıtları 40 jetonla okunur. sync, local-demo, job-service, job-wallet, job-budget, pilot, pricing, catalog-sync ve JSX kontrolleri geçti. Tarayıcı testi önceki inceleme engeli nedeniyle tekrarlanmadı. iPhone 035-QA açık. Güncel finansal veri, gerçek satış ve canlı üretim kapalı. Sırada fiziksel cihazda teklif, iptal ve bağlantı kaybı testi var.

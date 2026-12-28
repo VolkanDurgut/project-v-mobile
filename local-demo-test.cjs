@@ -15,7 +15,7 @@ async function test(){
    await call('none','/wallet',401)
    await call(a,'/jobs',413,'x'.repeat(2049))
    await call(a,'/jobs',400,'{"account":"bob"}')
-   const create=id=>call(a,'/jobs',200,JSON.stringify({requestId:id,face:'sim_f',template:0,looks:['sim_a','sim_b']}))
+   const create=id=>call(a,'/jobs',200,JSON.stringify({requestId:id,model:'Standard',amount:40,face:'sim_f',template:0,looks:['sim_a','sim_b']}))
    const path='/jobs/'+(await create('one')).id
    const work=api.tick()
    await call(b,path,404)

@@ -164,6 +164,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
   </SafeAreaView>;
 }
 function Studio(){
+  const [offers,setOffers]=useState([]);
   const [team,setTeam]=useState([]);
   const [picks,setPicks]=useState([]);
   const [client,setClient]=useState(null);
@@ -218,7 +219,7 @@ function Studio(){
   if(trial.status!=='idle')return <DemoScreen quick session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(page===7)return <SafeAreaView style={s.bg}>
-    <SyncScreen setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
+    <SyncScreen setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
   </SafeAreaView>;
   if(page>=4)return <SafeAreaView style={s.bg}>
@@ -282,6 +283,11 @@ function Studio(){
           <Button label="Galeriden seç ve kırp" onPress={()=>pick('face',false,true)}/>
           <View style={s.row}><Button label="Kamera" onPress={()=>pick('face',true)}/><Button label="Galeriden seç" onPress={()=>pick('face')}/></View>
           <Text style={s.section}>02   Kombinler   {looks.length}/{max}</Text>
+          {client&&!state.custom&&looks.length>=min&&offers.length>0&&<View style={s.stack}>
+            <Text style={s.brand}>SUNUCU DEMOSU · SON TEKLİF</Text>
+            {offers.filter(q=>q.template===template&&q.count===looks.length).map(q=>
+              <Text key={q.model} style={s.copy}>{q.model} · {q.reason==='cap'?'Maliyet sınırı aşıldı':q.reason?'Kombin gerekli':q.amount+' test jetonu'}</Text>)}
+          </View>}
           <Guide/>
           {looks.map((uri,i)=><View key={i} style={s.tile}>
             <Photo key={uri} uri={uri}/>

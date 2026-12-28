@@ -38,7 +38,7 @@ function localDemo(db,{host="127.0.0.1",catalog=()=>({version:1,ids:[]}),media=n
       const account=sessions.get(/^Bearer ([a-f0-9-]+)$/.exec(req.headers.authorization||'')?.[1])
       if(!account)return send(401,'SESSION')
       if(media&&['GET','HEAD'].includes(req.method)&&req.url.startsWith('/team/'))return media.serve(req,res)
-      if(req.method==='GET'&&req.url==='/sync')return send(200,{...db.snapshot(account),catalog:catalog(),team:media?media.list():[]})
+      if(req.method==='GET'&&req.url==='/sync')return send(200,{...db.snapshot(account),catalog:catalog(),offers:require('./offers.cjs').offers,team:media?media.list():[]})
       if(req.method==='GET'&&req.url==='/jobs')return send(200,db.list(account))
       if(req.method==='GET'&&req.url==='/profile')return send(200,db.profile(account))
       if(req.method==='GET'&&req.url==='/wallet')return send(200,db.wallet(account))
@@ -51,7 +51,8 @@ function localDemo(db,{host="127.0.0.1",catalog=()=>({version:1,ids:[]}),media=n
           chunks.push(chunk)
         }
         const input=JSON.parse(Buffer.concat(chunks).toString())
-        if(!input||Object.keys(input).some(k=>!['requestId','template','face','looks'].includes(k)))return send(400,'INPUT')
+        if(!input||Object.keys(input).some(k=>!['requestId','template','face','looks','model','amount'].includes(k)))return send(400,'INPUT')
+        if(!input.model||!Number.isSafeInteger(input.amount))return send(422,'QUOTE')
         return send(200,db.create(account,input))
       }
       const match=/^\/jobs\/([a-f0-9-]+)(?:\/(cancel|approve))?$/.exec(req.url)
@@ -67,6 +68,7 @@ function localDemo(db,{host="127.0.0.1",catalog=()=>({version:1,ids:[]}),media=n
       if(!db.decide(account,job.id,action==='approve'?'completed':'cancelled'))return send(409,'STATE')
       send(200,db.get(account,job.id))
     }catch(e){
+      if(e.message==='INVALID_QUOTE')return send(422,'QUOTE')
       if(e.message==='REQUEST_CONFLICT')return send(409,'CONFLICT')
       if(e instanceof SyntaxError||['INVALID_INPUT','INVALID_REQUEST'].includes(e.message))return send(400,'INPUT')
       log('DEMO_REQUEST_ERROR')

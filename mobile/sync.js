@@ -24,10 +24,12 @@ function connect(code,request=fetch){
   return {
     sync:()=>call('/sync'),
     media:(id,ext)=>({uri:base+'/team/'+id+'.'+ext,headers:{Authorization:'Bearer '+token}}),
-    async submit(template,count){
+    async submit(template,count,offer){
       if(!pending)pending={requestId:'mob_'+Date.now()+'_'+Math.random().toString(36).slice(2),
-        template,face:'sim_face',looks:Array.from({length:count},(_,i)=>'sim_look_'+i)}
-      const job=await call('/jobs',pending)
+        template,model:offer?.model,amount:offer?.amount,face:'sim_face',looks:Array.from({length:count},(_,i)=>'sim_look_'+i)}
+      let job
+      try{job=await call('/jobs',pending)}
+      catch(e){if(['400','409','422'].includes(e.message))pending=null;throw e}
       if(job.requestId!==pending.requestId)throw Error('MISMATCH')
       pending=null
       return job

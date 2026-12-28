@@ -259,3 +259,9 @@ PowerShell içinde node pricing.cjs 50 çalıştırın. 50 örnek TL/USD kurudur
 - https://developer.apple.com/app-store/small-business-program/ ve https://support.google.com/googleplay/android-developer/answer/112622 — %15 ve %30 hassasiyet senaryolarıdır. Hesaba geçerli koşullar ayrıca doğrulanmalı.
 
 Paket başına kesinti sonrası jeton geliri 0,001 USD hassasiyetinde aşağı yuvarlanır. Hedef jeton en düşük getirili pakete, ayrı kliplere, %20 maliyet payına ve %25 katkı hedefine göre yukarı yuvarlanır. 1,50 USD maliyet sınırı ayrıca uygulanır. Vergi, kur farkı, iadeler, depolama ve diğer giderler ayrıca ölçülmelidir. Pilot sunucunun varsayılan gerçek sağlayıcı yolu sıfır bütçe nedeniyle kapalıdır. Bu rapor canlı üretim yetkisi vermez.
+
+## 4.0.16 · Yerel sunucu teklifleri
+
+Yerel demo sunucusunu yeni sürümle yeniden başlatın. Profil üzerinden bağlanıp yenileyin. Stüdyo içinde Outfit Spin için iki kombin seçin. Standard 40, Pro 56 test jetonu görünür. Üç kombinde Standard 56 olur, Pro sınırı aşar. Dört kombinde iki seçenek de kapalıdır. Son kontrolde Sunucu demosuna geç seçeneğini kullanın. Çevrimdışı demo ve ekip şablonlarının fiyatları ayrıdır.
+
+Sunucu 50 TL/USD örnek kur, %30 kesinti, en düşük paket getirisi, ayrı klipler ve 1,50 USD sınırıyla hesaplar. Bunlar sabit test varsayımlarıdır. Sunucu model ve bedeli doğrular, iş başlarken bakiyeyi kontrol edip jeton ayırır. Sadece sentetik referanslar işlenir. Eski mobil istemciler teklif göndermediğinden güncellenmelidir.

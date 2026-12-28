@@ -37,9 +37,9 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
   function unpack(row){
     if(!row)return null
     const {id,requestId,status,content}=row
-    const [template,face,looks]=JSON.parse(content)
+    const [template,face,looks,model,amount]=JSON.parse(content)
     const frames=db.prepare('SELECT ref FROM demo_frames WHERE job=? ORDER BY position').all(id).map(r=>r.ref)
-    return Object.freeze({id,requestId,status,template,face,looks:Object.freeze(looks),
+    return Object.freeze({id,requestId,status,template,face,...(model?{model,amount}:{}),looks:Object.freeze(looks),
       frames:Object.freeze(frames),approvalUntil:status==='awaiting_approval'?row.deadline:null})
   }
   // account comes from the trusted caller, never from the job payload.
@@ -53,7 +53,13 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
 
     profile(account)
     refresh()
-    const content=JSON.stringify([template,face,ordered])
+    const parts=[template,face,ordered]
+    if(input.model!==undefined||input.amount!==undefined){
+      const q=require('./offers.cjs').offer(template,ordered.length,input.model)
+      if(!q||q.reason||q.amount!==input.amount)throw Error('INVALID_QUOTE')
+      parts.push(q.model,q.amount)
+    }
+    const content=JSON.stringify(parts)
     db.prepare('INSERT INTO pv_jobs(id,account,requestId,content) VALUES(?,?,?,?) ON CONFLICT(account,requestId) DO NOTHING')
       .run(randomUUID(),account,requestId,content)
     const row=db.prepare('SELECT * FROM pv_jobs WHERE account=? AND requestId=?').get(account,requestId)
@@ -76,7 +82,7 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
     }finally{if(db.isTransaction)db.exec('ROLLBACK')}
   }
   // Demo tokens are independent from provider costs. Only a claim creates a hold.
-  const price=40
+  const legacyPrice=40
   db.exec(`CREATE TABLE IF NOT EXISTS demo_tokens(
     job TEXT NOT NULL REFERENCES pv_jobs(id),
     account TEXT NOT NULL,
@@ -114,6 +120,7 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
       const job=unpack(rowToClaim)
       if(!job)return null
       const {account}=rowToClaim
+      const price=job.amount??legacyPrice
       if(available.get(profile(account).grant,account).balance<price){
         db.prepare("UPDATE pv_jobs SET status='failed' WHERE id=?").run(job.id)
         return {blocked:'insufficient_tokens'}
