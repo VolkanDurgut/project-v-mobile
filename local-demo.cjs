@@ -37,6 +37,8 @@ function localDemo(db,{limit=60,delay=500,log=console.warn}={}){
       if(++count>limit)return send(429,'LIMIT')
       const account=sessions.get(/^Bearer ([a-f0-9-]+)$/.exec(req.headers.authorization||'')?.[1])
       if(!account)return send(401,'SESSION')
+      if(req.method==='GET'&&req.url==='/jobs')return send(200,db.list(account))
+      if(req.method==='GET'&&req.url==='/profile')return send(200,db.profile(account))
       if(req.method==='GET'&&req.url==='/wallet')return send(200,db.wallet(account))
       if(req.method==='POST'&&req.url==='/jobs'){
         if(req.headers['content-type']!=='application/json')return send(415,'JSON_ONLY')

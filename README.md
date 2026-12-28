@@ -187,3 +187,9 @@ Keşfet kartları projedeki illüstrasyonlardan örnekler gösterir. Stüdyoda s
 
 ## 4.0.6 · Kalite denetimi
 [Denetim ve cihaz adımları](KALITE-4.0.6.md). Keşfet’te önizleme yapmak artık Stüdyo taslağını değiştirmez.
+
+## 4.0.7 · Yerel servis kurtarma
+
+Mobil istemci 4.0.6 olarak kalır. node recovery-test.cjs ile sınanır. GET /profile ve GET /jobs yerel test oturumuna ait profili ve son 50 işi döndürür. Oturum anahtarı kalıcı değildir. Aynı test hesabı yeni oturumla önceki bakiyeye erişir.
+
+Her aşamada complete çağrısı sentetik sonuç referansı ister. İşçinin 60 saniyelik süresi dolunca tüm aşamalar kayıtlıysa işlem onaya geçer. Eksikse uncertain olarak korunur ve deneme jetonları iade edilir. Yeniden üretim otomatik başlamaz. Onay için 30 dakika tanınır. Süre bitiminde expired durumuna geçilir ve varsa rezervasyon bir kez iade edilir. Servis kapalıyken işlem sonraki açılışta yapılır. Önceki sürümden kalan süresiz onaylar ilk açılışta sona erer. Yalnız simülasyon verisidir.

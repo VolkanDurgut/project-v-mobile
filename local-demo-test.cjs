@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const {localDemo}=require('./local-demo.cjs')
 const db=require('./job-service.cjs').createJobService(':memory:')
 async function test(){
- const api=localDemo(db,{limit:14,delay:60})
+ const api=localDemo(db,{limit:17,delay:60})
  const a=api.session('alice'),b=api.session('bob')
  const url=await api.listen(0,false)
  async function call(token,path,code,body){
@@ -30,6 +30,9 @@ async function test(){
    await call(a,next+'/approve',200,'{}')
    await call(a,next+'/approve',409,'{}')
    assert.equal((await call(a,'/wallet',200)).available,60)
+   assert.equal((await call(a,'/profile',200)).account,'alice')
+   assert.equal((await call(a,'/jobs',200))[0].frames.length,2)
+   assert.deepEqual(await call(b,'/jobs',200),[])
    await call(a,'/wallet',429)
    console.log('PASS loopback session, size, owner, cancel, refund, approval, replay and limit')
  }finally{await api.close();db.close()}

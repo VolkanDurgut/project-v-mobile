@@ -67,3 +67,5 @@ git diff --check
 Node 22.19.0 ile mevcut dokuz test dosyası 28 Aralık 2026 tarihinde geçti. SQLite deneysel uyarısı görüldü. Web regresyonu için AGENTS.md kapsamındaki node test.cjs geçici tarayıcı açar. Önceki otomatik inceleme engelini aşma. Çalıştırılamıyorsa raporla. Yeni bilgisayarda mobil bağımlılıklar gerekirse mobile içinde kilit dosyasından npm.cmd ci kullan. Kuruluysa yeniden kurma. Expo zaten açıksa ikinci sunucu başlatma. Gerekirse mobile içinde .\node_modules\.bin\expo.cmd start --go --lan --port 8082 kullan. Yeni QR’ı esas al.
 
 - [x] 041-A hazırlık hesabı ve test ölçütleri PILOT-041-A.md içinde. node pilot-review-test.cjs ile kontrol et. 041-A onay adımı açık kalır.
+
+- [x] 4.0.7 yerel servis kurtarma ve bekleyen onay iadesi. node recovery-test.cjs ile kontrol et. Gerçek hesap entegrasyonu ve mobil senkronizasyon açık kalıyor.

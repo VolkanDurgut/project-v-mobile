@@ -258,3 +258,6 @@ Karşılama, sekiz kart, iki rehber ve aşamalı demo ilerlemesi yenilendi. Üç
 
 ## 4.0.6 · Kalite
 Detay ve taslak ayrıldı. Kuyruk bakiyesi SQL ile hesaplanıyor. 10 Node testi ve iki Metro paketi geçti. KALITE-4.0.6.md cihaz adımları bekliyor. 041-B kapalı.
+
+## 4.0.7 · Yerel servis kurtarma
+SQLite test profili, her aşamada sentetik kare kaydı, sahibine özel liste ve 30 dakika onay sınırı eklendi. 11 Node test dosyası geçti. Önceki sürümdeki süresiz onaylar ilk açılışta sona erer. Gerçek kimlik, mobil sunucu bağlantısı ve kalıcı gerçek medya yok. Mobil sürüm 4.0.6. Web tarayıcı ve cihaz testi yapılmadı. 041-B kapalı.

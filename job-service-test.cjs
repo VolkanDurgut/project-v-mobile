@@ -81,7 +81,7 @@ async function queueTest(){
     assert.equal(db.finish(job.id,ticket,'awaiting_approval'),false)
     for(const n of [1,2]){
       assert.ok(db.stage(job.id,ticket,n,'start'))
-      assert.ok(db.stage(job.id,ticket,n,'complete'))
+      assert.ok(db.stage(job.id,ticket,n,'complete','sim_frame_'+n))
     }
     assert.ok(db.finish(job.id,ticket,'awaiting_approval'))
     assert.equal(db.finish(job.id,ticket,'failed'),false)

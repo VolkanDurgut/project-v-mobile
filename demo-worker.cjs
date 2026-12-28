@@ -48,7 +48,7 @@ async function runNext(service,provider,{signal,timeoutMs=5000}={}){
       if(controller.signal.aborted)throw controller.signal.reason
       if(result?.rejected){reason='rejected';throw Error(reason)}
       if(typeof result?.image!=='string'||!/^sim_[a-zA-Z0-9_-]{1,60}$/.test(result.image))throw Error('INVALID_OUTPUT')
-      if(!service.stage(id,ticket,position,'complete'))return expired()
+      if(!service.stage(id,ticket,position,'complete',result.image))return expired()
       frames.push(result.image)
     }
     if(!service.finish(id,ticket,'awaiting_approval'))return expired()
