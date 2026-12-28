@@ -35,7 +35,28 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <div id="notice" role="status"></div>
 <section id="admin" hidden>
 <h1>Şablon yönetimi</h1><p>Yalnızca bu tarayıcıdaki kayıtlar. Gerçek kullanıcı veya satış verisi yok.</p>
-<button id="openBackup">Yedekleme ve aktarım ↗</button><button class="row" id="openTr">Trend merkezi <span>Takip ve üretim sırası ↗</span></button><div id="metric"></div><style>
+<button id="openBackup">Yedekleme ve aktarım ↗</button><button class="row" id="openTr">Trend merkezi <span>Takip ve üretim sırası ↗</span></button><style>
+#campaign{margin:14px 0;border:1px solid #594276;border-radius:18px;background:linear-gradient(140deg,#291944,#12101c 65%);padding:15px}
+#campaign summary{cursor:pointer;font-weight:700;color:#dfcaff}
+#campaign .pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#campaign .pairs div{background:#100e1b;border-radius:12px;padding:10px;font-size:12px;color:#c6b6d9}
+#campaign strong{display:block;font-size:18px;color:white;overflow-wrap:anywhere}
+#campaign button{margin:4px 0;width:100%}#campaign input{width:100%}
+#campaign output{display:block;margin:10px 0;color:#dfcaff}
+</style>
+<details id="campaign"><summary>İçerik üreticisi · Kampanya denemesi</summary>
+<p>Davet kodu <b>V-DEMO</b> · Yalnızca bu sekmede. Paylaşım ve ödeme kapalı. Bu deneme yedeğe eklenmez.</p>
+<div class="pairs">
+<div>Tıklama<strong id="vClicks"></strong></div><div>Satış / İade<strong id="vOrders"></strong></div>
+<div>İade sonrası ciro<strong id="vRevenue"></strong></div><div>Net komisyon<strong id="vFee"></strong></div>
+</div>
+<small>Örnek paket 100 TL, komisyon %15. Tam iade komisyonu geri alır. Vergi, mağaza ve üretim giderleri hariç.</small>
+<p>Her ziyaret için yeni bir numara seç. Satış ve iade için aynı numarayı kullan.</p>
+<label>Deneme numarası (1–999)<input id="vId" type="number" inputmode="numeric" min="1" max="999" value="1"></label>
+<button id="vClick">1 · Tıklama ekle</button><button id="vBuy">2 · Satış ekle</button><button id="vRefund">3 · Tam iade yap</button>
+<output aria-live="polite" id="vNotice"></output>
+<button id="vNext">Yeni ziyaret seç →</button>
+</details><div id="metric"></div><style>
 #margin{background:linear-gradient(155deg,#251c37,#16151e 44%);border:1px solid #46335d;border-radius:20px;padding:16px;margin-top:14px}
 #margin h2{margin:4px 0;font-size:21px}#margin h3{font-size:14px;margin:16px 0 6px}
 #margin .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#margin input,#margin select{margin-top:5px}
@@ -96,7 +117,7 @@ body:not(.feed) :is(#filters,#glass,#none,#detail){display:none}
 <p id="msg" role="status"></p>
 <div id="sum" class="row"><span>AI simülasyonu</span><b id="fee"></b></div>
 <button class="big" id="go" disabled>Ücretsiz fotoğraf klibini izle</button><button id="tryV" disabled>Jetonla üretimi dene · Simülasyon</button><p id="hint"></p>
-</section></section><footer>V 1.3 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
+</section></section><footer>V 1.4 · Yerel deneme. Yalnızca kaydettiğin selfie ve kombinler bu tarayıcıda tutulur. Yönetimde eklediğin videolar, şablonlar ve sayaçlar bu tarayıcıda tutulur. Satış ve ücretli üretim kapalıdır.</footer></main>
 <dialog id="crop"><b>Kıyafeti seç</b><p>Diğer kişinin yüzünü ve uygulama yazılarını çerçevenin dışında bırak.</p><canvas id="cv"></canvas><div id="sl"></div><div class="row"><button onclick="el('crop').close()">Vazgeç</button><button id="apply">Kırpmayı uygula</button></div></dialog>
 
 <style>
@@ -1140,4 +1161,42 @@ async function restore(){
 }
 restore()
 
+
+;(()=>{
+ const key='projectV.campaign.demo1',notice=el('vNotice'),field=el('vId')
+ let rows={},memory=false
+ try{
+  const data=JSON.parse(sessionStorage.getItem(key)||'{}')
+  if(!data||Array.isArray(data)||typeof data!=='object'||Object.entries(data).some(([id,s])=>!(/^[1-9][0-9]{0,2}$/).test(id)||![1,2,3].includes(s)))throw Error()
+  rows=data
+ }catch{memory=true}
+ function show(msg){
+  const all=Object.values(rows),sales=all.filter(x=>x>=2).length,refund=all.filter(x=>x===3).length
+  el('vClicks').textContent=all.length
+  el('vOrders').textContent=sales+' / '+refund
+  el('vRevenue').textContent=(sales-refund)*100+' TL'
+  el('vFee').textContent=(sales-refund)*15+' TL'
+  notice.textContent=msg+(memory?' Sekme kaydı kullanılamıyor. Yenileyince sıfırlanır.':'')
+ }
+ function next(){
+  let id=1
+  while(rows[id])id++
+  field.value=id<=999?id:''
+  show(id<=999?'Yeni ziyaret #'+id:'Deneme sınırına ulaşıldı.')
+ }
+ el('vNext').onclick=next
+ ;['vClick','vBuy','vRefund'].forEach((button,i)=>{
+  el(button).onclick=()=>{
+   const id=field.value
+   if(!/^[1-9][0-9]{0,2}$/.test(id))return show('1 ile 999 arasında bir tam sayı gir.')
+   const stage=rows[id]||0
+   if(stage>i)return show('#'+id+' için bu işlem zaten kayıtlı.')
+   if(stage<i)return show(stage?'Önce satış ekle.':'Önce tıklama ekle.')
+   rows[id]=i+1
+   if(!memory)try{sessionStorage.setItem(key,JSON.stringify(rows))}catch{memory=true}
+   show('#'+id+' · '+['Tıklama kaydedildi.','Satış kaydedildi.','İade kaydedildi.'][i])
+  }
+ })
+ next()
+})()
 </script></html>

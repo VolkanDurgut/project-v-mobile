@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v1.3 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v1.4 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,10 +24,14 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Bir sonraki görev 024 için yerel kampanya simülasyonunu geliştir ve test et.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak şablon aramasını geliştir ve test et.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
 ## Testler
 
 Node.js 22 ve Edge bulunan Windows sisteminde proje kökünde `node test.cjs` çalıştırın. Gerekirse tarayıcı çalıştırılabilir dosyasını BROWSER_PATH ile belirtin. Edge ilk açılışta zaman aşımına uğrarsa `node test.cjs --app` ile tekrar deneyin. Test, geçici profilde yapay görseller kullanır. Başarı işareti CHECK PASS ve çıkış kodu 0'dır.
+
+## V1.4 · Görev 024 · 28 Aralık 2026
+
+Yönetim → İçerik üreticisi → Kampanya denemesi. V-DEMO için her numara tek ziyareti temsil eder. Tıklama, satış ve tam iadeyi aynı numarayla sırayla dene. Yeni ziyaret seçerek ikinci satış ekle. İki satış ve bir iade sonrası 100 TL ciro ve 15 TL komisyon görünür. Paket ve oran örnektir. Net kâr hesaplanmaz. Tekrarlar sayılmaz. Sekme kapanınca kayıtlar kaybolabilir ve yedeğe girmez. Gerçek bağlantı takibi, ödeme ve dış paylaşım kapalıdır.

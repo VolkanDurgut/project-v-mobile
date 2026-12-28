@@ -2,6 +2,18 @@ console.error('start07');const nap=ms=>new Promise(r=>setTimeout(r,ms))
 async function until(fn,msg){for(let i=0;i<140;i++){if(fn())return;await nap(100)}throw Error(msg)}
 function ok(x,msg){if(!x)throw Error(msg)}
 await until(()=>window.readyV,'boot')
+if(sessionStorage.done){ok(el('vFee').textContent==='15 TL','campaign reload')}
+else{
+ const act=id=>el(id).click()
+ act('manage');el('campaign').open=true
+ ok(el('campaign').scrollWidth<=el('campaign').clientWidth+1,'campaign layout')
+ act('vBuy');act('vRefund');ok(el('vOrders').textContent==='0 / 0','order')
+ for(const id of ['vClick','vBuy','vRefund']){act(id);act(id)}
+ ok(el('vClicks').textContent==='1'&&el('vOrders').textContent==='1 / 1'&&el('vFee').textContent==='0 TL','refund')
+ act('vNext');act('vClick');act('vBuy');act('vBuy')
+ ok(el('vRevenue').textContent==='100 TL'&&el('vFee').textContent==='15 TL','fee')
+ el('campaign').open=false;act('discover')
+}
 console.error('boot07');if(sessionStorage.done){ok(!calcM(2).signed,909);ok(trends.length===1&&calcTr(trends[0]).state==='Beklemede','trend restore');
  ok(totalV(ledger)===100&&ledger.length===5,123);ok(T.length===9&&videos[8]&&T[8][4]===88&&t===8,'reload')
  await until(()=>video.currentTime>0,'playback')
