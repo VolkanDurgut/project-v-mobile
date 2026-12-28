@@ -1,6 +1,11 @@
 import React,{useEffect,useRef} from 'react';
 import {Animated,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {templates,catalog}=require('./studio');
+const demos={
+  0:require('./clips/outfit.mp4'),
+  2:require('./clips/weekly.mp4'),
+  3:require('./clips/luxury.mp4')
+};
 const colors=['#c6abff','#ffae96','#d5ef82','#f7d392','#ffacd3','#99dbff','#89ebca','#c1bfff'];
 function Cover({id}){
   const phase=useRef(new Animated.Value(0)).current;
@@ -18,15 +23,22 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({videos,id,select,video,choose,enter,Player}){
+export default function Discover({videos,id,clear,select,video,choose,enter,Player}){
   const [count,filter]=React.useState(null);
+  const [visible,setVisible]=React.useState(true);
+  const bottom=useRef(380);
+  const source=video??demos[id];
   const results=catalog(count);
   const page=useRef(null);
   const [name,min,max,time]=templates[id];
-  return <ScrollView ref={page} contentContainerStyle={s.page}>
+  return <ScrollView ref={page} scrollEventThrottle={100}
+    onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
     <Text style={s.brand}>V   /   PROJECT V</Text>
     <Text style={s.title}>Keşfet</Text>
-    {video?<Player compact key={id+video} uri={video}/>:<Cover key={id} id={id}/>}
+    {source?<View onLayout={({nativeEvent:{layout}})=>{bottom.current=layout.y+268;}}>
+      <Player compact visible={visible} key={id+'-'+source} uri={source}/>
+      <Text style={[s.info,{textAlign:'center',marginTop:8}]}>{video?'Galeriden seçildi':'İllüstrasyon demo · Yapay zekâ çıktısı değildir'}</Text>
+    </View>:<Cover key={id} id={id}/>}
     <Text style={s.name}>{name}</Text>
     <Text style={s.info}>{time} sn   ·   1 selfie   ·   {min===max?min:min+'–'+max} kombin</Text>
     <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={enter}>
@@ -35,6 +47,9 @@ export default function Discover({videos,id,select,video,choose,enter,Player}){
     <Pressable accessibilityRole="button" onPress={choose} style={s.link}>
       <Text style={s.info}>{video?'Örnek videoyu değiştir':'+  Galeriden örnek video seç'}</Text>
     </Pressable>
+    {video&&<Pressable accessibilityRole="button" style={s.link} onPress={clear}>
+      <Text style={s.info}>{demos[id]?'Hazır demoya dön':'Klibi kaldır'}</Text>
+    </Pressable>}
     <Text style={s.heading}>Kombin sayısına göre ara</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
       {[null,0,1,2,3,4,5].map(n=><Pressable key={String(n)} accessibilityRole="button"
@@ -55,11 +70,11 @@ export default function Discover({videos,id,select,video,choose,enter,Player}){
           </View>
           <Text style={s.heading}>{title}</Text>
           <Text style={s.info}>{low===high?low:low+'–'+high} kombin</Text>
-          <Text style={{color:colors[i],fontWeight:'700'}}>{videos[i]?'▶  Klip hazır':'Hareketli kapak'}</Text>
+          <Text style={{color:colors[i],fontWeight:'700'}}>{videos[i]?'▶  Galeri':demos[i]?'▶  Hazır demo':'Hareketli kapak'}</Text>
         </Pressable>;
       })}
     </View>
-    <Text style={s.info}>Örnek videolar yalnızca bu oturumda, seçtiğin şablonda görünür.</Text>
+    <Text style={s.info}>Galeriden seçtiğin videolar yalnızca bu oturumda, seçtiğin şablonda görünür.</Text>
   </ScrollView>;
 }
 const s=StyleSheet.create({

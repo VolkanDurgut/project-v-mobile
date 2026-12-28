@@ -12,7 +12,7 @@ function Button({label,onPress,primary,disabled}){
     style={({pressed})=>[s.button,primary&&s.primary,{opacity:disabled ? 0.4 : pressed ? 0.68 : 1}]}>
     <Text style={s.buttonText}>{label}</Text></Pressable>;
 }
-function Player({uri,compact=false}){
+function Player({uri,compact=false,visible=true}){
   const view=useRef(null);
   async function fullscreen(){
     try{
@@ -21,6 +21,10 @@ function Player({uri,compact=false}){
     }catch{Alert.alert('Tam ekran açılamadı','Klibi ekrandaki oynatıcıdan izleyebilirsin.');}
   }
   const player=useVideoPlayer(uri,p=>{p.loop=true;p.muted=true;});
+  useEffect(()=>{
+    if(!visible)player.pause();
+    else if(compact&&typeof uri==='number'&&AppState.currentState==='active')player.play();
+  },[player,visible,compact,uri]);
   const [error,setError]=useState(false);
   useEffect(()=>{
     const sub=AppState.addEventListener('change',next=>{if(next!=='active')player.pause();});
@@ -76,7 +80,7 @@ function Studio(){
   if(discover)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>browse(false)} Player={Player}/>
+      <Discover clear={()=>change({type:'video',uri:null})} videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>browse(false)} Player={Player}/>
     </View>
   </SafeAreaView>;
   const missing=[!face?'1 selfie':'',min>looks.length?(min-looks.length)+' kombin':''].filter(Boolean);

@@ -137,3 +137,6 @@ Sekiz hareketli kapak arasından şablon seçip Stüdyoya geç. Her şablona gal
 Keşfet kataloğunu selfie veya 1–5 kombin için filtrele. Kart seçip galeriden eklediğin klibi tam ekranda izle. Filtre yalnızca kart listesini değiştirir.
 
 [3.3 ürün, marka ve fizibilite raporu](PROJECT-V-3.3.html) dosyasını tarayıcıda açarak jeton senaryolarını çevrimdışı karşılaştırın.
+
+## Mobil 3.4 · Hazır illüstrasyonlar
+Keşfet içinde Outfit Spin, Weekly Outfits ve Luxury Walk sessiz 360×640 H.264 demo içerir. Klipler bu proje için çizildi. Windows’ta Python, Pillow, NumPy ve OpenCV MSMF ile mobile/clips/render.py yeniden üretir. Galeri klibi önceliklidir. Hazır demoya dön ile kaldırılır. Expo Go ilk yüklemede Metro bağlantısı ister.
