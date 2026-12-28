@@ -3,6 +3,7 @@ const start={balance:100,status:'idle',step:0}
 function demo(s,a){
   const active=s.status==='running'||s.status==='review'
   switch(a.type){
+    case 'sample':return s.status==='idle'?{...start,status:'quote'}:s
     case 'open':return s.status==='idle'?{...s,status:'quote'}:s
     case 'begin':
       if(s.status!=='quote'||s.balance<price||!Number.isInteger(a.count)||a.count<1||a.count>5)return s

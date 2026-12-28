@@ -240,3 +240,6 @@ Mobil 4.0.0 çevrimdışı demo ve ayrı yerel servis tamamlandı. Hesap doğrul
 
 ## 041-A hazırlığı · 28 Aralık 2026
 PILOT-041-A.md ve çevrimdışı pilot-review.cjs hazır. node pilot-review-test.cjs geçti. Mobil ve web kodu değişmedi. Cihaz testleri, fal.ai minimum yükleme ve veri silme doğrulaması, katılımcı izinleri ve harcama onayı bekleniyor. 041-B kapalı.
+
+## 4.0.1 · 035-QA hazırlığı
+Üç mobil test ve iOS paket kontrolü geçti. Üç örnek JPEG sunucudan doğrulandı. Demo ilerlemesi arka planda durur. Fiziksel cihaz, gerçek galeri ve Android testleri bekliyor. 041-B kapalı.

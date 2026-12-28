@@ -169,3 +169,6 @@ node local-demo-test.cjs bilgisayarda 127.0.0.1 üzerinde geçici port açar ve 
 
 ## 041-A · Pilot hazırlığı
 [Pilot karar dosyası](PILOT-041-A.md) ve node pilot-review.cjs ücretsiz senaryo hesabı sunar. Canlı deney kapalı.
+
+## 4.0.1 · Fotoğrafsız dene
+Keşfet üzerindeki Outfit Spin demosu uygulamanın kendi illüstrasyon klibinden alınan üç görseli kullanır. Her açılışta 100 ayrı deneme jetonuyla başlar. Onaydan sonra hazır klip gösterilir. Stüdyo bakiyesi korunur.

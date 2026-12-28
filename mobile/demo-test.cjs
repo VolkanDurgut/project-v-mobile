@@ -20,3 +20,11 @@ for(const n of [5,1]){
 assert.equal(begin(go(s,'exit')).status,'quote')
 assert.equal(s.balance,20)
 console.log('PASS mobile demo balance, progress, double tap, refund, delivery, insufficient balance')
+
+const trial=go(go(s,'exit'),'sample')
+assert.equal(trial.balance,100)
+assert.equal(s.balance,20)
+const busy=go(trial,'begin',{count:2})
+assert.equal(go(busy,'sample'),busy)
+assert.equal(go(busy,'fail').balance,100)
+console.log('PASS isolated sample session and active hold protection')

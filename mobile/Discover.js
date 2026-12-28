@@ -23,7 +23,7 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({trial,videos,id,clear,select,video,choose,enter,Player}){
   const [count,filter]=React.useState(null);
   const [visible,setVisible]=React.useState(true);
   const bottom=useRef(380);
@@ -35,6 +35,9 @@ export default function Discover({videos,id,clear,select,video,choose,enter,Play
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
     <Text style={s.brand}>V   /   PROJECT V</Text>
     <Text style={s.title}>Keşfet</Text>
+    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={trial}>
+      <Text style={s.label}>Fotoğrafsız dene  →  Outfit Spin</Text>
+    </Pressable>
     {source?<View onLayout={({nativeEvent:{layout}})=>{bottom.current=layout.y+268;}}>
       <Player compact visible={visible} key={id+'-'+source} uri={source}/>
       <Text style={[s.info,{textAlign:'center',marginTop:8}]}>{video?'Galeriden seçildi':'İllüstrasyon demo · Yapay zekâ çıktısı değildir'}</Text>

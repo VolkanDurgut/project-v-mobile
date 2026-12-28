@@ -61,20 +61,29 @@ function Photo({uri}){
   </View>;
 }
 const {demo,start,price}=require('./demo');
-function DemoScreen({session,send,photos,title,seconds}){
+const samples=[require('./clips/portrait.jpg'),require('./clips/look0.jpg'),require('./clips/look1.jpg')];
+function DemoScreen({session,send,photos,title,seconds,quick=false}){
+  const imageSource=i=>quick?photos[i]:{uri:photos[i]};
+  const [active,setActive]=useState(AppState.currentState==='active');
+  useEffect(()=>{
+    const sub=AppState.addEventListener('change',next=>setActive(next==='active'));
+    return ()=>sub.remove();
+  },[]);
   const {status,balance,step,total}=session;
   const running=status==='running',review=status==='review';
   useEffect(()=>{
-    if(!running)return;
-    const timer=setTimeout(()=>send({type:'tick',step}),1600);
+    if(!running||!active)return;
+    const timer=setTimeout(()=>send({type:'tick',step}),quick?3200:1600);
     return ()=>clearTimeout(timer);
-  },[running,step,send]);
+  },[running,step,send,active,quick]);
   return <SafeAreaView style={s.bg}>
     <ScrollView contentContainerStyle={s.page}>
       <Text style={s.brand}>V  /  ÇEVRİMDIŞI DEMO</Text>
       <Text style={s.title}>{title}</Text>
       <Text style={s.kicker}>Kullanılabilir {balance} jeton{(running||review)?'   ·   '+price+' ayrıldı':''}</Text>
       <Text style={s.copy}>Fotoğraflar cihazında kalır. Bu denemede ödeme alınmaz ve yapay zekâ videosu üretilmez.</Text>
+      {quick&&<Text style={s.kicker}>Hazır çizimler · Ayrı deneme bakiyesi</Text>}
+      {quick&&status==='quote'&&<View style={s.row}>{samples.map((src,i)=><Image key={i} source={src} style={{width:'31%',height:132,borderRadius:14}} resizeMode="contain"/>)}</View>}
       {status==='quote'&&<View style={s.tile}>
         <Text style={s.section}>İşlem özeti</Text>
         <Text style={s.copy}>1 selfie · {photos.length-1} kombin · {seconds} sn</Text>
@@ -87,27 +96,28 @@ function DemoScreen({session,send,photos,title,seconds}){
         <View style={{height:8,backgroundColor:'#403255',borderRadius:4}}>
           <View style={{height:8,width:((step+1)/total*100)+'%',backgroundColor:'#c6abff',borderRadius:4}}/>
         </View>
-        <Image style={s.photo} source={{uri:photos.length===1?photos[0]:photos[step+1]}} resizeMode="contain"/>
+        <Image style={s.photo} source={imageSource(photos.length===1?0:step+1)} resizeMode="contain"/>
         <Button label="Hata ve iadeyi dene" onPress={()=>send({type:'fail'})}/>
       </>}
       {review&&<>
         <Text style={s.name}>Fotoğraf sırasını onayla</Text>
-        <ScrollView horizontal>{photos.map((uri,i)=><Image key={i} source={{uri}} style={{width:110,height:150,marginRight:8}} resizeMode="contain"/>)}</ScrollView>
+        <ScrollView horizontal>{photos.map((uri,i)=><Image key={i} source={imageSource(i)} style={{width:110,height:150,marginRight:8}} resizeMode="contain"/>)}</ScrollView>
         <Button primary label="Onayla · 40 deneme jetonu" onPress={()=>send({type:'approve'})}/>
       </>}
       {status==='done'&&<>
-        <Text style={s.name}>Demo tamamlandı · Fotoğraf sırası</Text>
+        <Text style={s.name}>{quick?'Demo tamamlandı · Hazır örnek klip':'Demo tamamlandı · Fotoğraf sırası'}</Text>
         <Text style={s.copy}>{price} deneme jetonu kullanıldı.</Text>
-        <Preview photos={photos} seconds={seconds}/>
+        {quick?<Player compact uri={require("./clips/outfit.mp4")}/>:<Preview photos={photos} seconds={seconds}/>}
       </>}
       {(status==='fail'||status==='cancel')&&<Text style={s.name}>{status==='fail'?'Deneme başarısız oldu.':'Deneme iptal edildi.'} {price} jeton geri döndü.</Text>}
       {(running||review)?<Button label="İptal et ve jetonları geri al" onPress={()=>send({type:'cancel'})}/>:
-        <Button label="Son kontrole dön" onPress={()=>send({type:'exit'})}/>}
+        <Button label={quick?'Keşfete dön':'Son kontrole dön'} onPress={()=>send({type:'exit'})}/>}
     </ScrollView>
   </SafeAreaView>;
 }
 function Studio(){
   const [session,send]=useReducer(demo,start);
+  const [trial,tryDemo]=useReducer(demo,start);
   const [state,dispatch]=useReducer(update,initial);
   const [busy,lock]=useState(false),[preview,show]=useState(false);
   const gate=useRef(false),scroll=useRef(null);
@@ -136,11 +146,12 @@ function Studio(){
     }catch{Alert.alert('Medya açılamadı','İzinleri ve dosya biçimini kontrol edip tekrar dene.');}
     finally{gate.current=false;lock(false);}
   }
+  if(trial.status!=='idle')return <DemoScreen quick session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(discover)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover clear={()=>change({type:'video',uri:null})} videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>browse(false)} Player={Player}/>
+      <Discover trial={()=>tryDemo({type:'sample'})} clear={()=>change({type:'video',uri:null})} videos={videos} id={template} select={select} video={video} choose={()=>pick('video')} enter={()=>browse(false)} Player={Player}/>
     </View>
   </SafeAreaView>;
   const missing=[!face?'1 selfie':'',min>looks.length?(min-looks.length)+' kombin':''].filter(Boolean);
