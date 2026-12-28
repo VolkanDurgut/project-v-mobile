@@ -18,6 +18,10 @@ function update(s,a){
     case 'video': return {...s,videos:{...s.videos,[s.template]:a.uri}};
     case 'face': return {...s,[a.type]:a.uri};
     case 'add': return {...s,looks:[...looks,...a.uris].slice(0,templates[s.template][2])};
+    case 'replace':
+      if(!Number.isInteger(a.index)||!looks[a.index]||!a.uri)return s;
+      looks[a.index]=a.uri;
+      return {...s,looks};
     case 'remove': looks.splice(a.index,1); return {...s,looks};
     case 'move':
       if(!looks[a.index] || !looks[a.to])return s;

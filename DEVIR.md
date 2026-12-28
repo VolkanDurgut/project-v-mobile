@@ -213,3 +213,6 @@ PROJECT-V-3.3.html içinde marka önerileri, yol haritası ve maliyet modeli var
 
 ## 3.4 · 28 Aralık 2026
 Üç illüstrasyon demosu ve kaynak kodu eklendi. Fiziksel moda çekimi ve AI çıktısı yok. 24 fps kare sayıları 192/360/144 doğrulandı. Mobil testler ve pilot geçti. Metro iOS paketi ve üç MP4 HTTP 200, içerikler birebir eşleşti. DevTools yedek sürümde. Web değişmedi, tarayıcı testi çalıştırılmadı. iPhone otomatik oynatma, tam ekran ve klip değiştirme testi bekliyor.
+
+## 3.5 · 28 Aralık 2026
+Yerel seçicide isteğe bağlı kırpma, sıra koruyan değiştirme ve boyut uyarısı. Otomatik yüz ve netlik analizi yok. Mobil testler ve pilot geçti. Metro iOS 3.5.0 HTTP 200. DevTools yedek sürümde. Web değişmedi, tarayıcı testi tekrarlanmadı. iPhone kırpma, iptal ve çözünürlük testi bekliyor.

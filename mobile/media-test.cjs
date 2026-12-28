@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {chooseMedia}=require('./media')
+const {chooseMedia,quality}=require('./media')
 const {update,initial,ready}=require('./studio')
 async function test(){
  let allowed=false,calls=0,options,result
@@ -32,6 +32,21 @@ async function test(){
  result={assets:[{uri:'clip',type:'video'}]}
  assert.equal((await pick('video')).action.uri,'clip')
  assert.deepEqual(options.mediaTypes,['videos'])
+ result={assets:[{uri:'crop',type:'image'}]}
+ const cropped=await chooseMedia(picker,'add',false,5,true)
+ assert.equal(options.allowsEditing,true)
+ assert.equal(options.selectionLimit,1)
+ assert.equal(options.allowsMultipleSelection,false)
+ const changed=update(current,{type:'replace',index:2,uri:cropped.action.uri})
+ assert.deepEqual(changed.looks,['look0','look1','crop','look3','look4'])
+ assert.equal(update(changed,{type:'replace',index:5,uri:'bad'}),changed)
+ assert.equal(quality(719,1600),'low')
+ assert.equal(quality(1200,720),'ok')
+ assert.equal(quality(0,720),'unknown')
+ result={canceled:true}
+ assert.equal((await chooseMedia(picker,'face',false,1,true)).status,'cancelled')
+ assert.ok(options.allowsEditing)
+ console.log('PASS crop, single replacement at capacity and resolution warnings')
  console.log('PASS simulated permission, cancellation, camera, gallery, bounds and video')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

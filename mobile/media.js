@@ -1,9 +1,9 @@
-async function chooseMedia(picker, type, camera, remaining){
+async function chooseMedia(picker, type, camera, remaining, crop=false){
   if(!['face','add','video'].includes(type)||camera&&type==='video')throw Error('Unsupported selection');
   if(type==='add'&&remaining<1)return {status:'full'};
   if(camera&&!(await picker.requestCameraPermissionsAsync()).granted)return {status:'denied'};
-  const multi=type==='add'&&!camera&&remaining>1;
-  const config={mediaTypes:type==='video'?['videos']:['images'],quality:1};
+  const multi=!crop&&type==='add'&&!camera&&remaining>1;
+  const config={mediaTypes:type==='video'?['videos']:['images'],quality:1,allowsEditing:crop&&type!=="video"};
   const result=camera
     ?await picker.launchCameraAsync({...config,cameraType:type==='face'?picker.CameraType.front:picker.CameraType.back})
     :await picker.launchImageLibraryAsync({...config,allowsMultipleSelection:multi,selectionLimit:multi?remaining:1});
@@ -15,4 +15,8 @@ async function chooseMedia(picker, type, camera, remaining){
   const uris=assets.map(a=>a.uri);
   return {status:'selected',action:{type,uri:uris[0],uris}};
 }
-module.exports={chooseMedia};
+function quality(width,height){
+  if(![width,height].every(n=>Number.isFinite(n)&&n>0))return 'unknown';
+  return Math.min(width,height)<720?'low':'ok';
+}
+module.exports={chooseMedia,quality};

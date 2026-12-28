@@ -140,3 +140,6 @@ Keşfet kataloğunu selfie veya 1–5 kombin için filtrele. Kart seçip galerid
 
 ## Mobil 3.4 · Hazır illüstrasyonlar
 Keşfet içinde Outfit Spin, Weekly Outfits ve Luxury Walk sessiz 360×640 H.264 demo içerir. Klipler bu proje için çizildi. Windows’ta Python, Pillow, NumPy ve OpenCV MSMF ile mobile/clips/render.py yeniden üretir. Galeri klibi önceliklidir. Hazır demoya dön ile kaldırılır. Expo Go ilk yüklemede Metro bağlantısı ister.
+
+## Mobil 3.5 · Son kontrol
+Selfie veya tek kombin için galeriden seç ve kırp. Dolu kartta yeniden seçerek değiştir. iOS kırpması kare. Toplu seçim kırpmasız. Kısa kenar 720 px altında öneri gösterilir. Son kontrol yerel fotoğraf sırasıdır.

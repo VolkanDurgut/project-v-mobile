@@ -5,7 +5,7 @@ import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import * as Picker from 'expo-image-picker';
 import {useVideoPlayer,VideoView} from 'expo-video';
 const {templates,initial,ready,update}=require('./studio');
-const {chooseMedia}=require('./media');
+const {chooseMedia,quality}=require('./media');
 
 function Button({label,onPress,primary,disabled}){
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
@@ -48,6 +48,18 @@ function Preview({photos,seconds}){
   return <View><Image source={{uri:photos[index]}} style={s.player} resizeMode="contain"/>
     <Text style={s.kicker}>{index?'KOMBİN '+index:'SELFIE'}   /   {index+1} · {photos.length}</Text></View>;
 }
+function Photo({uri}){
+  const [info,setInfo]=useState(null);
+  return <View style={s.stack}>
+    <Image style={s.photo} source={{uri}} resizeMode="contain"
+      onLoad={e=>setInfo(e.nativeEvent.source)} onError={()=>setInfo('error')}/>
+    {info==='error'?<Text style={s.warn}>Fotoğraf açılamadı. Lütfen yeniden seç.</Text>:
+      info&&quality(info.width,info.height)!=='unknown'?
+      <Text style={quality(info.width,info.height)==='low'?s.warn:s.copy}>
+        {info.width} × {info.height} px · {quality(info.width,info.height)==='low'?'Kısa kenar 720 px altında. Daha büyük bir görsel önerilir.':'Önerilen boyutta'}
+      </Text>:<Text style={s.copy}>Boyut bilgisi bekleniyor</Text>}
+  </View>;
+}
 function Studio(){
   const [state,dispatch]=useReducer(update,initial);
   const [busy,lock]=useState(false),[preview,show]=useState(false);
@@ -60,11 +72,11 @@ function Studio(){
   }
   const [title,min,max,seconds]=templates[template],remaining=max-looks.length;
   const change=action=>{show(false);dispatch(action);};
-  async function pick(type,camera=false){
+  async function pick(type,camera=false,crop=false,index=null){
     if(gate.current)return;
     gate.current=true;lock(true);
     try{
-      const result=await chooseMedia(Picker,type,camera,remaining);
+      const result=await chooseMedia(Picker,type,camera,index===null?remaining:1,crop);
       if(result.status==='cancelled'||result.status==='full')return;
       if(result.status==='denied'){
         Alert.alert('Kamera izni gerekli','Ayarlar’dan izin verebilir veya galeriyi kullanabilirsin.');return;
@@ -72,7 +84,7 @@ function Studio(){
       if(result.status!=='selected'){
         Alert.alert('Seçim tamamlanamadı','Seçimlerin korundu. Dosya türünü ve sayısını kontrol et.');return;
       }
-      change(result.action);
+      change(index===null?result.action:{type:'replace',index,uri:result.action.uri});
       if(type==='video')scroll.current?.scrollTo({y:0});
     }catch{Alert.alert('Medya açılamadı','İzinleri ve dosya biçimini kontrol edip tekrar dene.');}
     finally{gate.current=false;lock(false);}
@@ -94,6 +106,8 @@ function Studio(){
         <Text style={s.title}>{title}</Text>
         <Text style={s.copy}>{seconds} sn  ·  1 selfie  ·  {min===max?min:min+'–'+max} kombin</Text>
         {preview&&ready(state)?<View style={s.stack}>
+          <Text style={s.brand}>03   SON KONTROL</Text>
+          <Text style={s.copy}>Yüzün net mi? Kıyafetler bütünüyle görünüyor mu? Sırayı kontrol et.</Text>
           <Preview photos={[face,...looks]} seconds={seconds}/>
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>
@@ -109,12 +123,15 @@ function Studio(){
           <View style={s.row}><Button label={video?'Klibi değiştir':'Örnek video seç'} onPress={()=>pick('video')}/>
           {video&&<Button label="Kaldır" onPress={()=>change({type:'video',uri:null})}/>}</View>
           <Text style={s.section}>01   Selfie</Text>
-          {face&&<Image style={s.photo} source={{uri:face}} resizeMode="contain"/>}
+          <Text style={s.copy}>Yüzün aydınlık ve kadrajın ortasında olsun. iPhone’da kırpma alanı karedir.</Text>
+          {face&&<Photo key={face} uri={face}/>}
+          <Button label="Galeriden seç ve kırp" onPress={()=>pick('face',false,true)}/>
           <View style={s.row}><Button label="Kamera" onPress={()=>pick('face',true)}/><Button label="Galeriden seç" onPress={()=>pick('face')}/></View>
           <Text style={s.section}>02   Kombinler   {looks.length}/{max}</Text>
-          <Text style={s.copy}>Her görselde tek kombin kullan. Başkasının yüzünü seçimden önce kırp.</Text>
+          <Text style={s.copy}>Pinterest’ten kaydettiğin, kullanma iznin olan görselleri galeriden ekle. Her karede tek kombin olsun. Kıyafet kesiliyorsa kırpmadan seç.</Text>
           {looks.map((uri,i)=><View key={i} style={s.tile}>
-            <Image style={s.photo} source={{uri}} resizeMode="contain"/>
+            <Photo key={uri} uri={uri}/>
+            <Button label="Galeriden yeniden seç ve kırp" onPress={()=>pick('add',false,true,i)}/>
             <Text style={s.kicker}>KOMBİN {i+1}</Text>
             <View style={s.row}>
               <Button label="Öne" disabled={!i} onPress={()=>change({type:'move',index:i,to:i-1})}/>
@@ -122,16 +139,17 @@ function Studio(){
               <Button label="Sil" onPress={()=>change({type:'remove',index:i})}/>
             </View></View>)}
           {remaining>0&&<View style={s.row}><Button label="Kamera" onPress={()=>pick('add',true)}/><Button label="Galeriden ekle" onPress={()=>pick('add')}/></View>}
+          {remaining>0&&<Button label="Tek kombin seç ve kırp" onPress={()=>pick('add',false,true)}/>}
           <Text style={s.copy}>Seçimler bu oturumda kalır. Fotoğraflar sunucuya gönderilmez.</Text>
         </>}
       </View>
     </ScrollView>
-    {!preview&&<View style={s.dock}><Button primary disabled={busy||!ready(state)} label={busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Fotoğraf sırasını izle  →'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
+    {!preview&&<View style={s.dock}><Button primary disabled={busy||!ready(state)} label={busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Son kontrol ve önizleme  →'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
   </SafeAreaView>;
 }
 export default function App(){return <SafeAreaProvider><Studio/></SafeAreaProvider>;}
 const s=StyleSheet.create({
-  bg:{flex:1,backgroundColor:'#0d0a13'},page:{padding:18,gap:22},stack:{gap:13},
+  warn:{color:"#f7d392",lineHeight:21},bg:{flex:1,backgroundColor:'#0d0a13'},page:{padding:18,gap:22},stack:{gap:13},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:6},
   brand:{color:'#ccafff',fontSize:14,letterSpacing:2,fontWeight:'800'},title:{color:'white',fontSize:32,fontWeight:'800'},
   section:{color:'#f2eaff',fontSize:20,fontWeight:'700',marginTop:10},copy:{color:'#c4bcd1',lineHeight:21},
