@@ -181,3 +181,11 @@ node pilot-test.cjs, node test.cjs --pilot ve node test.cjs geçti. İptal, zama
 28.12.2026 · node test.cjs --compact --app ile 320×568, 360×640 ve 375×667 sanal alanlarda beşinci kombin ve düğme erişimi geçti. En dar ekranda sentetik pagehide, 325 jeton iadesi ve altı kareli önizleme doğrulandı. node test.cjs --pilot, node pilot-test.cjs ve sözdizimi kontrolleri geçti. İki ek tarayıcı çalıştırması olası telemetri sebebiyle otomatik incelemede reddedildi.
 
 Mobil geçiş incelemesi: Depoda henüz iOS veya Android projesi yok. IndexedDB kayıtları tarayıcıya bağlı. Cihaz geçişinde yedek uyumluluğunu kontrol et. Arşiv klipleri yedek dışında. Canvas captureStream ve MediaRecorder için cihazda kodlama, indirme, uygulama arka planı ve kesinti testi gerekli. Yerel pilot adresi bilgisayarın geri döngü adresidir. Gerçek telefonda güvenli bir test bağlantısı gerekecek. Cüzdan ve bütçe mekanizmaları gerçek ödeme için kullanılmamalı. Sıradaki hedef V3.0 mobil iskeleti.
+
+## V3.0 · Mobil istemci taslağı · 28 Aralık 2026
+
+Web prototipi V2.9 olarak korunur. mobile klasörü ayrı Expo ve React Native istemcisidir. Sekiz şablon, kamera ve galeri seçim akışı, yerel video oynatıcı, sıralama, silme ve zamanlı fotoğraf önizlemesi için kaynak kodu içerir. Oturum seçimleri kalıcı veritabanına yazılmaz. İşletim sistemi geçici medya dosyaları tutabilir. AI üretimi, video dışa aktarma, kalıcı arşiv ve ödeme mobil istemciye taşınmadı.
+
+Bağımlılıksız kural testi proje kökünden node mobile/studio-test.cjs ile çalışır. Kurulum tamamlandığında mobile klasöründeki start betiği geliştirme sunucusunu, bundle betiği JavaScript paketlemesini hedefler. Yerel Android ve iOS uygulama derlemeleri ayrıca doğrulanmalıdır.
+
+Expo 58.1.5 ile boş şablonun sürüm bilgileri esas alındı. Otomatik inceleme, Visual Studio telemetrisi riskiyle npm install işlemini reddetti. Kilit dosyası oluşmadı. Paketleme ve cihaz testleri yapılmadı. Android SDK tespit edilmedi. Yerel JSX sözdizimi, sekiz şablonun web ile uyumu ve durum testleri geçti. İzin sonrası kamera izin reddi, galeri iptali, beş kombin ve arka planda video duraklatma gerçek cihazda sınanmalı.

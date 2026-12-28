@@ -1,0 +1,28 @@
+const templates = [
+  ['Outfit Spin',2,4,8], ['Fashion Transition',3,5,10],
+  ['Weekly Outfits',5,5,15], ['Luxury Walk',1,1,6],
+  ['Flaş Portre',0,1,6], ['Get Ready With Me',3,5,12],
+  ['Viral Dance',1,3,10], ['Runway Collection',2,5,15]
+];
+const initial = {template:0, face:null, looks:[], video:null};
+function ready(s){
+  const [,min,max]=templates[s.template];
+  return Boolean(s.face && s.looks.length>=min && s.looks.length<=max);
+}
+function update(s,a){
+  const looks=[...s.looks];
+  switch(a.type){
+    case 'template':
+      if(!templates[a.id] || looks.length>templates[a.id][2])return s;
+      return {...s,template:a.id};
+    case 'face': case 'video': return {...s,[a.type]:a.uri};
+    case 'add': return {...s,looks:[...looks,...a.uris].slice(0,templates[s.template][2])};
+    case 'remove': looks.splice(a.index,1); return {...s,looks};
+    case 'move':
+      if(!looks[a.index] || !looks[a.to])return s;
+      looks.splice(a.to,0,looks.splice(a.index,1)[0]);return {...s,looks};
+    case 'reset': return {...initial,template:s.template};
+    default: return s;
+  }
+}
+module.exports={templates,initial,ready,update};

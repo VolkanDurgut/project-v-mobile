@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak mobil istemci için yerel cihaz testlerinin koşullarını kontrol et ve ilk mobil uygulama iskeletini hazırla, canlı API çağrısı yapma.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak mobil bağımlılıklar için izin durumunu kontrol et ve izin varsa paketlemeyi doğrula, canlı API çağrısı yapma.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -113,3 +113,9 @@ Stüdyoda en az bir kombinle Jetonla üretimi dene seçeneğini aç. Hata ve oto
 ## V2.9 · Küçük ekran ve kesintiler
 
 320 piksel genişlikte kombin kartları tek sütuna geçer. İşlem düğmeleri onay penceresinin altında görünür kalır. Deneme sürerken sayfa gizlendiğinde veya sayfadan çıkıldığında yerel simülasyon iptal edilir. Jeton kaydı başladıktan sonra iptal uygulanmaz. Bu davranış uzaktaki ücretli işleri durdurma garantisi vermez.
+
+## V3.0 · Mobil istemci taslağı · 28 Aralık 2026
+
+Web prototipi V2.9 olarak korunur. mobile klasörü ayrı Expo ve React Native istemcisidir. Sekiz şablon, kamera ve galeri seçim akışı, yerel video oynatıcı, sıralama, silme ve zamanlı fotoğraf önizlemesi için kaynak kodu içerir. Oturum seçimleri kalıcı veritabanına yazılmaz. İşletim sistemi geçici medya dosyaları tutabilir. AI üretimi, video dışa aktarma, kalıcı arşiv ve ödeme mobil istemciye taşınmadı.
+
+Bağımlılıksız kural testi proje kökünden node mobile/studio-test.cjs ile çalışır. Kurulum tamamlandığında mobile klasöründeki start betiği geliştirme sunucusunu, bundle betiği JavaScript paketlemesini hedefler. Yerel Android ve iOS uygulama derlemeleri ayrıca doğrulanmalıdır.

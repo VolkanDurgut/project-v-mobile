@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const {templates,initial,ready,update}=require('./studio')
+const web=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8')
+const shared=JSON.parse(web.match(/,T=(\[\[.*?\]\]);/)[1].replaceAll("'",'"'))
+assert.deepEqual(templates,shared.map(t=>t.slice(0,4)))
+for(const [id,[name,min,max]] of templates.entries()){
+ let s=update(initial,{type:'template',id})
+ assert.equal(ready(s),false)
+ for(let n=0;n<=6;n++){
+  const withLooks=update(s,{type:'add',uris:Array.from({length:n},(_,i)=>String(i))})
+  assert.equal(withLooks.looks.length,Math.min(n,max),name)
+  assert.equal(ready(withLooks),false)
+  assert.equal(ready(update(withLooks,{type:'face',uri:'selfie'})),n>=min,name)
+ }
+}
+let s=update(initial,{type:'add',uris:['a','b','c']})
+assert.equal(update(s,{type:'template',id:3}),s)
+s=update(s,{type:'move',index:2,to:0})
+assert.deepEqual(s.looks,['c','a','b'])
+s=update(s,{type:'remove',index:1})
+assert.deepEqual(s.looks,['c','b'])
+s=update(s,{type:'video',uri:'clip'})
+assert.equal(s.video,'clip')
+assert.deepEqual(update(s,{type:'reset'}),initial)
+console.log('PASS eight templates, selfie, bounds, ordering, video selection state, reset')

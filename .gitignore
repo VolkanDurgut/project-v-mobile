@@ -13,3 +13,8 @@ node_modules/
 .DS_Store
 
 *.sqlite*
+!mobile/package.json
+!mobile/package-lock.json
+mobile/.expo/
+mobile/dist/
+mobile/*.tgz
