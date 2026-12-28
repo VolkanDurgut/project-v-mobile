@@ -1,0 +1,21 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {plan,evaluate}=require('./pilot-review.cjs')
+assert.equal(plan('balanced').total,3000)
+assert.equal(plan().total,3450)
+assert.equal(plan('quality',0).total,1350)
+assert.equal(plan('balanced',2).motion,1400)
+assert.throws(()=>plan('quality',4))
+const good={cost:1150,critical:false,scores:[4,5,4,5,4]}
+const bad={cost:450,critical:false,scores:[3,5,4]}
+assert.equal(evaluate([]).decision,'INCOMPLETE')
+assert.equal(evaluate([good,good,bad]).perAccepted,1375)
+assert.equal(evaluate([good,good,bad]).decision,'REVIEW')
+assert.equal(evaluate([bad,bad,bad]).perAccepted,null)
+assert.equal(evaluate([bad,bad,bad]).decision,'STOP')
+assert.equal(evaluate([{...good,critical:true}]).decision,'STOP')
+assert.deepEqual(evaluate(Array(3).fill({...good,cost:1501})).stops,['JOB_CAP','TOTAL_CAP'])
+assert.throws(()=>evaluate([{...good,cost:-1}]))
+assert.throws(()=>evaluate([{...good,scores:[5,5,6]}]))
+assert.equal(evaluate([good,good,good]).liveLimit,0)
+console.log('PASS 041-A offline costs, caps, identity, rejection, zero acceptance')

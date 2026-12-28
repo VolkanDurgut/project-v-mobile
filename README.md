@@ -166,3 +166,6 @@ node demo-worker-test.cjs ile doğrula. demo-worker.cjs içindeki runNext(servic
 Outfit Spin → Stüdyoda kullan → selfie ve iki kombin → Son kontrol ve önizleme → Üretim demosu. 100 jetonla başla. Önce hata veya iptal ile 100’e dönüşü, sonra onay ile 60 kalmasını doğrula. Çıktı yerel fotoğraf sırasıdır. Bakiye uygulama belleğindedir. Gerçek üretim ve ödeme yok.
 
 node local-demo-test.cjs bilgisayarda 127.0.0.1 üzerinde geçici port açar ve kapatır. localDemo(db) oturumları test kodundan oluşturulur. İstek sınırı servis genelinde dakikada 60, iş gövdesi en fazla 2048 bayt. Telefon bu servise bağlı değildir. Mobil simülasyonu node mobile/demo-test.cjs ile sına.
+
+## 041-A · Pilot hazırlığı
+[Pilot karar dosyası](PILOT-041-A.md) ve node pilot-review.cjs ücretsiz senaryo hesabı sunar. Canlı deney kapalı.

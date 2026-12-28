@@ -237,3 +237,6 @@ Sahte sağlayıcı, sabit referans, üçüncü aşamada durma, ret, zaman aşım
 
 ## 040-F · 28 Aralık 2026
 Mobil 4.0.0 çevrimdışı demo ve ayrı yerel servis tamamlandı. Hesap doğrulaması yalnız test oturumları içindir. Dokuz Node test dosyası geçti. iOS Metro paketi HTTP 200, DemoScreen doğrulandı. Fiziksel cihaz ve web tarayıcı testi yapılmadı. Sırada 035-QA, izinli içerik ve 041-A hazırlığı var. Canlı API, kişisel medya aktarımı ve harcama kapalı.
+
+## 041-A hazırlığı · 28 Aralık 2026
+PILOT-041-A.md ve çevrimdışı pilot-review.cjs hazır. node pilot-review-test.cjs geçti. Mobil ve web kodu değişmedi. Cihaz testleri, fal.ai minimum yükleme ve veri silme doğrulaması, katılımcı izinleri ve harcama onayı bekleniyor. 041-B kapalı.
