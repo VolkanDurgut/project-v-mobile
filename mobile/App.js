@@ -19,7 +19,11 @@ function Button({label,onPress,primary,disabled}){
     style={({pressed})=>[s.button,primary&&s.primary,{opacity:disabled ? 0.4 : pressed ? 0.68 : 1}]}>
     <Text style={s.buttonText}>{label}</Text></Pressable>;
 }
-function Player({uri,compact=false,visible=true,feed=false}){
+function Player(props){
+  const [attempt,retry]=useReducer(n=>n+1,0);
+  return <Playback key={attempt} {...props} retry={retry}/>;
+}
+function Playback({retry,uri,compact=false,visible=true,feed=false}){
   const view=useRef(null);
   async function fullscreen(){
     try{
@@ -30,15 +34,28 @@ function Player({uri,compact=false,visible=true,feed=false}){
   const player=useVideoPlayer(uri,p=>{p.loop=true;p.muted=true;});
   useEffect(()=>{
     if(!visible)player.pause();
-    else if((feed||(compact&&typeof uri==='number'))&&AppState.currentState==='active')player.play();
+    else if((feed||(compact&&(typeof uri==='number'||uri?.headers)))&&AppState.currentState==='active')player.play();
   },[player,visible,compact,uri,feed]);
   const [error,setError]=useState(false);
   useEffect(()=>{
-    const sub=AppState.addEventListener('change',next=>{if(next!=='active')player.pause();});
+    let resume=false;
+    const sub=AppState.addEventListener('change',next=>{
+      if(next!=='active'){
+        resume=resume||player.playing;
+        player.pause();
+      }else{
+        if(visible&&resume)player.play();
+        resume=false;
+      }
+    });
+    setError(player.status==='error');
     const status=player.addListener('statusChange',e=>setError(e.status==='error'));
     return ()=>{sub.remove();status.remove();};
-  },[player]);
-  return error?<Text style={s.copy}>Video açılamadı. Başka bir klip seç.</Text>:
+  },[player,visible]);
+  return error?<View style={s.stack}>
+    <Text style={s.copy}>{uri?.headers?'Video açılamadı. Bağlantıyı kontrol et. Sorun sürerse Profil’den kataloğu yenile.':'Video açılamadı. Tekrar dene veya başka bir klip seç.'}</Text>
+    <Button label="Tekrar dene" onPress={retry}/>
+  </View>:
     <View style={feed?{flex:1}:s.stack}>
       <VideoView ref={view} style={feed?{flex:1}:compact?s.compact:s.player} player={player} nativeControls contentFit="contain"/>
       {!feed&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}

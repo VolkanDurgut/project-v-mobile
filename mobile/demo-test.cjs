@@ -48,3 +48,20 @@ assert.deepEqual(go(done,'clearPhotos').productions,[])
 assert.equal(go(done,'exit').productions.length,1)
 assert.deepEqual(go(begin(start),'fail').history.map(e=>e.delta),[40,-40])
 console.log('PASS favorite file roundtrip, pack replay, ledger, refund and preview clearing')
+
+for(const amount of [1,37,100]){
+  const held=go(go(start,'open',{amount}),'begin',{count:1})
+  assert.equal(held.balance,100-amount)
+  const review=go(held,'tick',{step:0})
+  for(const phase of [held,review]){
+    for(const action of ['cancel','fail']){
+      const refunded=go(phase,action)
+      assert.equal(refunded.balance,100)
+      assert.equal(refunded.history[0].delta,amount)
+      assert.equal(go(go(refunded,'fail'),'cancel'),refunded)
+    }
+  }
+  const done=go(review,'approve')
+  assert.equal(go(done,'cancel').balance,100-amount)
+}
+console.log('PASS variable price, duplicate refund and approval')

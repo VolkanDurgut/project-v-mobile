@@ -286,3 +286,7 @@ Panel JSON çıktısı → yerel /sync → Keşfet sıralaması. Katalog, eşitl
 ## 4.0.11 · 28 Aralık 2026
 
 Ekip aracı ve yerel medya kataloğu eklendi. Kullanıcı şablon yüklemez. Gerçek üretim veya ödeme açılmadı. node team-media-test.cjs geçici kliple taslak, yayın, oturum, kısmi video, kapak, sınırlar, ücret, iade ve kaldırmayı doğruladı. Katalog, eşitleme, yerel demo, cüzdan, pilot ve mobil testleri geçti. Metro iOS ve Android paketleri HTTP 200 döndü. Tkinter pencere kurulumu sınandı. Tarayıcı testi tekrarlanmadı. Sıradaki 035-QA fiziksel iPhone denemesi için README adımlarını uygulayın. Ardından 041-A hazırlığına geçin.
+
+## 4.0.12 · 28 Aralık 2026
+
+Ekip videosunda sessiz otomatik oynatma, hata halinde yeniden deneme ve aktif oynatmayı arka plandan dönüşte sürdürme eklendi. npm test (mobile), pilot-test ve team-media-test geçti. 1, 37, 100 jeton için iptal, hata, tekrar iade ve onay kontrol edildi. Web testi önceki otomatik inceleme engeli nedeniyle tekrarlanmadı. 035-QA açık. iPhone’da oynarken ve elle duraklatılmışken uygulamadan çıkıp dön. Bağlantı hatasında yeniden denemeyi, 37 jetonluk taslakta 100 → 63 → 100 iptal akışını ve yayından kaldırma sonrası yenilemeyi doğrula.
