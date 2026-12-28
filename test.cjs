@@ -22,7 +22,7 @@ if(process.argv.includes('--pilot')){
  })
  app.listen(0,'127.0.0.1',()=>launch('http://127.0.0.1:'+app.address().port+'/test.html',()=>{
   console.log('Pilot requests',requests)
-  if(requests<4)process.exitCode=1
+  if(requests<3||requests>4)process.exitCode=1
   app.close()
  }))
 }else launch(pathToFileURL(testFile).href,()=>{})

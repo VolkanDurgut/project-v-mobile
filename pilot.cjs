@@ -26,16 +26,23 @@ function task(face,base,product){
  {model_name:'product-to-model',inputs:{...inputs,face_reference:face,aspect_ratio:'9:16',prompt:'Full length portrait of an adult, shoes visible, neutral studio, relaxed standing pose, arms at sides, match entire outfit.'}}
 }
 function limits24(policy={},file=':memory:',now=()=>new Date()){
- const {daily=0,perRequest=0,parallel=1,rates={}}=policy
+ const {daily=0,perRequest=0,perJob=daily,parallel=1,rates={}}=policy
  const prices=new Map(Object.entries(rates))
- if(![daily,perRequest,parallel,...prices.values()].every(x=>Number.isSafeInteger(x)&&x>=0)||!parallel)throw Error('Invalid pilot limits')
+ if(![daily,perRequest,perJob,parallel,...prices.values()].every(x=>Number.isSafeInteger(x)&&x>=0)||!parallel)throw Error('Invalid pilot limits')
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'})
  const db=new (require('node:sqlite').DatabaseSync)(file)
  db.exec("CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, day TEXT NOT NULL, amount INTEGER NOT NULL, active INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS request_day ON requests(day)")
  function reserve(id,model){
-  const amount=prices.get(model)
-  if(!amount||!daily||!perRequest)return [403,'disabled']
-  if(amount>perRequest)return [403,'request_limit']
+  const stages=Array.isArray(model)?model:[model]
+  if(!stages.length||!daily||!perJob||!perRequest)return [403,'disabled']
+  let amount=0
+  for(const stage of stages){
+   const rate=prices.get(stage)
+   if(!rate)return [403,'disabled']
+   if(rate>perRequest)return [403,'request_limit']
+   if(rate>perJob-amount)return [403,'job_limit']
+   amount+=rate
+  }
   db.exec('BEGIN IMMEDIATE')
   try{
    const date=day.format(now())
@@ -65,19 +72,25 @@ function server(key='',run=generate,policy={}){
  if(req.url!=='/preview'||req.method!=='POST'||req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403,{})
  let data
  try{let body='',size=0;for await(const b of req){size+=b.length;if(size>26000000)return send(413,{});body+=b}data=JSON.parse(body)}catch{return send(400,{})}
- const {id,face,base,product,consent,live}=data||{}
- if(typeof id!=='string'||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)||!image(product)||!(base?image(base)&&!face:image(face))||live!==!!key||consent!==true)return send(400,{})
+ const {id,face,base,product,secondProduct,consent,live}=data||{}
+ if(typeof id!=='string'||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)||!image(product)||!image(face)||base!==undefined||!image(secondProduct)||live!==!!key||consent!==true)return send(400,{})
  if(!guard){
   if(ids.has(id))return send(409,{error:'duplicate'})
   ids.add(id)
-  return send(200,{src:product,live:false})
+  return send(200,{src:secondProduct,first:product,live:false})
  }
- const job=task(face,base,product)
+ const job=task(face,null,product)
  try{
-  const denied=guard.reserve(id,job.model_name)
+  const denied=guard.reserve(id,[job.model_name,'tryon-max'])
   if(denied)return send(denied[0],{error:denied[1]})
  }catch{return send(503,{error:'budget_unavailable'})}
- try{const src=await run(job,key);send(200,{src,live:true})}
+ try{
+  const first=await run(job,key)
+  if(!image(first))throw Error('Invalid first result')
+  if(res.destroyed)return
+  const src=await run(task(null,first,secondProduct),key)
+  if(!image(src))throw Error('Invalid second result')
+  send(200,{src,first,live:true})}
  catch{send(502,{})}
  finally{try{guard.finish(id)}catch{console.error('Pilot reservation requires review')}}
  })

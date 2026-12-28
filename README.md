@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.4 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.5 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak iki aşama için toplam bütçe rezervasyonunu sentetik işlemlerle test et, canlı API çağrısı yapma.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak ilk aşama hatasında başlatılmamış aşamanın bütçesini güvenle serbest bırakmayı test et, canlı API çağrısı yapma.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -62,7 +62,7 @@ Stüdyoda gerekli ve isteğe bağlı fotoğrafları kontrol et. Boş kombin kart
 
 PowerShell ile proje klasöründe node pilot.cjs çalıştır. http://127.0.0.1:4187/ adresinde Outfit Spin seç. Bir selfie ve tam iki kombin ekle. Jetonla üretimi dene düğmesinden sırayı onayla. Sonuç menüsünde başarı, hata veya zaman aşımı seç. Sunucu yalnızca bu bilgisayarda çalışır. Kapatmak için Ctrl+C kullan. Bu adresin tarayıcı kayıtları dosya olarak açılan index.html kayıtlarından ayrıdır.
 
-Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sürüm iki aşamada yapay renk örneklerini /preview adresine gönderir. Fotoğraflar gönderilmez. Başarı durumunda yerel fotoğraf klibi hazırlanır. Giydirme ve hareket üretimi yoktur. Diğer kombin sayılarında yalnızca cüzdan denemesi yapılır. İptal jeton kullanmaz. Hata ve zaman aşımı aynı işlemde tek iade oluşturur. Örnek maliyet hesabı her iadeli işe tam birim maliyet yazar.
+Dosyayı doğrudan açarsan deneme tarayıcı içinde çalışır. Sunuculu sürüm iki aşamanın yapay renk örneklerini tek istekte /preview adresine gönderir. Fotoğraflar gönderilmez. Başarı durumunda yerel fotoğraf klibi hazırlanır. Giydirme ve hareket üretimi yoktur. Diğer kombin sayılarında yalnızca cüzdan denemesi yapılır. İptal jeton kullanmaz. Hata ve zaman aşımı aynı işlemde tek iade oluşturur. Örnek maliyet hesabı her iadeli işe tam birim maliyet yazar.
 
 ## V2.1 · Kalite ve maliyet · 28 Aralık 2026
 
@@ -84,6 +84,12 @@ Komisyon oranı brüt satıştan alınır ve mağaza kesintisine eklenir. Başar
 
 ## V2.4 · Sunucu bütçesi · 28 Aralık 2026
 
-node pilot.cjs yalnızca ücretsiz demoyu açar. V2.3 tarayıcı ayarları sunucu limitlerini değiştirmez. Anahtarlı /preview yolunda daily ve perRequest varsayılan 0 kuruş, parallel varsayılan 1. Sunucudaki rates tablosunda bedeli olmayan model reddedilir. Model başına belirlenen üst tutar çağrıdan önce İstanbul gününe ayrılır. Bu tahmin sağlayıcı faturası değildir. Her aşama ayrı istektir. Aynı UUID yeniden kullanılamaz. Farklı UUID ile aynı içerik yeni iş sayılır.
+node pilot.cjs yalnızca ücretsiz demoyu açar. V2.3 tarayıcı ayarları sunucu limitlerini değiştirmez. Anahtarlı /preview yolunda daily ve perRequest varsayılan 0 kuruş, parallel varsayılan 1. Sunucudaki rates tablosunda bedeli olmayan model reddedilir. Model başına belirlenen üst tutar çağrıdan önce İstanbul gününe ayrılır. Bu tahmin sağlayıcı faturası değildir. V2.5 ile iki aşama tek iş olarak ayrılır. Aynı UUID yeniden kullanılamaz. Farklı UUID ile aynı içerik yeni iş sayılır.
 
 Ortak pilot-budget.sqlite dosyasında yalnızca işlem kimliği, gün, kuruş ve etkinlik durumu vardır. Hatalı çağrının bedeli bütçede kalır. Süreç beklenmedik kapanırsa açık işlem eşzamanlılık sınırını tutar. Sağlayıcı sonucu incelenmeden yeniden başlatma veya iade yapılmamalı. Node 22.19 üzerinde node:sqlite deneysel uyarısı verir.
+
+## V2.5 · İki kombin için ortak bütçe · 28 Aralık 2026
+
+/preview tek UUID, face, product ve secondProduct bekler. Önceki tek ürün isteği ve istemciden base kabul edilmez. Ücretsiz demo yalnızca renk örneği döndürür. Anahtarlı pilotta sunucu product-to-model ve tryon-max için tanımlanan üst maliyetleri toplar. perRequest her aşamayı, perJob toplamı sınırlar. perJob verilmezse daily kullanılır. Varsayılan harcama sıfırdır. İlk çağrıdan önce tüm tutar tek SQLite işleminde ayrılır. İkinci aşamada ilk sonuç kullanılır. Hareket ve video servisleri bu tutara dahil değildir.
+
+Hata veya bağlantı kesilmesi halinde başlatılmayan ikinci aşama dahil rezervasyon günlük limitte kalır. Bu korumacı hesap sağlayıcı faturası değildir. Tarayıcı deneme jetonu iadesi rezervasyonu çözmez.

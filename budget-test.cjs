@@ -24,22 +24,44 @@ module.exports=async function(){
  assert.equal(c.reserve('z','product-to-model'),null)
  c.finish('z');c.close()
  const pic='data:image/jpeg;base64,YQ=='
+ const pair=['product-to-model','tryon-max']
+ const jobPolicy={daily:300,perRequest:101,rates:policy.rates}
+ const jobs=limits24(jobPolicy)
+ assert.equal(jobs.reserve('one',pair),null)
+ jobs.finish('one')
+ assert.equal(jobs.reserve('two',pair)[1],'daily_limit')
+ jobs.close()
+ const cap=limits24({...jobPolicy,perJob:200})
+ assert.equal(cap.reserve('one',pair)[1],'job_limit')
+ cap.close()
+ for(const [limits,error] of [[{daily:150,perJob:300},'daily_limit'],[{perRequest:100},'request_limit'],[{rates:{'product-to-model':100}},'disabled'],[{perJob:200},'job_limit']]){
+  let invoked=0
+  const blocked=server('fake',async()=>{invoked++;return pic},{...jobPolicy,...limits,file:':memory:'})
+  await new Promise(r=>blocked.listen(0,'127.0.0.1',r))
+  try{
+   const origin='http://127.0.0.1:'+blocked.address().port
+   const res=await fetch(origin+'/preview',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({id:crypto.randomUUID(),face:pic,product:pic,secondProduct:pic,live:true,consent:true,amount:0})})
+   assert.equal((await res.json()).error,error)
+   assert.equal(invoked,0)
+  }finally{blocked.close()}
+ }
  let calls=0,release,started
  const ready=new Promise(r=>started=r)
  const s=server('fake',async()=>{
   calls++
   if(calls===1){started();await new Promise(r=>release=r);return pic}
+  if(calls===2)return pic
   throw Error('unknown cost')
- },{...policy,file:':memory:'})
+ },{...jobPolicy,daily:402,file:':memory:'})
  await new Promise(r=>s.listen(0,'127.0.0.1',r))
  try{
   const origin='http://127.0.0.1:'+s.address().port
   const post=async(id,extra={})=>{
-   const response=await fetch(origin+'/preview',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({id,face:pic,product:pic,live:true,consent:true,amount:0,...extra})})
+   const response=await fetch(origin+'/preview',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({id,face:pic,product:pic,secondProduct:pic,live:true,consent:true,amount:0,...extra})})
    return (await response.json()).error||response.status
   }
   const id=crypto.randomUUID(),id2=crypto.randomUUID()
-  assert.equal(await post(id,{face:null,base:pic}),'request_limit')
+  assert.equal(await post(id,{face:null,base:pic}),400)
   const first=post(id);await ready
   assert.equal(await post(id),'duplicate')
   assert.equal(await post(id2),'busy')
@@ -47,7 +69,7 @@ module.exports=async function(){
   assert.equal(await post(id2),502)
   assert.equal(await post(id2),'duplicate')
   assert.equal(await post(crypto.randomUUID()),'daily_limit')
-  assert.equal(calls,2)
+  assert.equal(calls,3)
  }finally{release?.();s.close()}
  console.log('PASS budget, concurrency, Istanbul midnight, persistence, duplicate and failure')
 }
