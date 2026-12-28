@@ -237,3 +237,13 @@ Bu işlem yeni medya veya fiyat yayımlamaz. node catalog-test.cjs ve node catal
 Proje kökünde python -B team_studio.py çalıştırın. Tkinter, OpenCV ve Pillow gerekir. Kullanım hakkınız olan, hassas veri içermeyen MP4 ve kapak seçin. Süre videodan okunur. Kombin sınırlarını ve deneme jetonunu girin. İzin ve test kontrollerinden sonra taslağı oluşturun. Listeden seçip yerel yayına alın. Aynı düğme yayından kaldırır. MP4 olduğu gibi kopyalanır. Dosyalar team-media klasöründe kalır ve Git dışında tutulur.
 
 Yalnız güvenilir özel ağda node start-demo.cjs BILGISAYAR_IPV4 komutunda son alanı güncel Wi-Fi adresinizle değiştirin. HTTP şifresizdir. 4188 portundaki 30 dakikalık oturum kodunu paylaşmayın. Telefonda Profil → Yerel sunucu demosu üzerinden bağlanıp Sunucudan yenile seçeneğini kullanın. Keşfet ekranını kontrol edin. Her yayın değişikliğinde yenileyin. Özel fiyat yalnız çevrimdışı simülasyonda geçerlidir.
+
+## 4.0.14 · Ekip maliyet simülasyonu
+
+Proje kökünde node economics.cjs çalıştırın. Sekiz hazır şablon ve yerel yayındaki ekip şablonları için tüm kombin sayılarını hesaplar. Güncel fiyat teklifi değildir. Örnek senaryoda FASHN için 2 temel kredi ve kombin başına 2 kredi, fal.ai için toplam sürede başlayan her 5 saniyeye bir blok varsayılır. Tek videoya göre hesaplanır. Ayrı kliplerde sağlayıcı her klibi ayrı yuvarlayabilir.
+
+defaults içinde credit, block, netToken ve cap değerleri binde bir USD cinsindedir. Tabloda tutarlar USD olarak gösterilir. reserve maliyete eklenen yüzde, target net gelir üzerinden hedef katkı yüzdesidir. Net jeton geliri kesintiler sonrası varsayımdır. Katkı sabit giderlerden önceki farktır. Hedef jeton yukarı yuvarlanır. Maliyet sınırı aşılmışsa jeton artırmak tek başına yeterli olmaz. Herhangi bir kombin sayısı başarısızsa tüm şablon DUR olarak işaretlenir. Bu araç canlı sunucuya bağlı değildir, demo fiyatını ve yayını değiştirmez.
+
+PowerShell 5.1 ile alternatif senaryo
+
+    node economics.cjs 50

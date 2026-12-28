@@ -294,3 +294,7 @@ Ekip videosunda sessiz otomatik oynatma, hata halinde yeniden deneme ve aktif oy
 ## 4.0.13 · 28 Aralık 2026
 
 Son kontrolde cihazda boyut okuma, 720 px altı ve 2:1 üzeri kadraj uyarısı, tekrarlanan URI, okunamayan dosyada stüdyo işlem düğmelerini engelleme ve çevrimdışı jeton özeti eklendi. İçerik kontrolü manuel. FASHN ve fal.ai çağrısı yok. Mobil studio, media, demo, JSX ve pilot testleri geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. 035-QA iPhone’da düşük çözünürlük, tekrar seçim ve bakiye kontrolünü dene. Ardından 041-A için sağlayıcı maliyet simülasyonunu incele.
+
+## 4.0.14 · 28 Aralık 2026
+
+node economics.cjs çevrimdışı ekip raporu eklendi. Örnek varsayımlarda sekiz hazır şablonun hepsi en az bir kombin sayısında sınır veya marj kontrolünden kalıyor. economics-test, pilot-review-test ve pilot-test geçti. Web testi önceki inceleme engeli nedeniyle tekrarlanmadı. Canlı çağrı yapılmadı. Sırada sağlayıcı ve model bazında gerçek birimlerin doğrulanması, ardından sunucu tarafında iş başlatmadan önce maliyet denetimi var. 035-QA iPhone testi açık.

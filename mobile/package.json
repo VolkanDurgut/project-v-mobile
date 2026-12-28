@@ -1,5 +1,5 @@
 {
- "name":"project-v-mobile","version":"4.0.13","private":true,"main":"index.js",
+ "name":"project-v-mobile","version":"4.0.14","private":true,"main":"index.js",
  "scripts":{"start":"expo start","test":"node studio-test.cjs && node media-test.cjs && node demo-test.cjs","bundle":"expo export --platform all"},
  "dependencies":{"expo":"~58.1.5","expo-image-picker":"~58.0.10","expo-video":"~58.0.14","react":"19.3.0","react-native":"0.88.2","react-native-safe-area-context":"~5.11.1"}
 }
