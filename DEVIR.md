@@ -216,3 +216,6 @@ PROJECT-V-3.3.html içinde marka önerileri, yol haritası ve maliyet modeli var
 
 ## 3.5 · 28 Aralık 2026
 Yerel seçicide isteğe bağlı kırpma, sıra koruyan değiştirme ve boyut uyarısı. Otomatik yüz ve netlik analizi yok. Mobil testler ve pilot geçti. Metro iOS 3.5.0 HTTP 200. DevTools yedek sürümde. Web değişmedi, tarayıcı testi tekrarlanmadı. iPhone kırpma, iptal ve çözünürlük testi bekliyor.
+
+## 3.5 sonrası devir · 28 Aralık 2026
+62d8745 GitHub main ile eşleşti. GOREVLER.md üzerinden 040-A ile başla. 4.0 henüz uygulanmadı. Mobil stüdyo, medya simülasyonu ve pilot testleri yeniden geçti. Web tarayıcı testi ve fiziksel cihaz testi bu devirde yapılmadı. Bütçe 0 TL.

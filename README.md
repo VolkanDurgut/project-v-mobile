@@ -143,3 +143,6 @@ Keşfet içinde Outfit Spin, Weekly Outfits ve Luxury Walk sessiz 360×640 H.264
 
 ## Mobil 3.5 · Son kontrol
 Selfie veya tek kombin için galeriden seç ve kırp. Dolu kartta yeniden seçerek değiştir. iOS kırpması kare. Toplu seçim kırpmasız. Kısa kenar 720 px altında öneri gösterilir. Son kontrol yerel fotoğraf sırasıdır.
+
+## Yeni oturum
+[Güncel görev listesi ve başlangıç komutları](GOREVLER.md) · İlk görev 040-A.
