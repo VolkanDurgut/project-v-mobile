@@ -1,6 +1,6 @@
 # Project V
 
-Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.3 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
+Selfie ve 1–5 kombinle kişiselleştirilmiş kısa video hedefleyen mobil ürün. Bu depo v2.4 web prototipinin devralma noktasıdır. Portre şablonunda kombin isteğe bağlıdır.
 
 ## Çalıştırma
 
@@ -24,7 +24,7 @@ Gerçek sanal giydirme, insan hareketi üretimi, canlı ödeme, merkezi hesaplar
 
 Depoya erişimi olan bir geliştirme aracına şu talimatı verin.
 
-> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak sunucu taraflı harcama sınırını sentetik işlemlerle test et, canlı API çağrısı yapma.
+> Önce README.md, DEVIR.md ve AGENTS.md dosyalarını oku. Git durumunu kontrol et. Son doğrulanmış sürümden devam et. Bütçe 0 TL. Gerçek kişisel veri kullanma. Sıradaki adım olarak iki aşama için toplam bütçe rezervasyonunu sentetik işlemlerle test et, canlı API çağrısı yapma.
 
 Özel depo bağlantısı tek başına erişim sağlamaz. Erişimi olmayan bir ortamda kaynak ZIP paketini kullanın. Statik dağıtım için sadece index.html gerekir. Depo bir mağaza uygulaması veya canlı kullanıcı hizmeti değildir.
 
@@ -81,3 +81,9 @@ Kabul başına gider tüm denemeleri içerir. Başabaş fiyatı giderin mağaza 
 Yönetim → Kalite, maliyet ve bütçe bölümünde şablonu ve desteklenen kombin sayısını (1–5) seç. Süre şablondan gelir. Her kombin için beş ve video için iki ölçüt puanlanır. Yeni kayıtları şablon numarası, adı, süresi ve kombin sayısı eşleştiğinde model ve veri türü bazında karşılaştır. Eski kayıtlar yalnızca geçmişte ve gider toplamında yer alır.
 
 Komisyon oranı brüt satıştan alınır ve mağaza kesintisine eklenir. Başarısız denemeler dahil tüm kayıtlı giderler seçilen veri türü için toplam sınırdan düşülür. Silinen kayıtlar gider toplamından çıkar. Komisyon ve bütçe sayfa yenilenince sıfırlanır. Uyarı yalnızca planlama içindir. Harici ödemeler veya API giderleri üzerinde denetim sağlamaz.
+
+## V2.4 · Sunucu bütçesi · 28 Aralık 2026
+
+node pilot.cjs yalnızca ücretsiz demoyu açar. V2.3 tarayıcı ayarları sunucu limitlerini değiştirmez. Anahtarlı /preview yolunda daily ve perRequest varsayılan 0 kuruş, parallel varsayılan 1. Sunucudaki rates tablosunda bedeli olmayan model reddedilir. Model başına belirlenen üst tutar çağrıdan önce İstanbul gününe ayrılır. Bu tahmin sağlayıcı faturası değildir. Her aşama ayrı istektir. Aynı UUID yeniden kullanılamaz. Farklı UUID ile aynı içerik yeni iş sayılır.
+
+Ortak pilot-budget.sqlite dosyasında yalnızca işlem kimliği, gün, kuruş ve etkinlik durumu vardır. Hatalı çağrının bedeli bütçede kalır. Süreç beklenmedik kapanırsa açık işlem eşzamanlılık sınırını tutar. Sağlayıcı sonucu incelenmeden yeniden başlatma veya iade yapılmamalı. Node 22.19 üzerinde node:sqlite deneysel uyarısı verir.

@@ -136,3 +136,11 @@ Yönetim → Kalite, maliyet ve bütçe bölümünde şablonu ve desteklenen kom
 
 Komisyon oranı brüt satıştan alınır ve mağaza kesintisine eklenir. Başarısız denemeler dahil tüm kayıtlı giderler seçilen veri türü için toplam sınırdan düşülür. Silinen kayıtlar gider toplamından çıkar. Komisyon ve bütçe sayfa yenilenince sıfırlanır. Uyarı yalnızca planlama içindir. Harici ödemeler veya API giderleri üzerinde denetim sağlamaz.
 28.12.2026 · node pilot-test.cjs, node test.cjs --pilot ve node test.cjs --app geçti. Sıfır bütçe, aşım, %15 ek komisyon, toplam kesinti, üç ve beş kombin kontrolleri geçti. Sırada sunucu tarafında bütçe sınırını sentetik işlemlerle doğrulama var.
+
+## V2.4 · Sunucu bütçesi · 28 Aralık 2026
+
+node pilot.cjs yalnızca ücretsiz demoyu açar. V2.3 tarayıcı ayarları sunucu limitlerini değiştirmez. Anahtarlı /preview yolunda daily ve perRequest varsayılan 0 kuruş, parallel varsayılan 1. Sunucudaki rates tablosunda bedeli olmayan model reddedilir. Model başına belirlenen üst tutar çağrıdan önce İstanbul gününe ayrılır. Bu tahmin sağlayıcı faturası değildir. Her aşama ayrı istektir. Aynı UUID yeniden kullanılamaz. Farklı UUID ile aynı içerik yeni iş sayılır.
+
+Ortak pilot-budget.sqlite dosyasında yalnızca işlem kimliği, gün, kuruş ve etkinlik durumu vardır. Hatalı çağrının bedeli bütçede kalır. Süreç beklenmedik kapanırsa açık işlem eşzamanlılık sınırını tutar. Sağlayıcı sonucu incelenmeden yeniden başlatma veya iade yapılmamalı. Node 22.19 üzerinde node:sqlite deneysel uyarısı verir.
+
+node pilot-test.cjs (budget-test.cjs dahil), node test.cjs --pilot ve node test.cjs --app geçti. İki bağlantı, yeniden açılış, İstanbul gün değişimi, bütçe aşımı, mükerrer istek ve sağlayıcı hatası sentetik olarak doğrulandı. Canlı servis kullanılmadı. Sırada iki aşamanın maliyetini ilk istekten önce birlikte ayırma var.

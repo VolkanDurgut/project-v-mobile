@@ -25,10 +25,35 @@ function task(face,base,product){
  return base?{model_name:'tryon-max',inputs:{...inputs,model_image:base}}:
  {model_name:'product-to-model',inputs:{...inputs,face_reference:face,aspect_ratio:'9:16',prompt:'Full length portrait of an adult, shoes visible, neutral studio, relaxed standing pose, arms at sides, match entire outfit.'}}
 }
-function server(key='',run=generate){
- let active=false
+function limits24(policy={},file=':memory:',now=()=>new Date()){
+ const {daily=0,perRequest=0,parallel=1,rates={}}=policy
+ const prices=new Map(Object.entries(rates))
+ if(![daily,perRequest,parallel,...prices.values()].every(x=>Number.isSafeInteger(x)&&x>=0)||!parallel)throw Error('Invalid pilot limits')
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'})
+ const db=new (require('node:sqlite').DatabaseSync)(file)
+ db.exec("CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, day TEXT NOT NULL, amount INTEGER NOT NULL, active INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS request_day ON requests(day)")
+ function reserve(id,model){
+  const amount=prices.get(model)
+  if(!amount||!daily||!perRequest)return [403,'disabled']
+  if(amount>perRequest)return [403,'request_limit']
+  db.exec('BEGIN IMMEDIATE')
+  try{
+   const date=day.format(now())
+   if(db.prepare('SELECT 1 FROM requests WHERE id=?').get(id))return [409,'duplicate']
+   if(db.prepare('SELECT count(*) AS n FROM requests WHERE active=1').get().n>=parallel)return [429,'busy']
+   const spent=db.prepare('SELECT coalesce(sum(amount),0) AS n FROM requests WHERE day=?').get(date).n
+   if(amount>daily-spent)return [429,'daily_limit']
+   db.prepare('INSERT INTO requests VALUES (?,?,?,1)').run(id,date,amount)
+   db.exec('COMMIT')
+   return null
+  }finally{if(db.isTransaction)db.exec('ROLLBACK')}
+ }
+ return {reserve,finish:id=>db.prepare('UPDATE requests SET active=0 WHERE id=?').run(id),close:()=>db.close()}
+}
+function server(key='',run=generate,policy={}){
+ const guard=key?limits24(policy,policy.file||path.join(__dirname,'pilot-budget.sqlite')):null
  const ids=new Set()
- return http.createServer(async(req,res)=>{
+ const app=http.createServer(async(req,res)=>{
  const host='127.0.0.1:'+req.socket.localPort
  function send(status,data){res.writeHead(status,{'Content-Type':typeof data==='string'?'text/html; charset=utf-8':'application/json','Cache-Control':'no-store','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'});res.end(typeof data==='string'?data:JSON.stringify(data))}
  if(req.headers.host!==host)return send(403,{})
@@ -41,14 +66,25 @@ function server(key='',run=generate){
  let data
  try{let body='',size=0;for await(const b of req){size+=b.length;if(size>26000000)return send(413,{});body+=b}data=JSON.parse(body)}catch{return send(400,{})}
  const {id,face,base,product,consent,live}=data||{}
- if(!/^[a-f0-9-]{36}$/.test(id)||!image(product)||!(base?image(base)&&!face:image(face))||live!==!!key||!consent)return send(400,{})
- if(active||ids.has(id))return send(409,{})
- active=true;ids.add(id)
- try{const src=key?await run(task(face,base,product),key):product;send(200,{src,live:!!key})}
- catch{send(502,{})}finally{active=false}
+ if(typeof id!=='string'||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)||!image(product)||!(base?image(base)&&!face:image(face))||live!==!!key||consent!==true)return send(400,{})
+ if(!guard){
+  if(ids.has(id))return send(409,{error:'duplicate'})
+  ids.add(id)
+  return send(200,{src:product,live:false})
+ }
+ const job=task(face,base,product)
+ try{
+  const denied=guard.reserve(id,job.model_name)
+  if(denied)return send(denied[0],{error:denied[1]})
+ }catch{return send(503,{error:'budget_unavailable'})}
+ try{const src=await run(job,key);send(200,{src,live:true})}
+ catch{send(502,{})}
+ finally{try{guard.finish(id)}catch{console.error('Pilot reservation requires review')}}
  })
+ app.once('close',()=>guard?.close())
+ return app
 }
-module.exports={server,generate}
+module.exports={server,generate,limits24}
 if(require.main===module){
  const demo=server()
  demo.listen(4187,'127.0.0.1',()=>console.log('Project V demo http://127.0.0.1:4187/'))

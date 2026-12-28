@@ -12,7 +12,7 @@ assert.equal(await generate({},'fake',call,async()=>{}),pic);assert.equal(posts,
 await assert.rejects(generate({},'fake',async(u,o)=>Response.json(o.method==='POST'?{id:'x'}:{status:'failed'}),async()=>{}))
 for(let live of [false,true]){
  let tasks=[]
- let s=server(live?'fake':'',async task=>{tasks.push(task);return pic})
+ let s=server(live?'fake':'',async task=>{tasks.push(task);return pic},{file:':memory:',daily:300,perRequest:200,rates:{'product-to-model':100,'tryon-max':200}})
  await new Promise(r=>s.listen(0,'127.0.0.1',r))
  try{
  const origin='http://127.0.0.1:'+s.address().port
@@ -31,6 +31,7 @@ for(let live of [false,true]){
  assert.deepEqual(tasks.map(x=>x.model_name),live?['product-to-model','tryon-max']:[])
  }finally{s.close()}
 }
+await require('./budget-test.cjs')()
 console.log('PASS provider, demo, simulated live')
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
