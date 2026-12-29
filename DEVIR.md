@@ -375,3 +375,7 @@ iOS dışa aktarma, studio, media, demo, shareClip ve pilot testleri geçti. Pay
 
 ## 041-I.1 · Paylaşım dosya adı
 32302d4 için iPhone ekranında demo sonucu, 4,8 MB paylaşım menüsü ve Save Video görüldü. Galeri kaydı doğrulanmadı. ExponentAsset adının yerine artık yalnız paketli üç örnek için Project-V-<şablon>-Demo.mp4 önbellek kopyası paylaşılır. Yeni ad ve Fotoğraflar kaydı fiziksel cihazda bekliyor. Mobil npm test, pilot ve iOS dışa aktarma geçti. Web testi tekrarlanmadı. Canlı limit 0.
+
+## 041-J · İki kombin için çevrimdışı kuyruk provası
+node --no-warnings spin-queue-test.cjs ile dene. spin-queue.cjs yalnız tamamlanmış, aynı hesaba ait iki kombinli Outfit Spin demo kayıtlarının sentetik karelerini kullanır. Test fonksiyonu fal kuyruğunu taklit eder. .invalid adresler gerçek medya değildir. İki ayrı klip referansı ve kesim planı döner. Gerçek MP4 indirilmez, mobil teslim veya canlı ödeme yok. Demo completed yalnız görsel onayıdır. Canlıya geçerken ödeme son video teslimine bağlanmalı, iş kimliği kalıcı tutulmalı ve belirsiz sonuç yeniden gönderilmeden sorgulanmalıdır.
+Kuyruk, demo-worker ve pilot testleri geçti. Web ve fiziksel cihaz tekrarlanmadı. https://docs.fal.ai/model-apis/model-endpoints/queue
