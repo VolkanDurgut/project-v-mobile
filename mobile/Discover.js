@@ -52,6 +52,9 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
   const page=useRef(null);
   const [name,min,max,time]=templates[id];
   const extra=team.filter(t=>!category&&(count===null||count>=t.min&&count<=t.max)&&t.title.toLocaleLowerCase('tr').includes(query.trim().toLocaleLowerCase('tr')));
+  useEffect(()=>{
+    if(local&&!require('./team').available(team,local))setLocal(null);
+  },[team,local]);
   if(local&&client)return <ScrollView contentContainerStyle={s.page}>
     <Pressable style={s.link} onPress={()=>setLocal(null)}><Text style={s.brand}>‹  Keşfet</Text></Pressable>
     <Text style={s.name}>{local.title}</Text>

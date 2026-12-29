@@ -4,6 +4,20 @@ from spin_inputs import Image, Path, BytesIO, prepare, report, gui, preview_requ
 
 
 class Inputs(unittest.TestCase):
+    def test_acknowledge_saved(self):
+        import hashlib,json
+        from spin_inputs import acknowledge_saved
+        pair=[((1,1),b'a'),((1,1),b'b')]
+        digest=hashlib.sha256(b''.join(len(b).to_bytes(4,'big')+b for _,b in pair)).hexdigest()
+        with TemporaryDirectory() as tmp:
+            marker=Path(tmp)/'frame.lock'
+            marker.write_text(json.dumps(dict(id='first',fingerprint=digest)))
+            with self.assertRaises(ValueError):
+                acknowledge_saved(pair[::-1],marker)
+            self.assertEqual(json.loads(marker.read_text())['id'],'first')
+            acknowledge_saved(pair,marker)
+            self.assertEqual(marker.read_text(),'completed')
+
     def test_first_response(self):
         from spin_inputs import run_first
         from unittest.mock import patch

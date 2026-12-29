@@ -268,7 +268,40 @@ function Studio(){
     if(looks.length>item.max)return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+item.max+' kombin bırak.');
     setSwitching(false);change({type:'custom',item});go(1);
   };
-  const available=!state.custom||team.some(t=>t.id===state.custom.id);
+  const catalog=require('./team');
+  const available=!state.custom||catalog.available(team,state.custom);
+  const checking=useRef(false);
+  useEffect(()=>{
+    if(!client||![0,1,8].includes(page)||session.status!=='idle')return;
+    let closed=false,loading=false;
+    async function refreshTeam(){
+      if(loading||AppState.currentState!=='active')return;
+      loading=true;
+      try{
+        const items=catalog.teamList((await client.sync()).team);
+        if(!closed)setTeam(items);
+      }catch{if(!closed)setTeam([]);}
+      finally{loading=false;}
+    }
+    refreshTeam();
+    const timer=setInterval(refreshTeam,15000);
+    const sub=AppState.addEventListener('change',s=>{if(s==='active')refreshTeam();});
+    return ()=>{closed=true;clearInterval(timer);sub.remove();};
+  },[client,page,session.status]);
+  async function sendTeam(action){
+    if(checking.current)return;
+    if(!['begin','approve'].includes(action.type))return send(action);
+    checking.current=true;
+    try{
+      const result=await catalog.checkAction(client,state.custom,action);
+      setTeam(result.items);
+      send(result.action);
+      if(result.reason){
+        show(false);
+        Alert.alert(result.reason,action.type==='approve'?'Ayrılan deneme jetonları iade edildi.':'Jeton ayrılmadı. Katalogdan tekrar seç.');
+      }
+    }finally{checking.current=false;}
+  }
   const [title,min,max,seconds]=require('./studio').current(state),remaining=max-looks.length;
   const change=action=>{
     show(false);
@@ -294,7 +327,7 @@ function Studio(){
     finally{gate.current=false;lock(false);}
   }
   if(trial.status!=='idle')return <DemoScreen quick clip={demos[0]} session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
-  if(session.status!=='idle')return <DemoScreen clip={state.custom?null:demos[state.template]} session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
+  if(session.status!=='idle')return <DemoScreen clip={state.custom?null:demos[state.template]} session={session} send={state.custom?sendTeam:send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(page===7)return <SafeAreaView style={s.bg}>
     <SyncScreen useTeam={useTeamTemplate} OutfitDemoActions={OutfitDemoActions} Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
@@ -347,7 +380,7 @@ function Studio(){
       <View pointerEvents={busy?'none':'auto'} style={s.stack}>
         <Text style={s.name}>{title}</Text>
         <Text style={s.copy}>{seconds} sn  ·  1 selfie  ·  {min===max?min:min+'–'+max} kombin</Text>
-        {!available&&<Text style={s.warn}>Şablon artık bağlı katalogda yok. Başka bir şablon seç.</Text>}
+        {!available&&<Text style={s.warn}>Şablon doğrulanamadı. Bağlantıyı kontrol et veya katalogdan tekrar seç.</Text>}
         {preview&&ready(state)&&available?<View style={s.stack}>
           <Text style={s.brand}>03   SON KONTROL</Text>
           <PhotoCheck photos={[face,...looks]} amount={state.custom?.tokens??defaultPrice} balance={session.balance}

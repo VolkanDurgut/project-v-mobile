@@ -508,3 +508,6 @@ FASHN product-to-model, balanced 1k, tek çıktı, yüz referansı dahil tahmini
 - 24, 26–28 Araçlar. Mevcut demolar ve yerel katalog bağlandı. Harici üretken düzenleme modelleri yok.
 Testler: iOS Expo export, mobil testler, sekiz şablon ve beş sekme için simüle edilmiş yönlendirme, pilot ve team-media geçti. Fiziksel cihaz, web ve gerçek servisler doğrulanmadı. Bütçe sıfır.
 Öncelik: küçük iPhone ekranında medya seçimi, geri dönüş, klip duraklatma ve geçmiş testi. Ardından sekiz özgün dikey kapak ve her şablona uygun örnek klip. Ücretli pilot için ayrı izin bekleniyor.
+
+### 042-B22 · İlk sonuç ve ekip kataloğu
+İlk kare işlem kimliği, doğrulanan ve onaylanan görsel diske yazılana kadar saklanır. Aynı girdilerle tekrar deneme yalnız durum sorgusudur. Kurtarma sağlayıcıdaki erişim süresine bağlıdır. Canlı limit 0. Temizle ekip şablonunu korur. Bağlı katalog Şablonlar, Akış ve Stüdyo ekranlarında 15 saniyede bir ve ön plana dönüşte yenilenir. Ekip demosu başlangıç ve onayda yeniden kontrol edilir. Bağlantı hatası veya değişiklikte işlem durur, varsa rezervasyon iade edilir. 11 Python testi, spin-once, pilot, team-media, studio ve demo geçti. Android ve iOS Expo export başarılı. Fiziksel cihaz, web ve canlı sağlayıcı doğrulanmadı.

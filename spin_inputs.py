@@ -38,6 +38,8 @@ def save_result(path, item):
         try:
             output.write(item[1])
             output.flush()
+            import os
+            os.fsync(output.fileno())
         except OSError:
             output.close()
             target.unlink(missing_ok=True)
@@ -212,6 +214,28 @@ def authorize_first(root, limit):
     return simpledialog.askstring('FASHN', 'Yalnız bu işlem için API anahtarı', show='*', parent=root)
 
 
+def acknowledge_saved(pair, marker):
+    import hashlib
+    import json
+    import os
+    from tempfile import NamedTemporaryFile
+    digest = hashlib.sha256()
+    for _, data in pair:
+        digest.update(len(data).to_bytes(4,'big'))
+        digest.update(data)
+    saved = json.loads(marker.read_text(encoding='utf8'))
+    if not isinstance(saved,dict) or not saved.get('id') or saved.get('fingerprint') != digest.hexdigest():
+        raise ValueError('İş kaydı eşleşmedi.')
+    with NamedTemporaryFile(dir=marker.parent,delete=False) as tmp:
+        tmp.write(b'completed')
+        tmp.flush()
+        os.fsync(tmp.fileno())
+    try:
+        os.replace(tmp.name,marker)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
+
 def run_first(pair, key):
     import subprocess
     import json
@@ -310,11 +334,13 @@ def gui():
     notes = label('', 10)
 
     first_result = second_result = None
+    pending_save = None
 
     def refresh(keep_first=False):
-        nonlocal first_result, second_result
+        nonlocal first_result, second_result, pending_save
         second_result = None
         if not keep_first:
+            pending_save = None
             first_result = None
         ready = None not in items and len({x[1] for x in items}) == 3
         pair_ready = None not in items[:2] and items[0][1] != items[1][1]
@@ -366,7 +392,7 @@ def gui():
         refresh()
 
     def preview(with_result=False):
-        nonlocal first_result, second_result
+        nonlocal first_result, second_result, pending_save
         import subprocess
         from tkinter import messagebox
         try:
@@ -387,7 +413,7 @@ def gui():
                     refresh()
                     status.config(text='İlk sonuç onaylanmadı. Hareket eşleştirmesi kapalı.')
                     return
-                second_result = None
+                pending_save = second_result = None
                 first_result = result
                 if items[2] is None:
                     refresh(keep_first=True)
@@ -627,7 +653,7 @@ def gui():
         pool.shutdown(wait=False)
         status.config(text='İlk kare bekleniyor…')
         def finish():
-            nonlocal first_result, second_result
+            nonlocal first_result, second_result, pending_save
             if not job.done():
                 root.after(150, finish)
                 return
@@ -641,9 +667,10 @@ def gui():
             except Exception:
                 status.config(text='Sonuç alınamadı. Yeniden göndermeden FASHN geçmişini kontrol et.')
                 return
-            first_result = second_result = None
+            pending_save = first_result = second_result = None
             if review_frame(root, pair[0], pair[1], candidate, 1):
                 first_result = candidate
+                pending_save = (candidate,pair)
             refresh(keep_first=True)
             status.config(text='İlk kare onaylandı.' if first_result else 'Onay verilmedi. Eşleştirme durdu.')
         root.after(150,finish)
@@ -651,6 +678,7 @@ def gui():
     action('Tek kare üretim izni', paid_first, 5)
     action('Demo video oluştur', render, 4)
     def export_frame(number=1):
+        nonlocal pending_save
         item = first_result if number==1 else second_result
         if item is None:
             if number==2:
@@ -672,6 +700,13 @@ def gui():
         except OSError:
             status.config(text='Kaydedilemedi. Başka bir klasör seç.')
         else:
+            if number==1 and pending_save and pending_save[0] is item:
+                try:
+                    acknowledge_saved(pending_save[1],Path.home()/'.project-v'/'first-041-u.lock')
+                except (OSError,ValueError):
+                    status.config(text='Kare kaydedildi. İş kaydı kapatılamadı. Yeni istek gönderme.')
+                    return
+                pending_save = None
             status.config(text=f'{number}. kare kaydedildi.')
     action('Onaylı ilk kareyi kaydet', export_frame, 9)
     action('İkinci kareyi dene · Çevrimdışı', second_step, 10)

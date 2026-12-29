@@ -40,6 +40,8 @@ async function test(){
   await assert.rejects(once(changed,restart,send),{code:'EEXIST'})
   resume=true
   assert.equal(await once(packet(),restart,send),'data:image/jpeg;base64,YQ==')
+  assert.equal(JSON.parse(fs.readFileSync(restart,'utf8')).id,'job-1')
+  assert.equal(await once(packet(),restart,send),'data:image/jpeg;base64,YQ==')
   assert.equal(paid,1)
   const inputs=Buffer.concat([jpeg(1),jpeg(2),jpeg(3),jpeg(4)])
   let submits=0

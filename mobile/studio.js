@@ -37,7 +37,7 @@ function update(s,a){
     case 'move':
       if(!looks[a.index] || !looks[a.to])return s;
       looks.splice(a.to,0,looks.splice(a.index,1)[0]);return {...s,looks};
-    case 'reset': return {...initial,template:s.template};
+    case 'reset': return {...initial,template:s.template,...(s.custom?{custom:s.custom}:{})};
     default: return s;
   }
 }

@@ -9,4 +9,19 @@ function teamList(items){
   if(!Array.isArray(items))return []
   return items.filter(valid).map(({id,title,min,max,seconds,tokens})=>({id,title,min,max,seconds,tokens}))
 }
-module.exports={teamList,valid}
+function available(items,item){
+  return valid(item)&&items.some(t=>['id','title','min','max','seconds','tokens'].every(k=>t[k]===item[k]))
+}
+async function checkAction(client,item,action){
+  let items=[]
+  try{
+    items=teamList((await client.sync()).team)
+  }catch{
+    return {items,reason:'Bağlantı doğrulanamadı.',action:{type:action.type==='approve'?'cancel':'exit'}}
+  }
+  if(!available(items,item)){
+    return {items,reason:'Şablon kaldırıldı veya değişti.',action:{type:action.type==='approve'?'cancel':'exit'}}
+  }
+  return {items,action}
+}
+module.exports={teamList,valid,available,checkAction}

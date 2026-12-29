@@ -25,6 +25,7 @@ async function runOnce(task,data,marker,key,send){
     fs.writeFileSync(marker,'reserved',{flag:'wx',mode:0o600})
     tracking={record(id){
       fs.writeFileSync(marker,JSON.stringify({fingerprint,id}),{flush:true})
+      tracking.id=id
     }}
   }catch(error){
     if(error.code!=='EEXIST')throw error
@@ -35,7 +36,8 @@ async function runOnce(task,data,marker,key,send){
     tracking={id:saved.id}
   }
   const result=await send(task,key,undefined,undefined,tracking)
-  fs.writeFileSync(marker,'completed')
+  // Keep the provider ID for GET-only recovery until the desktop saves the JPEG.
+  if(!tracking.id||task.model_name!=='product-to-model')fs.writeFileSync(marker,'completed')
   return result
 }
 module.exports={once,secondOnce}

@@ -19,6 +19,13 @@ async function test(){
  python("toggle(root,next(root.glob('*.draft')))")
  const [item]=(await client.sync()).team
  assert.equal(item.id,id)
+ const {checkAction}=require('./mobile/team')
+ const begin={type:'begin',count:1}
+ assert.deepEqual((await checkAction(client,item,begin)).action,begin)
+ const changed={sync:async()=>({team:[{...item,tokens:99}]})}
+ assert.equal((await checkAction(changed,item,begin)).action.type,'exit')
+ const offline={sync:async()=>{throw Error('offline')}}
+ assert.equal((await checkAction(offline,item,{type:'approve'})).action.type,'cancel')
  const clip=client.media(id,'mp4')
  assert.equal((await fetch(clip.uri)).status,401)
  const part=await fetch(clip.uri,{headers:{...clip.headers,Range:'bytes=0-15'}})
@@ -30,6 +37,10 @@ async function test(){
  await jpg.arrayBuffer()
  let s=update({...initial,face:'a'},{type:'custom',item})
  assert.deepEqual(current(s),['Local',1,2,8])
+ const reset=update(s,{type:'reset'})
+ assert.equal(reset.custom.id,id)
+ assert.equal(reset.face,null)
+ assert.deepEqual(reset.looks,[])
  assert.equal(ready(s),false)
  s=update(s,{type:'add',uris:['a','b','c']})
  assert.equal(s.looks.length,2)
@@ -43,6 +54,10 @@ async function test(){
  python("toggle(root,next(root.glob('*.json')))")
  assert.deepEqual((await client.sync()).team,[])
  assert.equal((await fetch(clip.uri,{headers:clip.headers})).status,404)
+ const blocked=await checkAction(client,item,{type:'approve'})
+ assert.equal(blocked.action.type,'cancel')
+ assert.equal(demo(review,blocked.action).balance,100)
+ assert.equal((await checkAction(client,item,begin)).action.type,'exit')
  const packaged=python([
    'from team_rhythm import production_package',
    'from team_cuts import package_plan,PLANS,cut,TemporaryDirectory',
