@@ -457,3 +457,6 @@ Dahili katalogda oynatılabilir kapak akışı, başlık detayı, kalp favoriler
 
 ## 042-B7 · Ekip çekim planları
 python -B team_studio.py → Çekim planları · Otomatik kurgu. Avlu Dönüşü 2×5 sn, Üç Durak 3×4 sn, Işık Yürüyüşü 1×7 sn veya uzun, izinli dikey 9:16 sabit hız çekim. Her klibin ilk yarım saniyesi atlanır, sırasıyla 4, 3 veya 6 sn alınır. Sessiz 540×960 24 fps demo ve kapak geçicidir. Kontroller sonrası taslak oluştur. Yayın ayrıca seçilir. Yalnız çizimlerle kurgu, plan seçimi, iptal, team-media ve pilot testleri geçti. Gerçek çekim ve cihaz testi bekliyor. Harcama yok.
+
+## 042-B8 · Kurgu ritmi ve hareket metinleri
+python -B team_studio.py → Video ritminden hareket metni hazırla → Örnekle dene. 120 sn sınırı. Ani değişimler ve yaklaşık bir saniyelik renk kaymaları kesim adayıdır. Ortanca plan süresi üç öneriden birini seçer. Hareketler önceden yazılmıştır, kişi hareketi tanınmaz. Metinler görselden video denemesi içindir. Kaynak yüklenmez, üretim veya yayın yapılmaz. 9 Python testi, team-media ve pilot geçti. Gerçek çekimle ve telefonda doğrulanmadı.

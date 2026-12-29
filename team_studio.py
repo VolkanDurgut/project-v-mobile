@@ -87,6 +87,10 @@ def gui():
     def plans():
         from team_cuts import open_plans
         open_plans(root,apply_cut)
+    def rhythm():
+        from team_rhythm import open_rhythm
+        open_rhythm(root)
+    button('Video ritminden hareket metni hazırla',rhythm)
     button('Çekim planları · Otomatik kurgu',plans)
     label('Şablon adı')
     title=tk.Entry(root,width=45)

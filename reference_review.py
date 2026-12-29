@@ -17,6 +17,24 @@ def costs():
     return json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT, timeout=10))
 
 
+def gradual(colors, fps, hard):
+    # Group sustained palette shifts, ignoring windows around known hard cuts.
+    size = max(2, round(fps/2))
+    colors = np.asarray(colors)
+    if len(colors) < 2*size:
+        return []
+    shift = np.max(np.abs(colors[2*size-1:] - colors[:1-2*size]), axis=1)
+    candidates = np.flatnonzero(shift >= 45) + size
+    result = []
+    for group in np.split(candidates, np.flatnonzero(np.diff(candidates)>1)+1):
+        if len(group) < max(2, round(fps*.18)):
+            continue
+        center = round((int(group[0])+int(group[-1]))/2)
+        if not any(abs(center-x) <= size for x in hard):
+            result.append(center)
+    return result
+
+
 def analyze(path):
     path = Path(path)
     if not path.is_file() or path.suffix.lower() not in {'.mov', '.mp4', '.m4v'}:
@@ -30,6 +48,7 @@ def analyze(path):
         prev = None
         frames = 0
         changes = []
+        colors = []
         while True:
             ok, frame = cap.read()
             if not ok:
@@ -39,6 +58,7 @@ def analyze(path):
             if frames >= round(fps * 120):
                 raise ValueError('Analiz için en fazla 120 saniyelik bir kesit seç.')
             small = cv2.resize(frame, (48, 80), interpolation=cv2.INTER_AREA)
+            colors.append(small.mean(axis=(0,1)))
             if prev is not None:
                 diff = cv2.absdiff(prev, small)
                 score = float(diff.mean())
@@ -51,8 +71,9 @@ def analyze(path):
             frames += 1
         if not frames or expected > frames + 1:
             raise ValueError('Tüm kareler okunamadı. Başka bir kodlama dene.')
+        hard = [i for i, _ in changes]
         return dict(width=w, height=h, fps=fps, frames=frames, seconds=frames/fps,
-                    cuts=[i for i, _ in changes])
+                    cuts=sorted(hard + gradual(colors, fps, hard)))
     finally:
         cap.release()
 
