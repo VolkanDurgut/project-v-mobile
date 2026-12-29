@@ -18,7 +18,7 @@ assert.equal(new Set(covers).size,require('./studio').templates.length)
 let width=320
 const native=new Proxy({StyleSheet:{create:s=>s},useWindowDimensions:()=>({width,height:700})},{get:(o,k)=>o[k]||k})
 const react={...React,useState:x=>[x,()=>{}]}
-new Function('require','exports',code)(n=>n==='./covers'?covers:n==='react'?react:n.startsWith('react-native')?native:n.endsWith('.jpg')?n:require(n),ui)
+new Function('require','exports',code)(n=>n==='./covers'?covers:n==='react'?react:n.startsWith('react-native')?native:(n.endsWith('.jpg')||n.endsWith('.png'))?n:require(n),ui)
 function pressAll(el){
   if(Array.isArray(el))return el.forEach(pressAll)
   if(!React.isValidElement(el))return
@@ -34,6 +34,8 @@ for(width of [320,390,430]){
     pressAll(ui.Shelves(props))
     assert.deepEqual([...new Set(hearts)].sort(),expected)
     assert.deepEqual(opened.slice(1),hearts)
+    pressAll(ui.Header({...props,balance:100}))
+    assert.deepEqual(tabs.slice(-3),[4,2,3])
     pressAll(ui.Dock(props))
     assert.deepEqual(tabs.slice(-5),[0,8,1,6,9])
   }

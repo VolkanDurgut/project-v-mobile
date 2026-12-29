@@ -1,6 +1,8 @@
 export default {
   name: 'Project V', slug: 'project-v-mobile', version: '4.0.19',
   orientation: 'portrait', userInterfaceStyle: 'dark',
+  icon: './brand/icon.png',
+  backgroundColor: '#0D0A13',
   platforms: ['android', 'ios'],
   plugins: [
     ['expo-image-picker', {
@@ -10,5 +12,7 @@ export default {
     }],
     'expo-video',
   ],
-  android: { blockedPermissions: ['android.permission.RECORD_AUDIO'] },
+  android: {
+    adaptiveIcon: { foregroundImage: './brand/foreground.png', backgroundColor: '#0D0A13' },
+    blockedPermissions: ['android.permission.RECORD_AUDIO'] },
 };

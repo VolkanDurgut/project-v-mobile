@@ -7,13 +7,31 @@ const accent='#c6abff', ink='#0d0a13';
 function Tap({children,onPress,style,label,selected}){
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected===undefined?undefined:{selected}} onPress={onPress} style={({pressed})=>[style,{opacity:pressed?0.65:1}]}>{children}</Pressable>;
 }
-function Mark(){return <Text numberOfLines={1} adjustsFontSizeToFit style={{flex:1,textAlign:'center',color:accent,fontWeight:'900',fontSize:19,letterSpacing:1}}>PROJECT V</Text>;}
+function Mark(){
+  return <View accessible accessibilityLabel="Project V" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,marginHorizontal:5}}>
+    <Image source={require('./brand/small.png')} style={{width:24,height:24}}/>
+    <Text numberOfLines={1} adjustsFontSizeToFit style={{flexShrink:1,color:'#eee4ff',fontWeight:'800',fontSize:16,letterSpacing:1.4}}>PROJECT V</Text>
+  </View>;
+}
 function CTA({title,run}){return <Tap onPress={run} style={s.cta}><Text style={s.dark}>{title}</Text></Tap>;}
 export function Intro({go,trial,Player,demos}){
   const [step,set]=useState(0);
+  const [loaded,setLoaded]=useState(-1);
+  const loading=loaded!==step;
+  React.useEffect(()=>{
+    const timeout=setTimeout(()=>setLoaded(step),3500);
+    return ()=>clearTimeout(timeout);
+  },[step]);
   const [id,title,copy]=[[0,'Bir selfie. Senin tarzın.','Bir selfie seç, kombinlerini sırala.'],[2,'Bir hafta, beş görünüm','Favori kombinlerini tek bir akışta keşfet.'],[3,'Podyum senin','Hazır çizimlerle dene. Gerçek video üretimi kapalı.']][step];
   return <View style={{flex:1}}>
-    <View style={{flex:1,backgroundColor:ink}}><Player key={id} uri={demos[id]} feed/></View>
+    <View style={{flex:1,backgroundColor:ink}}>
+      <Player key={id} uri={demos[id]} feed onFirstFrameRender={()=>setLoaded(step)} onUnavailable={()=>setLoaded(step)}/>
+      {loading&&<View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{alignItems:'center',justifyContent:'center',backgroundColor:ink}]}>
+        <Image source={require('./brand/mark.png')} style={{width:120,height:120}}/>
+        <Text style={{color:'#eee4ff',letterSpacing:4,fontWeight:'800',marginTop:12}}>PROJECT V</Text>
+      </View>}
+    </View>
+    {!loading&&<View style={{position:'absolute',left:14,top:10,backgroundColor:ink,borderRadius:22,padding:9}}><Image accessibilityLabel="Project V" source={require('./brand/small.png')} style={{width:26,height:26}}/></View>}
     <Tap style={{position:'absolute',right:14,top:10,...s.pill}} onPress={()=>go(0)}><Text style={s.txt}>Atla</Text></Tap>
     <View style={{padding:18,gap:10}}>
       <View style={[s.row,{justifyContent:'center'}]}>{[0,1,2].map(i=><View key={i} style={{width:i===step?20:6,height:6,borderRadius:5,backgroundColor:i===step?accent:'#443a55'}}/>)}</View>

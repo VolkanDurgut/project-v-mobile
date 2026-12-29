@@ -526,3 +526,9 @@ Sekiz şablonun konsept görselleri mobile/covers.js üzerinden eşlenir. 358 ×
 Stüdyoda kullanıcı onayıyla selfie veya kombin kopyası uygulama belgelerine eklenir. Profil ve medya seçiminden tekrar kullanılabilir. Toplam 24 görsel, dosya başına 16 MiB. Aynı kategoride aynı içerik ikinci kez kaydedilmez. Silme bağlı seçimi ve ilgili oturum önizlemesini kaldırır. Stüdyo temizliği arşivi korur, demo sıfırlama arşivi de siler. Galeriye yazılmaz. Canlı limit 0.
 
 Mobil testler, pilot ve ekip medya testleri geçti. Expo çevrimdışı iOS ve Android dışa aktarımı başarılı. Dosya sistemi testi simülasyondur. Web testi çalıştırılamadı. iPhone kontrolü için bir selfie ve kombin kaydet, uygulamayı kapatıp aç, Profil üzerinden kullan, bir kopyayı sil ve galeriyi kontrol et. Sonraki plan 042-B27 logo ve açılış ekranı.
+
+## 042-B27 · 29 Aralık 2026 · Project V marka kimliği
+
+mobile/brand içinde SVG, PNG sürümleri ve kullanım rehberi var. Uygulama simgesi ve Android uyarlanabilir simgesi yapılandırıldı. Tanıtımda ilk video karesine kadar logo gösterilir, hata veya 3,5 saniye sonunda kalkar. Üst çubukta V ve marka adı birlikte kullanılır. expo-splash-screen kurulu olmadığı için işletim sistemi açılış ekranı ayrıca yapılandırılmadı.
+
+Mobil, showcase, pilot ve ekip medya testleri ve iki platformda çevrimdışı Expo export geçti. Web ve fiziksel cihaz testi yapılmadı. Sonraki kontrol bağımsız derlemede simge ve yerel açılış ekranı. Canlı limit 0.

@@ -27,7 +27,7 @@ function Player(props){
   const [attempt,retry]=useReducer(n=>n+1,0);
   return <Playback key={attempt} {...props} retry={retry}/>;
 }
-function Playback({onFirstFrameRender,retry,uri,cinema=false,compact=false,visible=true,feed=false}){
+function Playback({onFirstFrameRender,onUnavailable,retry,uri,cinema=false,compact=false,visible=true,feed=false}){
   const {height,width}=useWindowDimensions();
   const view=useRef(null);
   async function fullscreen(){
@@ -58,6 +58,7 @@ function Playback({onFirstFrameRender,retry,uri,cinema=false,compact=false,visib
     const status=player.addListener('statusChange',e=>setError(e.status==='error'));
     return ()=>{sub.remove();status.remove();};
   },[player,visible]);
+  useEffect(()=>{if(error)onUnavailable?.();},[error,onUnavailable]);
   return error?<View style={s.stack}>
     <Text style={s.copy}>{uri?.headers?'Video açılamadı. Bağlantıyı kontrol et. Sorun sürerse Profil’den kataloğu yenile.':'Video açılamadı. Tekrar dene veya başka bir klip seç.'}</Text>
     <Button label="Tekrar dene" onPress={retry}/>
