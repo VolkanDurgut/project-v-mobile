@@ -59,7 +59,7 @@ export function Header({go,balance}){
     <Tap label="Profil ve ayarlar" onPress={()=>go(3)} style={s.round}><Text style={[s.h,{color:accent}]}>⚙︎</Text></Tap></View>
   </View>;
 }
-export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,favorites,toggle,demos}){
+export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,favorites,toggle,demos,videos={}}){
   const {width}=useWindowDimensions();
   const w=Math.min(235,width*.395);
   const top=[...new Set([...picks,0,2,3,1,6])];
@@ -69,16 +69,18 @@ export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,fa
   function card(id,wide=false){
     const [title,min,max,seconds]=templates[id];
     const saved=favorites.includes(id);
+    const kind=require('./catalog').previewLabel(id,demos,videos);
     const size=wide?width-24:w;
     const inputs=min===0?'Selfie · Kombin isteğe bağlı':(min===max?min:min+'–'+max)+' kombin';
     return <View key={id} style={{width:size}}>
-      <Tap label={title+' · '+inputs+' · '+seconds+' saniye'} onPress={()=>open(id)}>
+      <Tap label={title+' · '+inputs+' · '+seconds+' saniye · '+kind} onPress={()=>open(id)}>
         <View style={[s.card,{height:wide?Math.min(340,width*.76):w*1.52}]}>
           <Image source={pics[id]} style={wide?s.topImage:{width:'100%',height:'100%'}} resizeMode="cover"/>
-          <View style={s.duration}><Text style={s.txt}>{demos[id]?'▶  ':''}{seconds} sn</Text></View>
+          <View style={s.duration}><Text style={s.txt}>{(videos[id]||demos[id])?'▶  ':''}{seconds} sn</Text></View>
         </View>
         <Text style={[s.txt,{marginTop:9,fontSize:15}]}>{title}</Text>
-        <Text style={[s.small,{marginTop:4,color:'#b8adc9'}]}>{inputs} · {demos[id]?'Çizim demo':'Konsept'}</Text>
+        <Text style={[s.small,{marginTop:4,color:'#b8adc9'}]}>{inputs}</Text>
+        <Text style={[s.small,{marginTop:4,fontWeight:'700',color:accent}]}>{kind}</Text>
       </Tap>
       <Tap label={title+(saved?' favorilerden çıkar':' favorilere ekle')} selected={saved} onPress={()=>toggle(id)}
         style={[s.round,{position:'absolute',right:5,top:5,backgroundColor:'#140d20cc'}]}>
@@ -117,12 +119,12 @@ export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,fa
         </View>
         <Text style={[s.small,tag===i&&{color:accent,fontWeight:'800'}]}>{i?name:'Trend'}</Text></Tap>)}
     </ScrollView>
-    {tag===null&&!!team.length&&<><Text style={[s.h,{marginLeft:12}]}>Ekipten yeni</Text><ScrollView horizontal contentContainerStyle={s.rail}>{team.map(t=><Tap key={t.id} onPress={()=>local(t)} style={[s.card,{width:w,height:w*1.58}]}><Image source={client.media(t.id,'jpg')} style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%'}]}/><View style={s.caption}><Text style={s.txt}>{t.title}</Text></View></Tap>)}</ScrollView></>}
+    {tag===null&&!!team.length&&<><Text style={[s.h,{marginLeft:12}]}>Ekipten yeni</Text><ScrollView horizontal contentContainerStyle={s.rail}>{team.map(t=><Tap key={t.id} onPress={()=>local(t)} style={[s.card,{width:w,height:w*1.58}]}><Image source={client.media(t.id,'jpg')} style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%'}]}/><View style={s.caption}><Text style={s.txt}>{t.title}</Text><Text style={s.small}>Ekip videosu</Text></View></Tap>)}</ScrollView></>}
     {groups.map(([name,ids],i)=>tag!==null&&tag!==i?null:<View key={name} style={{gap:10}}>
       <View style={[s.row,{justifyContent:'space-between',paddingHorizontal:12}]}><Text style={s.h}>{name}</Text><Tap style={{minHeight:44,justifyContent:'center'}} onPress={()=>expand(expanded===i?null:i)}><Text style={s.small}>{expanded===i?'Küçült  ‹':'Tümünü gör  ›'}</Text></Tap></View>
        {expanded===i?<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'center',gap:10}}>{ids.map(id=>card(id,ids.length===1))}</View>:
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>{ids.map(id=>card(id,ids.length===1))}</ScrollView>}
-      {i===0&&<View style={{marginHorizontal:12,gap:12}}><Text style={s.h}>İlk denemen</Text>{card(0,true)}<CTA title="Fotoğrafsız dene" run={trial}/></View>}
+      {i===0&&<View style={{marginHorizontal:12,gap:12}}><CTA title="Outfit Spin · Fotoğrafsız dene" run={trial}/></View>}
     </View>)}
   </ScrollView>;
 }

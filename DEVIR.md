@@ -554,3 +554,7 @@ Karşılaştırma bu dosyadaki 30 MIU ekranı incelemesine dayanır. Güncel rak
 | Sonra | Geçmiş ve Profil üzerinden aynı kayıtlara ulaşılıyor. | Tek veri kaynağını koru. Kullanıcı testi olmadan kısayolları kaldırma. Rötuş ve efektleri ertele. |
 
 Showcase, studio, ledger, pilot, spin-once, spin-queue ve motion-store geçti. Web testi, Expo paketleme ve fiziksel cihaz doğrulaması açık. Canlı limit 0.
+
+## 042-B30 · Katalog önizlemeleri
+
+Vitrin, arama ve favorilerde örnek video, galeri videosu ve görsel önizleme ayrıldı. Aramada yalnız videolu şablonlar anahtarı ekip tercih sırasını korur ve videosuz seçimleri eler. Filtre temizlenince tümü görünür. Tekrarlanan Outfit Spin kartı kaldırıldı. Üç örnek klip ve beş görsel var. Showcase, studio, JSX ve pilot kontrolleri geçti. Telefon, web ve Expo paketi doğrulanmadı. Canlı limit 0. İlk üretim hedefi bütçe ve izin sonrasında Outfit Spin, bir selfie ve iki kombin.

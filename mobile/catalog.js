@@ -10,3 +10,13 @@ function featured(results,ids,demos,all){
   return [...picks,...results.filter(i=>!picks.includes(i)&&(all||demos[i]!=null))]
 }
 module.exports={parseCatalog,featured}
+
+function previewLabel(id,demos,videos={}){
+  return videos[id]?'Galeri videosu':demos[id]!=null?'Örnek video':'Görsel önizleme'
+}
+function browseCatalog(results,picks,demos,videos,all){
+  const ordered=featured(results,picks,demos,true)
+  return all?ordered:ordered.filter(id=>videos[id]||demos[id]!=null)
+}
+module.exports.previewLabel=previewLabel
+module.exports.browseCatalog=browseCatalog

@@ -44,7 +44,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
   const [browse,setBrowse]=React.useState(false);
   const [help,setHelp]=React.useState(false);
   const [all,showAll]=React.useState(false);
-  const results=require('./catalog').featured(search(count,category,query),picks,demos,all||clipTest);
+  const results=require('./catalog').browseCatalog(search(count,category,query),picks,demos,videos,all||clipTest);
 
   function inspect(i){
     Keyboard.dismiss();
@@ -71,7 +71,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
     useItem={item=>item.team?useTeam(item.team):enter(item.id)}
     detail={item=>{setFeed(item.key);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
   if(!browse&&!detail)return <><Header go={go} balance={balance}/>
-    <Shelves tag={tag} set={setTag} favorites={favorites} toggle={toggleFeed} demos={demos} open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
+    <Shelves tag={tag} set={setTag} favorites={favorites} toggle={toggleFeed} demos={demos} videos={videos} open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
   </>;
   return <View style={{flex:1}}><ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
@@ -89,6 +89,9 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
         <Text style={s.heading}>{filters?'Kapat':query||category||count!==null?'Filtreler •':'Ara ve filtrele'}</Text>
       </Pressable>
     </View>
+    {!clipTest&&<Pressable accessibilityRole="switch" accessibilityState={{checked:!all}} style={[s.chip,{alignSelf:'flex-start',backgroundColor:all?'#251e32':'#c6abff'}]} onPress={()=>showAll(!all)}>
+      <Text style={[s.heading,{color:all?'white':'#0d0a13'}]}>{all?'○':'✓'}  Yalnız videolu şablonlar</Text>
+    </Pressable>}
     {filters&&<>
     <TextInput style={[s.info,s.input]} value={query} onChangeText={setQuery} maxLength={60} autoCorrect={false}
       accessibilityLabel="Şablon ara" placeholder="Şablon, stil veya hareket ara" placeholderTextColor="#b9aecb" clearButtonMode="while-editing"/>
@@ -106,7 +109,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
         <Text style={[s.label,count!==n&&{color:'white'}]}>{n===null?'Tümü':n===0?'Selfie':n}</Text>
       </Pressable>)}
     </ScrollView>
-    <Pressable accessibilityRole="button" style={s.link} onPress={()=>{setQuery('');setCategory('');filter(null);}}>
+    <Pressable accessibilityRole="button" style={s.link} onPress={()=>{setQuery('');setCategory('');filter(null);showAll(true);}}>
       <Text style={s.info}>Filtreleri temizle</Text>
     </Pressable>
     </>}
@@ -183,7 +186,8 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
             <Text style={[s.brand,{color:colors[i]}]}>{picks.includes(i)?'✦ Ekip seçimi':guides[i][0]}</Text>
             <Text style={s.heading}>{title}  ›</Text>
             <Text style={s.info}>{low===high?low:low+'–'+high} kombin · {duration} sn</Text>
-            <Text style={s.brand}>{videos[i]?'Galeri':playable?'Demo':'Kapak'} · {price} jeton</Text>
+            <Text style={s.info}>{require('./catalog').previewLabel(i,demos,videos)}</Text>
+            <Text style={s.brand}>{price} deneme jetonu</Text>
           </Pressable>
         </View>;
       })}
@@ -194,9 +198,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}>
       <Text style={s.info}>Fotoğrafsız dene  →  Outfit Spin</Text>
     </Pressable>
-    {!clipTest&&<Pressable accessibilityRole="button" style={s.link} onPress={()=>showAll(!all)}>
-      <Text style={s.brand}>{all?'Yalnız hazır klipler':'Konsept kapaklarını da göster'}</Text>
-    </Pressable>}
+
     </>}
   </ScrollView>
   {detail&&<View style={{paddingHorizontal:16,paddingVertical:10,borderTopWidth:1,borderColor:'#30283e'}}>

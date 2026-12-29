@@ -453,7 +453,7 @@ function Studio({restart}){
     <StatusBar barStyle="light-content"/>
     {page===2&&<><Header go={go} balance={session.balance}/>{historyTabs}</>}
     {page===-1?<Intro go={go} trial={trialStart} Player={Player} demos={demos}/>:page===2?
-      <Library persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{go(0);inspect(id);}}/>:
+      <Library demos={demos} videos={videos} persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{go(0);inspect(id);}}/>:
       <Profile clearLocal={clearLocal} persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
