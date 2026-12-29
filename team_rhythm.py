@@ -61,6 +61,15 @@ def brief(data, index):
     return '\n'.join(lines)
 
 
+def fingerprint(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path,'rb') as stream:
+        for chunk in iter(lambda:stream.read(1024*1024),b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def open_rhythm(root, *, idea=None):
     import tkinter as tk
     from tkinter import filedialog, messagebox
@@ -71,10 +80,15 @@ def open_rhythm(root, *, idea=None):
     win.grab_set()
     win.configure(bg='#100d19')
     data = None
+    import json
+    from tempfile import NamedTemporaryFile
+    from team_motion_review import LABELS, reviewed
+    sample_path = Path(__file__).parent/'mobile/clips/weekly.mp4'
     source = ''
+    digest = None
+    note = tk.StringVar(win,'Fikir · '+idea if idea else 'Taslaklar videoyu içermez.')
+    tk.Label(win,textvariable=note,wraplength=540,bg='#100d19',fg='#c6abff').pack()
     if idea:
-        tk.Label(win,text='Fikir · '+idea+'\nYalnızca fikir adı aktarıldı. Kendi izinli çekimini seç.',
-                 wraplength=540,bg='#100d19',fg='#c6abff').pack(pady=5)
         win.bind('<Destroy>',lambda e:root.grab_set() if e.widget==win and root.winfo_viewable() else None)
     selection = tk.IntVar(win,0)
     def plan_text():
@@ -87,12 +101,13 @@ def open_rhythm(root, *, idea=None):
         box.insert('1.0',plan_text())
         box.config(state='disabled')
     def choose(sample=False):
-        path = Path(__file__).parent/'mobile/clips/weekly.mp4' if sample else filedialog.askopenfilename(
+        path = sample_path if sample else filedialog.askopenfilename(
             parent=win,title='İzinli video · En fazla 120 sn', filetypes=[('Video','*.mp4 *.mov *.m4v')])
         if not path:return
-        nonlocal data, source
+        nonlocal data, source, digest
         source = 'Örnek klip · prova' if sample else 'Yerel çekim'
         data = None
+        save_btn.config(state='disabled')
         review.config(state='disabled')
         for w in buttons:w.config(state='disabled')
         box.config(state='normal')
@@ -103,16 +118,20 @@ def open_rhythm(root, *, idea=None):
         import gc
         gc.collect()
         pool = ThreadPoolExecutor(max_workers=1)
-        job = pool.submit(inspect,path)
+        def analyze():
+            return inspect(path),fingerprint(path)
+        job = pool.submit(analyze)
         pool.shutdown(wait=False)
         def done():
-            nonlocal data
+            nonlocal data,digest
             if not job.done():
                 win.after(120,done)
                 return
             for w in buttons:w.config(state='normal')
             try:
-                data = job.result()
+                data,digest = job.result()
+                save_btn.config(state='normal')
+                note.set('Fikir · '+idea if idea else source)
                 review.config(state='normal',command=lambda:edit(path))
                 selection.set(rhythm(data)[0])
                 display()
@@ -139,6 +158,76 @@ def open_rhythm(root, *, idea=None):
         review_motion(win,path,data,apply)
     review=tk.Button(top,text='Hareketleri incele',state='disabled',pady=6)
     review.pack(side='left')
+    types=[('Project V','*.vplan')]
+    def save_plan():
+        if data is None:return
+        path=filedialog.asksaveasfilename(parent=win,filetypes=types,defaultextension='.vplan')
+        if not path:return
+        if Path(path).suffix.lower()!='.vplan':
+            messagebox.showerror('Taslak','Dosya uzantısı .vplan olmalı.',parent=win)
+            return
+        item=dict(version=1,idea=idea,sample=source.startswith('Örnek'),digest=digest,
+                  plan=PLANS[selection.get()][0],fps=data['fps'],frames=data['frames'],
+                  cuts=data['cuts'],labels=[r[2] for r in data.get('original',data['motion'])],
+                  decisions=data.get('decisions',{}))
+        temp=None
+        try:
+            with NamedTemporaryFile(dir=Path(path).parent,delete=False,mode='w',encoding='utf8') as f:
+                temp=Path(f.name)
+                json.dump(item,f,ensure_ascii=False,allow_nan=False)
+            temp.replace(path)
+            note.set('Taslak kaydedildi · '+Path(path).name)
+        except (OSError,ValueError,TypeError):
+            if temp:temp.unlink(missing_ok=True)
+            messagebox.showerror('Taslak','Dosya kaydedilemedi.',parent=win)
+    def resume(sample,expected):
+        path=sample_path if sample else filedialog.askopenfilename(parent=win,title='Aynı izinli çekimi seç',filetypes=[('Video','*.mp4 *.mov *.m4v')])
+        if not path:return
+        try:
+            matches=fingerprint(path)==expected
+        except OSError:
+            matches=False
+        if not matches:
+            messagebox.showwarning('Taslak','Video eşleşmedi. Taslağı oluşturduğun çekimi seç.',parent=win)
+            return
+        edit(path)
+    def load_plan():
+        nonlocal idea,data,source,digest
+        path=filedialog.askopenfilename(parent=win,filetypes=types)
+        if not path:return
+        try:
+            if Path(path).stat().st_size>2000000:raise ValueError
+            d=json.loads(Path(path).read_text(encoding='utf8'))
+            if d['version']!=1 or type(d['sample']) is not bool:raise ValueError
+            if d['idea'] is not None and not isinstance(d['idea'],str):raise ValueError
+            index=[p[0] for p in PLANS].index(d['plan'])
+            fps,frames,cuts=d['fps'],d['frames'],d['cuts']
+            bounds=[0,*cuts,frames]
+            if not 0<fps<=1000 or not 0<frames/fps<=121:raise ValueError
+            if any(type(n)!=int for n in bounds) or bounds!=sorted(set(bounds)):raise ValueError
+            if len(d['labels'])!=len(bounds)-1 or any(x not in LABELS for x in d['labels']):raise ValueError
+            motion=[(a/fps,b/fps,x) for a,b,x in zip(bounds,bounds[1:],d['labels'])]
+            restored=reviewed(dict(fps=fps,frames=frames,seconds=frames/fps,cuts=cuts,motion=motion),
+                              {int(k):v for k,v in d['decisions'].items()})
+            expected=d['digest']
+            if not isinstance(expected,str) or len(expected)!=64:raise ValueError
+            brief(restored,index)
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError):
+            messagebox.showerror('Taslak','Geçersiz veya okunamayan taslak.',parent=win)
+            return
+        if data and not messagebox.askyesno('Taslak','Açık planın yerini bu taslak alsın mı?',parent=win):return
+        idea,data,digest=d['idea'],restored,expected
+        source='Örnek klip · prova' if d['sample'] else 'Yerel çekim'
+        selection.set(index)
+        note.set('Taslak · '+(idea or Path(path).name))
+        review.config(state='normal',command=lambda:resume(d['sample'],expected))
+        save_btn.config(state='normal')
+        display()
+    load_btn=tk.Button(top,text='Taslak aç',command=load_plan,pady=6)
+    load_btn.pack(side='left')
+    buttons.append(load_btn)
+    save_btn=tk.Button(top,text='Taslağı kaydet',command=save_plan,state='disabled',pady=6)
+    save_btn.pack(side='left')
     row=tk.Frame(win)
     row.pack()
     for i,plan in enumerate(PLANS):

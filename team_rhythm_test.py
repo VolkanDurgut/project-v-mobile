@@ -44,6 +44,36 @@ class Rhythm(unittest.TestCase):
                 with patch.object(win,'clipboard_clear'), patch.object(win,'clipboard_append') as append:
                     copy.invoke()
                     append.assert_called_once_with(text)
+                from tempfile import TemporaryDirectory
+                from pathlib import Path
+                from team_motion_review import reviewed
+                def decide(parent,path,data,apply):
+                    apply(reviewed(data,{0:'Dönüş'}))
+                with patch('team_motion_review.review_motion',side_effect=decide):
+                    top.winfo_children()[2].invoke()
+                row.winfo_children()[0].invoke()
+                text=box.get('1.0','end-1c')
+                self.assertIn('Ekip kontrolü',text)
+                with TemporaryDirectory() as folder:
+                    path=Path(folder)/'test.vplan'
+                    with patch('tkinter.filedialog.asksaveasfilename',return_value=str(path)):
+                        top.winfo_children()[4].invoke()
+                    self.assertNotIn('weekly.mp4',path.read_text(encoding='utf8'))
+                    win.destroy()
+                    open_rhythm(root)
+                    win=root.winfo_children()[0]
+                    top,row,box,copy=win.winfo_children()[-4:]
+                    with patch('tkinter.filedialog.askopenfilename',return_value=str(path)):
+                        top.winfo_children()[3].invoke()
+                        self.assertEqual(text,box.get('1.0','end-1c'))
+                        with patch('team_rhythm.fingerprint',return_value='wrong'), patch('tkinter.messagebox.showwarning') as warn:
+                            top.winfo_children()[2].invoke()
+                            warn.assert_called_once()
+                        path.write_text('{}')
+                        with patch('tkinter.messagebox.showerror') as error:
+                            top.winfo_children()[3].invoke()
+                            error.assert_called_once()
+                        self.assertEqual(text,box.get('1.0','end-1c'))
         finally:
             root.destroy()
 

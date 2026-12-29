@@ -476,3 +476,6 @@ Trend adaylarında aynı bağlantıyı yeni sayılarla kaydet. Ölçüm geçmiş
 
 ### 042-B13 · Trendden üretim planına
 Trend adayları → üretim için işaretli satır → Üretim planı hazırla → İzinli video seç veya Örnekle dene. Yalnız fikir adı aktarılır. Kopyalanan plan örnek provayı yerel çekimden ayırır. Plan oturuma özeldir. Instagram indirmesi, yayın, ücretli işlem yok. 8 Python testi, pilot ve team-media geçti. Web ve cihaz denenmedi.
+
+### 042-B14 · Yerel üretim taslakları
+Ekip Stüdyosu → Video ritminden hareket metni hazırla → Örnekle dene veya İzinli video seç → Taslağı kaydet. Taslak aç ile .vplan dosyasını seç. Fikir adı, kesimler, hareketler, ekip kararları ve seçilen plan korunur. Metin güncel plan tanımından oluşturulur. Kayıt elle yapılır. Video ve dosya yolu saklanmaz. Yeniden kare incelemek için aynı kaynak SHA-256 ile eşleştirilir. 21 Python testi, pilot ve team-media geçti. Web ve iPhone denenmedi. Canlı işlem yok.

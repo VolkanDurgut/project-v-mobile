@@ -19,3 +19,4 @@ mobile/.expo/
 mobile/dist/
 mobile/*.tgz
 /team-media/
+*.vplan
