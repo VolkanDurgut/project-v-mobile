@@ -538,3 +538,19 @@ Mobil, showcase, pilot ve ekip medya testleri ve iki platformda çevrimdışı E
 Ortak tema ve boş durum bileşeni eklendi. Profil, geçmiş, Stüdyo ve vitrin düğmeleri uyumlu hale getirildi. Arşive kayıt ve medya açma ayrı mesajlarla gösteriliyor. Alt sekmelere erişilebilir adlar eklendi.
 
 Mobil testler, pilot, ekip medya, showcase ve altı dosyada JSX kontrolü geçti. Otomatik inceleme Visual Studio telemetri isteği nedeniyle Expo export işlemini engelledi. Web, yeni paket ve gerçek cihaz doğrulaması açık. Canlı limit 0.
+
+## 042-B29 · 29 Aralık 2026 · Ürün kontrolü ve akışa dönüş
+
+Discover artık akıştan açılan detayda izlenen klibin anahtarını saklar. Akışa dön aynı klibi ilk sırada açar. Klip kaldırılmışsa mevcut listenin başı kullanılır. Katalogdan açılan detayın geri yolu değişmez. Test gerçek Discover olaylarını taklit edilmiş mobil kontrollerle çalıştırır. Saniye konumu korunmaz.
+
+Karşılaştırma bu dosyadaki 30 MIU ekranı incelemesine dayanır. Güncel rakip sürümü, sağlayıcıları ve kalite ölçümleri doğrulanmadı.
+
+| Öncelik | Bulgu | Kabul ölçütü |
+|---|---|---|
+| Yayın engeli | App.js onay sonrası fotoğraf sırası ve varsa hazır klip gösteriyor. Kişiselleştirilmiş video kanıtı yok. | Bütçe ve izin sonrasında Outfit Spin ile tek selfie ve iki kombin kullanarak 8 sn MP4 teslimini, yüzü, kıyafeti ve gerçek maliyeti kontrol et. |
+| Yayın engeli | MIU ekranlarında paketler ve giriş var. Mobil demo bakiyesi yerel. | Satıştan önce sunucuda satın alma doğrulaması, tek kayıt, iade, geri yükleme ve kullanıcıya özel erişimi test et. |
+| Yüksek | Sekiz kapak var. Discover içinde Outfit Spin, Weekly Outfits ve Luxury Walk için klip var. | Kartta klip ve görsel önizlemeyi ayır. Kalan beş şablona yalnızca ekip onaylı örnek ekle. |
+| Yüksek | Fotoğraf arşivi cihazda. | Gerçek telefonda izin reddi, yeniden açma, silme ve sıfırlamayı kontrol et. Canlı aktarım öncesi saklama ve silme kurallarını doğrula. |
+| Sonra | Geçmiş ve Profil üzerinden aynı kayıtlara ulaşılıyor. | Tek veri kaynağını koru. Kullanıcı testi olmadan kısayolları kaldırma. Rötuş ve efektleri ertele. |
+
+Showcase, studio, ledger, pilot, spin-once, spin-queue ve motion-store geçti. Web testi, Expo paketleme ve fiziksel cihaz doğrulaması açık. Canlı limit 0.

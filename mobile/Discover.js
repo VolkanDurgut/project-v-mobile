@@ -57,7 +57,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
     if(local&&!require('./team').available(team,local))setLocal(null);
   },[team,local]);
   if(local&&client)return <ScrollView contentContainerStyle={s.page}>
-    <Pressable style={s.link} onPress={()=>setLocal(null)}><Text style={s.brand}>‹  Şablonlar</Text></Pressable>
+    <Pressable style={s.link} onPress={()=>setLocal(null)}><Text style={s.brand}>{feed?'‹  Akışa dön':'‹  Şablonlar'}</Text></Pressable>
     <Text style={s.name}>{local.title}</Text>
     <Player uri={client.media(local.id,'mp4')} compact/>
     <Text style={s.info}>Yerel ekip örneği · {local.seconds} sn · {local.min}–{local.max} kombin</Text>
@@ -67,15 +67,15 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
     </Pressable>
   </ScrollView>;
   const playable=feedItems(results,videos,demos,client?extra:[]);
-  if(feed&&playable.length)return <Feed favorites={favorites} toggle={toggleFeed} items={startAt(playable,feed)} client={client} Player={Player} close={()=>stream?go(0):setFeed(false)}
+  if(feed&&!detail&&playable.length)return <Feed favorites={favorites} toggle={toggleFeed} items={startAt(playable,feed)} client={client} Player={Player} close={()=>stream?go(0):setFeed(false)}
     useItem={item=>item.team?useTeam(item.team):enter(item.id)}
-    detail={item=>{setFeed(false);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
+    detail={item=>{setFeed(item.key);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
   if(!browse&&!detail)return <><Header go={go} balance={balance}/>
     <Shelves tag={tag} set={setTag} favorites={favorites} toggle={toggleFeed} demos={demos} open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
   </>;
   return <View style={{flex:1}}><ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
-    {detail?<Pressable style={[s.link,{alignSelf:'flex-start'}]} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.heading}>‹  Şablonlar</Text></Pressable>:<>
+    {detail?<Pressable style={[s.link,{alignSelf:'flex-start'}]} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.heading}>{feed?'‹  Akışa dön':'‹  Şablonlar'}</Text></Pressable>:<>
     <Pressable style={s.link} onPress={()=>setBrowse(false)}><Text style={s.heading}>‹  Şablonlar</Text></Pressable>
     <View style={s.line}>
       <Text style={s.title}>Keşfet</Text>

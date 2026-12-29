@@ -69,3 +69,40 @@ for(const [page,message] of [[5,'Henüz işlem yok'],[6,'Henüz üretimin yok']]
   assert.ok(populated.includes(page===5?'Deneme':'Outfit Spin'))
 }
 console.log('PASS 042-B28 empty and populated history, studio navigation')
+
+// Exercise the actual detail and back handlers with a small in-memory hook host.
+const slots=[]
+let cursor=0, selected=null
+const hooks={...React,useState:initial=>{
+  const i=cursor++
+  if(!(i in slots))slots[i]=initial
+  return [slots[i],value=>{slots[i]=value}]
+},useRef:current=>({current}),useEffect:()=>{}}
+const discovery={}
+const source=require('@babel/core').transformFileSync(require.resolve('./Discover'),{
+  cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']
+}).code
+const controls={...native,Keyboard:{dismiss:()=>{}},View:'View',Text:'Text',ScrollView:'ScrollView',Pressable:'Pressable'}
+new Function('require','exports',source)(n=>n==='react'?hooks:n==='react-native'?controls:
+  n.endsWith('.mp4')?n:['./Visuals','./Navigation','./Showcase','./Feed'].includes(n)?{}:require(n),discovery)
+function renderFeed(){
+  cursor=0
+  return discovery.default({stream:true,id:selected??0,select:id=>{selected=id},openDetail:selected!==null,
+    team:[],favorites:[],videos:{},picks:[],Player:'Player'})
+}
+function findBack(el){
+  if(Array.isArray(el))return el.map(findBack).find(Boolean)
+  if(!React.isValidElement(el))return
+  if(el.type==='Pressable'&&el.props.children?.props?.children==='‹  Akışa dön')return el.props.onPress
+  return findBack(el.props.children)
+}
+const feed=renderFeed()
+const nextClip=feed.props.items[1]
+feed.props.detail(nextClip)
+assert.equal(selected,nextClip.id)
+const back=findBack(renderFeed())
+assert.equal(typeof back,'function')
+back()
+assert.equal(selected,null)
+assert.equal(renderFeed().props.items[0].key,nextClip.key)
+console.log('PASS 042-B29 feed detail returns to selected clip')
