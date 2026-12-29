@@ -460,3 +460,6 @@ python -B team_studio.py → Çekim planları · Otomatik kurgu. Avlu Dönüşü
 
 ## 042-B8 · Kurgu ritmi ve hareket metinleri
 python -B team_studio.py → Video ritminden hareket metni hazırla → Örnekle dene. 120 sn sınırı. Ani değişimler ve yaklaşık bir saniyelik renk kaymaları kesim adayıdır. Ortanca plan süresi üç öneriden birini seçer. Hareketler önceden yazılmıştır, kişi hareketi tanınmaz. Metinler görselden video denemesi içindir. Kaynak yüklenmez, üretim veya yayın yapılmaz. 9 Python testi, team-media ve pilot geçti. Gerçek çekimle ve telefonda doğrulanmadı.
+
+## 042-B9 · Yerel hareket tahmini
+python -B team_studio.py → Video ritminden hareket metni hazırla → İzinli video seç. OpenCV HOG ve optik akış ile tek kişi için yürüyüş, dönüş veya poz değişimi tahmini. Belirsiz durumda ritim önerisi korunur. Yalnız toplam sürenin yarısından fazlasını kaplayan bir hareket öneriyi değiştirir. Ekip seçimi elle değiştirebilir. 12 Python testi, team-media ve pilot geçti. Hareketler sentetik vektörlerle sınandı. Çizim örneği belirsiz. Gerçek insan çekimiyle doğruluk, web ve telefon denenmedi. Ağ çağrısı veya harcama yok.

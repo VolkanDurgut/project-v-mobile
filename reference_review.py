@@ -35,7 +35,7 @@ def gradual(colors, fps, hard):
     return result
 
 
-def analyze(path):
+def analyze(path, sample=None):
     path = Path(path)
     if not path.is_file() or path.suffix.lower() not in {'.mov', '.mp4', '.m4v'}:
         raise ValueError('Yerel bir MP4, MOV veya M4V dosyası seç.')
@@ -57,6 +57,8 @@ def analyze(path):
                 h, w = frame.shape[:2]
             if frames >= round(fps * 120):
                 raise ValueError('Analiz için en fazla 120 saniyelik bir kesit seç.')
+            if sample is not None:
+                sample(frame, frames, fps)
             small = cv2.resize(frame, (48, 80), interpolation=cv2.INTER_AREA)
             colors.append(small.mean(axis=(0,1)))
             if prev is not None:

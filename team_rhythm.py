@@ -2,7 +2,7 @@
 from pathlib import Path
 from statistics import median
 from team_cuts import PLANS
-from reference_review import analyze
+from team_motion import inspect
 
 STYLES = [
     ('Kiremit kemerli avlu, sabit kamera, sabah ışığı.',
@@ -23,6 +23,12 @@ def rhythm(data):
     lengths = [b-a for a,b in zip(times,times[1:])]
     typical = median(lengths)
     choice = 2 if not data['cuts'] or typical >= 5 else 1 if typical <= 3.25 else 0
+    durations = {}
+    for a,b,label in data.get('motion',[]):
+        if label!='Belirsiz':
+            durations[label] = durations.get(label,0)+b-a
+    if durations and max(durations.values()) > data['seconds']*.5:
+        choice = {'Dönüş':0,'Poz değişimi':1,'Yürüyüş':2}[max(durations,key=durations.get)]
     return choice, typical
 
 
@@ -39,6 +45,9 @@ def brief(data, index):
              '',f'{title} · {len(prompts)} kombin · {len(prompts)*seconds} sn çıktı',
              'Her klipte aynı kişinin onaylı tam boy kombin görselini kullan.',
              'Kaynak videoyu yükleme. Aşağıdaki hareketler ekip önerisidir.']
+    if data.get('motion'):
+        lines[3:3] = ['Hareket tahmini · İlk 10 bölüm · Elle doğrula'] + [
+            f'{a:.1f}–{b:.1f} sn  {label}' for a,b,label in data['motion'][:10]]
     for i, action in enumerate(actions):
         lines.extend(['',f'Kombin {i+1} · {duration} sn üret · kurguda {i*seconds}–{(i+1)*seconds} sn',
             f'Dikey 9:16. {scene} Tek yetişkin, tam boy. {action} '
@@ -77,7 +86,7 @@ def open_rhythm(root):
         box.insert('1.0','Görüntüler yerel olarak inceleniyor…')
         box.config(state='disabled')
         pool = ThreadPoolExecutor(max_workers=1)
-        job = pool.submit(analyze,path)
+        job = pool.submit(inspect,path)
         pool.shutdown(wait=False)
         def done():
             nonlocal data
