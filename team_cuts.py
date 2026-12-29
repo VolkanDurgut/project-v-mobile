@@ -62,6 +62,29 @@ def cut(plan, sources, folder):
     return out,image
 
 
+def package_plan(path):
+    import json
+    from team_rhythm import production_package
+    path = Path(path)
+    if not path.name.lower().endswith('.vpack.json') or path.stat().st_size > 2_000_000:
+        raise ValueError('Geçerli bir .vpack.json dosyası seç.')
+    try:
+        item = json.loads(path.read_text(encoding='utf8'))
+        index = [p[0] for p in PLANS].index(item['plan'])
+        title = item['catalog']['title']
+        if not isinstance(title,str) or not 1<=len(title.strip())<=48:
+            raise ValueError
+        if type(item['sample']) is not bool or item['publish'] is not False:
+            raise ValueError
+        expected = production_package({},index,title,item['sample'])
+        for key in ('version','liveLimit','inputs','clips','fps','coverFrame','catalog'):
+            if item[key]!=expected[key]:
+                raise ValueError
+    except (ValueError,KeyError,TypeError,RecursionError):
+        raise ValueError('Paket uyumsuz. Taslakta adı ve planı kontrol edip paketi yeniden oluştur.') from None
+    return index,title,item['sample']
+
+
 def open_plans(root, apply):
     import tkinter as tk
     from tkinter import filedialog, messagebox
@@ -73,19 +96,43 @@ def open_plans(root, apply):
     win.configure(bg='#100d19')
     selection = tk.IntVar(win,0)
     text = tk.StringVar(win)
+    package = None
+    def load():
+        nonlocal package
+        path=filedialog.askopenfilename(parent=win,title='Üretim paketi',filetypes=[('Project V','*.vpack.json')])
+        if not path:return
+        try:
+            package=package_plan(path)
+        except (OSError,ValueError) as exc:
+            messagebox.showerror('Paket',str(exc),parent=win)
+            return
+        selection.set(package[0])
+        describe()
+    def manual():
+        nonlocal package
+        package=None
+        describe()
     def describe():
         name, prompts, seconds, _ = PLANS[selection.get()]
-        text.set(f'{len(prompts)} kombin · {len(prompts)*seconds} sn · Sessiz demo\n\n'
+        header=''
+        if package:
+            kind='Örnek plan' if package[2] else 'Üretim paketi'
+            header=f'{kind} · {package[1]}\n'
+        text.set(header+f'{len(prompts)} kombin · {len(prompts)*seconds} sn · Sessiz demo\n\n'
                  f'Her çekim {seconds+1} sn veya uzun olsun. Dikey 9:16, sabit kamera. '
                  'Başta ve sonda yarım saniye pay bırak. Baş ve ayaklar kadrajda kalsın.\n\n'
                  + '\n\n'.join(f'{i+1}. {prompt}' for i,prompt in enumerate(prompts)))
     def begin():
         plan = PLANS[selection.get()]
+        if package:
+            plan=(package[1],*plan[1:])
         paths = []
         for i,prompt in enumerate(plan[1]):
             path = filedialog.askopenfilename(parent=win,title=f'{i+1}. {prompt}',filetypes=[('Video','*.mp4 *.mov *.m4v')])
             if not path:return
             paths.append(path)
+        import gc
+        gc.collect()
         tmp = TemporaryDirectory()
         pool = ThreadPoolExecutor(max_workers=1)
         job = pool.submit(cut,plan,paths,tmp.name)
@@ -108,8 +155,9 @@ def open_plans(root, apply):
             win.destroy()
             apply(plan,files,tmp)
         finish()
+    tk.Button(win,text='Üretim paketi aç',command=load,bg='#c6abff',pady=6).pack(pady=6)
     for i,plan in enumerate(PLANS):
-        tk.Radiobutton(win,text=plan[0],variable=selection,value=i,command=describe,indicatoron=False,
+        tk.Radiobutton(win,text=plan[0],variable=selection,value=i,command=manual,indicatoron=False,
                        bg='#322740',fg='white',selectcolor='#66488e',pady=9).pack(fill='x',padx=18,pady=3)
     tk.Label(win,textvariable=text,wraplength=400,justify='left',fg='white',bg='#100d19').pack(padx=20,pady=16)
     tk.Button(win,text='İzinli çekimleri sırayla seç',command=begin,bg='#c6abff',pady=8).pack(pady=12)

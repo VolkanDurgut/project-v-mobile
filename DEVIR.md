@@ -482,3 +482,6 @@ Ekip Stüdyosu → Video ritminden hareket metni hazırla → Örnekle dene veya
 
 ### 042-B15 · Yerel üretim paketi
 Video ritminden hareket metni hazırla → Taslak aç veya Örnekle dene → Üretim paketi. Eksikleri kontrol et ve .vpack.json kaydet. Paket 1 selfie, sabit kombin sayısı, planın standart hareket komutları, ayrı ekip kararları, kırpma aralıkları ve 24 fps kurgu karelerini içerir (bitiş hariç). Fiyat boş, yayın kapalı. Dosya katalog kaydı oluşturmaz. 22 Python testi, pilot ve team-media geçti. Web ve iPhone denenmedi.
+
+### 042-B16 · Paketten kurguya
+Çekim planları · Otomatik kurgu → Üretim paketi aç → .vpack.json → İzinli çekimleri sırayla seç. Yerel planla eşleşen paket adını ve zamanlamayı kullanır. Plan düğmesine basmak manuel moda döner. MP4 ve kapak geçici olarak forma aktarılır. İzin, test, fiyat ve katalog kaydı ekipte kalır. 24 Python testi (örnek kliplerle arayüz ve kurgu dahil), pilot ve team-media geçti. Web ve iPhone denenmedi. Canlı işlem yok.
