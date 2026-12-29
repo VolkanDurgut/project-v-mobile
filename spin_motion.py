@@ -40,6 +40,7 @@ def prepare(source, destination, start=0):
                 if not writer.isOpened():
                     raise ValueError('H.264 kodlayıcı açılamadı.')
                 jobs.append(dict(look=look, file=name, reference=shot['reference'],
+                                 trim=shot['trim'], output=shot['output'],
                                  input=dict(image_url=f'{{LOOK_{look}_URL}}', video_url=f'{{MOTION_{look}_URL}}',
                                             character_orientation='video', keep_original_sound=False)))
             pos = -1

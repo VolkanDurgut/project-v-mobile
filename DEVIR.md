@@ -398,3 +398,6 @@ Sync, local-demo, pilot, mobil testler ve iOS export geçti. Cihazda Üretimleri
 
 ## 041-O · İlk giydirme sonucuyla ikinci istek provası
 python -B spin_inputs.py → selfie ve iki kombin → İlk sonuç görseliyle ikinci adımı dene. İlk kombinle tam boy 9:16 kareyi elle seç. Seçim yalnız o kontrol için RAM’de kullanılır. Görselin gerçekten ilk kombini gösterdiği otomatik doğrulanmaz. tryon-max girdisi hazırlanır, gönderilmez. Demo klibi değişmez. Python arayüz ve pilot testleri geçti. Sonraki adım iki sonucu hareket referanslarıyla eşlemek. Canlı limit 0.
+
+## 041-P · Hareket eşleme
+python -B spin_inputs.py → İki sonucu hareketle eşleştir. İki ayrı 9:16 tam boy sonuç seç. Evet ile izinli çekimin ilk 9 saniyesi, Hayır ile çizim örneği kullanılır. Sıra elle doğrulanır. Geçici hareket klipleri temizlenir. Önizleme hareket aktarmaz. 6 Python testi, pilot ve hareket planı geçti. Web ve iPhone testi yapılmadı. Sonraki adım iki hareket çıktısını yerel kurguya almak. Canlı limit 0.

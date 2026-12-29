@@ -229,6 +229,12 @@ def gui():
               bg=accent, relief='flat', padx=16, pady=6).pack(pady=4)
     tk.Button(root, text='İlk sonuç görseliyle ikinci adımı dene', command=lambda: preview(True),
               bg=panel, fg='white', relief='flat', padx=16, pady=6).pack(pady=4)
+    def inspect_pairs():
+        from spin_pair import show
+        show(root)
+
+    tk.Button(root, text='İki sonucu hareketle eşleştir', command=inspect_pairs,
+              bg=accent, relief='flat', padx=16, pady=6).pack(pady=4)
     for title, action in [('Kombin sırasını değiştir', swap), ('Temizle', clear)]:
         tk.Button(root, text=title, command=action, bg=panel, fg='white',
                   relief='flat', padx=16, pady=6).pack(pady=4)
