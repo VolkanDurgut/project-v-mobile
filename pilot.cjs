@@ -1,20 +1,22 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
-async function generate(task,key,call=fetch,wait=sleep){
+async function generate(task,key,call=fetch,wait=sleep,tracking={}){
  const url='https://api.fashn.ai/v1/', headers={Authorization:'Bearer '+key,'Content-Type':'application/json'}
  async function request(endpoint,body){
   const res=await call(url+endpoint,{headers,method:body?'POST':'GET',body:body&&JSON.stringify(body),signal:AbortSignal.timeout(30000),redirect:'error'})
   if(!res.ok)throw Error('HTTP '+res.status)
   return res.json()
  }
- const {id}=await request('run',task)
- if(!id)throw Error('ID')
+ const resume=Object.hasOwn(tracking,'id')
+ const id=resume?tracking.id:(await request('run',task)).id
+ if(typeof id!=='string'||!/^[-a-zA-Z0-9_]{1,150}$/.test(id))throw Error('ID')
+ if(!resume)tracking.record?.(id)
  for(let i=0;i<80;i++){
   await wait(2500)
   let data
   try{data=await request('status/'+encodeURIComponent(id))}
   catch(e){if(i<2)continue;throw e}
-  if(data.status==='completed'&&image(data.output?.[0]))return data.output[0]
+  if(data.status==='completed'&&!data.error&&Array.isArray(data.output)&&data.output.length===1&&image(data.output[0]))return data.output[0]
   if(!['starting','processing','in_queue','queued','pending'].includes(data.status))throw Error('result')
  }
  throw Error('timeout')

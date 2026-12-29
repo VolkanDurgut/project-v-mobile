@@ -74,6 +74,11 @@ class Journal:
         with closing(sqlite3.connect(self.path)) as db:
             return dict(db.execute('SELECT look,remote FROM shots WHERE job=?',(self.job,)))
 
+    def check_batch(self):
+        with closing(sqlite3.connect(self.path)) as db:
+            if db.execute('SELECT 1 FROM shots WHERE job<>?',(self.job,)).fetchone():
+                raise PermissionError('Pilot başka bir eşleme için ayrıldı.')
+
     def claim(self, look):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('BEGIN IMMEDIATE')

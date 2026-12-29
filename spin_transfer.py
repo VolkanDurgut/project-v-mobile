@@ -35,6 +35,9 @@ class FalTransfer:
             if key in self.batch.results:
                 continue
             if key not in self.pending:
+                # Reject a different pilot before transmitting either personal asset.
+                if self.journal:
+                    self.journal.check_batch()
                 args = dict(body)
                 for field, mime in [('image_url','image/jpeg'), ('video_url','video/mp4')]:
                     args[field] = media(sdk.upload(self.batch.media[body[field]], mime))

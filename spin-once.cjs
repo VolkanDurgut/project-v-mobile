@@ -11,8 +11,22 @@ async function once(packet,marker,send){
   if(approved!==3||typeof key!=='string'||!/^\S{1,256}$/.test(key))throw Error('DENIED')
   const task=firstTask(packet.subarray(n+1))
   // Claim before POST. Even a timeout or process restart must not repeat this pilot.
-  fs.writeFileSync(marker,'reserved',{flag:'wx',mode:0o600})
-  const result=await send(task,key)
+  const fingerprint=require('node:crypto').createHash('sha256').update(packet.subarray(n+1)).digest('hex')
+  let tracking
+  try{
+    fs.writeFileSync(marker,'reserved',{flag:'wx',mode:0o600})
+    tracking={record(id){
+      fs.writeFileSync(marker,JSON.stringify({fingerprint,id}),{flush:true})
+    }}
+  }catch(error){
+    if(error.code!=='EEXIST')throw error
+    const raw=fs.readFileSync(marker,'utf8')
+    if(!raw.startsWith('{'))throw error
+    const saved=JSON.parse(raw)
+    if(saved.fingerprint!==fingerprint||!saved.id)throw error
+    tracking={id:saved.id}
+  }
+  const result=await send(task,key,undefined,undefined,tracking)
   fs.writeFileSync(marker,'completed')
   return result
 }

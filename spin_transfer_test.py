@@ -79,6 +79,16 @@ class Transfer(unittest.TestCase):
         self.assertEqual(len(self.sdk.calls),2)
         self.assertEqual(len(self.sdk.files),4)
 
+    def test_changed_batch_no_upload(self):
+        from spin_http import Journal
+        db = self.folder/'state.db'
+        Journal(db,self.batch).claim(0)
+        self.batch.media[self.batch.requests[0][1]['image_url']] = b'changed'
+        flow = FalTransfer(self.batch,self.folder,Journal(db,self.batch))
+        with self.assertRaises(PermissionError):
+            flow.advance(self.sdk,self.stream)
+        self.assertEqual(self.sdk.files,[])
+
     def test_unknown_restart(self):
         from spin_http import Journal
         db = self.folder/'state.db'
