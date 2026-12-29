@@ -130,7 +130,7 @@ function ClipActions({clip}){
     busy.current=true;
     setLoading(true);
     try{
-      await shareClip(clip,Asset,Share,()=>mounted.current);
+      await shareClip(clip,Asset,Share,()=>mounted.current,{File,cache:Paths.cache,demos});
     }catch{
       if(mounted.current)Alert.alert('Paylaşım açılamadı','Örnek klibi tekrar açıp dene. Ek jeton harcanmaz.');
     }finally{

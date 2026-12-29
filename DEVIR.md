@@ -372,3 +372,6 @@ Altı Python testi ve pilot-test.cjs geçti. Gizli Tk panelinde gerçek MP4 olu�
 ## 041-I · iOS demo klibini paylaşma
 Metro yapılandırması değişti. Sunucuyu yeniden başlat. Fotoğrafsız dene → Demoyu başlat → Onayla → Örnek videoyu kaydet veya paylaş. iOS menüsünden kaydetmeyi ve vazgeçmeyi dene. Yalnız paketli Outfit Spin, Weekly Outfits ve Luxury Walk örnek MP4 klipleri paylaşılır. Fotoğraf sırası cihazda kalır. Paylaşımın iptali yeni jeton hareketi oluşturmaz. Üretim sırasında hata simülasyonu ayrılan bakiyeyi iade eder.
 iOS dışa aktarma, studio, media, demo, shareClip ve pilot testleri geçti. Paylaşım menüsü taklit edildi. Fiziksel iPhone kontrolü bekliyor. Önceki inceleme engeli nedeniyle web testi tekrarlanmadı. Canlı üretim kapalı.
+
+## 041-I.1 · Paylaşım dosya adı
+32302d4 için iPhone ekranında demo sonucu, 4,8 MB paylaşım menüsü ve Save Video görüldü. Galeri kaydı doğrulanmadı. ExponentAsset adının yerine artık yalnız paketli üç örnek için Project-V-<şablon>-Demo.mp4 önbellek kopyası paylaşılır. Yeni ad ve Fotoğraflar kaydı fiziksel cihazda bekliyor. Mobil npm test, pilot ve iOS dışa aktarma geçti. Web testi tekrarlanmadı. Canlı limit 0.
