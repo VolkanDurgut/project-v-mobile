@@ -442,3 +442,6 @@ python -B spin_inputs.py → Selfie ve Kombin 1 → İlk kareyi kontrol et · Te
 
 ## 042-B2 · Mobil akış ve iPhone başlangıcı
 Depo kökünde node iphone.cjs --check ile Wi-Fi IPv4 kontrolü, node iphone.cjs ile Expo Go LAN 8082. Her başlatmada adres yeniden seçilir. Güvenilir ağda aynı Wi-Fi üzerinden yeni QR okutulur. Akışta dokunma ile oynatma, yerleşik klip favorileri, stüdyoda zorunlu ve isteğe bağlı kombin sayısı. Mobil testler, pilot, Wi-Fi testi ve iOS export geçti. Fiziksel cihaz ve web denenmedi. Harcama yok.
+
+## 042-B3 · Expo oturumunu tekrar kullan
+node iphone.cjs Wi-Fi üzerinde 8082–8085 aralığında Metro kök dizinini ve iOS paket adresini kontrol eder. Eşleşen en yüksek portun QR kodunu gösterir. Yeni sunucu gerekiyorsa Expo kendi adresini gösterir. Açık süreçleri kapatmaz. İki aktif oturumda 8083 QR kodu OpenCV ile doğrulandı. iphone-test ve pilot geçti. Telefonda yeni kod denenmedi.
