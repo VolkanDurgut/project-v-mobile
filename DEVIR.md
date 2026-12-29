@@ -451,3 +451,6 @@ Ana ekranda üç çizim klibi dokunarak oynatılır. Şablonu aç seçilen detay
 
 ## 042-B5 · iPhone ekran düzeltmeleri
 Giriş kapağı 9:16 alana sığar. Outfit Spin çiziminde yatay sıkıştırma kaldırıldı, saat yönünde kombin geçişi eklendi. 192 kare ve 8 sn korundu. Favoriler boşsa üç örnekten seçim yapılabilir. Kamera düğmeleri Selfie çek ve Kombin çek oldu. Mobil, sync, pilot ve iOS export geçti. Klipten 7 kare kontrol edildi. Yeni sürüm fiziksel cihazda ve webde denenmedi. Gerçek üretim kapalı.
+
+## 042-B6 · Mobil keşif ve stüdyo
+Dahili katalogda oynatılabilir kapak akışı, başlık detayı, kalp favorileri açar veya değiştirir. Video detayında tam ekran düğmesi oynatıcı üzerinde. Selfie ve kombin kontrolleri ayrı bölümlerde. Mobil testler, pilot ve iOS export geçti. Web ve fiziksel cihaz denenmedi. Gerçek üretim kapalı.

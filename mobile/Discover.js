@@ -105,19 +105,24 @@ export default function Discover({favorites,toggleFeed,team,client,useTeam,picks
     </Pressable>}
     </>}
     {detail&&<>
-    {source?<View onLayout={({nativeEvent:{layout}})=>{bottom.current=layout.y+layout.height;}}>
-      <Player compact visible={visible} key={id+'-'+source} uri={source}/>
-      <Text style={[s.info,{textAlign:'center',marginTop:8}]}>{video?'Galeriden seçildi':'İllüstrasyon demo · Yapay zekâ çıktısı değildir'}</Text>
+    {source?<View style={[s.stage,{backgroundColor:colors[id]+'18'}]} onLayout={({nativeEvent:{layout}})=>{bottom.current=layout.y+layout.height;}}>
+      <Player compact cinema visible={visible} key={id+'-'+source} uri={source}/>
     </View>:<Cover key={id} id={id}/>}
-    <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
-      <Text style={[s.name,{flex:1}]}>{name}</Text>
+    <View style={s.line}>
+      <View style={{flex:1,gap:5}}>
+        <Text style={[s.brand,{color:colors[id]}]}>{guides[id][0]}  /  {time} sn</Text>
+        <Text style={s.name}>{name}</Text>
+      </View>
       <Heart name={name} saved={saved} toggle={toggle}/>
     </View>
-    <Text style={s.info}>{time} sn   ·   1 selfie   ·   {min===max?min:min+'–'+max} kombin</Text>
-    <Text style={s.brand}>Çevrimdışı demo · {price} deneme jetonu</Text>
+    <View style={s.line}>
+      <Text style={s.info}>1 selfie · {min===max?min:min+'–'+max} kombin</Text>
+      <Text style={s.brand}>{price} deneme jetonu</Text>
+    </View>
     <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={()=>enter(id)}>
       <Text style={s.label}>Stüdyoda kullan   →</Text>
     </Pressable>
+    <Text style={s.info}>{video?'Galeriden seçildi':source?'İllüstrasyon demo · Yapay zekâ çıktısı değildir':'Hareketli kapak · Demo'}</Text>
     <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
     <Text style={s.info}>{guides[id][1]}</Text>
     {clipTest&&<>
@@ -142,21 +147,27 @@ export default function Discover({favorites,toggleFeed,team,client,useTeam,picks
     <View style={s.grid}>
       {results.map(i=>{
         const [title,low,high,duration]=templates[i];
-        return <Pressable key={title} accessibilityRole="button" accessibilityState={{selected:id===i}}
-          onPress={()=>inspect(i)}
-          style={[s.card,{borderColor:id===i?colors[i]:'#302a3c'}]}>
-          {picks.includes(i)&&<Text style={s.brand}>✦ EKİP SEÇİMİ</Text>}
-          <Poster id={i} seconds={duration}/>
-          <Text style={[s.brand,{color:colors[i]}]}>{guides[i][0]}</Text>
-          <Text style={s.heading}>{title}</Text>
-          <Text style={s.info}>{low===high?low:low+'–'+high} kombin</Text>
-          <Text style={s.brand}>Demo · {price} jeton</Text>
-          {videos[i]||demos[i]?<Pressable accessibilityRole="button" accessibilityLabel={title+' ile akışı başlat'}
-            onPress={e=>{e.stopPropagation();Keyboard.dismiss();setFeed('clip-'+i);}}
-            style={{minHeight:44,justifyContent:'center',alignItems:'center',backgroundColor:'#302740',borderRadius:14}}>
-            <Text style={{color:colors[i],fontWeight:'700'}}>{videos[i]?'▶  Galeri':'▶  İzle'}</Text>
-          </Pressable>:<Text style={{color:colors[i],fontWeight:'700'}}>Hareketli kapak</Text>}
-        </Pressable>;
+        const playable=!!(videos[i]||demos[i]);
+        const watch=()=>{Keyboard.dismiss();setFeed('clip-'+i);};
+        return <View key={title} style={[s.card,{padding:6,gap:6,borderColor:openDetail&&id===i?colors[i]:'#302a3c'}]}>
+          <View>
+            <Pressable accessibilityRole="button" accessibilityLabel={title+(playable?' oynat':' detayları')}
+              onPress={playable?watch:()=>inspect(i)}>
+              <Poster id={i} seconds={duration}/>
+              {playable&&<Text style={s.play}>▶</Text>}
+            </Pressable>
+            <View style={{position:'absolute',top:6,right:6}}>
+              <Heart name={title} saved={favorites.includes(i)} toggle={()=>toggleFeed(i)}/>
+            </View>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={title+' detayları'} onPress={()=>inspect(i)}
+            style={{padding:5,gap:5,flex:1}}>
+            <Text style={[s.brand,{color:colors[i]}]}>{picks.includes(i)?'✦ Ekip seçimi':guides[i][0]}</Text>
+            <Text style={s.heading}>{title}  ›</Text>
+            <Text style={s.info}>{low===high?low:low+'–'+high} kombin · {duration} sn</Text>
+            <Text style={s.brand}>{videos[i]?'Galeri':playable?'Demo':'Kapak'} · {price} jeton</Text>
+          </Pressable>
+        </View>;
       })}
     </View>
 
@@ -174,7 +185,7 @@ export default function Discover({favorites,toggleFeed,team,client,useTeam,picks
 const s=StyleSheet.create({
   line:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:6},
   input:{backgroundColor:"#201a2d",borderRadius:16,padding:14,fontSize:16},page:{padding:18,gap:12,paddingBottom:38},brand:{color:'#c6abff',fontWeight:'800',letterSpacing:1,fontSize:12},
-  title:{color:'white',fontSize:32,letterSpacing:-1,fontWeight:'800'},name:{color:'white',fontSize:27,fontWeight:'700'},
+  title:{color:'white',fontSize:32,letterSpacing:-1,fontWeight:'800'},name:{color:'white',fontSize:29,letterSpacing:-0.8,fontWeight:'700'},
   cover:{height:218,borderRadius:26,overflow:'hidden',padding:16,justifyContent:'space-between',alignItems:'flex-start'},
   ring:{borderRadius:120,borderWidth:3,borderColor:'#211634',height:250,position:'absolute',top:5,left:65},
   tag:{fontWeight:'800',fontSize:11,letterSpacing:1,backgroundColor:'#191227',color:'white',padding:9,borderRadius:12},
@@ -182,6 +193,8 @@ const s=StyleSheet.create({
   info:{color:'#cec6dc',lineHeight:20},cta:{borderRadius:18,padding:17},label:{color:'#181227',textAlign:'center',fontWeight:'800',fontSize:16},
   link:{minHeight:44,alignItems:'center',justifyContent:'center'},heading:{fontSize:18,color:'white',fontWeight:'700'},
   chip:{minWidth:44,minHeight:44,justifyContent:'center',paddingHorizontal:12,borderRadius:22,backgroundColor:'#282035'},
+  stage:{borderRadius:24,overflow:'hidden',paddingVertical:8},
+  play:{position:'absolute',bottom:8,left:8,color:'#fff',backgroundColor:'#181227dd',paddingHorizontal:10,paddingVertical:6,borderRadius:18},
   grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:12},
   strip:{flexDirection:'row',justifyContent:'space-between',padding:10,borderRadius:12},
   card:{width:'48%',minHeight:182,padding:10,gap:8,borderWidth:1.5,borderRadius:20,backgroundColor:'#201a2d',justifyContent:'space-between'}

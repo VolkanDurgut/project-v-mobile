@@ -1,13 +1,28 @@
 import React from 'react';
 import {Image,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {templates}=require('./studio');
-const tabs=[['Keşfet','✦'],['Stüdyo','◫'],['Favoriler','♡'],['Profil','◎']];
+const tabs=['Keşfet','Stüdyo','Favoriler','Profil'];
+function TabIcon({id,active}){
+  const color=active?'#d4bbff':'#b8afc8';
+  const stroke={borderColor:color,borderWidth:1.8};
+  return <View accessible={false} style={{width:24,height:24,alignItems:'center',justifyContent:'center'}}>
+    {id===0?<View style={[stroke,{width:21,height:21,borderRadius:11,alignItems:'center',justifyContent:'center'}]}>
+      <View style={{width:6,height:12,borderRadius:3,backgroundColor:color,transform:[{rotate:'38deg'}]}}/>
+    </View>:id===1?<View style={[stroke,{width:20,height:20,borderRadius:6,alignItems:'center',justifyContent:'center'}]}>
+      <View style={{width:10,height:2,backgroundColor:color}}/>
+      <View style={{position:'absolute',width:2,height:10,backgroundColor:color}}/>
+    </View>:id===2?<Text style={{color,fontSize:23,lineHeight:24}}>{active?'♥':'♡'}</Text>:<>
+      <View style={[stroke,{width:10,height:10,borderRadius:5}]}/>
+      <View style={[stroke,{width:20,height:9,borderTopLeftRadius:10,borderTopRightRadius:10,borderBottomWidth:0,marginTop:2}]}/>
+    </>}
+  </View>;
+}
 export function Tabs({page,go,disabled}){
-  return <View style={s.tabs}>{tabs.map(([label,icon],i)=>
+  return <View style={s.tabs}>{tabs.map((label,i)=>
     <Pressable key={label} accessibilityRole="tab" accessibilityLabel={label}
       accessibilityState={{selected:page===i}} disabled={disabled} onPress={()=>go(i)}
       style={[s.tab,page===i&&s.active]}>
-      <Text style={[s.icon,page===i&&s.lilac]}>{icon}</Text>
+      <TabIcon id={i} active={page===i}/>
       <Text style={[s.caption,page===i&&s.lilac]}>{label}</Text>
     </Pressable>)}</View>;
 }
@@ -130,7 +145,7 @@ const s=StyleSheet.create({
     color:'white',backgroundColor:'#130e20e6',fontWeight:'700',borderRadius:20},
   pick:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,
     paddingVertical:5,borderRadius:14,borderWidth:1.5,borderColor:'#393047',backgroundColor:'#15101f'},
-  title:{fontSize:36,lineHeight:41,color:'#fff',fontWeight:'800'},copy:{fontSize:15,lineHeight:22,color:'#cec6dc'},
+  title:{fontSize:36,letterSpacing:-1,lineHeight:41,color:'#fff',fontWeight:'800'},copy:{fontSize:15,lineHeight:22,color:'#cec6dc'},
   button:{padding:18,backgroundColor:'#c6abff',borderRadius:18},action:{textAlign:'center',fontSize:16,fontWeight:'800',color:'#181227'},
   name:{color:'white',fontSize:18,fontWeight:'700'},lilac:{color:'#c6abff',fontWeight:'700'},
   link:{minHeight:44,alignItems:'center',justifyContent:'center'},heart:{width:48,height:48,alignItems:'center',justifyContent:'center',backgroundColor:'#302047',borderRadius:24},

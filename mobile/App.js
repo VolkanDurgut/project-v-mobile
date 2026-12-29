@@ -26,7 +26,7 @@ function Player(props){
   const [attempt,retry]=useReducer(n=>n+1,0);
   return <Playback key={attempt} {...props} retry={retry}/>;
 }
-function Playback({onFirstFrameRender,retry,uri,compact=false,visible=true,feed=false}){
+function Playback({onFirstFrameRender,retry,uri,cinema=false,compact=false,visible=true,feed=false}){
   const {height,width}=useWindowDimensions();
   const view=useRef(null);
   async function fullscreen(){
@@ -62,13 +62,17 @@ function Playback({onFirstFrameRender,retry,uri,compact=false,visible=true,feed=
     <Button label="Tekrar dene" onPress={retry}/>
   </View>:
     <View style={feed?{flex:1}:s.stack}>
-      <VideoView onFirstFrameRender={onFirstFrameRender} ref={view} style={feed?{flex:1}:compact?[s.compact,{height:Math.min(width*1.45,Math.max(240,height*0.46))}]:s.player} player={player} nativeControls={!feed} contentFit="contain"/>
+      <VideoView onFirstFrameRender={onFirstFrameRender} ref={view} style={feed?{flex:1}:compact?[s.compact,{height:Math.min(width*1.45,Math.max(240,height*(cinema?0.51:0.46)))}]:s.player} player={player} nativeControls={!feed} contentFit="contain"/>
       {feed&&<Pressable accessibilityRole="button" accessibilityLabel={paused?'Oynat':'Duraklat'}
         style={{position:'absolute',inset:0,alignItems:'center',justifyContent:'center'}}
         onPress={()=>{if(paused)player.play();else player.pause();setPaused(!paused);}}>
         {paused&&<Text style={{color:'white',fontSize:32,backgroundColor:'#100d19cc',padding:18,borderRadius:36}}>▶</Text>}
       </Pressable>}
-      {!feed&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}
+      {cinema&&<Pressable accessibilityRole="button" accessibilityLabel="Tam ekranda izle" onPress={fullscreen}
+        style={{position:'absolute',right:8,top:8,minHeight:44,justifyContent:'center',paddingHorizontal:12,backgroundColor:'#120d21dd',borderRadius:22}}>
+        <Text style={{color:'white',fontWeight:'700'}}>⤢  Tam ekran</Text>
+      </Pressable>}
+      {!feed&&!cinema&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}
     </View>;
 }
 function TokenSummary({amount,balance}){
@@ -370,20 +374,18 @@ function Studio(){
               </Pressable>;
             })}
           </View>
-          {!face||looks.length<min?<Text style={s.kicker}>{!face?'Selfie için yüzünün net göründüğü bir fotoğraf seç.':
-            'Sıradaki · Kombin '+(looks.length+1)+' için Ekle’ye dokun.'}</Text>:null}
-          {slot===-1&&<>
-          <Guide face/>
-          {face&&<Photo key={face} uri={face}/>}
-
-          <View style={s.row}><Button label="Selfie çek" onPress={()=>pick('face',true)}/><Button label="Galeriden seç ve kırp" onPress={()=>pick('face',false,true)}/></View>
-          </>}
+          {slot===-1&&<View style={s.tile}>
+            <Text style={s.brand}>01   /   SELFIE</Text>
+            {face?<Photo key={face} uri={face}/>:<Text style={s.copy}>Yüzünün net göründüğü bir fotoğraf seç.</Text>}
+            <View style={s.row}><Button label="Selfie çek" onPress={()=>pick('face',true)}/><Button label="Seç ve kırp" onPress={()=>pick('face',false,true)}/></View>
+            <Guide face/>
+          </View>}
           {client&&!state.custom&&looks.length>=min&&offers.length>0&&<View style={s.stack}>
             <Text style={s.brand}>SUNUCU DEMOSU · SON TEKLİF</Text>
             {offers.filter(q=>q.template===template&&q.count===looks.length).map(q=>
               <Text key={q.model} style={s.copy}>{q.model} · {q.reason==='cap'?'Maliyet sınırı aşıldı':q.reason?'Kombin gerekli':q.amount+' test jetonu'}</Text>)}
           </View>}
-          {remaining>0&&<Text style={s.copy}>Kombinler · Pinterest’ten kaydettiğin her görselde tek kombin olsun.</Text>}
+
           {slot>=0&&<Guide/>}
           {looks.map((uri,i)=>slot===i&&<View key={i} style={s.tile}>
             <Photo key={uri} uri={uri}/>
@@ -394,8 +396,12 @@ function Studio(){
               <Button label="Arkaya" disabled={i===looks.length-1} onPress={()=>change({type:'move',index:i,to:i+1})}/>
               <Button label="Sil" onPress={()=>change({type:'remove',index:i})}/>
             </View></View>)}
-          {remaining>0&&<View style={s.row}><Button label="Kombin çek" onPress={()=>pick('add',true)}/><Button label="Galeriden ekle" onPress={()=>pick('add')}/></View>}
-          {remaining>0&&<Button label="Tek kombin seç ve kırp" onPress={()=>pick('add',false,true)}/>}
+          {remaining>0&&<View style={s.tile}>
+            <Text style={s.brand}>02   /   KOMBİN {looks.length+1}</Text>
+            <Text style={s.copy}>Pinterest’ten kaydettiğin görselleri de seçebilirsin. Her fotoğrafta tek kombin olsun.</Text>
+            <View style={s.row}><Button label="Kombin çek" onPress={()=>pick('add',true)}/><Button label="Galeriden ekle" onPress={()=>pick('add')}/></View>
+            <Button label="Tek kombin seç ve kırp" onPress={()=>pick('add',false,true)}/>
+          </View>}
           <Text style={s.copy}>Seçimler bu oturumda kalır. Fotoğraflar sunucuya gönderilmez.</Text>
         </>}
       </View>
