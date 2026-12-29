@@ -422,3 +422,6 @@ Masaüstünde ilk sonucu dosyadan seç veya ileride izinli FASHN çıktısını 
 
 ## 041-W · İki hareket isteği ve sıralı kurgu
 Sıra onayından sonra MotionBatch iki Kling 2.6 Standard girdisini bellekte .invalid adresleriyle eşler. Ağ ve ücretli gönderim yok. İki yerel çıktı elle seçilir. Kimliklere göre sıralanır, eksik ve tekrarlı teslim reddedilir. Ters teslim ve kurgu testi geçti. Gerçek yükleme, kalıcı sağlayıcı iş kimliği bağlantısı ve otomatik indirme henüz yok. 8 Python testi, motion-store, spin-queue ve pilot geçti. 100 FASHN kredisi 7,50 USD. 4 kredi ve iki 5 sn klip için tek deneme tahmini 1 USD. Web ve telefon sınanmadı.
+
+## 041-X · Çevrimdışı fal aktarım testi
+python -B -m unittest spin_transfer_test. FalTransfer.advance_to_edit test istemcisiyle dört girdiyi iki işe bağlar, beklerken None döner, tamamlanan dosyaları geçici klasöre alıp kurguyu çalıştırır. Klasör ömrünü çağıran yönetir. Bozuk indirme aynı oturumda yeniden üretim yapmaz. Python iş kimlikleri yalnız bellekte. Gerçek SDK, kalıcı kayıt ve masaüstü bağlantısı henüz yok. Canlı limit 0. Aktarım, eşleme, pilot, motion-store ve spin-queue geçti. Web ve cihaz denenmedi.
