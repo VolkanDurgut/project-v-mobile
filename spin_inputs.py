@@ -125,6 +125,37 @@ def confirm_cut(root, path):
     return accepted.get()
 
 
+def authorize_first(root, limit):
+    from tkinter import messagebox, simpledialog
+    if limit != 3:
+        messagebox.showinfo('İlk kare · Üretim kapalı',
+            'Canlı limit 0. API anahtarı gerekmiyor. Fotoğraf gönderilmedi.', parent=root)
+        return None
+    if not messagebox.askyesno('Tek seferlik ücretli işlem',
+            'Selfie ve Kombin 1 FASHN’a gönderilecek. Bu görselleri kullanma iznin var mı? '
+            'Bir görsel için tahmini 3 kredi (0,225 USD) harcamayı onaylıyor musun?',
+            default='no', parent=root):
+        return None
+    return simpledialog.askstring('FASHN', 'Yalnız bu işlem için API anahtarı', show='*', parent=root)
+
+
+def run_first(pair, key):
+    import subprocess
+    import json
+    header = json.dumps(dict(approved=3, key=key)).encode() + b'\n'
+    packet = b''.join(len(data).to_bytes(4,'big') + data for _, data in pair)
+    run = subprocess.run(['node','spin-once.cjs'], cwd=Path(__file__).resolve().parent,
+                         input=header+packet, capture_output=True, timeout=300)
+    if run.returncode:
+        raise ValueError('İşlem durdu.')
+    with Image.open(BytesIO(run.stdout), formats=['JPEG','PNG','WEBP']) as im:
+        if im.width*im.height > 16000000 or abs(im.width/im.height-9/16) > .005:
+            raise ValueError('Çıktı boyutu hatalı.')
+        buf = BytesIO()
+        im.convert('RGB').save(buf, 'JPEG', quality=95)
+        return im.size, buf.getvalue()
+
+
 def gui():
     import tkinter as tk
     from tkinter import filedialog
@@ -355,9 +386,54 @@ def gui():
             f"Selfie + Kombin 1 · {plan['model']}\n"
             f"{plan['mode']} · {plan['resolution']} · {plan['ratio']} · 1 görsel\n"
             "Tahmin 3 kredi (0,225 USD). Fotoğraf gönderilmedi, harcama yok.")
+    def paid_first():
+        import subprocess
+        from concurrent.futures import ThreadPoolExecutor
+        pair = tuple(items[:2])
+        try:
+            limit = int(subprocess.check_output(['node','spin-once.cjs','--limit'],
+                        cwd=Path(__file__).resolve().parent, timeout=5))
+            if limit == 3:
+                first_preview(pair)
+            key = authorize_first(root, limit)
+        except (ValueError, OSError, subprocess.SubprocessError):
+            status.config(text='Girişleri ve Node.js kurulumunu kontrol et.')
+            return
+        if not key:
+            return
+        controls = [c for c in root.winfo_children() if isinstance(c, tk.Button)]
+        controls.extend(frame.winfo_children()[0] for frame in row.winfo_children())
+        for c in controls:
+            c.config(state='disabled')
+        pool = ThreadPoolExecutor(max_workers=1)
+        job = pool.submit(run_first, pair, key)
+        pool.shutdown(wait=False)
+        status.config(text='İlk kare bekleniyor…')
+        def finish():
+            nonlocal first_result
+            if not job.done():
+                root.after(150, finish)
+                return
+            for c in controls:
+                c.config(state='normal')
+            try:
+                first_result = job.result()
+            except Exception:
+                status.config(text='Sonuç alınamadı. Yeniden göndermeden FASHN geçmişini kontrol et.')
+                return
+            status.config(text='İlk kare bellekte · Yüzü ve kıyafeti kontrol et.')
+            win = tk.Toplevel(root)
+            win.title('İlk sonuç · FASHN')
+            with Image.open(BytesIO(first_result[1])) as image:
+                image.thumbnail((320,560))
+                win.photo = ImageTk.PhotoImage(image)
+            tk.Label(win,image=win.photo).pack()
+            win.grab_set()
+        root.after(150,finish)
     action('İlk kareyi kontrol et · Tek kombin', check_first, 7)
+    action('Tek kare üretim izni', paid_first, 5)
     action('Demo video oluştur', render, 4)
-    action('Kombin sırasını değiştir', swap, 5)
+    action('Kombin sırasını değiştir', swap, 8)
     action('Temizle', clear, 6)
     refresh()
     root.mainloop()

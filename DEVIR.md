@@ -413,3 +413,6 @@ node --no-warnings spin-budget.cjs çevrimdışı tahmin verir. FASHN API On-Dem
 
 ## 041-T · Tek kombin ön kontrolü
 python -B spin_inputs.py → Selfie ve Kombin 1 → İlk kareyi kontrol et. Yalnız iki JPEG yerel Node sürecine geçer. Product-to-Model için num_images=1, Balanced 1K, 9:16 doğrulanır. Fotoğraf kalitesi değerlendirilmez. Canlı gönderim kilitli. Python giriş, pilot, pricing ve bütçe testleri geçti. Web ve cihaz denenmedi.
+
+## 041-U · Tek kare izni
+Canlı limit kodda 0. Tek kare üretim izni düğmesi anahtar istemez. Etkinleştirme için ayrıca kullanıcı izni gerekir. Hazırlanan akışta onaydan sonra maskeli anahtar yerel boruyla aktarılır. ~/.project-v/first-041-u.lock ilk gönderim öncesi alınır. Zaman aşımında otomatik tekrar yok. Kilit yalnız bu kullanıcı profilindeki denemeyi korur, sağlayıcı tarafında harcama üst sınırı değildir. Sonuç RAM’de. Altı Python giriş testi, spin-once, pilot ve pricing geçti. Canlı servis, web ve telefon sınanmadı.

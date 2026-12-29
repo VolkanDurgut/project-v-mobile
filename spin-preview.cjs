@@ -1,7 +1,7 @@
 'use strict'
 // Offline only. No credentials, provider transport or output media.
 const { task } = require('./pilot.cjs')
-function preview(data, firstOnly=false) {
+function preview(data, firstOnly=false, build=false) {
   let pos = 0
   function jpeg() {
     const len = data.readUInt32BE(pos)
@@ -21,6 +21,7 @@ function preview(data, firstOnly=false) {
         inputs.product_image !== first || inputs.num_images !== 1 ||
         inputs.generation_mode !== 'balanced' || inputs.resolution !== '1k' ||
         inputs.aspect_ratio !== '9:16' || !inputs.return_base64) throw Error('INVALID_FIRST')
+    if (build) return {model_name,inputs}
     return {model:model_name, mode:inputs.generation_mode, resolution:inputs.resolution,
       ratio:inputs.aspect_ratio, images:inputs.num_images, liveLimit:0}
   }
@@ -38,6 +39,7 @@ function preview(data, firstOnly=false) {
     ratio:inputs.aspect_ratio, pending:inputs.model_image === 'PENDING_FIRST_RESULT'
   }))
 }
+module.exports.firstTask=data=>preview(data,true,true)
 if (require.main === module) {
   try { process.stdout.write(JSON.stringify(preview(require('node:fs').readFileSync(0), process.argv[2] === '--first'))) }
   catch { process.exitCode = 1 }

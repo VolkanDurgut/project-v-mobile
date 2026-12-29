@@ -19,6 +19,19 @@ class Inputs(unittest.TestCase):
             with self.assertRaises(ValueError):
                 preview_requests(items, invalid)
 
+    def test_permission(self):
+        from spin_inputs import authorize_first
+        from unittest.mock import patch
+        with patch('tkinter.messagebox.showinfo') as info, patch('tkinter.messagebox.askyesno',return_value=False) as consent, patch('tkinter.simpledialog.askstring',return_value='fake') as key:
+            self.assertIsNone(authorize_first(None,0))
+            info.assert_called_once()
+            consent.assert_not_called()
+            self.assertIsNone(authorize_first(None,3))
+            key.assert_not_called()
+            consent.return_value=True
+            self.assertEqual(authorize_first(None,3),'fake')
+            self.assertEqual(key.call_args.kwargs['show'],'*')
+
     def test_first_only(self):
         from spin_inputs import first_preview
         def sample(color):
