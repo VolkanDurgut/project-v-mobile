@@ -202,8 +202,16 @@ def show(root,path=None):
         listing.insert('end','UTC                       İzlenme          Beğeni')
         for stamp,v,l in db.execute('SELECT stamp,views,likes FROM measures WHERE code=? ORDER BY stamp DESC',(row[0],)):
             listing.insert('end',f'{stamp} {v:14d} {l:14d}')
+    def prepare():
+        row=selected()
+        if not row or not row[5]:
+            status.set('Önce üretim için işaretlediğin bir adayı seç.')
+            return
+        from team_rhythm import open_rhythm
+        open_rhythm(win,idea=row[2])
     options=tk.Frame(win)
     options.pack(before=table,pady=4)
+    tk.Button(options,text='Üretim planı hazırla',command=prepare,bg='#c6abff').pack(side='right')
     tk.Checkbutton(options,text='En hızlı yükselenler',variable=fast,command=lambda:refresh()).pack(side='left')
     tk.Button(options,text='Ölçüm geçmişi',command=history).pack(side='left')
     refresh()

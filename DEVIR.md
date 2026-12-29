@@ -473,3 +473,6 @@ python -B team_studio.py → Instagram · Trend adayları. Gönderi bağlantıs�
 ### 042-B12 · Trend ölçümleri
 Trend adaylarında aynı bağlantıyı yeni sayılarla kaydet. Ölçüm geçmişi UTC gösterir. Aynı saniyedeki kayıt düzeltilir. Eski adayların son kaydı başlangıç ölçümü olur. En hızlı yükselenler, son ölçüm ile en az bir saat önceki en yakın ölçüm arasındaki saatlik izlenme farkına göre sıralar. Aday silinince geçmişi de silinir. Otomatik veri çekme ve ücretli çağrı yok.
 20 Python testi, team-media-test.cjs ve pilot-test.cjs geçti.
+
+### 042-B13 · Trendden üretim planına
+Trend adayları → üretim için işaretli satır → Üretim planı hazırla → İzinli video seç veya Örnekle dene. Yalnız fikir adı aktarılır. Kopyalanan plan örnek provayı yerel çekimden ayırır. Plan oturuma özeldir. Instagram indirmesi, yayın, ücretli işlem yok. 8 Python testi, pilot ve team-media geçti. Web ve cihaz denenmedi.

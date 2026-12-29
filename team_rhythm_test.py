@@ -14,13 +14,19 @@ class Rhythm(unittest.TestCase):
                 self.assertEqual(text.count('Dikey 9:16'),len(plan[1]))
                 self.assertIn(f'0,5–{plan[2]},5',text)
 
+    def test_idea(self):
+        self.check_sample('Avlu')
+
     def test_sample(self):
+        self.check_sample(None)
+
+    def check_sample(self,idea):
         root=tk.Tk()
         root.withdraw()
         try:
-            open_rhythm(root)
+            open_rhythm(root,idea=idea)
             win=root.winfo_children()[0]
-            top,row,box,_=win.winfo_children()
+            top,row,box,copy=win.winfo_children()[-4:]
             button=top.winfo_children()[1]
             button.invoke()
             until=monotonic()+15
@@ -31,6 +37,13 @@ class Rhythm(unittest.TestCase):
             self.assertIn('3.00, 6.00, 9.00, 12.00',box.get('1.0','end'))
             row.winfo_children()[0].invoke()
             self.assertIn('Avlu Dönüşü · 2 kombin',box.get('1.0','end'))
+            if idea:
+                from unittest.mock import patch
+                text=box.get('1.0','end-1c')
+                self.assertTrue(text.startswith('Fikir · Avlu\nKaynak · Örnek klip · prova'))
+                with patch.object(win,'clipboard_clear'), patch.object(win,'clipboard_append') as append:
+                    copy.invoke()
+                    append.assert_called_once_with(text)
         finally:
             root.destroy()
 

@@ -61,7 +61,7 @@ def brief(data, index):
     return '\n'.join(lines)
 
 
-def open_rhythm(root):
+def open_rhythm(root, *, idea=None):
     import tkinter as tk
     from tkinter import filedialog, messagebox
     from concurrent.futures import ThreadPoolExecutor
@@ -71,18 +71,27 @@ def open_rhythm(root):
     win.grab_set()
     win.configure(bg='#100d19')
     data = None
+    source = ''
+    if idea:
+        tk.Label(win,text='Fikir · '+idea+'\nYalnızca fikir adı aktarıldı. Kendi izinli çekimini seç.',
+                 wraplength=540,bg='#100d19',fg='#c6abff').pack(pady=5)
+        win.bind('<Destroy>',lambda e:root.grab_set() if e.widget==win and root.winfo_viewable() else None)
     selection = tk.IntVar(win,0)
+    def plan_text():
+        header=f'Fikir · {idea}\nKaynak · {source}\n\n' if idea else ''
+        return header+brief(data,selection.get())
     def display():
         if data is None:return
         box.config(state='normal')
         box.delete('1.0','end')
-        box.insert('1.0',brief(data,selection.get()))
+        box.insert('1.0',plan_text())
         box.config(state='disabled')
     def choose(sample=False):
         path = Path(__file__).parent/'mobile/clips/weekly.mp4' if sample else filedialog.askopenfilename(
             parent=win,title='İzinli video · En fazla 120 sn', filetypes=[('Video','*.mp4 *.mov *.m4v')])
         if not path:return
-        nonlocal data
+        nonlocal data, source
+        source = 'Örnek klip · prova' if sample else 'Yerel çekim'
         data = None
         review.config(state='disabled')
         for w in buttons:w.config(state='disabled')
@@ -90,6 +99,9 @@ def open_rhythm(root):
         box.delete('1.0','end')
         box.insert('1.0','Görüntüler yerel olarak inceleniyor…')
         box.config(state='disabled')
+        # Release old Tk cycles on the UI thread before starting video analysis.
+        import gc
+        gc.collect()
         pool = ThreadPoolExecutor(max_workers=1)
         job = pool.submit(inspect,path)
         pool.shutdown(wait=False)
@@ -138,5 +150,5 @@ def open_rhythm(root):
     def copy():
         if data is not None:
             win.clipboard_clear()
-            win.clipboard_append(brief(data,selection.get()))
+            win.clipboard_append(plan_text())
     tk.Button(win,text='Planı kopyala',command=copy,bg='#c6abff').pack(pady=6)
