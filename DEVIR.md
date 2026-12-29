@@ -410,3 +410,6 @@ python -B spin_inputs.py ile aç. İlk sonuç ikinci istek provası başarılı 
 
 ## 041-S · 29 Aralık 2026 · İlk ücretli deneme öncesi
 node --no-warnings spin-budget.cjs çevrimdışı tahmin verir. FASHN API On-Demand Pricing Balanced 1K 4 kredi, fal.ai Kling 2.6 Standard Motion Control 10 sn. Tek geçiş 1 USD. Yükleme alt sınırlarını hesapta doğrula. Demo pricing.cjs hareket tahmini farklı, canlı satışa bağlama. Canlı limit 0. Mobil HTTP demo fotoğraf taşımaz. İlk ücretli adım için ayrıca bütçe ve izin gerekir. Önce ilk tam boy sonucu incele, onaysız ikinci aşamaya geçme. spin-budget, pilot ve pricing geçti.
+
+## 041-T · Tek kombin ön kontrolü
+python -B spin_inputs.py → Selfie ve Kombin 1 → İlk kareyi kontrol et. Yalnız iki JPEG yerel Node sürecine geçer. Product-to-Model için num_images=1, Balanced 1K, 9:16 doğrulanır. Fotoğraf kalitesi değerlendirilmez. Canlı gönderim kilitli. Python giriş, pilot, pricing ve bütçe testleri geçti. Web ve cihaz denenmedi.

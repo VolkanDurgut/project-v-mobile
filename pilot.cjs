@@ -23,7 +23,7 @@ function image(x){return typeof x==='string'&&x.length<16000000&&/^data:image\/(
 function task(face,base,product){
  const inputs={product_image:product,return_base64:true,resolution:'1k',generation_mode:'balanced'}
  return base?{model_name:'tryon-max',inputs:{...inputs,model_image:base}}:
- {model_name:'product-to-model',inputs:{...inputs,face_reference:face,aspect_ratio:'9:16',prompt:'Full length portrait of an adult, shoes visible, neutral studio, relaxed standing pose, arms at sides, match entire outfit.'}}
+ {model_name:'product-to-model',inputs:{...inputs,face_reference:face,num_images:1,aspect_ratio:'9:16',prompt:'Full length portrait of an adult, shoes visible, neutral studio, relaxed standing pose, arms at sides, match entire outfit.'}}
 }
 function limits24(policy={},file=':memory:',now=()=>new Date(),shared=null){
  const {daily=0,perRequest=0,perJob=daily,parallel=1,rates={}}=policy

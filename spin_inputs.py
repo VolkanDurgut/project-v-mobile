@@ -47,8 +47,6 @@ def report(items):
 
 
 def preview_requests(items, result=None):
-    import json
-    import subprocess
     if len(items) != 3 or any(item is None for item in items):
         raise ValueError('Üç görseli de seç.')
     if len({data for _, data in items}) != 3:
@@ -60,9 +58,23 @@ def preview_requests(items, result=None):
         if any(data == item[1] for item in items):
             raise ValueError('İlk sonuç için giriş görsellerinden farklı bir kare seç.')
         items = [*items, result]
+    return local_preview(items)
+
+
+def first_preview(items):
+    if len(items) < 2 or None in items[:2]:
+        raise ValueError('Selfie ve Kombin 1 seç.')
+    if items[0][1] == items[1][1]:
+        raise ValueError('Selfie ve kombin farklı olmalı.')
+    return local_preview(items[:2], '--first')
+
+
+def local_preview(items, *flags):
+    import json
+    import subprocess
     # Send only JPEG bytes via a local pipe. No command-line media or temporary files.
     packets = b''.join(len(data).to_bytes(4, 'big') + data for _, data in items)
-    run = subprocess.run(['node', 'spin-preview.cjs'], cwd=Path(__file__).resolve().parent,
+    run = subprocess.run(['node', 'spin-preview.cjs', *flags], cwd=Path(__file__).resolve().parent,
                          input=packets, capture_output=True, timeout=15)
     if run.returncode:
         raise ValueError('Hazırlık başarısız. Görselleri ve Node.js kurulumunu kontrol et.')
@@ -143,7 +155,10 @@ def gui():
         nonlocal first_result
         first_result = None
         ready = None not in items and len({x[1] for x in items}) == 3
-        step.config(text='02   Giydirme adımlarını kontrol et' if ready else '01   Bir selfie ve iki kombin seç')
+        pair_ready = None not in items[:2] and items[0][1] != items[1][1]
+        step.config(text='02   Giydirme adımlarını kontrol et' if ready else
+                    'İlk kareyi kontrol et veya Kombin 2 seç' if pair_ready else
+                    '01   Selfie ve Kombin 1 seç')
         for card, item in zip(cards, items):
             card.photo = None
             card.config(image='', text='+')
@@ -154,7 +169,7 @@ def gui():
                     card.photo = ImageTk.PhotoImage(im)
                 card.config(image=card.photo, text=f'{w} × {h} px')
         message, warnings = report(items)
-        status.config(text=message)
+        status.config(text='Tek kombin kontrolü hazır · İkinci kombin isteğe bağlı.' if pair_ready and items[2] is None else message)
         notes.config(text='\n'.join(warnings))
 
     def choose(i):
@@ -325,6 +340,22 @@ def gui():
 
     action('İki sonucu hareketle eşleştir', inspect_pairs, 2)
     action('İki hareket klibini birleştir', lambda: render(True), 3)
+    def check_first():
+        from tkinter import messagebox
+        import subprocess
+        try:
+            plan = first_preview(items)
+        except ValueError as exc:
+            status.config(text=str(exc))
+            return
+        except (OSError, subprocess.SubprocessError):
+            status.config(text='Node.js kontrolü tamamlanamadı.')
+            return
+        messagebox.showinfo('İlk kare · Çevrimdışı kontrol',
+            f"Selfie + Kombin 1 · {plan['model']}\n"
+            f"{plan['mode']} · {plan['resolution']} · {plan['ratio']} · 1 görsel\n"
+            "Tahmin 3 kredi (0,225 USD). Fotoğraf gönderilmedi, harcama yok.")
+    action('İlk kareyi kontrol et · Tek kombin', check_first, 7)
     action('Demo video oluştur', render, 4)
     action('Kombin sırasını değiştir', swap, 5)
     action('Temizle', clear, 6)

@@ -19,6 +19,21 @@ class Inputs(unittest.TestCase):
             with self.assertRaises(ValueError):
                 preview_requests(items, invalid)
 
+    def test_first_only(self):
+        from spin_inputs import first_preview
+        def sample(color):
+            buf = BytesIO()
+            Image.new('RGB', (90,160), color).save(buf, 'JPEG')
+            return (90,160), buf.getvalue()
+        a,b = sample('blue'),sample('green')
+        plan = first_preview([a,b,None])
+        self.assertEqual(plan, dict(model='product-to-model',mode='balanced',resolution='1k',
+                                   ratio='9:16',images=1,liveLimit=0))
+        self.assertEqual(first_preview([a,b,object()]),plan)
+        for items in ([None,b],[a,None],[a,a]):
+            with self.assertRaises(ValueError):
+                first_preview(items)
+
     def test_orientation(self):
         with TemporaryDirectory() as folder:
             path = Path(folder)/'a.jpg'
