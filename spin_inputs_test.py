@@ -4,6 +4,21 @@ from spin_inputs import Image, Path, BytesIO, prepare, report, gui, preview_requ
 
 
 class Inputs(unittest.TestCase):
+    def test_second_request(self):
+        def sample(color, size=(90, 160)):
+            buf = BytesIO()
+            Image.new('RGB', size, color).save(buf, 'JPEG')
+            return size, buf.getvalue()
+        items = list(map(sample, ('red', 'green', 'blue')))
+        self.assertTrue(preview_requests(items)[1]['pending'])
+        a, b = preview_requests(items, sample('white'))
+        self.assertEqual(b['model'], 'tryon-max')
+        self.assertFalse(b['pending'])
+        self.assertNotIn('base64', str([a, b]))
+        for invalid in [*items, sample('white', (100, 100))]:
+            with self.assertRaises(ValueError):
+                preview_requests(items, invalid)
+
     def test_orientation(self):
         with TemporaryDirectory() as folder:
             path = Path(folder)/'a.jpg'
@@ -57,11 +72,18 @@ class Inputs(unittest.TestCase):
                     status = root.winfo_children()[4]
                     self.assertIn('tamam',status.cget('text'))
                     with patch('tkinter.messagebox.showinfo') as dialog:
-                        root.winfo_children()[-3].invoke()
+                        buttons = {x['text']: x for x in root.winfo_children() if isinstance(x, tk.Button)}
+                        buttons['Giydirme adımlarını kontrol et'].invoke()
+                        self.assertIn('bekleniyor', dialog.call_args.args[1])
+                        result = Path(folder)/'result.png'
+                        Image.new('RGB', (180, 320), 'orange').save(result)
+                        with patch('tkinter.filedialog.askopenfilename', return_value=str(result)):
+                            buttons['İlk sonuç görseliyle ikinci adımı dene'].invoke()
+                        self.assertIn('ikinci istek hazır', dialog.call_args.args[1])
                         self.assertIn('tryon-max',dialog.call_args.args[1])
                     import time
                     with patch('tempfile.gettempdir',return_value=folder), patch('os.startfile') as player:
-                        button = root.winfo_children()[-4]
+                        button = buttons['Demo video oluştur']
                         button.invoke()
                         self.assertEqual(str(button['state']), 'disabled')
                         until = time.monotonic()+20

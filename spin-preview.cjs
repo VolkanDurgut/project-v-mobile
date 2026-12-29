@@ -14,15 +14,17 @@ function preview(data) {
     return 'data:image/jpeg;base64,' + bytes.toString('base64')
   }
   const face = jpeg(), first = jpeg(), second = jpeg()
-  if (pos !== data.length || new Set([face, first, second]).size !== 3) throw Error('INVALID_SET')
+  const result = pos < data.length ? jpeg() : null
+  if (pos !== data.length || new Set([face, first, second, result]).size !== 4) throw Error('INVALID_SET')
   const a = task(face, null, first)
-  const b = task(null, 'PENDING_FIRST_RESULT', second)
+  const base = result || 'PENDING_FIRST_RESULT'
+  const b = task(null, base, second)
   if (a.inputs.face_reference !== face || a.inputs.product_image !== first ||
-      b.inputs.product_image !== second || b.inputs.model_image !== 'PENDING_FIRST_RESULT')
+      b.inputs.product_image !== second || b.inputs.model_image !== base || 'face_reference' in b.inputs)
     throw Error('INVALID_MAPPING')
   return [a,b].map(({model_name, inputs}) => ({
     model:model_name, mode:inputs.generation_mode, resolution:inputs.resolution,
-    ratio:inputs.aspect_ratio, pending:!!inputs.model_image
+    ratio:inputs.aspect_ratio, pending:inputs.model_image === 'PENDING_FIRST_RESULT'
   }))
 }
 if (require.main === module) {

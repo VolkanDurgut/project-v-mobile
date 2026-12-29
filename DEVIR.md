@@ -395,3 +395,6 @@ sync, local-demo, motion-store, pilot, mobil testler ve iOS dışa aktarma geçt
 ## 041-N · iPhone sunucu demosunda paylaşım
 041-M cihaz kaydında oynatma ve tamamlanan iş görüldü. Tamamlanmış Standard Outfit Spin (2 kombin) açıldığında iOS paylaşımı paketteki outfit.mp4 kopyasını kullanır. Oturum adresi ve fotoğraf paylaşılmaz, ek tahsilat yok. Kişisel çıktılara bu yöntem uygulanmamalı.
 Sync, local-demo, pilot, mobil testler ve iOS export geçti. Cihazda Üretimlerim üzerinden tekrar açıp Videoyu Kaydet ve değişmeyen bakiyeyi doğrula. Canlı limit 0.
+
+## 041-O · İlk giydirme sonucuyla ikinci istek provası
+python -B spin_inputs.py → selfie ve iki kombin → İlk sonuç görseliyle ikinci adımı dene. İlk kombinle tam boy 9:16 kareyi elle seç. Seçim yalnız o kontrol için RAM’de kullanılır. Görselin gerçekten ilk kombini gösterdiği otomatik doğrulanmaz. tryon-max girdisi hazırlanır, gönderilmez. Demo klibi değişmez. Python arayüz ve pilot testleri geçti. Sonraki adım iki sonucu hareket referanslarıyla eşlemek. Canlı limit 0.
