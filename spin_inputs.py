@@ -221,12 +221,32 @@ def run_first(pair, key):
                          input=header+packet, capture_output=True, timeout=300)
     if run.returncode:
         raise ValueError('İşlem durdu.')
-    with Image.open(BytesIO(run.stdout), formats=['JPEG','PNG','WEBP']) as im:
-        if im.width*im.height > 16000000 or abs(im.width/im.height-9/16) > .005:
-            raise ValueError('Çıktı boyutu hatalı.')
-        buf = BytesIO()
-        im.convert('RGB').save(buf, 'JPEG', quality=95)
-        return im.size, buf.getvalue()
+    return validate_first_output(run.stdout, pair)
+
+
+def validate_first_output(raw, pair):
+    if not raw or len(raw)>12_000_000 or any(raw==item[1] for item in pair):
+        raise ValueError('İlk kare boş, fazla büyük veya girişin aynısı.')
+    try:
+        with Image.open(BytesIO(raw), formats=['JPEG','PNG','WEBP']) as im:
+            if (im.width*im.height > 16_000_000 or abs(im.width/im.height-9/16) > .005
+                    or getattr(im,'is_animated',False)):
+                raise ValueError('Tek bir dikey 9:16 kare gerekli.')
+            rgb = im.convert('RGB')
+            if all(lo==hi for lo,hi in rgb.getextrema()):
+                raise ValueError('İlk kare tek renk.')
+            for size, data in pair:
+                if size==rgb.size:
+                    with Image.open(BytesIO(data)) as original:
+                        if original.convert('RGB').tobytes()==rgb.tobytes():
+                            raise ValueError('İlk kare girişin aynısı.')
+            buf = BytesIO()
+            rgb.save(buf,'JPEG',quality=95)
+            if buf.tell()>12_000_000:
+                raise ValueError('İlk kare dosyası fazla büyük.')
+            return rgb.size,buf.getvalue()
+    except (OSError,Image.DecompressionBombError) as exc:
+        raise ValueError('İlk kare okunamadı.') from exc
 
 
 def review_frame(root, face, look, candidate, number):
@@ -615,6 +635,9 @@ def gui():
                 c.config(state='normal')
             try:
                 candidate = job.result()
+            except ValueError as error:
+                status.config(text=f'{error} Tekrar denemeden FASHN geçmişini kontrol et.')
+                return
             except Exception:
                 status.config(text='Sonuç alınamadı. Yeniden göndermeden FASHN geçmişini kontrol et.')
                 return

@@ -494,3 +494,6 @@ spin-once.cjs secondOnce yalnızca çevrimdışı test bağlantısıyla çalış
 
 ### 042-B19 · Masaüstü ikinci kare provası
 python -B spin_inputs.py → selfie ve iki kombin → İlk sonucu aç ve incele → İkinci kareyi dene · Çevrimdışı. secondOnce geçici prova kaydı ve sahte yanıtla istek eşlemesini kontrol eder. Üretim yok. Hazır ikinci 9:16 sonucu inceleyip onayla. JPEG olarak proje dışında kaydet veya doğrudan hareketle eşleştir. Giriş değişirse ikinci onay temizlenir. 21 Python testi, spin-once ve pilot geçti. Web, iPhone ve canlı sağlayıcı denenmedi.
+
+### 042-B20 · İlk kare kontrolü
+FASHN product-to-model, balanced 1k, tek çıktı, yüz referansı dahil tahmini 3 kredi (0,225 USD). https://docs.fashn.ai/api-reference/product-to-model ve https://help.fashn.ai/plans-and-pricing/api-pricing . Gerçek bakiye ve tüketim ölçülmedi. Canlı limit 0. Bozuk, tek renk, girişle özdeş, animasyonlu veya oranı uygun olmayan ilk sonuç onaya geçmez. Teknik ret ücret iadesi anlamına gelmez. Sağlayıcı geçmişini kontrol et. 22 Python testi, spin-once ve pilot geçti. Web, telefon ve canlı üretim denenmedi. Sonraki adım açık bütçe ve görsel gönderim onayından sonra tek sonuçta yüz, kıyafet, poz ve gerçek kredi farkının kontrolü.

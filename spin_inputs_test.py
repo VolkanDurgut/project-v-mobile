@@ -4,6 +4,34 @@ from spin_inputs import Image, Path, BytesIO, prepare, report, gui, preview_requ
 
 
 class Inputs(unittest.TestCase):
+    def test_first_response(self):
+        from spin_inputs import run_first
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+        def picture(color, size=(90,160), fmt='JPEG'):
+            image=Image.new('RGB',size,color)
+            image.putpixel((0,0),(255,255,255))
+            out=BytesIO()
+            image.save(out,fmt)
+            return size,out.getvalue()
+        pair=[picture('red'),picture('blue')]
+        with Image.open(BytesIO(pair[0][1])) as original:
+            duplicate=BytesIO()
+            original.save(duplicate,'PNG')
+        with patch('subprocess.run') as run:
+            for raw in [b'',b'broken',pair[0][1],duplicate.getvalue(),
+                        picture('white',fmt='PNG')[1],picture('green',(160,90))[1],
+                        picture('green',fmt='PNG')[1][:45]]:
+                run.return_value=CompletedProcess([],0,raw)
+                with self.assertRaises(ValueError):
+                    run_first(pair,'fake')
+            run.return_value=CompletedProcess([],0,picture('green',fmt='PNG')[1])
+            size,data=run_first(pair,'fake')
+            self.assertEqual(size,(90,160))
+            with Image.open(BytesIO(data)) as result:
+                self.assertEqual(result.format,'JPEG')
+                result.load()
+
     def test_second_request(self):
         def sample(color, size=(90, 160)):
             buf = BytesIO()
