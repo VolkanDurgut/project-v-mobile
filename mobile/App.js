@@ -5,7 +5,10 @@ import Account from './AccountScreen';
 const {readFavorites,writeFavorites}=require('./account');
 const favoriteFile=()=>new File(Paths.document,'project-v-favorites-v1.json');
 import {Tabs,Welcome,Library,Profile} from './Navigation';
-import Discover from './Discover';
+import Discover,{demos} from './Discover';
+import {Asset} from 'expo-asset';
+import {Platform,Share} from 'react-native';
+const {shareClip}=require('./shareClip');
 import React,{useReducer,useRef,useState,useEffect} from 'react';
 import {useWindowDimensions,Alert,AppState,Image,Pressable,ScrollView,StatusBar,StyleSheet,Text,View} from 'react-native';
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
@@ -117,7 +120,31 @@ function Photo({uri}){
 }
 const {demo,start,price:defaultPrice}=require('./demo');
 const samples=[require('./clips/portrait.jpg'),require('./clips/look0.jpg'),require('./clips/look1.jpg')];
-function DemoScreen({session,send,photos,title,seconds,quick=false}){
+function ClipActions({clip}){
+  const busy=useRef(false);
+  const mounted=useRef(true);
+  const [loading,setLoading]=useState(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
+  async function open(){
+    if(busy.current)return;
+    busy.current=true;
+    setLoading(true);
+    try{
+      await shareClip(clip,Asset,Share,()=>mounted.current);
+    }catch{
+      if(mounted.current)Alert.alert('Paylaşım açılamadı','Örnek klibi tekrar açıp dene. Ek jeton harcanmaz.');
+    }finally{
+      busy.current=false;
+      if(mounted.current)setLoading(false);
+    }
+  }
+  if(Platform.OS!=='ios')return null;
+  return <View style={s.tile}>
+    <Text style={s.copy}>Yalnızca hazır çizim klibi paylaşılır. Fotoğrafların eklenmez. Telefona kaydetmek için menüden “Videoyu Kaydet” seçeneğini kullan.</Text>
+    <Button primary disabled={loading} label={loading?'Klip hazırlanıyor…':'Örnek videoyu kaydet veya paylaş'} onPress={open}/>
+  </View>;
+}
+function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
   const imageSource=i=>quick?photos[i]:{uri:photos[i]};
   const [active,setActive]=useState(AppState.currentState==='active');
   useEffect(()=>{
@@ -165,7 +192,12 @@ function DemoScreen({session,send,photos,title,seconds,quick=false}){
       {status==='done'&&<>
         <Text style={s.name}>{quick?'Demo tamamlandı · Hazır örnek klip':'Demo tamamlandı · Fotoğraf sırası'}</Text>
         <Text style={s.copy}>{price} deneme jetonu kullanıldı.</Text>
-        {quick?<Player compact uri={require("./clips/outfit.mp4")}/>:<Preview photos={photos} seconds={seconds}/>}
+        {!quick&&<Preview photos={photos} seconds={seconds}/>}
+        {clip!=null&&<>
+          {!quick&&<Text style={s.name}>Şablonun hazır örnek klibi</Text>}
+          <Player compact uri={clip}/>
+          <ClipActions clip={clip}/>
+        </>}
       </>}
       {(status==='fail'||status==='cancel')&&<Text style={s.name}>{status==='fail'?'Deneme başarısız oldu.':'Deneme iptal edildi.'} {price} jeton geri döndü.</Text>}
       {(running||review)?<Button label="İptal et ve jetonları geri al" onPress={()=>send({type:'cancel'})}/>:
@@ -232,8 +264,8 @@ function Studio(){
     }catch{Alert.alert('Medya açılamadı','İzinleri ve dosya biçimini kontrol edip tekrar dene.');}
     finally{gate.current=false;lock(false);}
   }
-  if(trial.status!=='idle')return <DemoScreen quick session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
-  if(session.status!=='idle')return <DemoScreen session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
+  if(trial.status!=='idle')return <DemoScreen quick clip={demos[0]} session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
+  if(session.status!=='idle')return <DemoScreen clip={state.custom?null:demos[state.template]} session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(page===7)return <SafeAreaView style={s.bg}>
     <SyncScreen setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}

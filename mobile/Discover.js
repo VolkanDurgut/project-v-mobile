@@ -6,7 +6,7 @@ import {Image,TextInput,Keyboard,Animated,Pressable,ScrollView,StyleSheet,Text,V
 const {templates}=require('./studio');
 const {guides,search,feedItems}=require('./discovery');
 const {price}=require('./demo');
-const demos={
+export const demos={
   0:require('./clips/outfit.mp4'),
   2:require('./clips/weekly.mp4'),
   3:require('./clips/luxury.mp4')

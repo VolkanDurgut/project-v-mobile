@@ -368,3 +368,7 @@ spin_motion_test.py her kodlamayı ayrı ve 95/96 karelerinin kesimini birlikte 
 ## 041-H · Tek düğmeyle çevrimdışı prova
 python -B spin_inputs.py → üç farklı görsel → Demo video oluştur. Yerel istek kontrolü ardından weekly.mp4 çizim klibi 1,5 sn başlangıçla iki hareket referansına ayrılır. Kurgu sonucu %TEMP% içinde benzersiz ProjectV-demo-*.mp4 adıyla kalır ve varsayılan oynatıcıya iletilir. Fotoğraflar videoya girmez. Canlı sağlayıcı, mobil bağlantı, jeton kesintisi yok.
 Altı Python testi ve pilot-test.cjs geçti. Gizli Tk panelinde gerçek MP4 oluşturuldu, oynatıcı çağrısı taklit edildi. Önceki inceleme engeli nedeniyle web testi tekrarlanmadı. iPhone testi bekliyor.
+
+## 041-I · iOS demo klibini paylaşma
+Metro yapılandırması değişti. Sunucuyu yeniden başlat. Fotoğrafsız dene → Demoyu başlat → Onayla → Örnek videoyu kaydet veya paylaş. iOS menüsünden kaydetmeyi ve vazgeçmeyi dene. Yalnız paketli Outfit Spin, Weekly Outfits ve Luxury Walk örnek MP4 klipleri paylaşılır. Fotoğraf sırası cihazda kalır. Paylaşımın iptali yeni jeton hareketi oluşturmaz. Üretim sırasında hata simülasyonu ayrılan bakiyeyi iade eder.
+iOS dışa aktarma, studio, media, demo, shareClip ve pilot testleri geçti. Paylaşım menüsü taklit edildi. Fiziksel iPhone kontrolü bekliyor. Önceki inceleme engeli nedeniyle web testi tekrarlanmadı. Canlı üretim kapalı.
