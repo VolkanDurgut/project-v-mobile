@@ -27,7 +27,7 @@ async function test(){
    await api.tick()
    assert.equal((await call(a,next,200)).status,'awaiting_approval')
    await call(b,next+'/approve',404,'{}')
-   await call(a,next+'/approve',200,'{}')
+   await call(a,next+'/prepare',200,'{}')
    await call(a,next+'/approve',409,'{}')
    assert.equal((await call(a,'/wallet',200)).available,60)
    assert.equal((await call(a,'/profile',200)).account,'alice')

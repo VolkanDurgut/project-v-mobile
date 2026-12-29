@@ -26,7 +26,7 @@ function Player(props){
   const [attempt,retry]=useReducer(n=>n+1,0);
   return <Playback key={attempt} {...props} retry={retry}/>;
 }
-function Playback({retry,uri,compact=false,visible=true,feed=false}){
+function Playback({onFirstFrameRender,retry,uri,compact=false,visible=true,feed=false}){
   const {height,width}=useWindowDimensions();
   const view=useRef(null);
   async function fullscreen(){
@@ -61,7 +61,7 @@ function Playback({retry,uri,compact=false,visible=true,feed=false}){
     <Button label="Tekrar dene" onPress={retry}/>
   </View>:
     <View style={feed?{flex:1}:s.stack}>
-      <VideoView ref={view} style={feed?{flex:1}:compact?[s.compact,{height:Math.min(width*1.45,Math.max(240,height*0.46))}]:s.player} player={player} nativeControls contentFit="contain"/>
+      <VideoView onFirstFrameRender={onFirstFrameRender} ref={view} style={feed?{flex:1}:compact?[s.compact,{height:Math.min(width*1.45,Math.max(240,height*0.46))}]:s.player} player={player} nativeControls contentFit="contain"/>
       {!feed&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}
     </View>;
 }
@@ -267,7 +267,7 @@ function Studio(){
   if(trial.status!=='idle')return <DemoScreen quick clip={demos[0]} session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen clip={state.custom?null:demos[state.template]} session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(page===7)return <SafeAreaView style={s.bg}>
-    <SyncScreen setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
+    <SyncScreen Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
   </SafeAreaView>;
   if(page>=4)return <SafeAreaView style={s.bg}>

@@ -2,10 +2,11 @@ import React,{useState,useEffect,useRef} from 'react';
 import {ScrollView,View,Text,TextInput,StyleSheet,AppState} from 'react-native';
 const {connect}=require('./sync');
 const {templates,ready}=require('./studio');
-const labels={queued:'Sırada',running:'İşleniyor',awaiting_approval:'Onay bekliyor',completed:'Tamamlandı',failed:'Başarısız',cancelled:'İptal edildi',expired:'Onay süresi doldu',uncertain:'İnceleme gerekiyor'};
-const active=j=>['queued','running','awaiting_approval'].includes(j.status);
-export default function SyncScreen({setOffers,setTeam,setPicks,client,setClient,draft,Button,go}){
+const labels={motion:'Ã–rnek video teslim bekliyor',queued:'SÄ±rada',running:'Ä°ÅŸleniyor',awaiting_approval:'Onay bekliyor',completed:'TamamlandÄ±',failed:'BaÅŸarÄ±sÄ±z',cancelled:'Ä°ptal edildi',expired:'Onay sÃ¼resi doldu',uncertain:'Ä°nceleme gerekiyor'};
+const active=j=>['queued','running','motion','awaiting_approval'].includes(j.status);
+export default function SyncScreen({Player,setOffers,setTeam,setPicks,client,setClient,draft,Button,go}){
   const [code,type]=useState(''),[data,update]=useState(null),[error,warn]=useState(''),[busy,lock]=useState(false);
+  const [playing,play]=useState(null),[seen,mark]=useState(null);
   const gate=useRef(false);
   async function load(action){
     if(gate.current)return;
@@ -27,7 +28,7 @@ export default function SyncScreen({setOffers,setTeam,setPicks,client,setClient,
       update(next);warn('');
       if(!client){setClient(api);type('');}
     }catch(e){
-      warn(({CODE:'Bağlantı kodunu kontrol et.',401:'Oturum geçersiz. Yeni kodla bağlan.',422:'Teklif geçersiz. Sunucudan yenile.',429:'İstek sınırına ulaşıldı. Bir dakika bekle.',409:'İşin durumu değişti. Yenile.'})[e.message]||'Bağlantı kesildi. Son durum doğrulanamadı. Yenile veya aynı isteği tekrar dene.');
+      warn(({CODE:'BaÄŸlantÄ± kodunu kontrol et.',401:'Oturum geÃ§ersiz. Yeni kodla baÄŸlan.',422:'Teklif geÃ§ersiz. Sunucudan yenile.',429:'Ä°stek sÄ±nÄ±rÄ±na ulaÅŸÄ±ldÄ±. Bir dakika bekle.',409:'Ä°ÅŸin durumu deÄŸiÅŸti. Yenile.'})[e.message]||'BaÄŸlantÄ± kesildi. Son durum doÄŸrulanamadÄ±. Yenile veya aynÄ± isteÄŸi tekrar dene.');
     }finally{lock(false);gate.current=false;}
   }
   useEffect(()=>{
@@ -41,55 +42,64 @@ export default function SyncScreen({setOffers,setTeam,setPicks,client,setClient,
   return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>
     <Text style={s.tag}>V    /    YEREL TEST</Text>
     <Text style={s.title}>Sunucu demosu</Text>
-    <Text style={s.copy}>Bu bakiye çevrimdışı demodan ayrıdır. Yalnızca şablon numarası ve kombin sayısına göre örnek kayıtlar gönderilir. Fotoğrafların cihazda kalır.</Text>
+    <Text style={s.copy}>Bu bakiye Ã§evrimdÄ±ÅŸÄ± demodan ayrÄ±dÄ±r. YalnÄ±zca ÅŸablon numarasÄ± ve kombin sayÄ±sÄ±na gÃ¶re Ã¶rnek kayÄ±tlar gÃ¶nderilir. FotoÄŸraflarÄ±n cihazda kalÄ±r.</Text>
     {!client&&<>
-      <Text style={s.copy}>Yalnızca güvendiğin özel ağda kullan. HTTP bağlantısı şifrelenmez. Bilgisayardaki geçici kodu gir ve kimseyle paylaşma.</Text>
-      <TextInput style={s.input} accessibilityLabel="Geçici bağlantı kodu" placeholder="IP:port:oturum kodu" placeholderTextColor="#ccc" autoCapitalize="none" secureTextEntry autoCorrect={false} value={code} onChangeText={type}/>
-      <Button primary disabled={busy||!code.trim()} label="Bağlan" onPress={()=>load()}/>
+      <Text style={s.copy}>YalnÄ±zca gÃ¼vendiÄŸin Ã¶zel aÄŸda kullan. HTTP baÄŸlantÄ±sÄ± ÅŸifrelenmez. Bilgisayardaki geÃ§ici kodu gir ve kimseyle paylaÅŸma.</Text>
+      <TextInput style={s.input} accessibilityLabel="GeÃ§ici baÄŸlantÄ± kodu" placeholder="IP:port:oturum kodu" placeholderTextColor="#ccc" autoCapitalize="none" secureTextEntry autoCorrect={false} value={code} onChangeText={type}/>
+      <Button primary disabled={busy||!code.trim()} label="BaÄŸlan" onPress={()=>load()}/>
     </>}
     {!!error&&<Text style={s.warn}>{error}</Text>}
     {client&&<>
       <Button label="Sunucudan yenile" disabled={busy} onPress={()=>load()}/>
       {data&&<>
         <View style={s.panel}>
-          <Text style={s.copy}>{data.catalogSize===null?'Seçki okunamadı. Son geçerli görünüm korundu.':'Keşfet · '+data.catalogSize+' ekip seçimi'}</Text>
-          <Text style={s.copy}>Yerel ekip şablonları · {data.teamCount}</Text>
+          <Text style={s.copy}>{data.catalogSize===null?'SeÃ§ki okunamadÄ±. Son geÃ§erli gÃ¶rÃ¼nÃ¼m korundu.':'KeÅŸfet Â· '+data.catalogSize+' ekip seÃ§imi'}</Text>
+          <Text style={s.copy}>Yerel ekip ÅŸablonlarÄ± Â· {data.teamCount}</Text>
           <Text style={s.title}>{data.wallet.available} jeton</Text>
-          <Text style={s.copy}>{data.wallet.held} ayrıldı · {data.wallet.spent} kullanıldı</Text>
-          {draft.custom&&!pending?<Text style={s.copy}>Ekip şablonunu Stüdyo içindeki çevrimdışı demoda dene.</Text>:pending?<Button primary label="Aynı isteği tekrar dene" disabled={busy} onPress={()=>load(api=>api.submit())}/>:
+          <Text style={s.copy}>{data.wallet.held} ayrÄ±ldÄ± Â· {data.wallet.spent} kullanÄ±ldÄ±</Text>
+          {draft.custom&&!pending?<Text style={s.copy}>Ekip ÅŸablonunu StÃ¼dyo iÃ§indeki Ã§evrimdÄ±ÅŸÄ± demoda dene.</Text>:pending?<Button primary label="AynÄ± isteÄŸi tekrar dene" disabled={busy} onPress={()=>load(api=>api.submit())}/>:
           ready(draft)?<View style={s.panel}>
-            <Text style={s.name}>{templates[draft.template][0]} · {draft.looks.length} kombin</Text>
-            <Text style={s.copy}>Sunucu teklifi · Test jetonları · Her iki seçenek de simülasyondur.</Text>
-            {!data.offers?.length&&<Text style={s.warn}>Teklif yok. Yerel sunucuyu güncelle.</Text>}
+            <Text style={s.name}>{templates[draft.template][0]} Â· {draft.looks.length} kombin</Text>
+            <Text style={s.copy}>Sunucu teklifi Â· Test jetonlarÄ± Â· Her iki seÃ§enek de simÃ¼lasyondur.</Text>
+            {!data.offers?.length&&<Text style={s.warn}>Teklif yok. Yerel sunucuyu gÃ¼ncelle.</Text>}
             {data.offers?.filter(q=>q.template===draft.template&&q.count===draft.looks.length).map(q=>{
               const low=data.wallet.available<q.amount;
-              const name=q.model==='Pro'?'Premium · Pro':'Ekonomik · Standard';
+              const name=q.model==='Pro'?'Premium Â· Pro':'Ekonomik Â· Standard';
               return <View key={q.model}>
                 <Button primary disabled={busy||!!error||!!q.reason||low||data.jobs.some(active)}
-                  label={name+(q.reason?'':' · '+q.amount+' jeton ayır')}
+                  label={name+(q.reason?'':' Â· '+q.amount+' jeton ayÄ±r')}
                   onPress={()=>load(api=>api.submit(draft.template,draft.looks.length,q))}/>
-                <Text style={s.copy}>{q.reason==='portrait'?'Kombinsiz üretim desteklenmiyor.':q.reason?'Maliyet sınırı aşıldı.':low?(q.amount-data.wallet.available)+' jeton eksik.':'Kalan bakiye '+(data.wallet.available-q.amount)+' jeton'}</Text>
+                <Text style={s.copy}>{q.reason==='portrait'?'Kombinsiz Ã¼retim desteklenmiyor.':q.reason?'Maliyet sÄ±nÄ±rÄ± aÅŸÄ±ldÄ±.':low?(q.amount-data.wallet.available)+' jeton eksik.':'Kalan bakiye '+(data.wallet.available-q.amount)+' jeton'}</Text>
               </View>;
             })}
-          </View>:<Button label="Stüdyoda seçim yap" onPress={()=>go(1)}/>}
+          </View>:<Button label="StÃ¼dyoda seÃ§im yap" onPress={()=>go(1)}/>}
         </View>
-        <Text style={s.tag}>SON İŞLER</Text>
-        {!data.jobs.length&&<Text style={s.copy}>Henüz iş yok.</Text>}
+        <Text style={s.tag}>ÃœRETÄ°MLERÄ°M Â· SUNUCU</Text>
+        {!data.jobs.length&&<Text style={s.copy}>HenÃ¼z iÅŸ yok.</Text>}
         {data.jobs.map(j=><View key={j.id} style={s.panel}>
-          <Text style={s.name}>{templates[j.template][0]}{j.model?' · '+j.model+' · '+j.amount+' jeton':null}</Text>
-          <Text style={s.copy}>{labels[j.status]} · {j.frames.length}/{Math.max(1,j.looks.length)} örnek kare</Text>
-          {j.status==='awaiting_approval'&&<>
-            <Text style={s.copy}>Onay sonu {new Date(j.approvalUntil).toLocaleTimeString()} · Yalnızca simülasyon</Text>
-            <Button primary disabled={busy||!!error} label={'Teslimi onayla · '+(j.amount??40)+' jeton'} onPress={()=>load(api=>api.decide(j.id,'approve'))}/>
+          <Text style={s.name}>{templates[j.template][0]}{j.model?' Â· '+j.model+' Â· '+j.amount+' jeton':null}</Text>
+          <Text style={s.copy}>{labels[j.status]} Â· {j.frames.length}/{Math.max(1,j.looks.length)} Ã¶rnek kare</Text>
+          {j.hasVideo&&<>
+            <Text style={s.copy}>HazÄ±r Ã§izim klibi Â· KiÅŸisel fotoÄŸraf iÃ§ermez.</Text>
+            {playing?.id===j.id?<Player compact uri={playing.source} onFirstFrameRender={()=>mark(j.id)}/>:
+              <Button label="Ã–rnek videoyu izle" onPress={()=>{mark(null);play({id:j.id,source:client.video(j.id)});}}/>}
+            {j.status==='motion'&&<Button primary disabled={busy||seen!==j.id||playing?.id!==j.id}
+              label={'Ä°zledim Â· Teslimi onayla Â· '+j.amount+' test jetonu'} onPress={()=>load(api=>api.decide(j.id,'receipt'))}/>}
           </>}
-          {active(j)&&<Button disabled={busy||!!error} label="İptal et" onPress={()=>load(api=>api.decide(j.id,'cancel'))}/>}
+          {j.status==='awaiting_approval'&&<>
+            <Text style={s.copy}>Onay sonu {new Date(j.approvalUntil).toLocaleTimeString()} Â· YalnÄ±zca simÃ¼lasyon</Text>
+            {j.template===0&&j.looks.length===2&&j.model==='Standard'?
+              <Button primary disabled={busy||!!error} label="Ã–rnek videoyu hazÄ±rla" onPress={()=>load(api=>api.decide(j.id,'prepare'))}/>:
+            <Button primary disabled={busy||!!error} label={'Teslimi onayla Â· '+(j.amount??40)+' jeton'} onPress={()=>load(api=>api.decide(j.id,'approve'))}/>}
+          </>}
+          {active(j)&&<Button disabled={busy||!!error} label="Ä°ptal et" onPress={()=>load(api=>api.decide(j.id,'cancel'))}/>}
         </View>)}
         <Text style={s.tag}>SON 20 HAREKET</Text>
-        {data.wallet.history.slice(-20).reverse().map(e=><Text key={e.job+e.kind} style={s.copy}>{new Date(e.created).toLocaleString()} · {({hold:'Ayrıldı',charge:'Teslim',refund:'İade'})[e.kind]} · {e.amount}</Text>)}
+        {data.wallet.history.slice(-20).reverse().map(e=><Text key={e.job+e.kind} style={s.copy}>{new Date(e.created).toLocaleString()} Â· {({hold:'AyrÄ±ldÄ±',charge:'Teslim',refund:'Ä°ade'})[e.kind]} Â· {e.amount}</Text>)}
       </>}
-      <Button disabled={busy} label="Bağlantıyı kes" onPress={()=>{setClient(null);setOffers([]);setPicks([]);setTeam([]);update(null);warn('');}}/>
+      <Button disabled={busy} label="BaÄŸlantÄ±yÄ± kes" onPress={()=>{play(null);mark(null);setClient(null);setOffers([]);setPicks([]);setTeam([]);update(null);warn('');}}/>
     </>}
-    <Button label="Profile dön" onPress={()=>go(3)}/>
+    <Button label="Profile dÃ¶n" onPress={()=>go(3)}/>
   </ScrollView>;
 }
 const s=StyleSheet.create({

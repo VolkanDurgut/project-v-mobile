@@ -83,6 +83,14 @@ function motionStore(db,atomic,now,expire,settle,get){
       return true
     })
   }
-  return {start,claim,record,stageVideo,collect,fail}
+  function ready(account,id){
+    return !!db.prepare("SELECT 1 FROM spin_files f JOIN pv_jobs j ON f.job=j.id WHERE j.account=? AND j.id=? AND j.status IN ('motion','completed')").get(account,id)
+  }
+  function preview(account,id){
+    if(!get(account,id)||!ready(account,id))return null
+    const file=db.prepare('SELECT digest,video FROM spin_files WHERE job=?').get(id)
+    return file&&hash(file.video)===file.digest?Buffer.from(file.video):null
+  }
+  return {start,claim,record,stageVideo,collect,fail,preview,ready}
 }
 module.exports={motionStore}

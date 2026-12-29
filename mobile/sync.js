@@ -22,6 +22,7 @@ function connect(code,request=fetch){
   }
   let pending=null
   return {
+    video:id=>({uri:base+'/jobs/'+id+'/video',contentType:'progressive',headers:{Authorization:'Bearer '+token}}),
     sync:()=>call('/sync'),
     media:(id,ext)=>({uri:base+'/team/'+id+'.'+ext,headers:{Authorization:'Bearer '+token}}),
     async submit(template,count,offer){

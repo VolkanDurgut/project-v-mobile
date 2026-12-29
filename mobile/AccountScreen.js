@@ -35,6 +35,7 @@ export default function Account({page,session,send,go,Preview}){
       <Text style={s.body}>Başlangıç bakiyesi · 100 jeton</Text>
     </>}
     {page===6&&<>
+      <Pressable accessibilityRole="button" onPress={()=>go(7)} style={s.back}><Text style={s.accent}>Sunucu videolarımı aç →</Text></Pressable>
       <Text style={s.body}>Son 10 Stüdyo önizlemesi bu oturumda görünür. Video dosyası oluşturulmaz.</Text>
       {!productions.length&&<Text style={s.name}>Henüz onayladığın bir fotoğraf sırası yok.</Text>}
       {productions.map(({title,photos,seconds},i)=><View key={i} style={s.card}>
