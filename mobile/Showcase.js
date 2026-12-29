@@ -1,9 +1,10 @@
+const theme=require('./theme');
 import React,{useState} from 'react';
 import {View,Pressable,Text,Image,ScrollView,StyleSheet,Modal,useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 const {templates}=require('./studio');
 const pics=require('./covers');
-const accent='#c6abff', ink='#0d0a13';
+const {accent,ink}=theme;
 function Tap({children,onPress,style,label,selected}){
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected===undefined?undefined:{selected}} onPress={onPress} style={({pressed})=>[style,{opacity:pressed?0.65:1}]}>{children}</Pressable>;
 }
@@ -44,9 +45,9 @@ export function Intro({go,trial,Player,demos}){
 export function Dock({page,go,disabled}){
   return <View style={s.dock}>{[[0,'▧','Şablonlar'],[8,'▷','Akış'],[1,'＋','Oluştur'],[6,'▱','Geçmiş'],[9,'✧','Araçlar']].map(([id,icon,title])=>{
     const active=id===page||(id===6&&[2,5].includes(page));
-    return <Pressable key={id} disabled={disabled} accessibilityRole="tab" accessibilityState={{selected:active}} onPress={()=>go(id)}
+    return <Pressable key={id} disabled={disabled} accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{selected:active,disabled:!!disabled}} onPress={()=>go(id)}
       style={[s.tab,active&&{backgroundColor:'#423456'},id===1&&{backgroundColor:accent,marginTop:-10,borderWidth:3,borderColor:ink}]}>
-      <Text style={{fontSize:id===1?26:22,color:id===1?ink:active?accent:'#bdb3ce'}}>{icon}</Text><Text numberOfLines={1} adjustsFontSizeToFit style={{fontWeight:active||id===1?'800':'500',fontSize:11,color:id===1?ink:active?'white':'#bdb3ce'}}>{title}</Text>
+      <Text style={{fontSize:21,lineHeight:26,fontWeight:'600',color:id===1?ink:active?accent:'#bdb3ce'}}>{icon}</Text><Text numberOfLines={1} adjustsFontSizeToFit style={{fontWeight:active||id===1?'800':'500',fontSize:11,color:id===1?ink:active?'white':'#bdb3ce'}}>{title}</Text>
     </Pressable>;
   })}</View>;
 }
@@ -55,7 +56,7 @@ export function Header({go,balance}){
     <Tap label="Demo jetonları" onPress={()=>go(4)} style={[s.pill,{backgroundColor:accent}]}><Text style={s.dark}>✦ {balance}</Text></Tap>
     <Mark/>
     <View style={s.row}><Tap label="Favoriler" style={s.round} onPress={()=>go(2)}><Text style={s.h}>♡</Text></Tap>
-    <Tap label="Profil ve ayarlar" onPress={()=>go(3)} style={s.round}><Text style={s.h}>⚙</Text></Tap></View>
+    <Tap label="Profil ve ayarlar" onPress={()=>go(3)} style={s.round}><Text style={[s.h,{color:accent}]}>⚙︎</Text></Tap></View>
   </View>;
 }
 export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,favorites,toggle,demos}){
@@ -145,12 +146,12 @@ export function Sheet({title,close,children}){
 const s=StyleSheet.create({
  row:{flexDirection:'row',alignItems:'center',gap:10},rail:{paddingHorizontal:12,gap:10,alignItems:'center'},
  txt:{color:'white',fontSize:13,fontWeight:'700'},small:{color:'#e5ddf1',fontSize:12},sub:{color:'#d7c9ed',textAlign:'center',fontSize:14,lineHeight:21},
- h:{color:'white',fontWeight:'700',fontSize:19},dark:{color:ink,fontSize:15,fontWeight:'800'},
+ h:{color:'white',fontWeight:'700',fontSize:19},dark:theme.label,
  round:{width:44,height:44,borderRadius:22,justifyContent:'center',alignItems:'center',backgroundColor:'#251e32'},
  topImage:{position:'absolute',top:0,left:0,width:'100%',aspectRatio:358/539},
  duration:{position:'absolute',bottom:8,left:8,paddingHorizontal:9,paddingVertical:5,backgroundColor:'#140d20d9',borderRadius:16},
  pill:{minHeight:44,borderRadius:24,paddingHorizontal:11,justifyContent:'center',backgroundColor:'#251e32'},
- cta:{borderRadius:32,minHeight:50,backgroundColor:accent,alignItems:'center',justifyContent:'center'},
+ cta:theme.primary,
  dock:{flexDirection:'row',borderRadius:36,padding:4,marginHorizontal:9,marginBottom:5,marginTop:8,backgroundColor:'#251f31',borderWidth:1,borderColor:'#473c57'},
  tab:{flex:1,alignItems:'center',justifyContent:'center',minHeight:54,borderRadius:30},
  card:{borderRadius:19,overflow:'hidden',backgroundColor:'#241c33'},caption:{position:'absolute',bottom:0,left:0,right:0,padding:10,gap:4,backgroundColor:'#100b1cc9'}

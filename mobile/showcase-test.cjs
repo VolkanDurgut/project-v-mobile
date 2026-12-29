@@ -41,3 +41,31 @@ for(width of [320,390,430]){
   }
 }
 console.log('PASS showcase: all categories, favorites and navigation at 3 simulated widths')
+
+function component(path){
+  const result={}
+  const compiled=require('@babel/core').transformFileSync(require.resolve(path),{
+    cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']
+  }).code
+  new Function('require','exports',compiled)(n=>n==='react'?react:n==='react-native'?native:
+    n==='./EmptyState'?component(n):n.endsWith('.png')?n:require(n),result)
+  return result.default
+}
+function labels(el){
+  if(Array.isArray(el))return el.map(labels).join(' ')
+  if(!React.isValidElement(el))return typeof el==='string'?el:''
+  return labels(typeof el.type==='function'?el.type(el.props):el.props.children)
+}
+const Account=component('./AccountScreen')
+for(const [page,message] of [[5,'Henüz işlem yok'],[6,'Henüz üretimin yok']]){
+  const tabs=[]
+  const props={page,go:id=>tabs.push(id),session:{balance:100}}
+  const empty=Account(props)
+  assert.ok(labels(empty).includes(message))
+  if(page===6){pressAll(empty);assert.ok(tabs.includes(1))}
+  const session={balance:60,history:[{label:'Deneme',delta:-40,balance:60}],productions:[{title:'Outfit Spin',count:2,seconds:8}]}
+  const populated=labels(Account({...props,session}))
+  assert.ok(!populated.includes(message))
+  assert.ok(populated.includes(page===5?'Deneme':'Outfit Spin'))
+}
+console.log('PASS 042-B28 empty and populated history, studio navigation')

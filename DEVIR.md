@@ -532,3 +532,9 @@ Mobil testler, pilot ve ekip medya testleri geçti. Expo çevrimdışı iOS ve A
 mobile/brand içinde SVG, PNG sürümleri ve kullanım rehberi var. Uygulama simgesi ve Android uyarlanabilir simgesi yapılandırıldı. Tanıtımda ilk video karesine kadar logo gösterilir, hata veya 3,5 saniye sonunda kalkar. Üst çubukta V ve marka adı birlikte kullanılır. expo-splash-screen kurulu olmadığı için işletim sistemi açılış ekranı ayrıca yapılandırılmadı.
 
 Mobil, showcase, pilot ve ekip medya testleri ve iki platformda çevrimdışı Expo export geçti. Web ve fiziksel cihaz testi yapılmadı. Sonraki kontrol bağımsız derlemede simge ve yerel açılış ekranı. Canlı limit 0.
+
+## 042-B28 · 29 Aralık 2026 · Mobil arayüz
+
+Ortak tema ve boş durum bileşeni eklendi. Profil, geçmiş, Stüdyo ve vitrin düğmeleri uyumlu hale getirildi. Arşive kayıt ve medya açma ayrı mesajlarla gösteriliyor. Alt sekmelere erişilebilir adlar eklendi.
+
+Mobil testler, pilot, ekip medya, showcase ve altı dosyada JSX kontrolü geçti. Otomatik inceleme Visual Studio telemetri isteği nedeniyle Expo export işlemini engelledi. Web, yeni paket ve gerçek cihaz doğrulaması açık. Canlı limit 0.

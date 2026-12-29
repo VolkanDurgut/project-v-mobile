@@ -1,3 +1,5 @@
+const theme=require('./theme');
+import EmptyState from './EmptyState';
 import SyncScreen from './SyncScreen';
 import {Guide,Progress} from './Visuals';
 import {Directory,File,Paths} from 'expo-file-system';
@@ -11,17 +13,20 @@ import {Asset} from 'expo-asset';
 import {Platform,Share} from 'react-native';
 const {shareClip}=require('./shareClip');
 import React,{useReducer,useRef,useState,useEffect} from 'react';
-import {useWindowDimensions,Alert,AppState,Image,Pressable,ScrollView,StatusBar,StyleSheet,Text,View} from 'react-native';
+import {ActivityIndicator,useWindowDimensions,Alert,AppState,Image,Pressable,ScrollView,StatusBar,StyleSheet,Text,View} from 'react-native';
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import * as Picker from 'expo-image-picker';
 import {useVideoPlayer,VideoView} from 'expo-video';
 const {templates,initial,ready,update}=require('./studio');
 const {chooseMedia,quality,inspectPhotos}=require('./media');
 
-function Button({label,onPress,primary,disabled}){
-  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
-    style={({pressed})=>[s.button,primary&&s.primary,{opacity:disabled ? 0.4 : pressed ? 0.68 : 1}]}>
-    <Text style={[s.buttonText,primary&&{color:'#140e20'}]}>{label}</Text></Pressable>;
+function Button({label,onPress,primary,disabled,loading=false}){
+  return <Pressable accessibilityRole="button" accessibilityState={{disabled:!!disabled,busy:loading}} disabled={disabled} onPress={onPress}
+    style={({pressed})=>[s.button,primary&&s.primary,{opacity:loading ? 1 : disabled ? 0.55 : pressed ? 0.68 : 1}]}>
+    <View style={{flexDirection:'row',justifyContent:'center',alignItems:'center',gap:8}}>
+      {loading&&<ActivityIndicator color={theme.ink}/>}
+      <Text accessibilityLiveRegion="polite" style={[s.buttonText,primary&&theme.label,{flexShrink:1}]}>{label}</Text>
+    </View></Pressable>;
 }
 function Player(props){
   const [attempt,retry]=useReducer(n=>n+1,0);
@@ -273,6 +278,7 @@ function Studio({restart}){
   const [switching,setSwitching]=useState(false);
   const [slot,focusSlot]=useState(-1);
   const [state,dispatch]=useReducer(update,initial);
+  const [saving,setSaving]=useState(false);
   const [busy,lock]=useState(false),[preview,show]=useState(false);
   const gate=useRef(false),scroll=useRef(null);
   const [mediaSlot,mediaMenu]=useState(null);
@@ -347,14 +353,14 @@ function Studio({restart}){
       {text:'Vazgeç',style:'cancel'},
       {text:'Kaydet',onPress:async()=>{
         if(gate.current)return;
-        gate.current=true;lock(true);
+        gate.current=true;setSaving(true);lock(true);
         try{
           await archive.save(role,uri);
           refreshLibrary(archive.list());
           Alert.alert('Arşive kaydedildi', 'Fotoğrafı sonraki denemelerinde tekrar seçebilirsin.');
         }catch(e){
           Alert.alert('Kaydedilemedi',({SIZE:'Fotoğraf en fazla 16 MB olabilir.',DUPLICATE:'Bu fotoğraf zaten arşivinde.',FULL:'24 fotoğraf sınırına ulaştın. Arşivden bir fotoğraf sil.',FORMAT:'Yerel JPEG, PNG, WebP veya HEIC görseli seç.'})[e.message]||'Dosyayı ve cihazdaki boş alanı kontrol et.');
-        }finally{gate.current=false;lock(false);}
+        }finally{gate.current=false;setSaving(false);lock(false);}
       }}
     ]);
   }
@@ -375,7 +381,7 @@ function Studio({restart}){
   function archiveItems(role){
     if(!library)return <Text style={s.warn}>Arşiv okunamadı.</Text>;
     const items=library.filter(x=>x.role===role);
-    if(!items.length)return <Text style={s.copy}>Henüz kayıt yok. Stüdyoda bir fotoğraf seçip arşive kaydet.</Text>;
+    if(!items.length)return <EmptyState title={role==='face'?'Kayıtlı selfie yok':'Kayıtlı kombin yok'}>Stüdyoda fotoğrafını seçip arşive kaydet. Sonraki denemende buradan seçebilirsin.</EmptyState>;
     return <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
       {items.map(({uri},i)=>{
         const selected=face===uri||looks.includes(uri);
@@ -566,7 +572,7 @@ function Studio({restart}){
         </>}
       </View>
     </ScrollView>
-    {!preview&&<View style={s.dock}><Button primary disabled={busy||!ready(state)||!available} label={busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Oluştur  ·  '+(state.custom?.tokens??defaultPrice)+' ✦  ›'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
+    {!preview&&<View style={s.dock}><Button primary loading={busy} disabled={busy||!ready(state)||!available} label={saving?'Arşive kaydediliyor…':busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Oluştur  ·  '+(state.custom?.tokens??defaultPrice)+' ✦  ›'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
   </SafeAreaView>;
 }
 export default function App(){
@@ -576,13 +582,13 @@ export default function App(){
 const s=StyleSheet.create({
   warn:{color:"#f7d392",lineHeight:21},bg:{flex:1,backgroundColor:'#0d0a13'},page:{padding:18,gap:22},stack:{gap:13},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:6},
-  brand:{color:'#ccafff',fontSize:14,letterSpacing:2,fontWeight:'800'},title:{color:'white',fontSize:32,fontWeight:'800'},
-  section:{color:'#f2eaff',fontSize:20,fontWeight:'700',marginTop:10},copy:{color:'#c4bcd1',lineHeight:21},
-  button:{minHeight:46,justifyContent:'center',backgroundColor:'#292236',borderRadius:16,paddingHorizontal:14,paddingVertical:10},
-  primary:{backgroundColor:'#c6abff',borderRadius:32,minHeight:52},buttonText:{color:'white',textAlign:'center',fontWeight:'700'},
+  brand:{color:'#ccafff',fontSize:14,letterSpacing:2,fontWeight:'800'},title:theme.title,
+  section:{color:'#f2eaff',fontSize:20,fontWeight:'700',marginTop:10},copy:theme.body,
+  button:theme.secondary,
+  primary:theme.primary,buttonText:{color:'white',textAlign:'center',fontWeight:'700'},
   rail:{gap:10},card:{width:146,minHeight:110,justifyContent:'space-between',backgroundColor:'#211a30',padding:14,borderRadius:20,borderWidth:1,borderColor:'#403255'},
   selected:{backgroundColor:'#48217e',borderColor:'#c194ff'},name:{color:'white',fontSize:17,fontWeight:'700'},
-  kicker:{color:'#dbc2ff',fontSize:12,letterSpacing:1,fontWeight:'700'},tile:{gap:10,padding:12,backgroundColor:'#1b1624',borderRadius:18},
+  kicker:{color:'#dbc2ff',fontSize:12,letterSpacing:1,fontWeight:'700'},tile:theme.card,
   compact:{alignSelf:'center',aspectRatio:9/16,backgroundColor:'black',borderRadius:20,overflow:'hidden'},
   photo:{width:'100%',height:182,backgroundColor:'#08070a',borderRadius:16},player:{width:'100%',aspectRatio:9/16,backgroundColor:'black',borderRadius:18},
   dock:{padding:14,borderTopWidth:1,borderColor:'#342842'}

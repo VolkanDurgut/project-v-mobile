@@ -1,3 +1,4 @@
+const theme=require('./theme');
 import React from 'react';
 import {Image,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {templates}=require('./studio');
@@ -77,8 +78,8 @@ const s=StyleSheet.create({
     color:'white',backgroundColor:'#130e20e6',fontWeight:'700',borderRadius:20},
   pick:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,
     paddingVertical:5,borderRadius:14,borderWidth:1.5,borderColor:'#393047',backgroundColor:'#15101f'},
-  title:{fontSize:36,letterSpacing:-1,lineHeight:41,color:'#fff',fontWeight:'800'},copy:{fontSize:15,lineHeight:22,color:'#cec6dc'},
-  button:{padding:18,backgroundColor:'#c6abff',borderRadius:18},action:{textAlign:'center',fontSize:16,fontWeight:'800',color:'#181227'},
+  title:theme.title,copy:theme.body,
+  button:theme.primary,action:theme.label,
   name:{color:'white',fontSize:18,fontWeight:'700'},lilac:{color:'#c6abff',fontWeight:'700'},
   link:{minHeight:44,alignItems:'center',justifyContent:'center'},heart:{width:48,height:48,alignItems:'center',justifyContent:'center',backgroundColor:'#302047',borderRadius:24},
   row:{flexDirection:'row',padding:18,alignItems:'center',justifyContent:'space-between',gap:10,backgroundColor:'#201a2d',borderRadius:20},

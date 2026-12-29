@@ -1,3 +1,5 @@
+const theme=require('./theme');
+import EmptyState from './EmptyState';
 import React,{useState} from 'react';
 import {Image,Alert,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {packs}=require('./account');
@@ -35,6 +37,7 @@ export default function Account({page,session,send,go,Preview}){
     </>}
     {page===5&&<>
       <Text style={s.body}>Bu cihaz · En yeni işlem üstte. Jetonlar başlarken ayrılır. Teslimde tekrar düşülmez.</Text>
+      {!history.length&&<EmptyState title="Henüz işlem yok">Kullandığın deneme jetonlarını ve iadeleri burada görebilirsin.</EmptyState>}
       {history.map(({label,title,delta,balance},i)=><View key={history.length-i} style={s.card}>
         <View style={s.row}><Text style={s.name}>{label}</Text><Text style={s.accent}>{delta>0?'+':''}{delta}</Text></View>
         <Text style={s.body}>{title?title+' · ':''}Kalan {balance} jeton</Text>
@@ -44,11 +47,7 @@ export default function Account({page,session,send,go,Preview}){
     {page===6&&<>
       <Pressable accessibilityRole="button" onPress={()=>go(7)} style={s.back}><Text style={s.accent}>Sunucu videolarımı aç →</Text></Pressable>
       <Text style={s.body}>Son 10 denemenin bilgileri cihazda kalır. Fotoğraf sırası yalnızca aynı oturumda izlenebilir.</Text>
-      {!productions.length&&<View style={{gap:14}}>
-        <View style={{flexDirection:'row',gap:8}}>{[0,1,2].map(i=><View key={i} style={{flex:1,aspectRatio:0.68,borderRadius:16,backgroundColor:'#211a30'}}/>)}</View>
-        <Text style={[s.name,{textAlign:'center'}]}>Oluşturma geçmişin boş</Text>
-        <Text style={[s.body,{textAlign:'center'}]}>Onayladığın fotoğraf sıraları burada görünür.</Text>
-      </View>}
+      {!productions.length&&<EmptyState title="Henüz üretimin yok">Stüdyoda ilk denemeni tamamla. Onayladığın fotoğraf sırası burada görünür.</EmptyState>}
       {productions.map(({title,photos,seconds,count},i)=><View key={i} style={s.card}>
         <Pressable accessibilityRole="button" disabled={!photos} onPress={()=>open(opened===i?null:i)}>
           <Text style={s.name}>{title} · {seconds} sn</Text>
@@ -63,9 +62,9 @@ export default function Account({page,session,send,go,Preview}){
 }
 const s=StyleSheet.create({
   page:{padding:20,gap:15},back:{minHeight:44,justifyContent:'center'},
-  title:{fontSize:32,fontWeight:'800',color:'white'},accent:{fontSize:15,fontWeight:'700',color:'#c6abff'},
-  body:{color:'#cec6dc',lineHeight:22},name:{color:'white',fontSize:18,fontWeight:'700',flexShrink:1},
-  card:{padding:17,gap:10,borderRadius:20,borderWidth:1,backgroundColor:'#201a2d',borderColor:'#403255'},
+  title:theme.title,accent:{fontSize:15,fontWeight:'700',color:'#c6abff'},
+  body:theme.body,name:{color:'white',fontSize:18,fontWeight:'700',flexShrink:1},
+  card:theme.card,
   selected:{backgroundColor:'#392260',borderColor:'#c6abff'},row:{flexDirection:'row',justifyContent:'space-between',gap:10},
-  action:{padding:17,borderRadius:18,backgroundColor:'#c6abff'},dark:{fontWeight:'800',color:'#181227',textAlign:'center',fontSize:16}
+  action:theme.primary,dark:theme.label
 });
