@@ -146,7 +146,8 @@ def local_preview(items, *flags):
     import subprocess
     # Send only JPEG bytes via a local pipe. No command-line media or temporary files.
     packets = b''.join(len(data).to_bytes(4, 'big') + data for _, data in items)
-    run = subprocess.run(['node', 'spin-preview.cjs', *flags], cwd=Path(__file__).resolve().parent,
+    script = 'spin-once.cjs' if flags == ('--rehearse-second',) else 'spin-preview.cjs'
+    run = subprocess.run(['node', script, *flags], cwd=Path(__file__).resolve().parent,
                          input=packets, capture_output=True, timeout=15)
     if run.returncode:
         raise ValueError('Hazırlık başarısız. Görselleri ve Node.js kurulumunu kontrol et.')
@@ -288,10 +289,11 @@ def gui():
     status = label('', 11, accent)
     notes = label('', 10)
 
-    first_result = None
+    first_result = second_result = None
 
     def refresh(keep_first=False):
-        nonlocal first_result
+        nonlocal first_result, second_result
+        second_result = None
         if not keep_first:
             first_result = None
         ready = None not in items and len({x[1] for x in items}) == 3
@@ -344,7 +346,7 @@ def gui():
         refresh()
 
     def preview(with_result=False):
-        nonlocal first_result
+        nonlocal first_result, second_result
         import subprocess
         from tkinter import messagebox
         try:
@@ -365,6 +367,7 @@ def gui():
                     refresh()
                     status.config(text='İlk sonuç onaylanmadı. Hareket eşleştirmesi kapalı.')
                     return
+                second_result = None
                 first_result = result
                 if items[2] is None:
                     refresh(keep_first=True)
@@ -496,6 +499,33 @@ def gui():
     actions.columnconfigure((0,1), minsize=310)
     action('Giydirme adımlarını kontrol et', preview, 0)
     action('İlk sonucu aç ve incele', lambda: preview(True), 1)
+    def second_step():
+        nonlocal second_result
+        import subprocess
+        if first_result is None or None in items:
+            status.config(text='Önce ilk sonucu onayla ve Kombin 2 seç.')
+            return
+        try:
+            check = local_preview([*items, first_result], '--rehearse-second')
+            if check != dict(model='tryon-max', liveLimit=0, simulated=True):
+                raise ValueError
+            status.config(text='İstek doğrulandı · Üretim kapalı. Hazır ikinci sonucu seç.')
+            path = filedialog.askopenfilename(parent=root, title='Çevrimdışı prova · Hazır ikinci sonucu seç',
+                                               filetypes=[('Fotoğraf','*.jpg *.jpeg *.png *.webp')])
+            if not path:return
+            candidate = open_result(path)
+            if abs(candidate[0][0]/candidate[0][1]-9/16)>.005 or any(
+                    candidate[1]==x[1] for x in [*items,first_result]):
+                status.config(text='Girişlerden ve ilk sonuçtan farklı bir 9:16 kare seç.')
+                return
+            if not review_frame(root,items[0],items[2],candidate,2):
+                status.config(text='İkinci kare onaylanmadı. Seçim değişmedi.')
+                return
+            second_result = candidate
+            status.config(text='İkinci kare onaylandı · İki sonucu hareketle eşleştir.')
+        except (OSError,ValueError,subprocess.SubprocessError,Image.DecompressionBombError):
+            status.config(text='İkinci adım doğrulanamadı. Görselleri ve Node.js kurulumunu kontrol et.')
+
     def inspect_pairs():
         from spin_pair import show
         def approved(batch):
@@ -525,7 +555,10 @@ def gui():
             if not ok:
                 status.config(text='İkinci sonuç onaylanmadı. Eşleştirme durdu.')
             return ok
-        show(root, first_result, approved, review_second)
+        if second_result:
+            show(root, first_result, approved, second=second_result)
+        else:
+            show(root, first_result, approved, review_second)
 
     action('İki sonucu hareketle eşleştir', inspect_pairs, 2)
     action('İki hareket klibini birleştir', lambda: render(True), 3)
@@ -574,7 +607,7 @@ def gui():
         pool.shutdown(wait=False)
         status.config(text='İlk kare bekleniyor…')
         def finish():
-            nonlocal first_result
+            nonlocal first_result, second_result
             if not job.done():
                 root.after(150, finish)
                 return
@@ -585,7 +618,7 @@ def gui():
             except Exception:
                 status.config(text='Sonuç alınamadı. Yeniden göndermeden FASHN geçmişini kontrol et.')
                 return
-            first_result = None
+            first_result = second_result = None
             if review_frame(root, pair[0], pair[1], candidate, 1):
                 first_result = candidate
             refresh(keep_first=True)
@@ -594,17 +627,21 @@ def gui():
     action('İlk kareyi kontrol et · Tek kombin', check_first, 7)
     action('Tek kare üretim izni', paid_first, 5)
     action('Demo video oluştur', render, 4)
-    def export_first():
-        if first_result is None:
+    def export_frame(number=1):
+        item = first_result if number==1 else second_result
+        if item is None:
+            if number==2:
+                status.config(text='Önce ikinci kareyi aç ve onayla.')
+                return
             status.config(text='Önce ilk kareyi aç ve onayla.')
             return
-        name = filedialog.asksaveasfilename(parent=root, title='Onaylı ilk kareyi kaydet',
-                    initialdir=str(Path.home()), initialfile='Outfit-Spin-01.jpg',
+        name = filedialog.asksaveasfilename(parent=root, title=f'Onaylı kare {number}',
+                    initialdir=str(Path.home()), initialfile=f'Outfit-Spin-0{number}.jpg',
                     defaultextension='.jpg', filetypes=[('JPEG', '*.jpg *.jpeg')])
         if not name:
             return
         try:
-            save_result(name, first_result)
+            save_result(name, item)
         except FileExistsError:
             status.config(text='Bu dosya zaten var. Yeni bir ad seç.')
         except ValueError as error:
@@ -612,8 +649,10 @@ def gui():
         except OSError:
             status.config(text='Kaydedilemedi. Başka bir klasör seç.')
         else:
-            status.config(text='İlk kare kaydedildi · İlk sonucu aç ve incele ile geri yükleyebilirsin.')
-    action('Onaylı ilk kareyi kaydet', export_first, 9)
+            status.config(text=f'{number}. kare kaydedildi.')
+    action('Onaylı ilk kareyi kaydet', export_frame, 9)
+    action('İkinci kareyi dene · Çevrimdışı', second_step, 10)
+    action('Onaylı ikinci kareyi kaydet', lambda: export_frame(2), 11)
     action('Kombin sırasını değiştir', swap, 8)
     action('Temizle', clear, 6)
     refresh()

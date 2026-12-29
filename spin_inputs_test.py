@@ -194,7 +194,23 @@ class Inputs(unittest.TestCase):
                         with patch('tkinter.filedialog.askopenfilename', return_value='') as select:
                             show.call_args.args[2](None)
                             select.assert_called_once()
+                        second = Path(folder)/'second.png'
+                        Image.new('RGB',(180,320),'purple').save(second)
+                        saved2 = Path(folder)/'second.jpg'
+                        with patch('tkinter.filedialog.askopenfilename',return_value=str(second)), patch('spin_inputs.review_frame',side_effect=[False,True]), patch('tkinter.filedialog.asksaveasfilename',return_value=str(saved2)):
+                            buttons['İkinci kareyi dene · Çevrimdışı'].invoke()
+                            buttons['Onaylı ikinci kareyi kaydet'].invoke()
+                            self.assertFalse(saved2.exists())
+                            buttons['İkinci kareyi dene · Çevrimdışı'].invoke()
+                            buttons['Onaylı ikinci kareyi kaydet'].invoke()
+                            self.assertEqual(saved2.read_bytes(),prepare(second)[1])
+                        show.reset_mock()
+                        buttons['İki sonucu hareketle eşleştir'].invoke()
+                        self.assertEqual(show.call_args.kwargs['second'],prepare(second))
                         buttons['Kombin sırasını değiştir'].invoke()
+                        with patch('tkinter.filedialog.asksaveasfilename') as save:
+                            buttons['Onaylı ikinci kareyi kaydet'].invoke()
+                            save.assert_not_called()
                         buttons['İki sonucu hareketle eşleştir'].invoke()
                         show.assert_called_once()
                         self.assertIn('02', root.winfo_children()[1]['text'])

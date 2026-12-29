@@ -40,6 +40,16 @@ async function runOnce(task,data,marker,key,send){
 }
 module.exports={once,secondOnce}
 if(require.main===module){
+  if(process.argv[2]==='--rehearse-second'){
+    const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pv-rehearse-'))
+    const marker=path.join(dir,'check')
+    secondOnce(fs.readFileSync(0),marker,true,async task=>({
+      model:task.model_name,liveLimit:0,simulated:true
+    })).then(result=>process.stdout.write(JSON.stringify(result)))
+      .catch(()=>{process.exitCode=1})
+      .finally(()=>{fs.rmSync(marker+'.second',{force:true});fs.rmdirSync(dir)})
+    return
+  }
   if(process.argv[2]==='--limit'){
     process.stdout.write(String(LIVE_CREDITS))
     return

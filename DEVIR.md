@@ -491,3 +491,6 @@ Profil → Yerel sunucu demosu → Bağlan → Sunucudan yenile → İzle → St
 
 ### 042-B18 · İkinci kombin ve canlı üretim eksikleri
 spin-once.cjs secondOnce yalnızca çevrimdışı test bağlantısıyla çalışır. Onaylı ilk sonuç ve Kombin 2 ile tryon-max isteği hazırlar. Ayrı .second kaydı sayesinde kayıtlı iş kimliğiyle devam eder. İlk kare, ikinci kare ve hareket için canlı harcama sıfır. spin_inputs.py hâlâ ikinci sonucu dosyadan bekler. Sırada onaylı ilk kareden ikinci kareye masaüstü bağlantısı, sonuç kontrolü ve kayıt var. Gerçek sağlayıcı maliyeti ve kalite ölçülmedi. Mobil sunucu demosu kişiselleştirme yapmaz. 21 Python testi, spin-once, spin-queue, motion-store ve pilot geçti. Web ve iPhone denenmedi.
+
+### 042-B19 · Masaüstü ikinci kare provası
+python -B spin_inputs.py → selfie ve iki kombin → İlk sonucu aç ve incele → İkinci kareyi dene · Çevrimdışı. secondOnce geçici prova kaydı ve sahte yanıtla istek eşlemesini kontrol eder. Üretim yok. Hazır ikinci 9:16 sonucu inceleyip onayla. JPEG olarak proje dışında kaydet veya doğrudan hareketle eşleştir. Giriş değişirse ikinci onay temizlenir. 21 Python testi, spin-once ve pilot geçti. Web, iPhone ve canlı sağlayıcı denenmedi.

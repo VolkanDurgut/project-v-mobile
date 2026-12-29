@@ -46,18 +46,18 @@ def pair_frames(frames, source=None):
         return pairs
 
 
-def show(root, first=None, approve=None, review=None):
+def show(root, first=None, approve=None, review=None, *, second=None):
     import tkinter as tk
     from tkinter import filedialog, messagebox
     from PIL import ImageTk
     paths = []
-    for i in ((2,) if first else (1, 2)):
+    for i in (() if first and second else (2,) if first else (1, 2)):
         path = filedialog.askopenfilename(parent=root, title=f'Kombin {i} · Giydirilmiş tam boy kare',
                                            filetypes=[('Fotoğraf', '*.jpg *.jpeg *.png *.webp')])
         if not path:
             return
         paths.append(path)
-    if first:
+    if first and second is None:
         try:
             second = clean(paths[0])
             if abs(second[0][0]/second[0][1]-9/16) > .005:
