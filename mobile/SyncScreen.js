@@ -4,7 +4,7 @@ const {connect}=require('./sync');
 const {templates,ready}=require('./studio');
 const labels={motion:'Örnek video teslim bekliyor',queued:'Sırada',running:'İşleniyor',awaiting_approval:'Onay bekliyor',completed:'Tamamlandı',failed:'Başarısız',cancelled:'İptal edildi',expired:'Onay süresi doldu',uncertain:'İnceleme gerekiyor'};
 const active=j=>['queued','running','motion','awaiting_approval'].includes(j.status);
-export default function SyncScreen({Player,setOffers,setTeam,setPicks,client,setClient,draft,Button,go}){
+export default function SyncScreen({OutfitDemoActions,Player,setOffers,setTeam,setPicks,client,setClient,draft,Button,go}){
   const [code,type]=useState(''),[data,update]=useState(null),[error,warn]=useState(''),[busy,lock]=useState(false);
   const [playing,play]=useState(null),[seen,mark]=useState(null);
   const gate=useRef(false);
@@ -83,6 +83,8 @@ export default function SyncScreen({Player,setOffers,setTeam,setPicks,client,set
             <Text style={s.copy}>Hazır çizim klibi · Kişisel fotoğraf içermez.</Text>
             {playing?.id===j.id?<Player compact uri={playing.source} onFirstFrameRender={()=>mark(j.id)}/>:
               <Button label="Örnek videoyu izle" onPress={()=>{mark(null);play({id:j.id,source:client.video(j.id)});}}/>}
+            {j.status==='completed'&&playing?.id===j.id&&j.template===0&&j.model==='Standard'&&j.looks.length===2&&
+              <OutfitDemoActions/>}
             {j.status==='motion'&&<Button primary disabled={busy||seen!==j.id||playing?.id!==j.id}
               label={'İzledim · Teslimi onayla · '+j.amount+' test jetonu'} onPress={()=>load(api=>api.decide(j.id,'receipt'))}/>}
           </>}

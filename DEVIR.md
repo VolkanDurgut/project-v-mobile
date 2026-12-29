@@ -392,3 +392,6 @@ Kesik, yanlış süreli ve saklandıktan sonra bozulmuş dosya, başka hesap, ye
 Güvenilir özel ağda node --no-warnings start-demo.cjs <Wi-Fi IPv4> ile başlat. Geçici kod paylaşılmaz. Expo Go → Profil → Yerel sunucu demosu → Bağlan. Stüdyo → Outfit Spin → iki kombin → Sunucu demosuna geç → Standard → Örnek videoyu hazırla → Örnek videoyu izle → İzledim. Profil → Üretimlerim → Sunucu videolarımı aç ile tekrar izle.
 Yalnız bu akışta sunucu hazır outfit.mp4 dosyasını doğrular. HEAD ve aralıklı GET tahsilat yapmaz. İlk kareden sonra mobil onay düğmesi açılır. Sunucu aynı oturumda başarılı GET ve açık onay arar. Tam izleme veya galeri kaydı kanıtlanmaz. Oturum HTTP, yerel demo hesabı ortaktır. Gerçek fotoğraf aktarımı ve sağlayıcı çağrısı yok.
 sync, local-demo, motion-store, pilot, mobil testler ve iOS dışa aktarma geçti. Fiziksel iPhone ve web testi yapılmadı. Canlı limit 0.
+## 041-N · iPhone sunucu demosunda paylaşım
+041-M cihaz kaydında oynatma ve tamamlanan iş görüldü. Tamamlanmış Standard Outfit Spin (2 kombin) açıldığında iOS paylaşımı paketteki outfit.mp4 kopyasını kullanır. Oturum adresi ve fotoğraf paylaşılmaz, ek tahsilat yok. Kişisel çıktılara bu yöntem uygulanmamalı.
+Sync, local-demo, pilot, mobil testler ve iOS export geçti. Cihazda Üretimlerim üzerinden tekrar açıp Videoyu Kaydet ve değişmeyen bakiyeyi doğrula. Canlı limit 0.

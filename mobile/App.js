@@ -144,6 +144,9 @@ function ClipActions({clip}){
     <Button primary disabled={loading} label={loading?'Klip hazırlanıyor…':'Örnek videoyu kaydet veya paylaş'} onPress={open}/>
   </View>;
 }
+function OutfitDemoActions(){
+  return <ClipActions clip={demos[0]}/>;
+}
 function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
   const imageSource=i=>quick?photos[i]:{uri:photos[i]};
   const [active,setActive]=useState(AppState.currentState==='active');
@@ -267,7 +270,7 @@ function Studio(){
   if(trial.status!=='idle')return <DemoScreen quick clip={demos[0]} session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen clip={state.custom?null:demos[state.template]} session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(page===7)return <SafeAreaView style={s.bg}>
-    <SyncScreen Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
+    <SyncScreen OutfitDemoActions={OutfitDemoActions} Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
   </SafeAreaView>;
   if(page>=4)return <SafeAreaView style={s.bg}>
