@@ -407,3 +407,6 @@ python -B spin_inputs.py → İki hareket klibini birleştir → iki farklı dik
 
 ## 041-R · Masaüstü stüdyo akışı
 python -B spin_inputs.py ile aç. İlk sonuç ikinci istek provası başarılı olunca RAM’de tutulur. Hareket eşleme yalnız ikinci kareyi ister. Giriş değişimi, sıralama veya Temizle ilk sonucu ve aşamayı sıfırlar. Sıra doğru → Kurguyu aç ile iki hazır hareket klibi elle seçilir. Bağımsız kurgu da açık. Otomatik giydirme ve hareket üretimi kapalı. 9 Python testi ve pilot geçti. Web ve iPhone denenmedi. Harcama 0.
+
+## 041-S · 29 Aralık 2026 · İlk ücretli deneme öncesi
+node --no-warnings spin-budget.cjs çevrimdışı tahmin verir. FASHN API On-Demand Pricing Balanced 1K 4 kredi, fal.ai Kling 2.6 Standard Motion Control 10 sn. Tek geçiş 1 USD. Yükleme alt sınırlarını hesapta doğrula. Demo pricing.cjs hareket tahmini farklı, canlı satışa bağlama. Canlı limit 0. Mobil HTTP demo fotoğraf taşımaz. İlk ücretli adım için ayrıca bütçe ve izin gerekir. Önce ilk tam boy sonucu incele, onaysız ikinci aşamaya geçme. spin-budget, pilot ve pricing geçti.
