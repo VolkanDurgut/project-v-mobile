@@ -47,7 +47,7 @@ export function Library({persistent,favorites,toggle,open,go}){
     <Action text="Şablonları keşfet" onPress={()=>go(0)}/>
   </ScrollView>;
 }
-export function Profile({persistent,balance,count,go,trial}){
+export function Profile({clearLocal,persistent,balance,count,go,trial}){
   return <ScrollView contentContainerStyle={s.page}>
     <Text style={s.brand}>V    /    MİSAFİR</Text><Text style={s.title}>Profil</Text>
     <View style={s.panel}>
@@ -61,8 +61,9 @@ export function Profile({persistent,balance,count,go,trial}){
     </Pressable>)}
     <Pressable accessibilityRole="button" style={s.row} onPress={()=>go(2)}><Text style={s.name}>Favoriler</Text><Text style={s.lilac}>{count}   →</Text></Pressable>
     <Text style={s.name}>Gizlilik ve oturum</Text>
-    <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Yeniden başlatınca bakiye, geçmiş ve önizlemeler sıfırlanır. {persistent?'Favoriler cihazında kalır.':'Favoriler şu an kaydedilemiyor.'}</Text>
+    <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Deneme bakiyen ve geçmişin cihazda saklanır. Fotoğraf önizlemeleri oturum kapanınca silinir. {persistent?'Favoriler cihazında kalır.':'Favoriler şu an kaydedilemiyor.'}</Text>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.lilac}>Fotoğrafsız dene   →</Text></Pressable>
+    <Pressable accessibilityRole="button" style={s.link} onPress={clearLocal}><Text style={{color:'#ffafbc'}}>Cihazdaki demo verilerini sil</Text></Pressable>
     <Text style={s.caption}>PROJECT V   /   4.0.19</Text>
   </ScrollView>;
 }

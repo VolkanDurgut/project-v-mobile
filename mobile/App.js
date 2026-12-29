@@ -229,12 +229,39 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
     </ScrollView>
   </SafeAreaView>;
 }
-function Studio(){
+function Studio({restart}){
   const [offers,setOffers]=useState([]);
   const [team,setTeam]=useState([]);
   const [picks,setPicks]=useState([]);
   const [client,setClient]=useState(null);
-  const [session,send]=useReducer(demo,start);
+  const [ledger]=useState(()=>require('./ledger').openLedger([0,1].map(i=>
+    new File(Paths.document,'project-v-demo-v1-'+i+'.json'))));
+  const [session,updateSession]=useState(ledger.initial);
+  const send=React.useCallback(action=>{
+    try{updateSession(ledger.dispatch(action));}
+    catch{Alert.alert('Kayıt başarısız','İşlem tamamlanmadı. Cihazda boş alan olduğunu kontrol edip tekrar dene.');}
+  },[ledger]);
+  useEffect(()=>{
+    try{ledger.checkpoint();}catch{Alert.alert('Kayıt başarısız','İade bu oturumda uygulandı. Depolama alanını kontrol et.');}
+    if(ledger.warning)Alert.alert('Yerel kayıt okunamadı','Son geçerli kayıt varsa geri yüklendi. Bakiyeni ve geçmişini kontrol et.');
+    else if(ledger.recovered)
+      Alert.alert('Yarım kalan demo',ledger.initial.history[0].delta+' deneme jetonu geri verildi.');
+  },[ledger]);
+  function clearLocal(){
+    Alert.alert('Cihazdaki demo verileri silinsin mi?',
+      'Bakiye 100 jetona döner. Favoriler, seçimler ve geçmiş silinir. Galerin ve sunucu kayıtları korunur.',[
+        {text:'Vazgeç',style:'cancel'},
+        {text:'Sil ve sıfırla',style:'destructive',onPress:()=>{
+          try{
+            const file=favoriteFile();
+            if(file.exists)file.delete();
+            setSaved({ids:[],ok:true});
+            ledger.clear();
+            restart();
+          }catch{Alert.alert('Silme tamamlanamadı','Bazı kayıtlar kalmış olabilir. Tekrar dene.');}
+        }}
+      ]);
+  }
   const [trial,tryDemo]=useReducer(demo,start);
   const [switching,setSwitching]=useState(false);
   const [slot,focusSlot]=useState(-1);
@@ -348,7 +375,7 @@ function Studio(){
     {page===2&&<><Header go={go} balance={session.balance}/>{historyTabs}</>}
     {page===-1?<Intro go={go} trial={trialStart} Player={Player} demos={demos}/>:page===2?
       <Library persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{go(0);inspect(id);}}/>:
-      <Profile persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
+      <Profile clearLocal={clearLocal} persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
   if(page===0||page===8)return <SafeAreaView style={s.bg}>
@@ -376,7 +403,7 @@ function Studio(){
     <ScrollView ref={scroll} contentContainerStyle={[s.page,{gap:10,padding:12}]}>
       <View style={[s.row,{paddingRight:50}]}><Button label="‹  Keşfet" disabled={busy} onPress={()=>{show(false);go(0);}}/>
         <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve Üretimlerim önizlemeleri oturumdan kaldırılır. Galerideki dosyalar korunur.',[
-          {text:'Vazgeç',style:'cancel'},{text:'Temizle',style:'destructive',onPress:()=>{send({type:'clearPhotos'});change({type:'reset'});}}])}/></View>
+          {text:'Vazgeç',style:'cancel'},{text:'Temizle',style:'destructive',onPress:()=>{send({type:'forgetPhotos'});change({type:'reset'});}}])}/></View>
       <View pointerEvents={busy?'none':'auto'} style={s.stack}>
         <Text style={s.name}>{title}</Text>
         <Text style={s.copy}>{seconds} sn  ·  1 selfie  ·  {min===max?min:min+'–'+max} kombin</Text>
@@ -455,7 +482,10 @@ function Studio(){
     {!preview&&<View style={s.dock}><Button primary disabled={busy||!ready(state)||!available} label={busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Oluştur  ·  '+(state.custom?.tokens??defaultPrice)+' ✦  ›'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
   </SafeAreaView>;
 }
-export default function App(){return <SafeAreaProvider><Studio/></SafeAreaProvider>;}
+export default function App(){
+  const [generation,restart]=useReducer(n=>n+1,0);
+  return <SafeAreaProvider><Studio key={generation} restart={restart}/></SafeAreaProvider>;
+}
 const s=StyleSheet.create({
   warn:{color:"#f7d392",lineHeight:21},bg:{flex:1,backgroundColor:'#0d0a13'},page:{padding:18,gap:22},stack:{gap:13},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:6},

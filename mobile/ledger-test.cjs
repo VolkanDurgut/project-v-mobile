@@ -1,0 +1,50 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {openLedger}=require('./ledger')
+function files(){
+ return [0,1].map(()=>({exists:false,create(){this.exists=true},write(text){this.text=text},
+   textSync(){return this.text},delete(){this.exists=false;delete this.text}}))
+}
+function begin(db,amount=37){
+ db.dispatch({type:'open',amount})
+ return db.dispatch({type:'begin',count:1,title:'Outfit Spin'})
+}
+for(const review of [true,false]){
+ const pair=files(),db=openLedger(pair)
+ assert.equal(begin(db).balance,63)
+ if(review)db.dispatch({type:'tick',step:0})
+ const reopened=openLedger(pair)
+ assert.equal(reopened.recovered,37)
+ assert.equal(reopened.initial.balance,100)
+ assert.equal(openLedger(pair).initial.balance,100)
+ reopened.checkpoint()
+ reopened.checkpoint()
+ const again=openLedger(pair)
+ assert.equal(again.recovered,0)
+ assert.deepEqual(again.initial.history.map(e=>e.delta),[37,-37])
+}
+const pair=files(),db=openLedger(pair)
+db.dispatch({type:'pack',index:1,version:0})
+begin(db,40)
+db.dispatch({type:'tick',step:0})
+const result=db.dispatch({type:'approve',title:'Spin',seconds:8,photos:['file:///private.jpg','file:///look.jpg']})
+assert.equal(result.productions[0].photos.length,2)
+assert.ok(!JSON.stringify(pair).includes('file:///'))
+db.dispatch({type:'exit'})
+const next=openLedger(pair)
+assert.equal(next.initial.balance,180)
+assert.deepEqual(next.initial.productions,[{title:'Spin',count:1,seconds:8}])
+next.dispatch({type:'clearPhotos'})
+assert.deepEqual(openLedger(pair).initial.productions,[])
+next.clear()
+assert.ok(pair.every(f=>!f.exists))
+assert.equal(openLedger(pair).initial.balance,100)
+const bad=files(),book=openLedger(bad)
+book.dispatch({type:'pack',index:0,version:0})
+bad[1].write=()=>{throw Error('disk full')}
+assert.throws(()=>book.dispatch({type:'pack',index:0,version:1}),/disk full/)
+bad[1].text='{'
+const fallback=openLedger(bad)
+assert.equal(fallback.initial.balance,140)
+assert.ok(fallback.warning)
+console.log('PASS 042-B23 restart, one refund, metadata only, reset, corrupt and failed writes')

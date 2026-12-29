@@ -511,3 +511,6 @@ Testler: iOS Expo export, mobil testler, sekiz şablon ve beş sekme için simü
 
 ### 042-B22 · İlk sonuç ve ekip kataloğu
 İlk kare işlem kimliği, doğrulanan ve onaylanan görsel diske yazılana kadar saklanır. Aynı girdilerle tekrar deneme yalnız durum sorgusudur. Kurtarma sağlayıcıdaki erişim süresine bağlıdır. Canlı limit 0. Temizle ekip şablonunu korur. Bağlı katalog Şablonlar, Akış ve Stüdyo ekranlarında 15 saniyede bir ve ön plana dönüşte yenilenir. Ekip demosu başlangıç ve onayda yeniden kontrol edilir. Bağlantı hatası veya değişiklikte işlem durur, varsa rezervasyon iade edilir. 11 Python testi, spin-once, pilot, team-media, studio ve demo geçti. Android ve iOS Expo export başarılı. Fiziksel cihaz, web ve canlı sağlayıcı doğrulanmadı.
+
+### 042-B23 · Cihazda demo geçmişi
+Stüdyo demo bakiyesi, işlem geçmişi ve son 10 üretimin adı, süresi ve kombin sayısı iki dönüşümlü yerel dosyada tutulur. Fotoğraf ve URI kaydedilmez. Çalışma veya onay aşamasındaki rezervasyon yeniden açılışta tek kez iade edilir. Fotoğrafsız prova ve yerel sunucu ayrı kalır. Profil → Cihazdaki demo verilerini sil, favoriler dahil yerel demo verilerini sıfırlar. Bu kayıt gerçek ödeme için yetkili kaynak değildir. ledger, studio, demo, media, shareClip, pilot, team-media ve Android/iOS Expo export başarılı. Web ve gerçek cihaz denenmedi.

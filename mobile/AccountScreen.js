@@ -24,7 +24,7 @@ export default function Account({page,session,send,go,Preview}){
     <Text style={s.title}>{['Jeton mağazası','İşlem geçmişi','Üretimlerim'][page-4]}</Text>
     <Text style={s.accent}>DEMO    /    {balance} jeton</Text>
     {page===4&&<>
-      <Text style={s.body}>Fiyatlar örnektir. Ödeme alınmaz. Jetonlar yalnızca bu oturumda geçerlidir.</Text>
+      <Text style={s.body}>Fiyatlar örnektir. Ödeme alınmaz. Deneme jetonları bu cihazda saklanır.</Text>
       {packs.map(({tokens,tl},i)=><Pressable accessibilityRole="button" accessibilityState={{selected:index===i}}
         key={tokens} onPress={()=>select(i)} style={[s.card,index===i&&s.selected]}>
         <View style={s.row}><Text style={s.name}>{tokens} jeton</Text><Text style={s.name}>{tl} TL</Text></View>
@@ -34,7 +34,7 @@ export default function Account({page,session,send,go,Preview}){
       <Pressable accessibilityRole="button" onPress={()=>go(5)} style={s.back}><Text style={s.accent}>İşlem geçmişini aç   →</Text></Pressable>
     </>}
     {page===5&&<>
-      <Text style={s.body}>Bu oturum · En yeni işlem üstte. Jetonlar başlarken ayrılır. Teslimde tekrar düşülmez.</Text>
+      <Text style={s.body}>Bu cihaz · En yeni işlem üstte. Jetonlar başlarken ayrılır. Teslimde tekrar düşülmez.</Text>
       {history.map(({label,title,delta,balance},i)=><View key={history.length-i} style={s.card}>
         <View style={s.row}><Text style={s.name}>{label}</Text><Text style={s.accent}>{delta>0?'+':''}{delta}</Text></View>
         <Text style={s.body}>{title?title+' · ':''}Kalan {balance} jeton</Text>
@@ -43,21 +43,21 @@ export default function Account({page,session,send,go,Preview}){
     </>}
     {page===6&&<>
       <Pressable accessibilityRole="button" onPress={()=>go(7)} style={s.back}><Text style={s.accent}>Sunucu videolarımı aç →</Text></Pressable>
-      <Text style={s.body}>Son 10 Stüdyo önizlemesi bu oturumda görünür. Video dosyası oluşturulmaz.</Text>
+      <Text style={s.body}>Son 10 denemenin bilgileri cihazda kalır. Fotoğraf sırası yalnızca aynı oturumda izlenebilir.</Text>
       {!productions.length&&<View style={{gap:14}}>
         <View style={{flexDirection:'row',gap:8}}>{[0,1,2].map(i=><View key={i} style={{flex:1,aspectRatio:0.68,borderRadius:16,backgroundColor:'#211a30'}}/>)}</View>
         <Text style={[s.name,{textAlign:'center'}]}>Oluşturma geçmişin boş</Text>
         <Text style={[s.body,{textAlign:'center'}]}>Onayladığın fotoğraf sıraları burada görünür.</Text>
       </View>}
-      {productions.map(({title,photos,seconds},i)=><View key={i} style={s.card}>
-        <Pressable accessibilityRole="button" onPress={()=>open(opened===i?null:i)}>
+      {productions.map(({title,photos,seconds,count},i)=><View key={i} style={s.card}>
+        <Pressable accessibilityRole="button" disabled={!photos} onPress={()=>open(opened===i?null:i)}>
           <Text style={s.name}>{title} · {seconds} sn</Text>
-          <Text style={s.accent}>{photos.length-1} kombin · {opened===i?'Kapat':'Sırayı izle  →'}</Text>
+          <Text style={s.accent}>{photos?photos.length-1:count} kombin · {!photos?'Önizleme sona erdi':opened===i?'Kapat':'Sırayı izle  →'}</Text>
         </Pressable>
-        {opened===i&&<Preview photos={photos} seconds={seconds}/>}
+        {photos&&opened===i&&<Preview photos={photos} seconds={seconds}/>}
       </View>)}
       <Pressable accessibilityRole="button" style={s.action} onPress={()=>go(1)}><Text style={s.dark}>Stüdyoyu aç</Text></Pressable>
-      {productions.length>0&&<Pressable accessibilityRole="button" style={s.back} onPress={()=>Alert.alert('Önizlemeler temizlensin mi?','Galeri ve jeton geçmişi korunur.',[{text:'Vazgeç'},{text:'Temizle',style:'destructive',onPress:()=>{open(null);send({type:'clearPhotos'});}}])}><Text style={s.accent}>Önizlemeleri temizle</Text></Pressable>}
+      {productions.length>0&&<Pressable accessibilityRole="button" style={s.back} onPress={()=>Alert.alert('Üretim geçmişi silinsin mi?','Galeri ve jeton geçmişi korunur.',[{text:'Vazgeç'},{text:'Temizle',style:'destructive',onPress:()=>{open(null);send({type:'clearPhotos'});}}])}><Text style={s.accent}>Üretim geçmişini sil</Text></Pressable>}
     </>}
   </ScrollView>;
 }
