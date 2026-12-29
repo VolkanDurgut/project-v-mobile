@@ -463,3 +463,6 @@ python -B team_studio.py → Video ritminden hareket metni hazırla → Örnekle
 
 ## 042-B9 · Yerel hareket tahmini
 python -B team_studio.py → Video ritminden hareket metni hazırla → İzinli video seç. OpenCV HOG ve optik akış ile tek kişi için yürüyüş, dönüş veya poz değişimi tahmini. Belirsiz durumda ritim önerisi korunur. Yalnız toplam sürenin yarısından fazlasını kaplayan bir hareket öneriyi değiştirir. Ekip seçimi elle değiştirebilir. 12 Python testi, team-media ve pilot geçti. Hareketler sentetik vektörlerle sınandı. Çizim örneği belirsiz. Gerçek insan çekimiyle doğruluk, web ve telefon denenmedi. Ağ çağrısı veya harcama yok.
+
+## 042-B10 · Bölüm bazında ekip kontrolü
+python -B team_studio.py → Video ritminden hareket metni hazırla → Örnekle dene veya İzinli video seç → Hareketleri incele. Her bölümde %15, %50 ve %85 konumlarından kareler gösterilir. Seçim ve geri alma yalnız Plana uygula ile geçerli olur. Öneri tekrar hesaplanır. Planı kopyala ekip kararlarını da içerir. Kareler kaydedilmez. Kararlar oturuma özeldir. 15 Python testi ve pilot geçti. Gerçek insan çekimi, web ve telefon denenmedi. Canlı harcama yok.

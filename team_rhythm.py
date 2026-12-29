@@ -48,6 +48,10 @@ def brief(data, index):
     if data.get('motion'):
         lines[3:3] = ['Hareket tahmini · İlk 10 bölüm · Elle doğrula'] + [
             f'{a:.1f}–{b:.1f} sn  {label}' for a,b,label in data['motion'][:10]]
+    if data.get('decisions'):
+        edits = data['decisions']
+        lines[3:3] = [f'Ekip kontrolü · {len(edits)}/{len(data["motion"])} bölüm'] + [
+            f'{i+1}. bölüm · {data["original"][i][2]} → {edits[i]}' for i in sorted(edits)]
     for i, action in enumerate(actions):
         lines.extend(['',f'Kombin {i+1} · {duration} sn üret · kurguda {i*seconds}–{(i+1)*seconds} sn',
             f'Dikey 9:16. {scene} Tek yetişkin, tam boy. {action} '
@@ -80,6 +84,7 @@ def open_rhythm(root):
         if not path:return
         nonlocal data
         data = None
+        review.config(state='disabled')
         for w in buttons:w.config(state='disabled')
         box.config(state='normal')
         box.delete('1.0','end')
@@ -96,6 +101,7 @@ def open_rhythm(root):
             for w in buttons:w.config(state='normal')
             try:
                 data = job.result()
+                review.config(state='normal',command=lambda:edit(path))
                 selection.set(rhythm(data)[0])
                 display()
             except Exception:
@@ -111,6 +117,16 @@ def open_rhythm(root):
         b=tk.Button(top,text=title,command=fn,bg='#c6abff',padx=14,pady=6)
         b.pack(side='left')
         buttons.append(b)
+    def edit(path):
+        from team_motion_review import review_motion
+        def apply(result):
+            nonlocal data
+            data = result
+            selection.set(rhythm(data)[0])
+            display()
+        review_motion(win,path,data,apply)
+    review=tk.Button(top,text='Hareketleri incele',state='disabled',pady=6)
+    review.pack(side='left')
     row=tk.Frame(win)
     row.pack()
     for i,plan in enumerate(PLANS):
