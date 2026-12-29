@@ -433,3 +433,6 @@ spin_http.py requests üzerinden yükleme, kuyruk, durum ve sonuç adreslerini b
 FASHN ve fal limitleri 0. Önceki gerçek 041-X kimliği 60e1451. 23 kök Node test dosyası, 19 Python testi ve mobil npm test geçti. Tarayıcı, telefon ve ücretli API denenmedi.
 FASHN tek karede kimlik alındıktan sonra bağlantı koparsa aynı hazırlanmış görsel baytlarıyla tekrar giriş yalnız GET yapar. Kimlik alınmadıysa durur. Tamamlanan ilk kare yalnız bellekte, kapanınca otomatik kurtarılamaz. fal eşleme uyuşmazlığı yüklemeden önce durur.
 Canlı satışa kapalı. İlk denemeden önce ilk sonucu açık seçimle yerel kaydetme ve tekrar açma ekle. Sonra yalnız ilk kare için ayrıca izin ve hesap fiyat doğrulaması gerekir. İkinci giydirme dosyadan seçiliyor, gerçek ikinci istek yok. fal sağlayıcı ve tüm mobil kişiselleştirme zinciri sahada doğrulanmadı. Demo fiyatı satışta kullanılmaz.
+
+## 042-A · İlk kareyi kaydet ve yeniden aç
+python -B spin_inputs.py → selfie ve ilk kombini seç → İlk sonucu aç ve incele → üç kontrolü onayla → Onaylı ilk kareyi kaydet. Proje dışına yeni JPEG seç. İlk kare otomatik kaydedilmez. Oturum kapanmadan kaydet. Tekrar açınca selfie ve ilk kombini yeniden seç, kaydedilen JPEG’i aç ve yeniden onayla. Mevcut dosyanın üzerine yazılmaz. 20 Python testi, pilot ve spin-once geçti. Gerçek API, web ve iPhone denenmedi. Limitler 0. 042-B için ayrı harcama onayı bekleniyor.

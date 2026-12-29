@@ -26,6 +26,39 @@ def prepare(path):
         return size, buf.getvalue()
 
 
+def save_result(path, item):
+    if item is None:
+        raise ValueError('Önce ilk kareyi onayla.')
+    target = Path(path).resolve()
+    if target.suffix.lower() not in ('.jpg', '.jpeg'):
+        raise ValueError('JPEG dosya adı seç.')
+    if target.is_relative_to(Path(__file__).resolve().parent):
+        raise ValueError('Kişisel görseller için proje dışında bir klasör seç.')
+    with target.open('xb') as output:
+        try:
+            output.write(item[1])
+            output.flush()
+        except OSError:
+            output.close()
+            target.unlink(missing_ok=True)
+            raise
+
+
+def open_result(path):
+    # Avoid a second JPEG encode for clean studio exports (the motion journal uses exact bytes).
+    path = Path(path)
+    if path.suffix.lower() in ('.jpg', '.jpeg') and path.stat().st_size <= 12_000_000:
+        raw = path.read_bytes()
+        with Image.open(BytesIO(raw), formats=['JPEG','PNG','WEBP']) as im:
+            if (im.format == 'JPEG' and im.mode == 'RGB' and max(im.size) <= 2048
+                    and raw.find(b'\xff\xd9') == len(raw)-2
+                    and getattr(im, 'applist', []) == [('APP0', b'JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00')]
+                    and not im.info.get('progressive')):
+                im.load()
+                return im.size, raw
+    return prepare(path)
+
+
 def report(items):
     missing = []
     notes = []
@@ -210,7 +243,7 @@ def gui():
 
     label('V   /   OUTFIT SPIN     •     ÇEVRİMDIŞI STÜDYO', 11, accent)
     step = label('', 16)
-    label('Yalnızca yerel önizleme • Görseller yüklenmez veya kaydedilmez.', 10)
+    label('Yerel çalışma · İlk kare yalnızca Kaydet ile dosyaya yazılır.', 10)
     row = tk.Frame(root, bg=bg)
     row.pack(padx=14, pady=8)
     status = label('', 11, accent)
@@ -284,10 +317,9 @@ def gui():
                 if not path:
                     return
                 try:
-                    result = prepare(path)
+                    result = open_result(path)
                 except (OSError, Image.DecompressionBombError):
                     raise ValueError('Sonuç görseli okunamadı.')
-                first_result = None
                 if abs(result[0][0]/result[0][1]-9/16) > .005 or any(x and x[1] == result[1] for x in items):
                     raise ValueError('Girişlerden farklı, dikey 9:16 bir sonuç seç.')
                 if not review_frame(root, items[0], items[1], result, 1):
@@ -424,7 +456,7 @@ def gui():
                       in_=actions, row=pos//2, column=pos%2, sticky='ew', padx=4, pady=3)
     actions.columnconfigure((0,1), minsize=310)
     action('Giydirme adımlarını kontrol et', preview, 0)
-    action('İlk sonuç görseliyle ikinci adımı dene', lambda: preview(True), 1)
+    action('İlk sonucu aç ve incele', lambda: preview(True), 1)
     def inspect_pairs():
         from spin_pair import show
         def approved(batch):
@@ -517,6 +549,26 @@ def gui():
     action('İlk kareyi kontrol et · Tek kombin', check_first, 7)
     action('Tek kare üretim izni', paid_first, 5)
     action('Demo video oluştur', render, 4)
+    def export_first():
+        if first_result is None:
+            status.config(text='Önce ilk kareyi aç ve onayla.')
+            return
+        name = filedialog.asksaveasfilename(parent=root, title='Onaylı ilk kareyi kaydet',
+                    initialdir=str(Path.home()), initialfile='Outfit-Spin-01.jpg',
+                    defaultextension='.jpg', filetypes=[('JPEG', '*.jpg *.jpeg')])
+        if not name:
+            return
+        try:
+            save_result(name, first_result)
+        except FileExistsError:
+            status.config(text='Bu dosya zaten var. Yeni bir ad seç.')
+        except ValueError as error:
+            status.config(text=str(error))
+        except OSError:
+            status.config(text='Kaydedilemedi. Başka bir klasör seç.')
+        else:
+            status.config(text='İlk kare kaydedildi · İlk sonucu aç ve incele ile geri yükleyebilirsin.')
+    action('Onaylı ilk kareyi kaydet', export_first, 9)
     action('Kombin sırasını değiştir', swap, 8)
     action('Temizle', clear, 6)
     refresh()

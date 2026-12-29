@@ -79,6 +79,25 @@ class Inputs(unittest.TestCase):
             with self.assertRaises(ValueError):
                 first_preview(items)
 
+    def test_result_files(self):
+        from spin_inputs import save_result, open_result
+        with TemporaryDirectory() as folder:
+            src = Path(folder)/'source.jpg'
+            exif = Image.Exif()
+            exif[271] = 'private'
+            Image.effect_noise((180,320), 42).convert('RGB').save(src,exif=exif)
+            clean = open_result(src)
+            self.assertNotIn(b'private', clean[1])
+            dest = Path(folder)/'saved.jpg'
+            with self.assertRaises(ValueError):
+                save_result(dest, None)
+            with self.assertRaises(ValueError):
+                save_result(Path(__file__).parent/'blocked.jpg', clean)
+            save_result(dest,clean)
+            with self.assertRaises(FileExistsError):
+                save_result(dest,clean)
+            self.assertEqual(open_result(dest), clean)
+
     def test_orientation(self):
         with TemporaryDirectory() as folder:
             path = Path(folder)/'a.jpg'
@@ -138,9 +157,16 @@ class Inputs(unittest.TestCase):
                         result = Path(folder)/'result.png'
                         Image.new('RGB', (180, 320), 'orange').save(result)
                         with patch('tkinter.filedialog.askopenfilename', return_value=str(result)), patch('spin_inputs.review_frame',return_value=True):
-                            buttons['İlk sonuç görseliyle ikinci adımı dene'].invoke()
+                            buttons['İlk sonucu aç ve incele'].invoke()
                         self.assertIn('ikinci istek hazır', dialog.call_args.args[1])
                         self.assertIn('tryon-max',dialog.call_args.args[1])
+                    saved = Path(folder)/'saved.jpg'
+                    with patch('tkinter.filedialog.asksaveasfilename',return_value=str(saved)):
+                        buttons['Onaylı ilk kareyi kaydet'].invoke()
+                    self.assertEqual(saved.read_bytes(),prepare(result)[1])
+                    with patch('tkinter.filedialog.askopenfilename',return_value=str(saved)), patch('spin_inputs.review_frame',return_value=True) as review, patch('tkinter.messagebox.showinfo'):
+                        buttons['İlk sonucu aç ve incele'].invoke()
+                        review.assert_called_once()
                     with patch('spin_pair.show') as show:
                         buttons['İki sonucu hareketle eşleştir'].invoke()
                         self.assertEqual(show.call_args.args[1], prepare(result))
