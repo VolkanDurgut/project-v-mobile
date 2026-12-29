@@ -466,3 +466,6 @@ python -B team_studio.py → Video ritminden hareket metni hazırla → İzinli 
 
 ## 042-B10 · Bölüm bazında ekip kontrolü
 python -B team_studio.py → Video ritminden hareket metni hazırla → Örnekle dene veya İzinli video seç → Hareketleri incele. Her bölümde %15, %50 ve %85 konumlarından kareler gösterilir. Seçim ve geri alma yalnız Plana uygula ile geçerli olur. Öneri tekrar hesaplanır. Planı kopyala ekip kararlarını da içerir. Kareler kaydedilmez. Kararlar oturuma özeldir. 15 Python testi ve pilot geçti. Gerçek insan çekimi, web ve telefon denenmedi. Canlı harcama yok.
+
+## 042-B11 · Instagram adayları
+python -B team_studio.py → Instagram · Trend adayları. Gönderi bağlantısı, fikir adı, izlenme ve beğeni elle girilir. Takip parametreleri saklanmaz. Aynı kod ölçümü günceller. Kısa liste ve son ölçüm ~/.project-v/trends.sqlite içinde kalır. Deneme puanı erişim ve beğeni oranına dayanır, hız ölçmez. Otomatik veri çekme, yayın veya ödeme yok. 18 Python testi, team-media ve pilot geçti. Web ve cihaz denenmedi.

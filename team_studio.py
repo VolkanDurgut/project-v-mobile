@@ -90,6 +90,10 @@ def gui():
     def rhythm():
         from team_rhythm import open_rhythm
         open_rhythm(root)
+    def trends():
+        from team_trends import show
+        show(root)
+    button('Instagram · Trend adayları',trends)
     button('Video ritminden hareket metni hazırla',rhythm)
     button('Çekim planları · Otomatik kurgu',plans)
     label('Şablon adı')
