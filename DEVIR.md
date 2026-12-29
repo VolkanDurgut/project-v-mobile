@@ -419,3 +419,6 @@ Canlı limit kodda 0. Tek kare üretim izni düğmesi anahtar istemez. Etkinleş
 
 ## 041-V · Manuel kare onayı
 Masaüstünde ilk sonucu dosyadan seç veya ileride izinli FASHN çıktısını incele. Selfie, ilgili kombin ve sonuç yan yana gösterilir. Üç kontrol işaretlenmeden onay açılamaz. Kapatma ve ret eşlemeyi durdurur. Yalnız Kombin 2 değişince ilk onay korunur. İkinci sonuç eşlemeden hemen önce ayrıca incelenir. Bağımsız hazır klip kurgusu korunur. 12 Python testi, pilot ve tek gönderim testleri geçti. Otomatik yüz analizi, canlı çağrı, web veya telefon testi yok. Limit 0.
+
+## 041-W · İki hareket isteği ve sıralı kurgu
+Sıra onayından sonra MotionBatch iki Kling 2.6 Standard girdisini bellekte .invalid adresleriyle eşler. Ağ ve ücretli gönderim yok. İki yerel çıktı elle seçilir. Kimliklere göre sıralanır, eksik ve tekrarlı teslim reddedilir. Ters teslim ve kurgu testi geçti. Gerçek yükleme, kalıcı sağlayıcı iş kimliği bağlantısı ve otomatik indirme henüz yok. 8 Python testi, motion-store, spin-queue ve pilot geçti. 100 FASHN kredisi 7,50 USD. 4 kredi ve iki 5 sn klip için tek deneme tahmini 1 USD. Web ve telefon sınanmadı.

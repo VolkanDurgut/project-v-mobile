@@ -101,7 +101,8 @@ def show(root, first=None, approve=None, review=None):
     if approve:
         def accept():
             win.destroy()
-            approve()
+            from spin_batch import MotionBatch
+            approve(MotionBatch(jobs))
         tk.Button(win, text='Sıra doğru · Kurguyu aç', command=accept,
                   bg='#c6abff', relief='flat', padx=16, pady=8).grid(row=3,columnspan=2,pady=8)
         win.transient(root)

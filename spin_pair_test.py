@@ -46,7 +46,30 @@ class Pairs(unittest.TestCase):
                     approved.assert_not_called()
                     win = root.winfo_children()[0]
                     next(x for x in win.winfo_children() if isinstance(x, tk.Button)).invoke()
-                    approved.assert_called_once_with()
+                    approved.assert_called_once()
+                    batch = approved.call_args.args[0]
+                    self.assertEqual(batch.live_limit, 0)
+                    for job, (_, body) in zip(jobs, batch.requests, strict=True):
+                        self.assertEqual(batch.media[body['image_url']], job['image'])
+                        self.assertEqual(batch.media[body['video_url']], job['video'])
+                        self.assertFalse(body['keep_original_sound'])
+                    from spin_edit_test import read
+                    from spin_motion import ROOT
+                    clips = ROOT/'mobile/clips'
+                    dest = Path(tmp)/'joined.mp4'
+                    k1,k2 = [key for key,_ in batch.requests]
+                    batch.receive(k2, clips/'weekly.mp4')
+                    with self.assertRaises(ValueError):
+                        batch.finish(dest)
+                    with self.assertRaises(ValueError):
+                        batch.receive(k2, clips/'luxury.mp4')
+                    batch.receive(k1, clips/'luxury.mp4')
+                    batch.finish(dest)
+                    for i, name in [(0,'luxury.mp4'), (96,'weekly.mp4')]:
+                        self.assertLess(abs(read(dest,i)-read(clips/name,12)).mean(),10)
+                    with self.assertRaises(ValueError):
+                        batch.finish(Path(tmp)/'again.mp4')
+                    dest.unlink()
             finally:
                 root.destroy()
             self.assertEqual(set(Path(tmp).iterdir()), {a,b})

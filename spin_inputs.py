@@ -318,7 +318,7 @@ def gui():
             f"{detail}\n"
             "Fotoğraf gönderilmedi. Üretim ve harcama kapalı.")
 
-    def render(edit=False):
+    def render(edit=False, batch=None):
         from concurrent.futures import ThreadPoolExecutor
         from tempfile import gettempdir
         from uuid import uuid4
@@ -337,6 +337,13 @@ def gui():
             if clips[0] == clips[1]:
                 status.config(text='İki farklı klip seç.')
                 return
+            if batch:
+                try:
+                    for (key, _), clip in zip(batch.requests, clips, strict=True):
+                        batch.receive(key, clip)
+                except (ValueError, OSError):
+                    status.config(text='Klipler eşlenemedi. İki farklı yerel dosya seç.')
+                    return
             name = filedialog.asksaveasfilename(title='Geçiş onayından sonra kaydedilecek',
                     defaultextension='.mp4', filetypes=[('Video', '*.mp4')], initialfile='Outfit-Spin.mp4')
             if not name:
@@ -362,7 +369,8 @@ def gui():
         pool = ThreadPoolExecutor(max_workers=1)
         if edit:
             status.config(text='İki klip birleştiriliyor…')
-            job = pool.submit(assemble, *clips, Path(temp.name)/'edit.mp4')
+            dest = Path(temp.name)/'edit.mp4'
+            job = pool.submit(batch.finish, dest) if batch else pool.submit(assemble, *clips, dest)
         else:
             job = pool.submit(render_demo, tuple(items), output)
         pool.shutdown(wait=False)
@@ -413,10 +421,10 @@ def gui():
     action('İlk sonuç görseliyle ikinci adımı dene', lambda: preview(True), 1)
     def inspect_pairs():
         from spin_pair import show
-        def approved():
+        def approved(batch):
             step.config(text='05   İki hareket klibini seç')
-            status.config(text='Sıra onaylandı · Hareket kliplerini aynı sırayla seç.')
-            render(True)
+            status.config(text='2 istek hazır · Gönderim kapalı · Yerel klipleri sırayla seç.')
+            render(True, batch)
         if first_result is None or None in items or len({x[1] for x in items}) != 3:
             status.config(text='Önce ilk sonucu onayla ve iki farklı kombin seç.')
             return

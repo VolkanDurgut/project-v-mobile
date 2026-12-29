@@ -145,7 +145,7 @@ class Inputs(unittest.TestCase):
                         buttons['İki sonucu hareketle eşleştir'].invoke()
                         self.assertEqual(show.call_args.args[1], prepare(result))
                         with patch('tkinter.filedialog.askopenfilename', return_value='') as select:
-                            show.call_args.args[2]()
+                            show.call_args.args[2](None)
                             select.assert_called_once()
                         buttons['Kombin sırasını değiştir'].invoke()
                         buttons['İki sonucu hareketle eşleştir'].invoke()
