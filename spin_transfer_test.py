@@ -63,6 +63,59 @@ class Transfer(unittest.TestCase):
         self.assertTrue(self.flow.advance(self.sdk,self.stream))
         self.assertEqual(len(self.sdk.calls),2)
 
+    def test_restart(self):
+        from spin_http import Journal, FalHTTP
+        from copy import deepcopy
+        with self.assertRaises(PermissionError):
+            FalHTTP('fixture')
+        def resume(batch):
+            return FalTransfer(batch,self.folder,Journal(self.folder/'state.db',batch))
+        flow = resume(self.batch)
+        self.assertFalse(flow.advance(self.sdk,self.stream))
+        restored = deepcopy(self.batch)
+        restored.requests = [('new'+k,body) for k,body in restored.requests]
+        self.sdk.ready = True
+        self.assertTrue(resume(restored).advance(self.sdk,self.stream))
+        self.assertEqual(len(self.sdk.calls),2)
+        self.assertEqual(len(self.sdk.files),4)
+
+    def test_unknown_restart(self):
+        from spin_http import Journal
+        db = self.folder/'state.db'
+        Journal(db,self.batch).claim(0)
+        with self.assertRaises(RuntimeError):
+            FalTransfer(self.batch,self.folder,Journal(db,self.batch)).advance(self.sdk,self.stream)
+        self.assertEqual(self.sdk.files,[])
+
+    def test_http_pipeline(self):
+        from unittest.mock import patch, Mock
+        from spin_http import studio_transfer
+        posts = []
+        def http(method,url,**opts):
+            self.assertFalse(opts['allow_redirects'])
+            if method in ('POST','GET') and 'fal.media/' not in url:
+                self.assertEqual(opts['headers']['Authorization'],'Key test')
+            else:
+                self.assertNotIn('Authorization',opts.get('headers',{}))
+            if url.endswith('initiate'):
+                data = dict(upload_url='https://uploads.fal.media/put',file_url='https://v3.fal.media/item')
+            elif method=='PUT':
+                data = {}
+            elif method=='POST':
+                posts.append(url)
+                data = dict(request_id=str(len(posts)))
+            elif url.endswith('/status'):
+                data = dict(status='COMPLETED')
+            elif 'queue.fal.run' in url:
+                data = dict(video=dict(url='https://v3.fal.media/'+url[-1]))
+            else:
+                return self.stream(url,False,30)
+            return nullcontext(Mock(status_code=200,json=lambda:data))
+        with patch('spin_http.LIVE_MILLI_USD',700), patch('requests.request',http), patch.object(Path,'home',return_value=self.folder):
+            result = studio_transfer(self.batch,self.folder/'joined.mp4','test')
+            self.assertTrue(result.exists())
+            self.assertEqual(len(posts),2)
+
     def test_stop(self):
         with self.assertRaises(PermissionError):
             self.flow.advance(object(),self.stream)

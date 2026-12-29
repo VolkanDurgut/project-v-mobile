@@ -13,10 +13,12 @@ def media(url):
 
 
 class FalTransfer:
-    def __init__(self, batch, folder):
+    def __init__(self, batch, folder, journal=None):
         self.batch = batch
         self.folder = Path(folder)
-        self.pending = {}
+        self.journal = journal
+        stored = journal.load() if journal else {}
+        self.pending = {key:stored[i] for i,(key,_) in enumerate(batch.requests) if i in stored}
         self.urls = set()
 
     def advance_to_edit(self, sdk, open_stream, output):
@@ -25,23 +27,28 @@ class FalTransfer:
         return None
 
     def advance(self, sdk, open_stream):
-        # Only the local test double can run until a separate budget is authorized.
-        if self.batch.live_limit != 0 or getattr(sdk, 'offline_fixture', False) is not True:
-            raise PermissionError('Canlı aktarım kapalı.')
-        for key, body in self.batch.requests:
+        from spin_http import FalHTTP, LIVE_MILLI_USD
+        if getattr(sdk, 'offline_fixture', False) is not True:
+            if type(sdk) is not FalHTTP or LIVE_MILLI_USD != 700 or not self.journal:
+                raise PermissionError('Canlı aktarım kapalı.')
+        for i,(key, body) in enumerate(self.batch.requests):
             if key in self.batch.results:
                 continue
             if key not in self.pending:
                 args = dict(body)
                 for field, mime in [('image_url','image/jpeg'), ('video_url','video/mp4')]:
                     args[field] = media(sdk.upload(self.batch.media[body[field]], mime))
+                if self.journal:
+                    self.journal.claim(i)
                 self.pending[key] = None
                 remote = sdk.submit(self.batch.model, arguments=args).request_id
                 if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', remote) or remote in self.pending.values():
                     raise ValueError('Geçersiz iş kimliği.')
+                if self.journal:
+                    self.journal.record(i, remote)
                 self.pending[key] = remote
             remote = self.pending[key]
-            if not remote:
+            if not remote or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', remote):
                 raise RuntimeError('Gönderim belirsiz. Tekrar gönderilmedi.')
             state = sdk.status(self.batch.model, remote)
             if isinstance(state, (sdk.Queued, sdk.InProgress)):

@@ -318,7 +318,7 @@ def gui():
             f"{detail}\n"
             "Fotoğraf gönderilmedi. Üretim ve harcama kapalı.")
 
-    def render(edit=False, batch=None):
+    def render(edit=False, batch=None, fal_key=None):
         from concurrent.futures import ThreadPoolExecutor
         from tempfile import gettempdir
         from uuid import uuid4
@@ -327,23 +327,24 @@ def gui():
         if edit:
             from tempfile import TemporaryDirectory
             from spin_edit import assemble
-            clips = []
-            for n in (1, 2):
-                path = filedialog.askopenfilename(title=f'Kombin {n} · Dikey hareket klibi (en az 5 sn)',
-                                                  filetypes=[('Video', '*.mp4 *.mov *.m4v')])
-                if not path:
+            if not fal_key:
+                clips = []
+                for n in (1, 2):
+                    path = filedialog.askopenfilename(title=f'Kombin {n} · Dikey hareket klibi (en az 5 sn)',
+                                                      filetypes=[('Video', '*.mp4 *.mov *.m4v')])
+                    if not path:
+                        return
+                    clips.append(Path(path))
+                if clips[0] == clips[1]:
+                    status.config(text='İki farklı klip seç.')
                     return
-                clips.append(Path(path))
-            if clips[0] == clips[1]:
-                status.config(text='İki farklı klip seç.')
-                return
-            if batch:
-                try:
-                    for (key, _), clip in zip(batch.requests, clips, strict=True):
-                        batch.receive(key, clip)
-                except (ValueError, OSError):
-                    status.config(text='Klipler eşlenemedi. İki farklı yerel dosya seç.')
-                    return
+                if batch:
+                    try:
+                        for (key, _), clip in zip(batch.requests, clips, strict=True):
+                            batch.receive(key, clip)
+                    except (ValueError, OSError):
+                        status.config(text='Klipler eşlenemedi. İki farklı yerel dosya seç.')
+                        return
             name = filedialog.asksaveasfilename(title='Geçiş onayından sonra kaydedilecek',
                     defaultextension='.mp4', filetypes=[('Video', '*.mp4')], initialfile='Outfit-Spin.mp4')
             if not name:
@@ -370,7 +371,12 @@ def gui():
         if edit:
             status.config(text='İki klip birleştiriliyor…')
             dest = Path(temp.name)/'edit.mp4'
-            job = pool.submit(batch.finish, dest) if batch else pool.submit(assemble, *clips, dest)
+            if fal_key:
+                from spin_http import studio_transfer
+                status.config(text='Hareket işi takip ediliyor…')
+                job = pool.submit(studio_transfer, batch, dest, fal_key)
+            else:
+                job = pool.submit(batch.finish, dest) if batch else pool.submit(assemble, *clips, dest)
         else:
             job = pool.submit(render_demo, tuple(items), output)
         pool.shutdown(wait=False)
@@ -422,6 +428,15 @@ def gui():
     def inspect_pairs():
         from spin_pair import show
         def approved(batch):
+            from spin_http import LIVE_MILLI_USD
+            if LIVE_MILLI_USD == 700:
+                from tkinter import messagebox, simpledialog
+                if messagebox.askyesno('fal.ai', 'İki görsel ve iki klip fal.ai’ye gönderilsin mi? '
+                                         'Tahmini 0,70 USD. Hayır ile yerel kurgu açılır.', default='no', parent=root):
+                    key = simpledialog.askstring('fal.ai','Geçici API anahtarı',show='*',parent=root)
+                    if key:
+                        render(True, batch, key)
+                    return
             step.config(text='05   İki hareket klibini seç')
             status.config(text='2 istek hazır · Gönderim kapalı · Yerel klipleri sırayla seç.')
             render(True, batch)

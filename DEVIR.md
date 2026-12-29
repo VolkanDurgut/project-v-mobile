@@ -425,3 +425,6 @@ Sıra onayından sonra MotionBatch iki Kling 2.6 Standard girdisini bellekte .in
 
 ## 041-X · Çevrimdışı fal aktarım testi
 python -B -m unittest spin_transfer_test. FalTransfer.advance_to_edit test istemcisiyle dört girdiyi iki işe bağlar, beklerken None döner, tamamlanan dosyaları geçici klasöre alıp kurguyu çalıştırır. Klasör ömrünü çağıran yönetir. Bozuk indirme aynı oturumda yeniden üretim yapmaz. Python iş kimlikleri yalnız bellekte. Gerçek SDK, kalıcı kayıt ve masaüstü bağlantısı henüz yok. Canlı limit 0. Aktarım, eşleme, pilot, motion-store ve spin-queue geçti. Web ve cihaz denenmedi.
+
+## 041-Y · fal HTTP ve yerel iş kaydı
+spin_http.py requests üzerinden yükleme, kuyruk, durum ve sonuç adreslerini bağlar. Canlı limit 0. Onaylı eşlemeler yerel kurguya devam eder. Etkinleştirme için ayrı bütçe ve izin gerekir. ~/.project-v/fal-pilot.sqlite yalnız eşleme özeti, sıra ve uzak kimlik tutar. Aynı dosya baytları ve sırayla yeniden seçim gerekir. Eksik kimlik veya başka eşleme yeni ücretli işi engeller. Otomatik açılışta devam yok. Bağlantılar https://docs.fal.ai/ ve https://fal.ai/models/fal-ai/kling-video/v2.6/standard/motion-control/api üzerinden canlı pilot öncesi yeniden doğrulanmalı. 17 Python testi ve pilot geçti. HTTP yanıtları taklit edildi, gerçek ağ, cihaz ve web denenmedi.
