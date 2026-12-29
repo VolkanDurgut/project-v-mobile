@@ -4,7 +4,7 @@ const {connect}=require('./sync');
 const {templates,ready}=require('./studio');
 const labels={motion:'Örnek video teslim bekliyor',queued:'Sırada',running:'İşleniyor',awaiting_approval:'Onay bekliyor',completed:'Tamamlandı',failed:'Başarısız',cancelled:'İptal edildi',expired:'Onay süresi doldu',uncertain:'İnceleme gerekiyor'};
 const active=j=>['queued','running','motion','awaiting_approval'].includes(j.status);
-export default function SyncScreen({OutfitDemoActions,Player,setOffers,setTeam,setPicks,client,setClient,draft,Button,go}){
+export default function SyncScreen({useTeam,OutfitDemoActions,Player,setOffers,setTeam,setPicks,client,setClient,draft,Button,go}){
   const [code,type]=useState(''),[data,update]=useState(null),[error,warn]=useState(''),[busy,lock]=useState(false);
   const [playing,play]=useState(null),[seen,mark]=useState(null);
   const gate=useRef(false);
@@ -24,10 +24,12 @@ export default function SyncScreen({OutfitDemoActions,Player,setOffers,setTeam,s
       const items=require('./team').teamList(next.team)
       setTeam(items)
       setOffers(Array.isArray(next.offers)?next.offers:[])
-      next.teamCount=items.length
+      next.team=items
+      play(prev=>prev?.teamId&&!items.some(t=>t.id===prev.teamId)?null:prev)
       update(next);warn('');
       if(!client){setClient(api);type('');}
     }catch(e){
+      play(prev=>prev?.teamId?null:prev);
       warn(({CODE:'Bağlantı kodunu kontrol et.',401:'Oturum geçersiz. Yeni kodla bağlan.',422:'Teklif geçersiz. Sunucudan yenile.',429:'İstek sınırına ulaşıldı. Bir dakika bekle.',409:'İşin durumu değişti. Yenile.'})[e.message]||'Bağlantı kesildi. Son durum doğrulanamadı. Yenile veya aynı isteği tekrar dene.');
     }finally{lock(false);gate.current=false;}
   }
@@ -53,8 +55,23 @@ export default function SyncScreen({OutfitDemoActions,Player,setOffers,setTeam,s
       <Button label="Sunucudan yenile" disabled={busy} onPress={()=>load()}/>
       {data&&<>
         <View style={s.panel}>
+          <Text style={s.name}>Ekip şablonları · {data.team.length}</Text>
+          {!data.team.length&&<Text style={s.copy}>Ekip panelinde bir taslağı yerel yayına al ve sunucudan yenile.</Text>}
+          {data.team.map(item=><View key={item.id} style={{gap:8}}>
+            <Text style={s.name}>{item.title}</Text>
+            <Text style={s.copy}>{item.seconds} sn · 1 selfie · {item.min===item.max?item.min:item.min+'–'+item.max} kombin · {item.tokens} deneme jetonu</Text>
+            {playing?.teamId===item.id?<View style={{gap:8}}>
+              <Player compact uri={playing.source}/>
+              <Text style={s.copy}>Hazır ekip klibi. Stüdyoda fotoğraf sırasını deneyebilirsin. Fotoğrafların cihazda kalır.</Text>
+              <Button primary disabled={busy||!!error} label="Stüdyoda kullan" onPress={()=>useTeam(item)}/>
+              <Button label="Önizlemeyi kapat" onPress={()=>play(null)}/>
+            </View>:<Button disabled={busy||!!error} label={'İzle · '+item.title}
+              onPress={()=>{mark(null);play({teamId:item.id,source:client.media(item.id,'mp4')});}}/>}
+          </View>)}
+        </View>
+        <View style={s.panel}>
           <Text style={s.copy}>{data.catalogSize===null?'Seçki okunamadı. Son geçerli görünüm korundu.':'Keşfet · '+data.catalogSize+' ekip seçimi'}</Text>
-          <Text style={s.copy}>Yerel ekip şablonları · {data.teamCount}</Text>
+
           <Text style={s.title}>{data.wallet.available} jeton</Text>
           <Text style={s.copy}>{data.wallet.held} ayrıldı · {data.wallet.spent} kullanıldı</Text>
           {draft.custom&&!pending?<Text style={s.copy}>Ekip şablonunu Stüdyo içindeki çevrimdışı demoda dene.</Text>:pending?<Button primary label="Aynı isteği tekrar dene" disabled={busy} onPress={()=>load(api=>api.submit())}/>:

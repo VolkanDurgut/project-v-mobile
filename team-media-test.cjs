@@ -43,6 +43,31 @@ async function test(){
  python("toggle(root,next(root.glob('*.json')))")
  assert.deepEqual((await client.sync()).team,[])
  assert.equal((await fetch(clip.uri,{headers:clip.headers})).status,404)
+ const packaged=python([
+   'from team_rhythm import production_package',
+   'from team_cuts import package_plan,PLANS,cut,TemporaryDirectory',
+   'tmp=TemporaryDirectory()',
+   "path=Path(tmp.name)/'demo.vpack.json'",
+   "path.write_text(json.dumps(production_package({},0,'Summer',True)))",
+   'index,title,_=package_plan(path)',
+   "video,image=cut(PLANS[index],['mobile/clips/outfit.mp4','mobile/clips/weekly.mp4'],tmp.name)",
+   'key=save(title,2,2,40,video,image,True,True,root)',
+   "toggle(root,root/(key+'.draft'))",
+   'print(key)',
+   'tmp.cleanup()'
+ ].join('; '))
+ const [entry]=require('./mobile/team').teamList((await client.sync()).team)
+ assert.equal(entry.id,packaged)
+ assert.equal(entry.tokens,40)
+ const selected=update(s,{type:'custom',item:entry})
+ assert.deepEqual(current(selected),['Summer',2,2,8])
+ assert.equal(ready(selected),true)
+ assert.deepEqual(selected.looks,s.looks)
+ const preview=client.media(entry.id,'mp4')
+ const res=await fetch(preview.uri,{headers:{...preview.headers,Range:'bytes=0-15'}})
+ assert.equal(res.status,206)
+ await res.arrayBuffer()
+ console.log('PASS package -> cut -> local catalog -> mobile preview and studio')
  console.log('PASS local draft, publish, session, video range, cover, bounds, pricing, refund and removal')
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{

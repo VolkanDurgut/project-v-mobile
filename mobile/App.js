@@ -262,6 +262,10 @@ function Studio(){
     if(looks.length>templates[id][2])return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
     setSwitching(false);change({type:'template',id});return true;
   }
+  const useTeamTemplate=item=>{
+    if(looks.length>item.max)return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+item.max+' kombin bırak.');
+    setSwitching(false);change({type:'custom',item});go(1);
+  };
   const available=!state.custom||team.some(t=>t.id===state.custom.id);
   const [title,min,max,seconds]=require('./studio').current(state),remaining=max-looks.length;
   const change=action=>{
@@ -290,7 +294,7 @@ function Studio(){
   if(trial.status!=='idle')return <DemoScreen quick clip={demos[0]} session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen clip={state.custom?null:demos[state.template]} session={session} send={send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(page===7)return <SafeAreaView style={s.bg}>
-    <SyncScreen OutfitDemoActions={OutfitDemoActions} Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
+    <SyncScreen useTeam={useTeamTemplate} OutfitDemoActions={OutfitDemoActions} Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
   </SafeAreaView>;
   if(page>=4)return <SafeAreaView style={s.bg}>
@@ -307,10 +311,7 @@ function Studio(){
   if(page===0)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover team={client?team:[]} client={client} useTeam={item=>{
-        if(looks.length>item.max)return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+item.max+' kombin bırak.');
-        change({type:'custom',item});go(1);
-      }} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+      <Discover team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={i=>{if(select(i))go(1);}} Player={Player}/>

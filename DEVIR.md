@@ -485,3 +485,6 @@ Video ritminden hareket metni hazırla → Taslak aç veya Örnekle dene → Ür
 
 ### 042-B16 · Paketten kurguya
 Çekim planları · Otomatik kurgu → Üretim paketi aç → .vpack.json → İzinli çekimleri sırayla seç. Yerel planla eşleşen paket adını ve zamanlamayı kullanır. Plan düğmesine basmak manuel moda döner. MP4 ve kapak geçici olarak forma aktarılır. İzin, test, fiyat ve katalog kaydı ekipte kalır. 24 Python testi (örnek kliplerle arayüz ve kurgu dahil), pilot ve team-media geçti. Web ve iPhone denenmedi. Canlı işlem yok.
+
+### 042-B17 · Mobil ekip önizlemesi
+Profil → Yerel sunucu demosu → Bağlan → Sunucudan yenile → İzle → Stüdyoda kullan. Yalnızca yerel yayındaki şablonlar görünür. Sunucuya fotoğraf gönderilmez. Başlık, süre, kombin sınırı ve deneme jetonu panelden gelir. Paket → kurgu → geçici katalog → yerel HTTP video aralığı ve mobil stüdyo durumu testi geçti. Pilot, mobil testler ve JSX ayrıştırması geçti. Gerçek iPhone oynatımı ve web denenmedi.
