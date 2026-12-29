@@ -558,3 +558,9 @@ Showcase, studio, ledger, pilot, spin-once, spin-queue ve motion-store geçti. W
 ## 042-B30 · Katalog önizlemeleri
 
 Vitrin, arama ve favorilerde örnek video, galeri videosu ve görsel önizleme ayrıldı. Aramada yalnız videolu şablonlar anahtarı ekip tercih sırasını korur ve videosuz seçimleri eler. Filtre temizlenince tümü görünür. Tekrarlanan Outfit Spin kartı kaldırıldı. Üç örnek klip ve beş görsel var. Showcase, studio, JSX ve pilot kontrolleri geçti. Telefon, web ve Expo paketi doğrulanmadı. Canlı limit 0. İlk üretim hedefi bütçe ve izin sonrasında Outfit Spin, bir selfie ve iki kombin.
+
+## 042-B31 · Outfit Spin çevrimdışı teslim provası
+
+node --no-warnings spin-rehearsal-test.cjs komutu 11 girdi testini ve spin-once kontrollerini çalıştırır. Ardından sentetik kimliklerle iki sahte FASHN karesini hareket kuyruğuna eşler. fal.ai yerine yerel yanıtlar kullanır. Weekly örneğinden kesilen iki referans, sağlayıcı çıktısı yerine kurguya girer. Geçici 8 sn sessiz MP4 doğrulanır ve prova sonunda silinir. Başka kullanıcı teslim alamaz. İki okumada yalnız bir kez 40 demo jetonu düşer.
+
+Prova, pilot ve kuyruk testleri geçti. Web ve cihaz testi yapılmadı. Canlı limit 0. Gerçek FASHN ikinci kare ve fal.ai aktarımı çevrimdışı aşamada. Yüz, giysi, hareket tutarlılığı ve gerçek maliyet ölçülmedi. Bütçe ve görsel aktarım onayı olmadan canlı işlem yok.
