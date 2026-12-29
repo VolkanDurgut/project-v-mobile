@@ -177,12 +177,12 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
     })
   }
   function expire(at){
-    const rows=db.prepare("UPDATE pv_jobs SET status='expired',deadline=NULL WHERE status='awaiting_approval' AND (deadline IS NULL OR deadline<=?) RETURNING id").all(at)
+    const rows=db.prepare("UPDATE pv_jobs SET status='expired',deadline=NULL WHERE status IN ('awaiting_approval','motion') AND (deadline IS NULL OR deadline<=?) RETURNING id").all(at)
     for(const {id} of rows)settle(id,'refund')
     return rows.length
   }
   function refresh(){
-    if(!db.isTransaction&&db.prepare("SELECT 1 FROM pv_jobs WHERE status IN ('running','awaiting_approval') AND deadline<=? LIMIT 1").get(now()))recover()
+    if(!db.isTransaction&&db.prepare("SELECT 1 FROM pv_jobs WHERE status IN ('running','awaiting_approval','motion') AND deadline<=? LIMIT 1").get(now()))recover()
   }
   function list(account){
     if(!validId(account))throw Error('INVALID_ACCOUNT')
@@ -209,6 +209,7 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
     recover()
     return atomic(()=>({jobs:list(account),wallet:wallet(account)}))
   }
-  return {snapshot,profile,list,create,get,wallet,claim,stage,report:budget.report,finish,decide,recover,close:()=>db.close()}
+  const motion=require("./motion-store.cjs").motionStore(db,atomic,now,expire,settle,get)
+  return {motion,snapshot,profile,list,create,get,wallet,claim,stage,report:budget.report,finish,decide,recover,close:()=>db.close()}
 }
 module.exports={createJobService}

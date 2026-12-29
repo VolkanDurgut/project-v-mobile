@@ -8,7 +8,7 @@ async function test(){
     const {id}=db.create('team',{requestId:'demo',template:0,face:'sim_face',looks:['sim_a','sim_b']})
     const job=await runNext(db,fakeFashn())
     await assert.rejects(rehearse(db,'team',id),/APPROVED/)
-    assert.ok(db.decide('team',id,'completed'))
+    assert.ok(db.motion.start('team',id))
     await assert.rejects(rehearse(db,'other',id),/APPROVED/)
     const before=db.get('team',id)
     let n=0,polls=0
@@ -27,10 +27,17 @@ async function test(){
     assert.equal(n,2)
     assert.deepEqual(out.clips.map(c=>c.output),[[0,96],[96,192]])
     assert.equal(out.liveLimit,0)
-    for(const [state,pattern] of [['IN_QUEUE',/UNCERTAIN/],['FAILED',/INVALID_STATE/],['COMPLETED',/INVALID_VIDEO/]]){
+    for(const [state,pattern] of [['IN_QUEUE',/UNCERTAIN/],['FAILED',/MOTION_FAILED/],['COMPLETED',/INVALID_VIDEO/]]){
+      const {id:other}=db.create(state,{requestId:'demo',template:0,face:'sim_face',looks:['sim_a','sim_b']})
+      await runNext(db,fakeFashn())
+      assert.ok(db.motion.start(state,other))
       let submits=0
-      await assert.rejects(rehearse(db,'team',id,async m=>m==='POST'?{request_id:'x'+(++submits)}:{status:state}),pattern)
+      await assert.rejects(rehearse(db,state,other,async m=>m==='POST'?{request_id:state+(++submits)}:{status:state}),pattern)
       assert.equal(submits,1)
+      if(state==='FAILED'){
+        assert.equal(db.wallet(state).available,100)
+        assert.equal(db.motion.fail(state,other),false)
+      }
     }
     assert.deepEqual(db.get('team',id),before)
     console.log('PASS 041-J offline approved frames -> two motion jobs -> 192-frame edit plan')
