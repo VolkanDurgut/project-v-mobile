@@ -35,3 +35,9 @@ function feedItems(ids,videos,demos,team){
     })]
 }
 module.exports.feedItems=feedItems
+
+function startAt(items,key){
+  const i=items.findIndex(item=>item.key===key)
+  return i>0?[...items.slice(i),...items.slice(0,i)]:items
+}
+module.exports.startAt=startAt

@@ -71,6 +71,16 @@ function Playback({onFirstFrameRender,retry,uri,compact=false,visible=true,feed=
       {!feed&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}
     </View>;
 }
+function TokenSummary({amount,balance}){
+  const left=balance-amount;
+  return <View style={{backgroundColor:'#21192f',borderRadius:18,padding:14,gap:8}}>
+    <View style={s.row}><Text style={s.copy}>Deneme bakiyesi</Text><Text style={s.name}>{balance}</Text></View>
+    <View style={s.row}><Text style={s.copy}>Bu demo</Text><Text style={s.name}>−{amount}</Text></View>
+    <View style={{height:1,backgroundColor:'#49395e'}}/>
+    <View style={s.row}><Text style={s.copy}>{left<0?'Eksik jeton':'Onaydan sonra'}</Text>
+      <Text style={left<0?s.warn:s.kicker}>{Math.abs(left)} jeton</Text></View>
+  </View>;
+}
 function PhotoCheck({photos,amount,balance,open,server}){
   const key=JSON.stringify(photos);
   const [result,setResult]=useState(null);
@@ -95,8 +105,8 @@ function PhotoCheck({photos,amount,balance,open,server}){
       if(r.duplicate)issues.push('Aynı dosya daha önce seçildi.');
       return <Text key={r.name} style={issues.length?s.warn:s.copy}>{r.name} · {issues.join(' ')||'Boyut uygun'}</Text>;
     })}
-    <Text style={s.kicker}>Çevrimdışı demo · {amount} jeton</Text>
-    <Text style={s.copy}>Bakiye {balance} · {balance>=amount?'Onay sonrası '+(balance-amount)+' jeton kalır.':(amount-balance)+' jeton eksik.'} Gerçek ödeme yok.</Text>
+    <TokenSummary amount={amount} balance={balance}/>
+    <Text style={s.copy}>Çevrimdışı demo · Gerçek ödeme yok.</Text>
     <Button primary disabled={blocked||balance<amount} label="İşlem özetini gör" onPress={open}/>
     {server&&<Button disabled={blocked} label="Sunucu demosuna geç" onPress={server}/>}
   </View>;
@@ -174,8 +184,8 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
       {status==='quote'&&<View style={s.tile}>
         <Text style={s.section}>İşlem özeti</Text>
         <Text style={s.copy}>1 selfie · {photos.length-1} kombin · {seconds} sn</Text>
-        <Text style={s.name}>{price} deneme jetonu</Text>
-        <Text style={s.copy}>{balance>=price?'Onaylarsan '+(balance-price)+' jeton kalır. İptal ve hatada ayrılan jetonlar geri döner.':'Yeterli deneme jetonun yok. Uygulama yeniden yüklendiğinde demo bakiyesi sıfırlanır.'}</Text>
+        <TokenSummary amount={price} balance={balance}/>
+        <Text style={s.copy}>{balance>=price?'İptal veya hata durumunda ayrılan jetonlar geri döner.':'Bu demo için bakiyen yetersiz.'}</Text>
         <Button primary disabled={balance<price} label="Demoyu başlat" onPress={()=>send({type:'begin',title,count:Math.max(1,photos.length-1)})}/>
       </View>}
       {running&&<>
@@ -285,7 +295,7 @@ function Studio(){
   </SafeAreaView>;
   if(page!==0&&page!==1)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
-    {page===-1?<Welcome go={go} trial={trialStart}/>:page===2?
+    {page===-1?<Welcome go={go} trial={trialStart} Player={Player} demos={demos} open={id=>{go(0);inspect(id);}}/>:page===2?
       <Library persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{go(0);inspect(id);}}/>:
       <Profile persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
@@ -360,6 +370,8 @@ function Studio(){
               </Pressable>;
             })}
           </View>
+          {!face||looks.length<min?<Text style={s.kicker}>{!face?'Selfie için yüzünün net göründüğü bir fotoğraf seç.':
+            'Sıradaki · Kombin '+(looks.length+1)+' için Ekle’ye dokun.'}</Text>:null}
           {slot===-1&&<>
           <Guide face/>
           {face&&<Photo key={face} uri={face}/>}

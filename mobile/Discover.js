@@ -4,7 +4,7 @@ import {Heart} from './Navigation';
 import React,{useEffect,useRef} from 'react';
 import {Image,TextInput,Keyboard,Animated,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {templates}=require('./studio');
-const {guides,search,feedItems}=require('./discovery');
+const {guides,search,feedItems,startAt}=require('./discovery');
 const {price}=require('./demo');
 export const demos={
   0:require('./clips/outfit.mp4'),
@@ -60,7 +60,7 @@ export default function Discover({favorites,toggleFeed,team,client,useTeam,picks
     </Pressable>
   </ScrollView>;
   const playable=feedItems(results,videos,demos,client?extra:[]);
-  if(feed&&playable.length)return <Feed favorites={favorites} toggle={toggleFeed} items={playable} client={client} Player={Player} close={()=>setFeed(false)}
+  if(feed&&playable.length)return <Feed favorites={favorites} toggle={toggleFeed} items={startAt(playable,feed)} client={client} Player={Player} close={()=>setFeed(false)}
     useItem={item=>item.team?useTeam(item.team):enter(item.id)}
     detail={item=>{setFeed(false);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
   return <ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
@@ -151,7 +151,11 @@ export default function Discover({favorites,toggleFeed,team,client,useTeam,picks
           <Text style={s.heading}>{title}</Text>
           <Text style={s.info}>{low===high?low:low+'–'+high} kombin</Text>
           <Text style={s.brand}>Demo · {price} jeton</Text>
-          <Text style={{color:colors[i],fontWeight:'700'}}>{videos[i]?'▶  Galeri':demos[i]?'▶  Hazır demo':'Hareketli kapak'}</Text>
+          {videos[i]||demos[i]?<Pressable accessibilityRole="button" accessibilityLabel={title+' ile akışı başlat'}
+            onPress={e=>{e.stopPropagation();Keyboard.dismiss();setFeed('clip-'+i);}}
+            style={{minHeight:44,justifyContent:'center',alignItems:'center',backgroundColor:'#302740',borderRadius:14}}>
+            <Text style={{color:colors[i],fontWeight:'700'}}>{videos[i]?'▶  Galeri':'▶  İzle'}</Text>
+          </Pressable>:<Text style={{color:colors[i],fontWeight:'700'}}>Hareketli kapak</Text>}
         </Pressable>;
       })}
     </View>

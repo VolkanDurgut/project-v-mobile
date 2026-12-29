@@ -102,3 +102,12 @@ console.log('PASS curated default, filters, optional covers')
  assert.equal(nextSlot(1,2,{type:'reset'}),-1)
  console.log('PASS compact studio selection, reorder, delete and reset')
 }
+{
+  const {startAt}=require('./discovery')
+  const check=require('node:assert/strict')
+  const clips=[{key:'team-x'},{key:'clip-0'},{key:'clip-2'},{key:'clip-3'}]
+  check.deepEqual(startAt(clips,'clip-2').map(x=>x.key),['clip-2','clip-3','team-x','clip-0'])
+  check.equal(startAt(clips,'missing'),clips)
+  check.equal(clips[0].key,'team-x')
+  console.log('PASS selected clip first, original catalog order retained')
+}

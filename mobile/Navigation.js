@@ -15,16 +15,49 @@ function Action({text,onPress}){
   return <Pressable accessibilityRole="button" onPress={onPress}
     style={({pressed})=>[s.button,{opacity:pressed?0.7:1}]}><Text style={s.action}>{text}</Text></Pressable>;
 }
-export function Welcome({go,trial}){
-  return <ScrollView contentContainerStyle={s.page}>
-    <Text style={s.brand}>V    /    PROJECT V</Text>
-    <View style={s.art}>
-      <Image style={[s.print,{transform:[{rotate:'-12deg'}]}]} source={require('./clips/weekly2.jpg')}/>
-      <Image style={[s.print,{marginLeft:-38,marginTop:24,transform:[{rotate:'12deg'}]}]} source={require('./clips/look1.jpg')}/>
-      <Image style={[s.print,{position:'absolute',transform:[{rotate:'-2deg'}]}]} source={require('./clips/luxury0.jpg')}/>
+const featured=[
+  [0,require('./clips/look0.jpg'),'#c6abff'],
+  [2,require('./clips/weekly2.jpg'),'#d5ef82'],
+  [3,require('./clips/luxury0.jpg'),'#f7d392']
+];
+export function Welcome({go,trial,open,Player,demos}){
+  const [index,choose]=React.useState(0);
+  const [play,setPlay]=React.useState(false);
+  const [id,poster,tint]=featured[index];
+  const [name,min,max,seconds]=templates[id];
+  return <ScrollView contentContainerStyle={[s.page,{gap:14}]}>
+    <View style={s.between}>
+      <Text style={s.brand}>V    /    PROJECT V</Text>
+      <Text style={s.caption}>DEMO   •   0{index+1} / 03</Text>
     </View>
-    <Text style={s.title}>Bir selfie.{'\n'}Senin tarzın.</Text>
-    <Text style={s.copy}>Şablonunu seç, kombinlerini sırala ve önizle.</Text>
+    <Text style={s.title}>Bir selfie.{'\n'}<Text style={{color:tint}}>Senin tarzın.</Text></Text>
+    <View style={s.showcase}>
+      <View style={{flexDirection:'row',gap:12,alignItems:'center'}}>
+        <View style={{width:'48%',aspectRatio:9/16,borderRadius:17,overflow:'hidden'}}>
+          {play?<Player key={id} uri={demos[id]} feed/>:
+            <Pressable accessibilityRole="button" accessibilityLabel={name+' örnek videosunu oynat'} style={{flex:1}} onPress={()=>setPlay(true)}>
+              <Image source={poster} style={StyleSheet.absoluteFillObject} resizeMode="cover"/>
+              <Text style={s.play}>▶  İzle</Text>
+            </Pressable>}
+        </View>
+        <View style={{flex:1,justifyContent:'center',gap:9}}>
+          <Text style={[s.caption,{color:tint}]}>İLLÜSTRASYON</Text>
+          <Text style={[s.name,{fontSize:22}]}>{name}</Text>
+          <Text style={s.copy}>{seconds} sn · 1 selfie{'\n'}{min===max?min:min+'–'+max} kombin</Text>
+          <Pressable accessibilityRole="button" style={[s.link,{alignItems:'flex-start'}]} onPress={()=>open(id)}>
+            <Text style={[s.lilac,{color:tint}]}>Şablonu aç  →</Text>
+          </Pressable>
+        </View>
+      </View>
+      <View style={{flexDirection:'row',gap:8}}>
+        {featured.map(([key,img,color],i)=><Pressable key={key} accessibilityRole="button"
+          accessibilityLabel={templates[key][0]+' önizle'} accessibilityState={{selected:index===i}}
+          onPress={()=>{choose(i);setPlay(true);}} style={[s.pick,index===i&&{borderColor:color}]}>
+          <Image source={img} style={{height:38,width:25,borderRadius:5}}/>
+          <Text style={[s.caption,{color}]}>0{i+1}</Text>
+        </Pressable>)}
+      </View>
+    </View>
     <Action text="Şablonları keşfet   →" onPress={()=>go(0)}/>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.name}>Fotoğrafsız dene</Text></Pressable>
     <Text style={s.copy}>Demo · Fotoğrafların cihazında kalır. Video üretimi kapalı.</Text>
@@ -78,8 +111,12 @@ const s=StyleSheet.create({
   tab:{flex:1,alignItems:'center',paddingVertical:7,borderRadius:16,gap:2},
   active:{backgroundColor:'#302047'},icon:{fontSize:23,color:'#cec6dc'},caption:{fontSize:12,color:'#cec6dc',fontWeight:'600'},
   page:{padding:22,gap:18,flexGrow:1},brand:{fontSize:13,letterSpacing:2,color:'#c6abff',fontWeight:'800'},
-  art:{height:288,flexDirection:'row',justifyContent:'center',alignItems:'center',overflow:'hidden',backgroundColor:'#241739',borderRadius:32},
-  print:{width:130,height:231,borderRadius:18,borderWidth:2,borderColor:'#fff'},
+  between:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'},
+  showcase:{padding:12,borderRadius:26,backgroundColor:'#211a30',gap:12,borderWidth:1,borderColor:'#3e3056'},
+  play:{position:'absolute',bottom:10,alignSelf:'center',paddingHorizontal:14,paddingVertical:8,
+    color:'white',backgroundColor:'#130e20e6',fontWeight:'700',borderRadius:20},
+  pick:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,
+    paddingVertical:5,borderRadius:14,borderWidth:1.5,borderColor:'#393047',backgroundColor:'#15101f'},
   title:{fontSize:36,lineHeight:41,color:'#fff',fontWeight:'800'},copy:{fontSize:15,lineHeight:22,color:'#cec6dc'},
   button:{padding:18,backgroundColor:'#c6abff',borderRadius:18},action:{textAlign:'center',fontSize:16,fontWeight:'800',color:'#181227'},
   name:{color:'white',fontSize:18,fontWeight:'700'},lilac:{color:'#c6abff',fontWeight:'700'},

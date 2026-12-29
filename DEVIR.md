@@ -445,3 +445,6 @@ Depo kökünde node iphone.cjs --check ile Wi-Fi IPv4 kontrolü, node iphone.cjs
 
 ## 042-B3 · Expo oturumunu tekrar kullan
 node iphone.cjs Wi-Fi üzerinde 8082–8085 aralığında Metro kök dizinini ve iOS paket adresini kontrol eder. Eşleşen en yüksek portun QR kodunu gösterir. Yeni sunucu gerekiyorsa Expo kendi adresini gösterir. Açık süreçleri kapatmaz. İki aktif oturumda 8083 QR kodu OpenCV ile doğrulandı. iphone-test ve pilot geçti. Telefonda yeni kod denenmedi.
+
+## 042-B4 · Mobil video keşfi
+Ana ekranda üç çizim klibi dokunarak oynatılır. Şablonu aç seçilen detaya gider. Keşfet kartında İzle akışı seçilen klipten başlatır. Stüdyo sıradaki fotoğrafı, işlem özeti bakiye ve kalacak jetonu gösterir. Mobil testler, pilot ve iOS export geçti. Fiziksel cihaz ve web denenmedi. Gerçek üretim kapalı.
