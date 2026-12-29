@@ -488,3 +488,6 @@ Video ritminden hareket metni hazırla → Taslak aç veya Örnekle dene → Ür
 
 ### 042-B17 · Mobil ekip önizlemesi
 Profil → Yerel sunucu demosu → Bağlan → Sunucudan yenile → İzle → Stüdyoda kullan. Yalnızca yerel yayındaki şablonlar görünür. Sunucuya fotoğraf gönderilmez. Başlık, süre, kombin sınırı ve deneme jetonu panelden gelir. Paket → kurgu → geçici katalog → yerel HTTP video aralığı ve mobil stüdyo durumu testi geçti. Pilot, mobil testler ve JSX ayrıştırması geçti. Gerçek iPhone oynatımı ve web denenmedi.
+
+### 042-B18 · İkinci kombin ve canlı üretim eksikleri
+spin-once.cjs secondOnce yalnızca çevrimdışı test bağlantısıyla çalışır. Onaylı ilk sonuç ve Kombin 2 ile tryon-max isteği hazırlar. Ayrı .second kaydı sayesinde kayıtlı iş kimliğiyle devam eder. İlk kare, ikinci kare ve hareket için canlı harcama sıfır. spin_inputs.py hâlâ ikinci sonucu dosyadan bekler. Sırada onaylı ilk kareden ikinci kareye masaüstü bağlantısı, sonuç kontrolü ve kayıt var. Gerçek sağlayıcı maliyeti ve kalite ölçülmedi. Mobil sunucu demosu kişiselleştirme yapmaz. 21 Python testi, spin-once, spin-queue, motion-store ve pilot geçti. Web ve iPhone denenmedi.

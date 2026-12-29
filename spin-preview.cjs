@@ -34,11 +34,18 @@ function preview(data, firstOnly=false, build=false) {
   if (a.inputs.face_reference !== face || a.inputs.product_image !== first ||
       b.inputs.product_image !== second || b.inputs.model_image !== base || 'face_reference' in b.inputs)
     throw Error('INVALID_MAPPING')
+  if (build) {
+    if (!result || b.model_name !== 'tryon-max' || !b.inputs.return_base64 ||
+        b.inputs.resolution !== '1k' || b.inputs.generation_mode !== 'balanced')
+      throw Error('INVALID_SECOND')
+    return b
+  }
   return [a,b].map(({model_name, inputs}) => ({
     model:model_name, mode:inputs.generation_mode, resolution:inputs.resolution,
     ratio:inputs.aspect_ratio, pending:inputs.model_image === 'PENDING_FIRST_RESULT'
   }))
 }
+module.exports.secondTask=data=>preview(data,false,true)
 module.exports.firstTask=data=>preview(data,true,true)
 if (require.main === module) {
   try { process.stdout.write(JSON.stringify(preview(require('node:fs').readFileSync(0), process.argv[2] === '--first'))) }

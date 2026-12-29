@@ -1,7 +1,7 @@
 ﻿'use strict'
 const fs=require('node:fs')
 const path=require('node:path')
-const {firstTask}=require('./spin-preview.cjs')
+const {firstTask,secondTask}=require('./spin-preview.cjs')
 const {generate}=require('./pilot.cjs')
 const LIVE_CREDITS=0
 async function once(packet,marker,send){
@@ -9,9 +9,17 @@ async function once(packet,marker,send){
   if(n<1||n>512)throw Error('HEADER')
   const {key,approved}=JSON.parse(packet.subarray(0,n).toString())
   if(approved!==3||typeof key!=='string'||!/^\S{1,256}$/.test(key))throw Error('DENIED')
-  const task=firstTask(packet.subarray(n+1))
+  const data=packet.subarray(n+1)
+  return runOnce(firstTask(data),data,marker,key,send)
+}
+// Offline integration only. No CLI, default transport or credential lookup.
+async function secondOnce(data,marker,approved,send){
+  if(approved!==true||typeof send!=='function')throw Error('DENIED')
+  return runOnce(secondTask(data),data,marker+'.second',null,send)
+}
+async function runOnce(task,data,marker,key,send){
   // Claim before POST. Even a timeout or process restart must not repeat this pilot.
-  const fingerprint=require('node:crypto').createHash('sha256').update(packet.subarray(n+1)).digest('hex')
+  const fingerprint=require('node:crypto').createHash('sha256').update(data).digest('hex')
   let tracking
   try{
     fs.writeFileSync(marker,'reserved',{flag:'wx',mode:0o600})
@@ -30,7 +38,7 @@ async function once(packet,marker,send){
   fs.writeFileSync(marker,'completed')
   return result
 }
-module.exports={once}
+module.exports={once,secondOnce}
 if(require.main===module){
   if(process.argv[2]==='--limit'){
     process.stdout.write(String(LIVE_CREDITS))

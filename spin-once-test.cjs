@@ -1,6 +1,6 @@
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
-const {once}=require('./spin-once.cjs')
+const {once,secondOnce}=require('./spin-once.cjs')
 const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pv-once-'))
 const file=path.join(dir,'claim')
 const jpeg=n=>Buffer.from([0,0,0,5,255,216,n,255,217])
@@ -41,7 +41,34 @@ async function test(){
   resume=true
   assert.equal(await once(packet(),restart,send),'data:image/jpeg;base64,YQ==')
   assert.equal(paid,1)
+  const inputs=Buffer.concat([jpeg(1),jpeg(2),jpeg(3),jpeg(4)])
+  let submits=0
+  const offline=async(task,key,_call,_wait,tracking)=>{
+    assert.equal(key,null)
+    assert.equal(task.model_name,'tryon-max')
+    const uri=n=>'data:image/jpeg;base64,'+jpeg(n).subarray(4).toString('base64')
+    assert.equal(task.inputs.model_image,uri(4))
+    assert.equal(task.inputs.product_image,uri(3))
+    assert.ok(!JSON.stringify(task).includes(uri(1)))
+    if(!tracking.id){
+      submits++
+      tracking.record('second-1')
+      throw Error('offline')
+    }
+    assert.equal(tracking.id,'second-1')
+    return 'second-frame'
+  }
+  await assert.rejects(secondOnce(inputs,file,false,offline),/DENIED/)
+  await assert.rejects(secondOnce(inputs.subarray(0,27),file,true,offline),/INVALID_SECOND/)
+  await assert.rejects(secondOnce(inputs,file,true,offline),/offline/)
+  const swapped=Buffer.concat([jpeg(1),jpeg(2),jpeg(5),jpeg(4)])
+  await assert.rejects(secondOnce(swapped,file,true,offline),{code:'EEXIST'})
+  assert.equal(await secondOnce(inputs,file,true,offline),'second-frame')
+  await assert.rejects(secondOnce(inputs,file,true,offline),{code:'EEXIST'})
+  assert.equal(submits,1)
+  assert.equal(fs.readFileSync(file,'utf8'),'completed')
+  console.log('PASS 042-B18 offline second look, consent, mapping, restart and no duplicate')
   console.log('PASS 041-Z FASHN resume GET only, changed input blocked')
   console.log('PASS 041-U locked CLI, consent, single frame, duplicate and timeout')
 }
-test().finally(()=>{for(const f of [file,file+'-lost',file+'-resume'])fs.rmSync(f,{force:true});fs.rmdirSync(dir)})
+test().finally(()=>{for(const f of [file,file+'.second',file+'-lost',file+'-resume'])fs.rmSync(f,{force:true});fs.rmdirSync(dir)})
