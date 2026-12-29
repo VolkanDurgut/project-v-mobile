@@ -432,21 +432,30 @@ function Studio({restart}){
           <View style={s.row}><Button label={video?'Klibi değiştir':'Örnek video seç'} onPress={()=>pick('video')}/>
           {video&&<Button label="Kaldır" onPress={()=>change({type:'video',uri:null})}/>}</View>
           </>}
-          <View style={{flexDirection:'row',gap:5}}>
+          <View style={s.row}>
+            <Text style={s.name}>Fotoğrafların</Text>
+            <Text style={s.kicker}>{looks.length}/{max} kombin</Text>
+          </View>
+          <ScrollView horizontal contentContainerStyle={{gap:9,paddingBottom:6}}>
             {[face,...looks,...Array(remaining).fill(null)].map((uri,n)=>{
               const i=n-1,selected=slot===i;
-              const label=n===0?'Selfie':uri?'Kombin '+n:'Kombin ekle '+n;
-              return <Pressable key={n} accessibilityRole="button" accessibilityLabel={label}
+              const label=n===0?'Selfie':'Kombin '+n;
+              const optional=n>min;
+              return <Pressable key={n} accessibilityRole="button" accessibilityLabel={label+(uri?' düzenle':optional?' ekle, isteğe bağlı':' ekle')}
                 accessibilityState={{selected}} disabled={busy}
                 onPress={()=>{if(!uri)mediaMenu(n?'add':'face');else focusSlot(i);}}
-                style={{flex:1,maxWidth:165,height:126,alignItems:'center',justifyContent:'center',borderRadius:13,
-                  backgroundColor:'#241c33',borderWidth:2,borderColor:selected?'#c6abff':'#403255'}}>
-                {uri?<Image source={{uri}} style={{width:'100%',height:92,borderRadius:10}}/>:<Text style={s.name}>+</Text>}
-                <Text style={{color:'white',fontWeight:'700',fontSize:11,marginTop:3}}>{n===0?'Selfie':uri?n:n>min?'Ek '+n:'Kıyafet '+n}</Text>
+                style={{width:100,minHeight:134,alignItems:'center',justifyContent:'center',borderRadius:16,overflow:'hidden',
+                  backgroundColor:selected?'#33254b':'#21192e',borderWidth:1.5,borderColor:selected?'#c6abff':'#49385e'}}>
+                {uri?<Image source={{uri}} style={{width:98,height:98}}/>:
+                  <View style={{alignItems:'center',gap:6,paddingVertical:15}}>
+                    <Text style={{fontSize:26,color:'#d8bcff'}}>＋</Text>
+                    <Text style={{fontSize:11,color:'#c8bdd6'}}>{optional?'İsteğe bağlı':'Gerekli'}</Text>
+                  </View>}
+                <Text style={{color:'white',fontWeight:'700',fontSize:13,paddingVertical:8}}>{label}</Text>
               </Pressable>;
             })}
-          </View>
-          <Text style={s.copy}>{face?'Selfie seçildi':'1 selfie gerekli'} · {looks.length}/{max} kombin · {min} zorunlu</Text>
+          </ScrollView>
+          <Text style={s.copy}>{!face?'Önce yüzünün net göründüğü bir selfie seç.':looks.length<min?(min-looks.length)+' kombin daha ekle.':'Hazır. Sırayı düzenlemek için bir fotoğrafa dokun.'}</Text>
           {slot===-1&&<View style={s.tile}>
             <Text style={s.brand}>01   /   SELFIE</Text>
             {face?<Photo key={face} uri={face}/>:<Text style={s.copy}>Yüzünün net göründüğü bir fotoğraf seç.</Text>}

@@ -30,6 +30,7 @@ function Cover({id}){
   </View>;
 }
 export default function Discover({go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+  const [tag,setTag]=React.useState(null);
   const [local,setLocal]=React.useState(null);
   const [count,filter]=React.useState(null);
   const [visible,setVisible]=React.useState(true);
@@ -56,7 +57,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
     if(local&&!require('./team').available(team,local))setLocal(null);
   },[team,local]);
   if(local&&client)return <ScrollView contentContainerStyle={s.page}>
-    <Pressable style={s.link} onPress={()=>setLocal(null)}><Text style={s.brand}>‹  Keşfet</Text></Pressable>
+    <Pressable style={s.link} onPress={()=>setLocal(null)}><Text style={s.brand}>‹  Şablonlar</Text></Pressable>
     <Text style={s.name}>{local.title}</Text>
     <Player uri={client.media(local.id,'mp4')} compact/>
     <Text style={s.info}>Yerel ekip örneği · {local.seconds} sn · {local.min}–{local.max} kombin</Text>
@@ -70,11 +71,11 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
     useItem={item=>item.team?useTeam(item.team):enter(item.id)}
     detail={item=>{setFeed(false);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
   if(!browse&&!detail)return <><Header go={go} balance={balance}/>
-    <Shelves open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
+    <Shelves tag={tag} set={setTag} favorites={favorites} toggle={toggleFeed} demos={demos} open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
   </>;
-  return <ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
+  return <View style={{flex:1}}><ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
-    {detail?<Pressable style={[s.link,{alignSelf:'flex-start'}]} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.heading}>‹  Keşfet</Text></Pressable>:<>
+    {detail?<Pressable style={[s.link,{alignSelf:'flex-start'}]} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.heading}>‹  Şablonlar</Text></Pressable>:<>
     <Pressable style={s.link} onPress={()=>setBrowse(false)}><Text style={s.heading}>‹  Şablonlar</Text></Pressable>
     <View style={s.line}>
       <Text style={s.title}>Keşfet</Text>
@@ -115,7 +116,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
     </>}
     {detail&&<>
     {source?<View style={[s.stage,{backgroundColor:colors[id]+'18'}]} onLayout={({nativeEvent:{layout}})=>{bottom.current=layout.y+layout.height;}}>
-      <Player compact cinema visible={visible} key={id+'-'+source} uri={source}/>
+      <Player compact cinema visible={visible&&!help} key={id+'-'+source} uri={source}/>
     </View>:<Cover key={id} id={id}/>}
     <View style={s.line}>
       <View style={{flex:1,gap:5}}>
@@ -124,13 +125,10 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
       </View>
       <Heart name={name} saved={saved} toggle={toggle}/>
     </View>
-    <View style={s.line}>
-      <Text style={s.info}>1 selfie · {min===max?min:min+'–'+max} kombin</Text>
-      <Text style={s.brand}>{price} deneme jetonu</Text>
+    <View style={[s.line,{justifyContent:'flex-start'}]}>
+      {['1 selfie',min===max?min+' kombin':min+'–'+max+' kombin',time+' sn'].map(t=>
+        <Text key={t} style={{fontSize:13,color:'#e8dfff',backgroundColor:'#292037',paddingVertical:8,paddingHorizontal:12,borderRadius:18}}>{t}</Text>)}
     </View>
-    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:"#c6abff"}]} onPress={()=>setHelp(true)}>
-      <Text style={s.label}>Oluştur  ·  {price} ✦</Text>
-    </Pressable>
     {help&&<Sheet title="Talimatlar" close={()=>setHelp(false)}>
       <ScrollView horizontal contentContainerStyle={{gap:8}}>
         {Array.from({length:min+1},(_,i)=><View key={i} style={{width:86,gap:5}}>
@@ -200,7 +198,13 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
       <Text style={s.brand}>{all?'Yalnız hazır klipler':'Hareketli kapakları da göster'}</Text>
     </Pressable>}
     </>}
-  </ScrollView>;
+  </ScrollView>
+  {detail&&<View style={{paddingHorizontal:16,paddingVertical:10,borderTopWidth:1,borderColor:'#30283e'}}>
+    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff',borderRadius:28}]} onPress={()=>setHelp(true)}>
+      <Text style={s.label}>Oluştur  ·  {price} deneme jetonu</Text>
+    </Pressable>
+  </View>}
+  </View>;
 }
 const s=StyleSheet.create({
   line:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:6},

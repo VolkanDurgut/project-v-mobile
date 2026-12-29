@@ -514,3 +514,6 @@ Testler: iOS Expo export, mobil testler, sekiz şablon ve beş sekme için simü
 
 ### 042-B23 · Cihazda demo geçmişi
 Stüdyo demo bakiyesi, işlem geçmişi ve son 10 üretimin adı, süresi ve kombin sayısı iki dönüşümlü yerel dosyada tutulur. Fotoğraf ve URI kaydedilmez. Çalışma veya onay aşamasındaki rezervasyon yeniden açılışta tek kez iade edilir. Fotoğrafsız prova ve yerel sunucu ayrı kalır. Profil → Cihazdaki demo verilerini sil, favoriler dahil yerel demo verilerini sıfırlar. Bu kayıt gerçek ödeme için yetkili kaynak değildir. ledger, studio, demo, media, shareClip, pilot, team-media ve Android/iOS Expo export başarılı. Web ve gerçek cihaz denenmedi.
+
+### 042-B24 · Mobil vitrin
+Klip/kapak ayrımı, karttan favori seçimi, kategoriye dönüş, Trend filtresi, alt menü, sabit detay düğmesi, kaydırılabilir talimat paneli ve selfie/kombin alanları. node mobile/showcase-test.cjs üç simüle genişlikte kategori, menü ve favori eylemlerini kontrol eder. Görsel cihaz testi değildir. Mobil ve pilot testleri, iOS ve Android Expo export başarılı. team-media eşzamanlı paketlemede ECONNRESET verdi, tek başına tekrar geçti. Web ve fiziksel cihaz denenmedi. Canlı hizmet açılmadı.
