@@ -1,4 +1,7 @@
 import unittest
+import sqlite3
+from datetime import datetime, timezone, timedelta
+from team_trends import growth, by_speed
 from tempfile import TemporaryDirectory
 from pathlib import Path
 import tkinter as tk
@@ -10,6 +13,43 @@ URL='https://www.instagram.com/reel/Test_1/?igsh=private'
 
 
 class Trends(unittest.TestCase):
+    def test_upgrade(self):
+        with TemporaryDirectory() as folder:
+            path=Path(folder)/'legacy.sqlite'
+            old=sqlite3.connect(path)
+            old.execute("CREATE TABLE candidates(code TEXT PRIMARY KEY,url,title,views,likes,chosen,updated)")
+            old.execute("INSERT INTO candidates VALUES('Test_1',?,'a',100000,3000,1,'2026-12-24 08:00:00')",(canonical(URL),))
+            old.commit()
+            old.close()
+            db=connect(path)
+            end=datetime(2026,12,25,8,tzinfo=timezone.utc)
+            save(db,URL,'a',800000,4000,now=end)
+            db.close()
+            db=connect(path)
+            try:
+                speed,*details=growth(db,ranked(db,True)[0])
+                self.assertAlmostEqual(speed,700000/24)
+                self.assertEqual(details,[700000,700,24])
+                self.assertEqual(db.execute('SELECT count(*) FROM measures').fetchone()[0],2)
+                db.execute('DELETE FROM candidates')
+                self.assertFalse(db.execute('SELECT * FROM measures').fetchall())
+            finally:
+                db.close()
+
+    def test_speed(self):
+        db=connect(':memory:')
+        self.addCleanup(db.close)
+        start=datetime(2026,12,24,8,tzinfo=timezone.utc)
+        for link,v,d in [(URL,100,500),(URL.replace('Test_1','Big'),1000000,100)]:
+            save(db,link,'a',v,1,now=start)
+            save(db,link,'a',v+d,1,now=start+timedelta(minutes=59))
+            self.assertIsNone(growth(db,ranked(db)[0]))
+            save(db,link,'a',v+d,1,now=start+timedelta(hours=1))
+        self.assertEqual(ranked(db)[0][0],'Big')
+        self.assertEqual(by_speed(db,ranked(db))[0][0],'Test_1')
+        with self.assertRaises(ValueError):
+            save(db,URL,'a',100,50,now=start)
+
     def test_limits(self):
         self.assertEqual(score(1000000,100000),100)
         self.assertEqual(score(10000,500),60)
@@ -52,6 +92,10 @@ class Trends(unittest.TestCase):
                 buttons['Yalnız seçilenler'].invoke()
                 self.assertEqual(len(table.get_children()),1)
                 table.selection_set('Test_1')
+                buttons['Ölçüm geçmişi'].invoke()
+                log=next(w for w in win.winfo_children() if isinstance(w,tk.Toplevel))
+                self.assertEqual(log.winfo_children()[0].size(),2)
+                log.destroy()
                 with patch('tkinter.messagebox.askyesno',return_value=False):
                     buttons['Sil'].invoke()
                 win.destroy()

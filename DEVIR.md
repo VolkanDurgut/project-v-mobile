@@ -469,3 +469,7 @@ python -B team_studio.py → Video ritminden hareket metni hazırla → Örnekle
 
 ## 042-B11 · Instagram adayları
 python -B team_studio.py → Instagram · Trend adayları. Gönderi bağlantısı, fikir adı, izlenme ve beğeni elle girilir. Takip parametreleri saklanmaz. Aynı kod ölçümü günceller. Kısa liste ve son ölçüm ~/.project-v/trends.sqlite içinde kalır. Deneme puanı erişim ve beğeni oranına dayanır, hız ölçmez. Otomatik veri çekme, yayın veya ödeme yok. 18 Python testi, team-media ve pilot geçti. Web ve cihaz denenmedi.
+
+### 042-B12 · Trend ölçümleri
+Trend adaylarında aynı bağlantıyı yeni sayılarla kaydet. Ölçüm geçmişi UTC gösterir. Aynı saniyedeki kayıt düzeltilir. Eski adayların son kaydı başlangıç ölçümü olur. En hızlı yükselenler, son ölçüm ile en az bir saat önceki en yakın ölçüm arasındaki saatlik izlenme farkına göre sıralar. Aday silinince geçmişi de silinir. Otomatik veri çekme ve ücretli çağrı yok.
+20 Python testi, team-media-test.cjs ve pilot-test.cjs geçti.
