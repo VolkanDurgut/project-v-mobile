@@ -59,6 +59,18 @@ class Inputs(unittest.TestCase):
                     with patch('tkinter.messagebox.showinfo') as dialog:
                         root.winfo_children()[-3].invoke()
                         self.assertIn('tryon-max',dialog.call_args.args[1])
+                    import time
+                    with patch('tempfile.gettempdir',return_value=folder), patch('os.startfile') as player:
+                        button = root.winfo_children()[-4]
+                        button.invoke()
+                        self.assertEqual(str(button['state']), 'disabled')
+                        until = time.monotonic()+20
+                        while not player.called and time.monotonic()<until:
+                            root.update()
+                            time.sleep(.05)
+                        player.assert_called_once()
+                        self.assertTrue(Path(player.call_args.args[0]).is_file())
+                        self.assertEqual(str(button['state']), 'normal')
                     root.winfo_children()[-2].invoke()
                     root.winfo_children()[-1].invoke()
                     self.assertIn('Eksik',status.cget('text'))

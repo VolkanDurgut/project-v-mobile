@@ -364,3 +364,7 @@ spin_inputs_test.py ve pilot-test.cjs geçti. Fiziksel cihaz, web ve canlı mode
 ## 041-G · Kling hareket hazırlığı
 python -B spin_motion.py --demo --out "$env:TEMP\spin-ref" ile yeni klasöre iki sessiz H.264 referans ve yer tutuculu plan.json yazılır. İzinli sabit fps çekim için --demo yerine --source "dosya.mp4" --start 0 kullan. Windows, OpenCV ve Node gerekir. Görüntüleri proje dışında tut. Pencereler 0–5 ve 4–9 sn. Gerçek üretim öncesi baş ve vücut görünürlüğünü kontrol et. https://fal.ai/models/fal-ai/kling-video/v2.6/standard/motion-control/api
 spin_motion_test.py her kodlamayı ayrı ve 95/96 karelerinin kesimini birlikte sınadı. İki H.264 geçişinde renk farkı birikebilir. motion-plan-test ve pilot-test geçti. Web, cihaz ve canlı API denenmedi. Harcama 0 TL.
+
+## 041-H · Tek düğmeyle çevrimdışı prova
+python -B spin_inputs.py → üç farklı görsel → Demo video oluştur. Yerel istek kontrolü ardından weekly.mp4 çizim klibi 1,5 sn başlangıçla iki hareket referansına ayrılır. Kurgu sonucu %TEMP% içinde benzersiz ProjectV-demo-*.mp4 adıyla kalır ve varsayılan oynatıcıya iletilir. Fotoğraflar videoya girmez. Canlı sağlayıcı, mobil bağlantı, jeton kesintisi yok.
+Altı Python testi ve pilot-test.cjs geçti. Gizli Tk panelinde gerçek MP4 oluşturuldu, oynatıcı çağrısı taklit edildi. Önceki inceleme engeli nedeniyle web testi tekrarlanmadı. iPhone testi bekliyor.

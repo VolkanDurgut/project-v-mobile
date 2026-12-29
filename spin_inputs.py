@@ -62,6 +62,20 @@ def preview_requests(items):
     return json.loads(run.stdout)
 
 
+def render_demo(items, output):
+    from tempfile import TemporaryDirectory
+    from spin_motion import prepare as motion, ROOT
+    from spin_edit import assemble
+
+    preview_requests(items)
+    # Illustration only. No personal images are passed to the video encoder.
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp) / 'refs'
+        plan = motion(ROOT/'mobile/clips/weekly.mp4', folder, 1.5)
+        first, second = [folder / job['file'] for job in plan['jobs']]
+        return assemble(first, second, output)
+
+
 def gui():
     import tkinter as tk
     from tkinter import filedialog
@@ -147,6 +161,49 @@ def gui():
             "İkinci adım için ilk görselin üretilmesi gerekiyor.\n"
             "Fotoğraf gönderilmedi. Üretim ve harcama kapalı.")
 
+    def render():
+        from concurrent.futures import ThreadPoolExecutor
+        from tempfile import gettempdir
+        from uuid import uuid4
+        import os
+
+        if any(item is None for item in items) or len({x[1] for x in items}) != 3:
+            status.config(text='Bir selfie ve iki farklı kombin seç.')
+            return
+        controls = [c for c in root.winfo_children() if isinstance(c, tk.Button)]
+        controls.extend(frame.winfo_children()[0] for frame in row.winfo_children())
+        for control in controls:
+            control.config(state='disabled')
+        status.config(text='Görseller kontrol ediliyor ve örnek video hazırlanıyor…')
+        output = Path(gettempdir()) / f'ProjectV-demo-{uuid4().hex[:12]}.mp4'
+        pool = ThreadPoolExecutor(max_workers=1)
+        job = pool.submit(render_demo, tuple(items), output)
+        pool.shutdown(wait=False)
+
+        def finish():
+            if not job.done():
+                root.after(100, finish)
+                return
+            for control in controls:
+                control.config(state='normal')
+            try:
+                result = job.result()
+            except ValueError as error:
+                status.config(text=str(error))
+                return
+            except Exception:
+                status.config(text='Demo oluşturulamadı. Node.js, OpenCV ve örnek klibi kontrol et.')
+                return
+            status.config(text=f'8 sn örnek video hazır · %TEMP%\\{result.name}')
+            try:
+                os.startfile(str(result))
+            except OSError:
+                status.config(text=f'Videoyu elle aç · %TEMP%\\{result.name}')
+        root.after(100, finish)
+
+    label('Demo, hazır çizimlerle oynatılır. Fotoğrafların yalnızca giriş kontrolünde kullanılır.', 10)
+    tk.Button(root, text='Demo video oluştur', command=render, bg=accent,
+              font=('Segoe UI', 11, 'bold'), relief='flat', padx=24, pady=8).pack(pady=4)
     tk.Button(root, text='Giydirme adımlarını kontrol et', command=preview,
               bg=accent, relief='flat', padx=16, pady=6).pack(pady=4)
     for title, action in [('Kombin sırasını değiştir', swap), ('Temizle', clear)]:
