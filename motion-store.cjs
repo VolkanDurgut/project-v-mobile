@@ -41,13 +41,39 @@ function motionStore(db,atomic,now,expire,settle,get){
       return !!db.prepare('UPDATE OR IGNORE spin_steps SET video=? WHERE job=? AND look=? AND remote=? AND video IS NULL').run(video,id,look,key).changes
     })
   }
-  function deliver(account,id,ref){
-    return active(account,id,()=>{
-      if(typeof ref!=='string'||!/^sim_[a-zA-Z0-9_-]{1,60}$/.test(ref)||!step.get(id,2)?.video)return false
-      if(!db.prepare('INSERT OR IGNORE INTO spin_receipts VALUES(?,?)').run(id,ref).changes)return false
-      db.prepare("UPDATE pv_jobs SET status='completed',deadline=NULL WHERE id=?").run(id)
-      settle(id,'charge')
-      return true
+  db.exec(`CREATE TABLE IF NOT EXISTS spin_files(
+    job TEXT PRIMARY KEY REFERENCES pv_jobs(id), digest TEXT NOT NULL, video BLOB NOT NULL);
+    CREATE TRIGGER IF NOT EXISTS spin_discard AFTER UPDATE OF status ON pv_jobs
+    WHEN NEW.status IN ('expired','failed','cancelled')
+    BEGIN DELETE FROM spin_files WHERE job=NEW.id; END;`)
+  const hash=bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex')
+  // Trusted local worker only. Decode before taking the transaction lock.
+  function stageVideo(account,id,bytes){
+    if(get(account,id)?.status!=='motion'||!step.get(id,2)?.video||
+       !Buffer.isBuffer(bytes)||bytes.length>32*1024*1024||bytes.length<16)return false
+    const input=Buffer.from(bytes)
+    const check=require('node:child_process').spawnSync('python',
+      ['-B',require('node:path').join(__dirname,'spin_validate.py')],
+      {input,timeout:30000,windowsHide:true})
+    if(check.error||check.signal)throw Error('VALIDATOR_UNAVAILABLE')
+    if(check.status!==0)return false
+    return active(account,id,()=>!!db.prepare('INSERT OR IGNORE INTO spin_files VALUES(?,?,?)')
+      .run(id,hash(input),input).changes)
+  }
+  // Owner retrieval and first settlement share one transaction. Replays are free.
+  function collect(account,id){
+    return atomic(()=>{
+      expire(now())
+      const job=get(account,id)
+      if(!job||!['motion','completed'].includes(job.status))return null
+      const file=db.prepare('SELECT digest,video FROM spin_files WHERE job=?').get(id)
+      if(!file||hash(file.video)!==file.digest)return null
+      if(job.status==='motion'){
+        db.prepare('INSERT INTO spin_receipts VALUES(?,?)').run(id,'demo_'+id)
+        db.prepare("UPDATE pv_jobs SET status='completed',deadline=NULL WHERE id=?").run(id)
+        settle(id,'charge')
+      }
+      return Buffer.from(file.video)
     })
   }
   function fail(account,id){
@@ -57,6 +83,6 @@ function motionStore(db,atomic,now,expire,settle,get){
       return true
     })
   }
-  return {start,claim,record,deliver,fail}
+  return {start,claim,record,stageVideo,collect,fail}
 }
 module.exports={motionStore}
