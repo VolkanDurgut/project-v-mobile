@@ -401,3 +401,6 @@ python -B spin_inputs.py → selfie ve iki kombin → İlk sonuç görseliyle ik
 
 ## 041-P · Hareket eşleme
 python -B spin_inputs.py → İki sonucu hareketle eşleştir. İki ayrı 9:16 tam boy sonuç seç. Evet ile izinli çekimin ilk 9 saniyesi, Hayır ile çizim örneği kullanılır. Sıra elle doğrulanır. Geçici hareket klipleri temizlenir. Önizleme hareket aktarmaz. 6 Python testi, pilot ve hareket planı geçti. Web ve iPhone testi yapılmadı. Sonraki adım iki hareket çıktısını yerel kurguya almak. Canlı limit 0.
+
+## 041-Q · Masaüstünde son kurgu
+python -B spin_inputs.py → İki hareket klibini birleştir → iki farklı dikey klip (aynı çözünürlük, en az 5 sn) → yeni MP4 adı → 95 ve 96. karelerde pozu elle kontrol et → MP4 kaydet. Örnek için mobile/clips/luxury.mp4 ve weekly.mp4 kullanılabilir. İptalde geçici kurgu silinir. Çıktı sessiz, 24 fps, 192 kare. 9 Python testi ve pilot geçti. Web ve iPhone denenmedi. Yapay zekâ çağrısı yok.

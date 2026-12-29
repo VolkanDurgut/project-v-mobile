@@ -83,6 +83,36 @@ def render_demo(items, output):
         return assemble(first, second, output)
 
 
+def confirm_cut(root, path):
+    import tkinter as tk
+    from PIL import ImageTk
+    from spin_edit import transition
+    frames = transition(path)
+    win = tk.Toplevel(root)
+    win.title('Outfit Spin · 4. saniye')
+    win.configure(bg='#100d19')
+    accepted = tk.BooleanVar(master=win, value=False)
+    for col, frame in enumerate(frames):
+        img = Image.fromarray(frame)
+        img.thumbnail((198, 352))
+        photo = ImageTk.PhotoImage(img, master=win)
+        tile = tk.Label(win, image=photo, text=('1 · Son kare','2 · İlk kare')[col],
+                        compound='top', bg='#241d34', fg='white')
+        tile.photo = photo
+        tile.grid(row=0,column=col,padx=6,pady=8)
+    def save():
+        accepted.set(True)
+        win.destroy()
+    tk.Label(win,text='Pozu ve kadrajı kontrol et · 8 sn · Sessiz',bg='#100d19',
+             fg='white').grid(row=1,columnspan=2,pady=6)
+    tk.Button(win,text='İptal',command=win.destroy).grid(row=2,column=0,pady=10)
+    tk.Button(win,text='MP4 kaydet',bg='#c6abff',command=save).grid(row=2,column=1)
+    win.transient(root)
+    win.grab_set()
+    root.wait_window(win)
+    return accepted.get()
+
+
 def gui():
     import tkinter as tk
     from tkinter import filedialog
@@ -182,13 +212,39 @@ def gui():
             f"{detail}\n"
             "Fotoğraf gönderilmedi. Üretim ve harcama kapalı.")
 
-    def render():
+    def render(edit=False):
         from concurrent.futures import ThreadPoolExecutor
         from tempfile import gettempdir
         from uuid import uuid4
         import os
 
-        if any(item is None for item in items) or len({x[1] for x in items}) != 3:
+        if edit:
+            from tempfile import TemporaryDirectory
+            from spin_edit import assemble
+            clips = []
+            for n in (1, 2):
+                path = filedialog.askopenfilename(title=f'Kombin {n} · Dikey hareket klibi (en az 5 sn)',
+                                                  filetypes=[('Video', '*.mp4 *.mov *.m4v')])
+                if not path:
+                    return
+                clips.append(Path(path))
+            if clips[0] == clips[1]:
+                status.config(text='İki farklı klip seç.')
+                return
+            name = filedialog.asksaveasfilename(title='Geçiş onayından sonra kaydedilecek',
+                    defaultextension='.mp4', filetypes=[('Video', '*.mp4')], initialfile='Outfit-Spin.mp4')
+            if not name:
+                return
+            target = Path(name)
+            if target.exists() or target.suffix.lower() != '.mp4':
+                status.config(text='Yeni bir MP4 dosya adı seç.')
+                return
+            try:
+                temp = TemporaryDirectory(dir=target.parent)
+            except OSError:
+                status.config(text='Klasöre yazılamıyor.')
+                return
+        elif any(item is None for item in items) or len({x[1] for x in items}) != 3:
             status.config(text='Bir selfie ve iki farklı kombin seç.')
             return
         controls = [c for c in root.winfo_children() if isinstance(c, tk.Button)]
@@ -198,7 +254,11 @@ def gui():
         status.config(text='Görseller kontrol ediliyor ve örnek video hazırlanıyor…')
         output = Path(gettempdir()) / f'ProjectV-demo-{uuid4().hex[:12]}.mp4'
         pool = ThreadPoolExecutor(max_workers=1)
-        job = pool.submit(render_demo, tuple(items), output)
+        if edit:
+            status.config(text='İki klip birleştiriliyor…')
+            job = pool.submit(assemble, *clips, Path(temp.name)/'edit.mp4')
+        else:
+            job = pool.submit(render_demo, tuple(items), output)
         pool.shutdown(wait=False)
 
         def finish():
@@ -209,17 +269,28 @@ def gui():
                 control.config(state='normal')
             try:
                 result = job.result()
+                if edit:
+                    if not confirm_cut(root, result):
+                        status.config(text='İptal edildi. Video kaydedilmedi.')
+                        return
+                    result = result.rename(target)
             except ValueError as error:
                 status.config(text=str(error))
                 return
             except Exception:
+                if edit:
+                    status.config(text='Kurgu kaydedilemedi. Klipleri ve hedef klasörü kontrol et.')
+                    return
                 status.config(text='Demo oluşturulamadı. Node.js, OpenCV ve örnek klibi kontrol et.')
                 return
-            status.config(text=f'8 sn örnek video hazır · %TEMP%\\{result.name}')
+            finally:
+                if edit:
+                    temp.cleanup()
+            status.config(text='8 sn · Video kaydedildi' if edit else f'8 sn örnek video hazır · %TEMP%\\{result.name}')
             try:
                 os.startfile(str(result))
             except OSError:
-                status.config(text=f'Videoyu elle aç · %TEMP%\\{result.name}')
+                status.config(text='Kaydedilen videoyu klasöründen aç.' if edit else f'Videoyu elle aç · %TEMP%\\{result.name}')
         root.after(100, finish)
 
     label('Demo, hazır çizimlerle oynatılır. Fotoğrafların yalnızca giriş kontrolünde kullanılır.', 10)
@@ -234,6 +305,8 @@ def gui():
         show(root)
 
     tk.Button(root, text='İki sonucu hareketle eşleştir', command=inspect_pairs,
+              bg=accent, relief='flat', padx=16, pady=6).pack(pady=4)
+    tk.Button(root, text='İki hareket klibini birleştir', command=lambda: render(True),
               bg=accent, relief='flat', padx=16, pady=6).pack(pady=4)
     for title, action in [('Kombin sırasını değiştir', swap), ('Temizle', clear)]:
         tk.Button(root, text=title, command=action, bg=panel, fg='white',

@@ -28,6 +28,49 @@ class SpinEdit(unittest.TestCase):
             with self.assertRaises(ValueError):
                 assemble(a,b,out)
 
+    def test_review_ui(self):
+        import tkinter as tk
+        import time
+        from unittest.mock import patch
+        from spin_inputs import gui
+        from spin_edit import transition
+        clips = ROOT/'mobile/clips'
+        paths = [str(clips/'luxury.mp4'), str(clips/'weekly.mp4')]
+        with TemporaryDirectory() as d:
+            out = Path(d)/'final.mp4'
+            def run(root):
+                try:
+                    button = next(x for x in root.winfo_children()
+                                  if isinstance(x, tk.Button) and x['text']=='İki hareket klibini birleştir')
+                    for save in (False, True):
+                        def respond():
+                            for window in root.winfo_children():
+                                if isinstance(window, tk.Toplevel):
+                                    if save:
+                                        next(x for x in window.winfo_children() if isinstance(x, tk.Button)
+                                             and x['text']=='MP4 kaydet').invoke()
+                                    else:
+                                        window.destroy()
+                                    return
+                            if time.monotonic() < deadline:
+                                root.after(50, respond)
+                        deadline = time.monotonic()+25
+                        root.after(50, respond)
+                        button.invoke()
+                        while str(button['state'])=='disabled' and time.monotonic()<deadline:
+                            root.update()
+                            time.sleep(.04)
+                        self.assertEqual(list(Path(d).iterdir()), [out] if save else [])
+                    for i, frame in enumerate(transition(out)):
+                        self.assertLess(np.abs(frame[:,:,::-1]-read(out,95+i)).mean(),1)
+                finally:
+                    root.destroy()
+            with patch.object(tk.Tk,'mainloop',run), patch('os.startfile') as player, patch(
+                    'tkinter.filedialog.askopenfilename',side_effect=paths*2), patch(
+                    'tkinter.filedialog.asksaveasfilename',return_value=str(out)):
+                gui()
+                player.assert_called_once_with(str(out))
+
     def test_short(self):
         with TemporaryDirectory() as d:
             clip, out = Path(d)/'short.mp4', Path(d)/'out.mp4'

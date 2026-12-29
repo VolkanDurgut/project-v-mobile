@@ -10,6 +10,24 @@ import cv2
 ROOT = Path(__file__).resolve().parent
 
 
+def transition(path):
+    # Inspect consecutive decoded frames, without approximate keyframe seeking.
+    cap = cv2.VideoCapture(str(path))
+    frames = []
+    try:
+        for index in range(97):
+            if not cap.grab():
+                raise ValueError('Geçiş okunamadı.')
+            if index >= 95:
+                ok, frame = cap.retrieve()
+                if not ok:
+                    raise ValueError('Geçiş karesi okunamadı.')
+                frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    finally:
+        cap.release()
+    return frames
+
+
 def assemble(a, b, output):
     output = Path(output)
     if output.suffix.lower() != '.mp4' or output.exists():
