@@ -24,6 +24,8 @@ function demo(s,a){
   if(a.type==='sample')return transition(s,a)
   const history=s.history||[]
   const productions=s.productions||[]
+  if(a.type==='removeArchived')return {...s,productions:productions.map(p=>
+    p.photos?.includes(a.uri)?{title:p.title,seconds:p.seconds,count:p.photos.length-1}:p)}
   if(a.type==='forgetPhotos')return {...s,productions:productions.map(({title,seconds,count,photos})=>
     ({title,seconds,count:photos?photos.length-1:count}))}
   if(a.type==='clearPhotos')return {...s,productions:[]}

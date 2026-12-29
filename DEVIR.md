@@ -520,3 +520,9 @@ Klip/kapak ayrımı, karttan favori seçimi, kategoriye dönüş, Trend filtresi
 
 ### 042-B25 · Özgün moda kapakları
 Sekiz şablonun konsept görselleri mobile/covers.js üzerinden eşlenir. 358 × 539 JPEG kapaklar vitrin, arama, favoriler, araçlar ve demo mağazasında kullanılır. Üç demo videosu illüstrasyondur. Kapaklar kullanıcı sonucu değildir. iOS ve Android export içinde 8/8 JPEG içerik karşılaştırması geçti. Showcase, studio, media, demo, ledger, shareClip ve pilot testleri geçti. Fiziksel cihaz ve web denenmedi. FASHN ve fal.ai kapalı.
+
+## 042-B26 · 29 Aralık 2026 · Medya arşivim
+
+Stüdyoda kullanıcı onayıyla selfie veya kombin kopyası uygulama belgelerine eklenir. Profil ve medya seçiminden tekrar kullanılabilir. Toplam 24 görsel, dosya başına 16 MiB. Aynı kategoride aynı içerik ikinci kez kaydedilmez. Silme bağlı seçimi ve ilgili oturum önizlemesini kaldırır. Stüdyo temizliği arşivi korur, demo sıfırlama arşivi de siler. Galeriye yazılmaz. Canlı limit 0.
+
+Mobil testler, pilot ve ekip medya testleri geçti. Expo çevrimdışı iOS ve Android dışa aktarımı başarılı. Dosya sistemi testi simülasyondur. Web testi çalıştırılamadı. iPhone kontrolü için bir selfie ve kombin kaydet, uygulamayı kapatıp aç, Profil üzerinden kullan, bir kopyayı sil ve galeriyi kontrol et. Sonraki plan 042-B27 logo ve açılış ekranı.

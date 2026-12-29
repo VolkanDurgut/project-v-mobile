@@ -1,6 +1,6 @@
 import SyncScreen from './SyncScreen';
 import {Guide,Progress} from './Visuals';
-import {File,Paths} from 'expo-file-system';
+import {Directory,File,Paths} from 'expo-file-system';
 import Account from './AccountScreen';
 const {readFavorites,writeFavorites}=require('./account');
 const favoriteFile=()=>new File(Paths.document,'project-v-favorites-v1.json');
@@ -230,6 +230,10 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
   </SafeAreaView>;
 }
 function Studio({restart}){
+  const [archive]=useState(()=>require('./archive').archive({Directory,File,Paths}));
+  const [library,refreshLibrary]=useState(()=>{
+    try{return archive.list();}catch{return null;}
+  });
   const [offers,setOffers]=useState([]);
   const [team,setTeam]=useState([]);
   const [picks,setPicks]=useState([]);
@@ -249,13 +253,15 @@ function Studio({restart}){
   },[ledger]);
   function clearLocal(){
     Alert.alert('Cihazdaki demo verileri silinsin mi?',
-      'Bakiye 100 jetona döner. Favoriler, seçimler ve geçmiş silinir. Galerin ve sunucu kayıtları korunur.',[
+      'Bakiye 100 jetona döner. Medya arşivi, favoriler, seçimler ve geçmiş silinir. Galerin ve sunucu kayıtları korunur.',[
         {text:'Vazgeç',style:'cancel'},
         {text:'Sil ve sıfırla',style:'destructive',onPress:()=>{
           try{
             const file=favoriteFile();
             if(file.exists)file.delete();
             setSaved({ids:[],ok:true});
+            archive.clear();
+            refreshLibrary([]);
             ledger.clear();
             restart();
           }catch{Alert.alert('Silme tamamlanamadı','Bazı kayıtlar kalmış olabilir. Tekrar dene.');}
@@ -335,6 +341,62 @@ function Studio({restart}){
     focusSlot(prev=>require('./studio').nextSlot(prev,looks.length,action));
     dispatch(action);
   };
+  function keep(role,uri){
+    Alert.alert('Medya arşivine kaydet?', 'Bu fotoğrafın bir kopyası uygulamada kalacak. Profil → Medya arşivim bölümünden silebilirsin.',[
+      {text:'Vazgeç',style:'cancel'},
+      {text:'Kaydet',onPress:async()=>{
+        if(gate.current)return;
+        gate.current=true;lock(true);
+        try{
+          await archive.save(role,uri);
+          refreshLibrary(archive.list());
+          Alert.alert('Arşive kaydedildi', 'Fotoğrafı sonraki denemelerinde tekrar seçebilirsin.');
+        }catch(e){
+          Alert.alert('Kaydedilemedi',({SIZE:'Fotoğraf en fazla 16 MB olabilir.',DUPLICATE:'Bu fotoğraf zaten arşivinde.',FULL:'24 fotoğraf sınırına ulaştın. Arşivden bir fotoğraf sil.',FORMAT:'Yerel JPEG, PNG, WebP veya HEIC görseli seç.'})[e.message]||'Dosyayı ve cihazdaki boş alanı kontrol et.');
+        }finally{gate.current=false;lock(false);}
+      }}
+    ]);
+  }
+  function discard(uri){
+    Alert.alert('Arşivden sil?', 'Bu kopya, kullanıldığı seçim ve önizlemelerden de kaldırılır. Telefon galerindeki orijinal korunur.',[
+      {text:'Vazgeç',style:'cancel'},
+      {text:'Sil',style:'destructive',onPress:()=>{
+        try{
+          archive.remove(uri);
+          refreshLibrary(old=>old.filter(x=>x.uri!==uri));
+          if(face===uri)change({type:'face',uri:null});
+          if(looks.includes(uri))change({type:'remove',index:looks.indexOf(uri)});
+          send({type:'removeArchived',uri});
+        }catch{Alert.alert('Silinemedi','Arşivi yenileyip tekrar dene.');}
+      }}
+    ]);
+  }
+  function archiveItems(role){
+    if(!library)return <Text style={s.warn}>Arşiv okunamadı.</Text>;
+    const items=library.filter(x=>x.role===role);
+    if(!items.length)return <Text style={s.copy}>Henüz kayıt yok. Stüdyoda bir fotoğraf seçip arşive kaydet.</Text>;
+    return <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
+      {items.map(({uri},i)=>{
+        const selected=face===uri||looks.includes(uri);
+        const full=role==='add'&&!remaining;
+        return <View key={uri} style={{width:'47%',gap:6}}>
+          <Image source={{uri}} style={{width:'100%',aspectRatio:0.84,borderRadius:14}}/>
+          <Button label={selected?'Seçildi':full?'Kombinler dolu':'Kullan'} disabled={selected||full||busy}
+            onPress={()=>{
+              try{
+                if(!new File(uri).exists){refreshLibrary(archive.list());Alert.alert('Fotoğraf bulunamadı');return;}
+              }catch{refreshLibrary(null);Alert.alert('Arşiv okunamadı');return;}
+              mediaMenu(null);
+              change(role==='face'?{type:'face',uri}:{type:'add',uris:[uri]});
+              if(page===10)go(1);
+            }}/>
+          {page===10&&<Pressable accessibilityRole="button" accessibilityLabel={(role==='face'?'Selfie ':'Kombin ')+(i+1)+' sil'} onPress={()=>discard(uri)} style={{minHeight:44,justifyContent:'center'}}>
+            <Text style={{textAlign:'center',color:'#ffafbc'}}>Sil</Text>
+          </Pressable>}
+        </View>;
+      })}
+    </View>;
+  }
   async function pick(type,camera=false,crop=false,index=null,target=template){
     if(gate.current||(type==='video'&&!clipTest))return;
     gate.current=true;lock(true);
@@ -358,6 +420,16 @@ function Studio({restart}){
   if(page===7)return <SafeAreaView style={s.bg}>
     <SyncScreen useTeam={useTeamTemplate} OutfitDemoActions={OutfitDemoActions} Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
+  </SafeAreaView>;
+  if(page===10)return <SafeAreaView style={s.bg}>
+    <ScrollView contentContainerStyle={s.page}>
+      <Button label="‹ Profil" onPress={()=>go(3)}/>
+      <Text style={s.title}>Medya arşivim</Text>
+      <Text style={s.copy}>{library?.length??0}/24 fotoğraf · Yalnızca kendi seçtiğin kopyalar burada saklanır.</Text>
+      <Button label="Arşivi yenile" onPress={()=>{try{refreshLibrary(archive.list());}catch{refreshLibrary(null);}}}/>
+      <Text style={s.section}>Selfieler</Text>{archiveItems('face')}
+      <Text style={s.section}>Kombinler</Text>{archiveItems('add')}
+    </ScrollView>{tabs}
   </SafeAreaView>;
   if(page===9)return <SafeAreaView style={s.bg}><Header go={go} balance={session.balance}/>
     <Tools go={go} open={id=>{go(0);inspect(id);}} trial={trialStart}/>{tabs}</SafeAreaView>;
@@ -393,16 +465,18 @@ function Studio({restart}){
   return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     {mediaSlot&&<Sheet title="Medya Seç" close={()=>mediaMenu(null)}>
-      <View style={s.row}>{[['Kamera',true,false],['Arşiv',false,false],['Seç ve kırp',false,true]].map(([label,camera,crop])=>
+      <View style={s.row}>{[['Kamera',true,false],['Galeri',false,false],['Seç ve kırp',false,true]].map(([label,camera,crop])=>
         <Pressable accessibilityRole="button" key={label} style={{flex:1,backgroundColor:'#382e49',borderRadius:18,paddingVertical:24,alignItems:'center'}}
           onPress={()=>{const type=mediaSlot;mediaMenu(null);lock(true);setTimeout(()=>pick(type,camera,crop),400);}}>
           <Text style={s.name}>{camera?'◉':crop?'⌗':'▧'}</Text><Text style={s.copy}>{label}</Text>
         </Pressable>)}</View>
       <Text style={s.copy}>{mediaSlot==='face'?'Selfie':'Kombin'} · Fotoğrafların cihazında kalır.</Text>
+      <Text style={s.name}>Medya arşivim</Text>
+      {archiveItems(mediaSlot)}
     </Sheet>}
     <ScrollView ref={scroll} contentContainerStyle={[s.page,{gap:10,padding:12}]}>
       <View style={[s.row,{paddingRight:50}]}><Button label="‹  Keşfet" disabled={busy} onPress={()=>{show(false);go(0);}}/>
-        <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve Üretimlerim önizlemeleri oturumdan kaldırılır. Galerideki dosyalar korunur.',[
+        <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve Üretimlerim önizlemeleri oturumdan kaldırılır. Arşivin ve galerideki dosyalar korunur.',[
           {text:'Vazgeç',style:'cancel'},{text:'Temizle',style:'destructive',onPress:()=>{send({type:'forgetPhotos'});change({type:'reset'});}}])}/></View>
       <View pointerEvents={busy?'none':'auto'} style={s.stack}>
         <Text style={s.name}>{title}</Text>
@@ -460,6 +534,8 @@ function Studio({restart}){
             <Text style={s.brand}>01   /   SELFIE</Text>
             {face?<Photo key={face} uri={face}/>:<Text style={s.copy}>Yüzünün net göründüğü bir fotoğraf seç.</Text>}
             <View style={s.row}><Button label="Selfie çek" onPress={()=>pick('face',true)}/><Button label="Seç ve kırp" onPress={()=>pick('face',false,true)}/></View>
+            {face&&<Button label="Selfieyi arşive kaydet" onPress={()=>keep('face',face)}/>}
+            <Button label="Arşivden selfie seç" onPress={()=>mediaMenu('face')}/>
             <Guide face/>
           </View>}
           {client&&!state.custom&&looks.length>=min&&offers.length>0&&<View style={s.stack}>
@@ -471,6 +547,7 @@ function Studio({restart}){
           {slot>=0&&<Guide/>}
           {looks.map((uri,i)=>slot===i&&<View key={i} style={s.tile}>
             <Photo key={uri} uri={uri}/>
+            <Button label="Kombini arşive kaydet" onPress={()=>keep('add',uri)}/>
             <Button label="Galeriden yeniden seç ve kırp" onPress={()=>pick('add',false,true,i)}/>
             <Text style={s.kicker}>KOMBİN {i+1}</Text>
             <View style={s.row}>
@@ -484,7 +561,7 @@ function Studio({restart}){
             <View style={s.row}><Button label="Kombin çek" onPress={()=>pick('add',true)}/><Button label="Galeriden ekle" onPress={()=>pick('add')}/></View>
             <Button label="Tek kombin seç ve kırp" onPress={()=>pick('add',false,true)}/>
           </View>}
-          <Text style={s.copy}>Seçimler bu oturumda kalır. Fotoğraflar sunucuya gönderilmez.</Text>
+          <Text style={s.copy}>Arşive kaydetmediğin seçimler bu oturumda kalır. Fotoğraflar sunucuya gönderilmez.</Text>
         </>}
       </View>
     </ScrollView>
