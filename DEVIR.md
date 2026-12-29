@@ -448,3 +448,6 @@ node iphone.cjs Wi-Fi üzerinde 8082–8085 aralığında Metro kök dizinini ve
 
 ## 042-B4 · Mobil video keşfi
 Ana ekranda üç çizim klibi dokunarak oynatılır. Şablonu aç seçilen detaya gider. Keşfet kartında İzle akışı seçilen klipten başlatır. Stüdyo sıradaki fotoğrafı, işlem özeti bakiye ve kalacak jetonu gösterir. Mobil testler, pilot ve iOS export geçti. Fiziksel cihaz ve web denenmedi. Gerçek üretim kapalı.
+
+## 042-B5 · iPhone ekran düzeltmeleri
+Giriş kapağı 9:16 alana sığar. Outfit Spin çiziminde yatay sıkıştırma kaldırıldı, saat yönünde kombin geçişi eklendi. 192 kare ve 8 sn korundu. Favoriler boşsa üç örnekten seçim yapılabilir. Kamera düğmeleri Selfie çek ve Kombin çek oldu. Mobil, sync, pilot ve iOS export geçti. Klipten 7 kare kontrol edildi. Yeni sürüm fiziksel cihazda ve webde denenmedi. Gerçek üretim kapalı.

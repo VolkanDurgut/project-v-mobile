@@ -28,7 +28,7 @@ export function Welcome({go,trial,open,Player,demos}){
   return <ScrollView contentContainerStyle={[s.page,{gap:14}]}>
     <View style={s.between}>
       <Text style={s.brand}>V    /    PROJECT V</Text>
-      <Text style={s.caption}>DEMO   •   0{index+1} / 03</Text>
+      <Text style={s.caption}>DEMO</Text>
     </View>
     <Text style={s.title}>Bir selfie.{'\n'}<Text style={{color:tint}}>Senin tarzın.</Text></Text>
     <View style={s.showcase}>
@@ -36,7 +36,7 @@ export function Welcome({go,trial,open,Player,demos}){
         <View style={{width:'48%',aspectRatio:9/16,borderRadius:17,overflow:'hidden'}}>
           {play?<Player key={id} uri={demos[id]} feed/>:
             <Pressable accessibilityRole="button" accessibilityLabel={name+' örnek videosunu oynat'} style={{flex:1}} onPress={()=>setPlay(true)}>
-              <Image source={poster} style={StyleSheet.absoluteFillObject} resizeMode="cover"/>
+              <Image source={poster} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
               <Text style={s.play}>▶  İzle</Text>
             </Pressable>}
         </View>
@@ -72,7 +72,20 @@ export function Heart({saved,toggle,name}){
 export function Library({persistent,favorites,toggle,open,go}){
   return <ScrollView contentContainerStyle={s.page}>
     <Text style={s.brand}>V    /    KOLEKSİYON</Text><Text style={s.title}>Favoriler</Text>
-    <Text style={s.copy}>{favorites.length?(persistent?'Favorilerin bu cihazda saklanır.':'Yalnızca bu oturumda kullanılabilir.'):'Keşfet’te şablon adının yanındaki kalbe dokunarak buraya ekle.'}</Text>
+    <Text style={s.copy}>{favorites.length?(persistent?'Favorilerin bu cihazda saklanır.':'Yalnızca bu oturumda kullanılabilir.'):'Beğendiğin şablonları kalbe dokunarak buraya kaydet.'}</Text>
+    {!favorites.length&&<View style={s.showcase}>
+      <Text style={s.brand}>İLK FAVORİNİ SEÇ</Text>
+      {featured.map(([id,img])=><View key={id} style={[s.between,{paddingRight:0}]}>
+        <Pressable accessibilityRole="button" onPress={()=>open(id)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:12}}>
+          <Image source={img} style={{width:48,height:78,borderRadius:9}}/>
+          <View style={{flex:1,gap:4}}>
+            <Text style={s.name}>{templates[id][0]}</Text>
+            <Text style={s.caption}>{templates[id][3]} sn · Önizle  →</Text>
+          </View>
+        </Pressable>
+        <Heart saved={false} name={templates[id][0]} toggle={()=>toggle(id)}/>
+      </View>)}
+    </View>}
     {favorites.map(id=>{
       const [name,min,max,time]=templates[id];
       return <View key={id} style={s.row}>
@@ -111,7 +124,7 @@ const s=StyleSheet.create({
   tab:{flex:1,alignItems:'center',paddingVertical:7,borderRadius:16,gap:2},
   active:{backgroundColor:'#302047'},icon:{fontSize:23,color:'#cec6dc'},caption:{fontSize:12,color:'#cec6dc',fontWeight:'600'},
   page:{padding:22,gap:18,flexGrow:1},brand:{fontSize:13,letterSpacing:2,color:'#c6abff',fontWeight:'800'},
-  between:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'},
+  between:{paddingRight:48,flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'},
   showcase:{padding:12,borderRadius:26,backgroundColor:'#211a30',gap:12,borderWidth:1,borderColor:'#3e3056'},
   play:{position:'absolute',bottom:10,alignSelf:'center',paddingHorizontal:14,paddingVertical:8,
     color:'white',backgroundColor:'#130e20e6',fontWeight:'700',borderRadius:20},

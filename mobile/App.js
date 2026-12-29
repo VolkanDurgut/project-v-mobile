@@ -376,14 +376,14 @@ function Studio(){
           <Guide face/>
           {face&&<Photo key={face} uri={face}/>}
 
-          <View style={s.row}><Button label="Kamera" onPress={()=>pick('face',true)}/><Button label="Galeriden seç ve kırp" onPress={()=>pick('face',false,true)}/></View>
+          <View style={s.row}><Button label="Selfie çek" onPress={()=>pick('face',true)}/><Button label="Galeriden seç ve kırp" onPress={()=>pick('face',false,true)}/></View>
           </>}
           {client&&!state.custom&&looks.length>=min&&offers.length>0&&<View style={s.stack}>
             <Text style={s.brand}>SUNUCU DEMOSU · SON TEKLİF</Text>
             {offers.filter(q=>q.template===template&&q.count===looks.length).map(q=>
               <Text key={q.model} style={s.copy}>{q.model} · {q.reason==='cap'?'Maliyet sınırı aşıldı':q.reason?'Kombin gerekli':q.amount+' test jetonu'}</Text>)}
           </View>}
-          {remaining>0&&<Text style={s.copy}>Pinterest’ten kaydettiğin her görselde tek kombin olsun.</Text>}
+          {remaining>0&&<Text style={s.copy}>Kombinler · Pinterest’ten kaydettiğin her görselde tek kombin olsun.</Text>}
           {slot>=0&&<Guide/>}
           {looks.map((uri,i)=>slot===i&&<View key={i} style={s.tile}>
             <Photo key={uri} uri={uri}/>
@@ -394,7 +394,7 @@ function Studio(){
               <Button label="Arkaya" disabled={i===looks.length-1} onPress={()=>change({type:'move',index:i,to:i+1})}/>
               <Button label="Sil" onPress={()=>change({type:'remove',index:i})}/>
             </View></View>)}
-          {remaining>0&&<View style={s.row}><Button label="Kamera" onPress={()=>pick('add',true)}/><Button label="Galeriden ekle" onPress={()=>pick('add')}/></View>}
+          {remaining>0&&<View style={s.row}><Button label="Kombin çek" onPress={()=>pick('add',true)}/><Button label="Galeriden ekle" onPress={()=>pick('add')}/></View>}
           {remaining>0&&<Button label="Tek kombin seç ve kırp" onPress={()=>pick('add',false,true)}/>}
           <Text style={s.copy}>Seçimler bu oturumda kalır. Fotoğraflar sunucuya gönderilmez.</Text>
         </>}
