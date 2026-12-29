@@ -360,3 +360,7 @@ spin_inputs_test.py sentetik görseller ve gizli panelle geçti. spin_edit_test.
 ## 041-G · Giydirme provası
 python -B spin_inputs.py → üç ayrı görsel seç → Giydirme adımlarını kontrol et. Yerel Node süreci pilot.cjs task ile Balanced 1k isteğini hazırlar. Product to Model selfie ve birinci kombinle 9:16 görsel planlar. Try-On Max ikinci kombin için henüz üretilmeyen ilk görseli bekler. Yer tutucu yalnız provada kullanılır. Fotoğraf çıktısı, ağ çağrısı, anahtar veya harcama yok. Quality maliyet senaryosu ayrıdır.
 spin_inputs_test.py ve pilot-test.cjs geçti. Fiziksel cihaz, web ve canlı model denenmedi. Bütçe 0 TL.
+
+## 041-G · Kling hareket hazırlığı
+python -B spin_motion.py --demo --out "$env:TEMP\spin-ref" ile yeni klasöre iki sessiz H.264 referans ve yer tutuculu plan.json yazılır. İzinli sabit fps çekim için --demo yerine --source "dosya.mp4" --start 0 kullan. Windows, OpenCV ve Node gerekir. Görüntüleri proje dışında tut. Pencereler 0–5 ve 4–9 sn. Gerçek üretim öncesi baş ve vücut görünürlüğünü kontrol et. https://fal.ai/models/fal-ai/kling-video/v2.6/standard/motion-control/api
+spin_motion_test.py her kodlamayı ayrı ve 95/96 karelerinin kesimini birlikte sınadı. İki H.264 geçişinde renk farkı birikebilir. motion-plan-test ve pilot-test geçti. Web, cihaz ve canlı API denenmedi. Harcama 0 TL.
