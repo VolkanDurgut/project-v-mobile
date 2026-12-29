@@ -497,3 +497,14 @@ python -B spin_inputs.py → selfie ve iki kombin → İlk sonucu aç ve incele 
 
 ### 042-B20 · İlk kare kontrolü
 FASHN product-to-model, balanced 1k, tek çıktı, yüz referansı dahil tahmini 3 kredi (0,225 USD). https://docs.fashn.ai/api-reference/product-to-model ve https://help.fashn.ai/plans-and-pricing/api-pricing . Gerçek bakiye ve tüketim ölçülmedi. Canlı limit 0. Bozuk, tek renk, girişle özdeş, animasyonlu veya oranı uygun olmayan ilk sonuç onaya geçmez. Teknik ret ücret iadesi anlamına gelmez. Sağlayıcı geçmişini kontrol et. 22 Python testi, spin-once ve pilot geçti. Web, telefon ve canlı üretim denenmedi. Sonraki adım açık bütçe ve görsel gönderim onayından sonra tek sonuçta yüz, kıyafet, poz ve gerçek kredi farkının kontrolü.
+
+### 042-B21 · Mobil arayüz ve genel kontrol
+30 referans görüntüsü, ZIP dosya adı sırasıyla 1–30. Arşiv depoya alınmadı. Renkler #0d0a13 zemin, #251f31 yüzey, #c6abff vurgu. Sistem yazı tipi.
+- 1–7 Tanıtım ve izinler. Üç klipli giriş, atlama, fotoğrafsız demo. Bildirim ve takip isteği eklenmedi.
+- 8–11 Teklif, üyelik ve giriş. Demo paket seçimi mevcut. Abonelik, geri yükleme, sosyal giriş ve süreli kampanya yok.
+- 12–14, 16–21, 25 Katalog. Üst menü, kategori baloncukları, vitrin, yatay koleksiyonlar, ekip kataloğu, arama. Trend sırası editoryal. Sekiz şablon, üç klip, altı görsel. Özel çekim eksik.
+- 15, 29–30 Oluşturma. Önizleme, talimatlar, selfie ve kıyafet alanları, kamera, arşiv, kırpma. Çözünürlük seçimi, dosya arşivi ve gerçek üretim yok.
+- 22–23 Akış ve geçmiş. Yerel klipler, favoriler, işlemler ve oturum önizlemeleri. Sosyal gönderi ve bulut geçmişi yok.
+- 24, 26–28 Araçlar. Mevcut demolar ve yerel katalog bağlandı. Harici üretken düzenleme modelleri yok.
+Testler: iOS Expo export, mobil testler, sekiz şablon ve beş sekme için simüle edilmiş yönlendirme, pilot ve team-media geçti. Fiziksel cihaz, web ve gerçek servisler doğrulanmadı. Bütçe sıfır.
+Öncelik: küçük iPhone ekranında medya seçimi, geri dönüş, klip duraklatma ve geçmiş testi. Ardından sekiz özgün dikey kapak ve her şablona uygun örnek klip. Ücretli pilot için ayrı izin bekleniyor.

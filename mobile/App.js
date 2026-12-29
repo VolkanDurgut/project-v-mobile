@@ -4,7 +4,8 @@ import {File,Paths} from 'expo-file-system';
 import Account from './AccountScreen';
 const {readFavorites,writeFavorites}=require('./account');
 const favoriteFile=()=>new File(Paths.document,'project-v-favorites-v1.json');
-import {Tabs,Welcome,Library,Profile} from './Navigation';
+import {Dock,Intro,Header,Tools,Sheet} from './Showcase';
+import {Library,Profile} from './Navigation';
 import Discover,{demos} from './Discover';
 import {Asset} from 'expo-asset';
 import {Platform,Share} from 'react-native';
@@ -20,7 +21,7 @@ const {chooseMedia,quality,inspectPhotos}=require('./media');
 function Button({label,onPress,primary,disabled}){
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
     style={({pressed})=>[s.button,primary&&s.primary,{opacity:disabled ? 0.4 : pressed ? 0.68 : 1}]}>
-    <Text style={s.buttonText}>{label}</Text></Pressable>;
+    <Text style={[s.buttonText,primary&&{color:'#140e20'}]}>{label}</Text></Pressable>;
 }
 function Player(props){
   const [attempt,retry]=useReducer(n=>n+1,0);
@@ -240,6 +241,7 @@ function Studio(){
   const [state,dispatch]=useReducer(update,initial);
   const [busy,lock]=useState(false),[preview,show]=useState(false);
   const gate=useRef(false),scroll=useRef(null);
+  const [mediaSlot,mediaMenu]=useState(null);
   const [page,setPage]=useState(-1);
   const [saved,setSaved]=useState(()=>{
     try{return {ids:readFavorites(favoriteFile()),ok:true};}
@@ -252,9 +254,9 @@ function Studio(){
     catch{setSaved({ids,ok:false});Alert.alert('Kaydedilemedi','Favoriler bu oturumda kullanılabilir.');}
   }
   const [inspected,inspect]=useState(null);
-  const go=id=>{inspect(null);show(false);setPage(id);};
+  const go=id=>{inspect(null);show(false);mediaMenu(null);setPage(id);};
   const trialStart=()=>tryDemo({type:'sample'});
-  const tabs=<Tabs page={page>=4?3:page} go={go} disabled={busy}/>;
+  const tabs=<Dock page={page} go={go} disabled={busy}/>;
   const {face,looks,template,videos}=state,video=videos[template];
   const clipTest=__DEV__&&process.env.EXPO_PUBLIC_CLIP_TEST==='1';
   const detailId=inspected??template;
@@ -297,36 +299,53 @@ function Studio(){
     <SyncScreen useTeam={useTeamTemplate} OutfitDemoActions={OutfitDemoActions} Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
   </SafeAreaView>;
-  if(page>=4)return <SafeAreaView style={s.bg}>
+  if(page===9)return <SafeAreaView style={s.bg}><Header go={go} balance={session.balance}/>
+    <Tools go={go} open={id=>{go(0);inspect(id);}} trial={trialStart}/>{tabs}</SafeAreaView>;
+  const historyTabs=<View style={{flexDirection:'row',marginHorizontal:12,borderRadius:24,backgroundColor:'#221b2e'}}>
+    {[[6,'Oluşturulanlar'],[2,'Favoriler'],[5,'İşlemler']].map(([i,name])=><Pressable key={i} onPress={()=>go(i)}
+      style={{flex:1,borderRadius:24,paddingVertical:12,backgroundColor:page===i?'#503e69':'transparent'}}><Text adjustsFontSizeToFit numberOfLines={1} style={{textAlign:'center',color:'white',fontSize:13}}>{name}</Text></Pressable>)}
+  </View>;
+  if(page>=4&&page!==8)return <SafeAreaView style={s.bg}>
+    {page!==4&&<><Header go={go} balance={session.balance}/>{historyTabs}</>}
     <Account key={page} page={page} session={session} send={send} go={go} Preview={Preview}/>
     {tabs}
   </SafeAreaView>;
-  if(page!==0&&page!==1)return <SafeAreaView style={s.bg}>
+  if(page!==0&&page!==1&&page!==8)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
-    {page===-1?<Welcome go={go} trial={trialStart} Player={Player} demos={demos} open={id=>{go(0);inspect(id);}}/>:page===2?
+    {page===2&&<><Header go={go} balance={session.balance}/>{historyTabs}</>}
+    {page===-1?<Intro go={go} trial={trialStart} Player={Player} demos={demos}/>:page===2?
       <Library persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{go(0);inspect(id);}}/>:
       <Profile persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
-  if(page===0)return <SafeAreaView style={s.bg}>
+  if(page===0||page===8)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+      <Discover key={page} stream={page===8} go={go} balance={session.balance} team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={i=>{if(select(i))go(1);}} Player={Player}/>
     </View>
     {tabs}
   </SafeAreaView>;
+  const studioClip=state.custom?(available&&client?client.media(state.custom.id,'mp4'):null):demos[template];
   const missing=[!face?'1 selfie':'',min>looks.length?(min-looks.length)+' kombin':''].filter(Boolean);
   return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
-    <ScrollView ref={scroll} contentContainerStyle={s.page}>
+    {mediaSlot&&<Sheet title="Medya Seç" close={()=>mediaMenu(null)}>
+      <View style={s.row}>{[['Kamera',true,false],['Arşiv',false,false],['Seç ve kırp',false,true]].map(([label,camera,crop])=>
+        <Pressable accessibilityRole="button" key={label} style={{flex:1,backgroundColor:'#382e49',borderRadius:18,paddingVertical:24,alignItems:'center'}}
+          onPress={()=>{const type=mediaSlot;mediaMenu(null);lock(true);setTimeout(()=>pick(type,camera,crop),400);}}>
+          <Text style={s.name}>{camera?'◉':crop?'⌗':'▧'}</Text><Text style={s.copy}>{label}</Text>
+        </Pressable>)}</View>
+      <Text style={s.copy}>{mediaSlot==='face'?'Selfie':'Kombin'} · Fotoğrafların cihazında kalır.</Text>
+    </Sheet>}
+    <ScrollView ref={scroll} contentContainerStyle={[s.page,{gap:10,padding:12}]}>
       <View style={[s.row,{paddingRight:50}]}><Button label="‹  Keşfet" disabled={busy} onPress={()=>{show(false);go(0);}}/>
         <Button label="Temizle" disabled={busy} onPress={()=>Alert.alert('Seçimler temizlensin mi?','Selfie, kombinler ve Üretimlerim önizlemeleri oturumdan kaldırılır. Galerideki dosyalar korunur.',[
           {text:'Vazgeç',style:'cancel'},{text:'Temizle',style:'destructive',onPress:()=>{send({type:'clearPhotos'});change({type:'reset'});}}])}/></View>
       <View pointerEvents={busy?'none':'auto'} style={s.stack}>
-        <Text style={s.title}>{title}</Text>
+        <Text style={s.name}>{title}</Text>
         <Text style={s.copy}>{seconds} sn  ·  1 selfie  ·  {min===max?min:min+'–'+max} kombin</Text>
         {!available&&<Text style={s.warn}>Şablon artık bağlı katalogda yok. Başka bir şablon seç.</Text>}
         {preview&&ready(state)&&available?<View style={s.stack}>
@@ -337,6 +356,7 @@ function Studio(){
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>
         </View>:<>
+          {studioClip&&!clipTest&&<Player compact key={state.custom?.id??template} uri={studioClip}/>}
           <Pressable accessibilityRole="button" accessibilityState={{expanded:switching}} onPress={()=>setSwitching(!switching)} style={{minHeight:44,justifyContent:'center'}}>
             <Text style={s.kicker}>{switching?'Listeyi kapat  −':'Şablonu değiştir  ＋'}</Text>
           </Pressable>
@@ -352,29 +372,21 @@ function Studio(){
           <View style={s.row}><Button label={video?'Klibi değiştir':'Örnek video seç'} onPress={()=>pick('video')}/>
           {video&&<Button label="Kaldır" onPress={()=>change({type:'video',uri:null})}/>}</View>
           </>}
-          <View style={s.stack}>
-            <Text style={s.section}>{!face?'Selfie seç':looks.length<min?'Kombinlerini ekle':'Fotoğrafların hazır'}</Text>
-            <View style={{flexDirection:'row',gap:5}}>
-              {Array.from({length:1+max},(_,i)=><View key={i} style={{flex:1,height:5,borderRadius:4,
-                backgroundColor:(i===0?face:looks[i-1])?'#c6abff':'#403255'}}/>)}
-            </View>
-            <Text style={s.copy}>{face?'Selfie seçildi':'1 selfie gerekli'} · {looks.length}/{max} kombin
-              {looks.length<min?' · '+(min-looks.length)+' kombin daha gerekli':remaining?' · '+remaining+' isteğe bağlı':''}</Text>
-          </View>
           <View style={{flexDirection:'row',gap:5}}>
-            {[face,...looks,...(remaining?[null]:[])].map((uri,n)=>{
+            {[face,...looks,...Array(remaining).fill(null)].map((uri,n)=>{
               const i=n-1,selected=slot===i;
-              const label=n===0?'Selfie':uri?'Kombin '+n:'Kombin ekle';
+              const label=n===0?'Selfie':uri?'Kombin '+n:'Kombin ekle '+n;
               return <Pressable key={n} accessibilityRole="button" accessibilityLabel={label}
                 accessibilityState={{selected}} disabled={busy}
-                onPress={()=>{if(!uri)pick(n?'add':'face');else focusSlot(i);}}
-                style={{flex:1,maxWidth:96,height:86,alignItems:'center',justifyContent:'center',borderRadius:13,
+                onPress={()=>{if(!uri)mediaMenu(n?'add':'face');else focusSlot(i);}}
+                style={{flex:1,maxWidth:165,height:126,alignItems:'center',justifyContent:'center',borderRadius:13,
                   backgroundColor:'#241c33',borderWidth:2,borderColor:selected?'#c6abff':'#403255'}}>
-                {uri?<Image source={{uri}} style={{width:'100%',height:54,borderRadius:10}}/>:<Text style={s.name}>+</Text>}
-                <Text style={{color:'white',fontWeight:'700',fontSize:11,marginTop:3}}>{n===0?'Selfie':uri?n:'Ekle'}</Text>
+                {uri?<Image source={{uri}} style={{width:'100%',height:92,borderRadius:10}}/>:<Text style={s.name}>+</Text>}
+                <Text style={{color:'white',fontWeight:'700',fontSize:11,marginTop:3}}>{n===0?'Selfie':uri?n:n>min?'Ek '+n:'Kıyafet '+n}</Text>
               </Pressable>;
             })}
           </View>
+          <Text style={s.copy}>{face?'Selfie seçildi':'1 selfie gerekli'} · {looks.length}/{max} kombin · {min} zorunlu</Text>
           {slot===-1&&<View style={s.tile}>
             <Text style={s.brand}>01   /   SELFIE</Text>
             {face?<Photo key={face} uri={face}/>:<Text style={s.copy}>Yüzünün net göründüğü bir fotoğraf seç.</Text>}
@@ -407,8 +419,7 @@ function Studio(){
         </>}
       </View>
     </ScrollView>
-    {!preview&&<View style={s.dock}><Button primary disabled={busy||!ready(state)||!available} label={busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Son kontrol ve önizleme  →'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
-    {tabs}
+    {!preview&&<View style={s.dock}><Button primary disabled={busy||!ready(state)||!available} label={busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Oluştur  ·  '+(state.custom?.tokens??defaultPrice)+' ✦  ›'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
   </SafeAreaView>;
 }
 export default function App(){return <SafeAreaProvider><Studio/></SafeAreaProvider>;}
@@ -418,7 +429,7 @@ const s=StyleSheet.create({
   brand:{color:'#ccafff',fontSize:14,letterSpacing:2,fontWeight:'800'},title:{color:'white',fontSize:32,fontWeight:'800'},
   section:{color:'#f2eaff',fontSize:20,fontWeight:'700',marginTop:10},copy:{color:'#c4bcd1',lineHeight:21},
   button:{minHeight:46,justifyContent:'center',backgroundColor:'#292236',borderRadius:16,paddingHorizontal:14,paddingVertical:10},
-  primary:{backgroundColor:'#783fda',minHeight:54},buttonText:{color:'white',textAlign:'center',fontWeight:'700'},
+  primary:{backgroundColor:'#c6abff',borderRadius:32,minHeight:52},buttonText:{color:'white',textAlign:'center',fontWeight:'700'},
   rail:{gap:10},card:{width:146,minHeight:110,justifyContent:'space-between',backgroundColor:'#211a30',padding:14,borderRadius:20,borderWidth:1,borderColor:'#403255'},
   selected:{backgroundColor:'#48217e',borderColor:'#c194ff'},name:{color:'white',fontSize:17,fontWeight:'700'},
   kicker:{color:'#dbc2ff',fontSize:12,letterSpacing:1,fontWeight:'700'},tile:{gap:10,padding:12,backgroundColor:'#1b1624',borderRadius:18},

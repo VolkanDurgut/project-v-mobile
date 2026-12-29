@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {Alert,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {Image,Alert,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {packs}=require('./account');
 const {price}=require('./demo');
 export default function Account({page,session,send,go,Preview}){
@@ -13,6 +13,13 @@ export default function Account({page,session,send,go,Preview}){
     ]);
   }
   return <ScrollView contentContainerStyle={s.page}>
+    {page===4&&<View style={{flexDirection:'row',height:210,borderRadius:22,overflow:'hidden'}}>
+      {[require('./clips/look1.jpg'),require('./clips/weekly2.jpg'),require('./clips/luxury0.jpg')].map(src=><Image key={src} source={src} style={{flex:1,height:'100%'}}/>)}
+      <View style={{position:'absolute',bottom:0,width:'100%',padding:14,backgroundColor:'#100c1bd9'}}>
+        <Text style={s.name}>Project V  ✦  Demo</Text>
+        <Text style={s.body}>Şablonları ücretsiz dene</Text>
+      </View>
+    </View>}
     <Pressable accessibilityRole="button" onPress={()=>go(3)} style={s.back}><Text style={s.accent}>‹   Profil</Text></Pressable>
     <Text style={s.title}>{['Jeton mağazası','İşlem geçmişi','Üretimlerim'][page-4]}</Text>
     <Text style={s.accent}>DEMO    /    {balance} jeton</Text>
@@ -37,7 +44,11 @@ export default function Account({page,session,send,go,Preview}){
     {page===6&&<>
       <Pressable accessibilityRole="button" onPress={()=>go(7)} style={s.back}><Text style={s.accent}>Sunucu videolarımı aç →</Text></Pressable>
       <Text style={s.body}>Son 10 Stüdyo önizlemesi bu oturumda görünür. Video dosyası oluşturulmaz.</Text>
-      {!productions.length&&<Text style={s.name}>Henüz onayladığın bir fotoğraf sırası yok.</Text>}
+      {!productions.length&&<View style={{gap:14}}>
+        <View style={{flexDirection:'row',gap:8}}>{[0,1,2].map(i=><View key={i} style={{flex:1,aspectRatio:0.68,borderRadius:16,backgroundColor:'#211a30'}}/>)}</View>
+        <Text style={[s.name,{textAlign:'center'}]}>Oluşturma geçmişin boş</Text>
+        <Text style={[s.body,{textAlign:'center'}]}>Onayladığın fotoğraf sıraları burada görünür.</Text>
+      </View>}
       {productions.map(({title,photos,seconds},i)=><View key={i} style={s.card}>
         <Pressable accessibilityRole="button" onPress={()=>open(opened===i?null:i)}>
           <Text style={s.name}>{title} · {seconds} sn</Text>

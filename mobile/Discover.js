@@ -1,3 +1,4 @@
+import {Shelves,Header,Sheet} from './Showcase';
 import {Poster} from './Visuals';
 import Feed from './Feed';
 import {Heart} from './Navigation';
@@ -28,7 +29,7 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [local,setLocal]=React.useState(null);
   const [count,filter]=React.useState(null);
   const [visible,setVisible]=React.useState(true);
@@ -38,7 +39,9 @@ export default function Discover({favorites,toggleFeed,team,client,useTeam,picks
   const [query,setQuery]=React.useState('');
   const [category,setCategory]=React.useState('');
   const [detail,setDetail]=React.useState(openDetail);
-  const [feed,setFeed]=React.useState(false);
+  const [feed,setFeed]=React.useState(stream);
+  const [browse,setBrowse]=React.useState(false);
+  const [help,setHelp]=React.useState(false);
   const [all,showAll]=React.useState(false);
   const results=require('./catalog').featured(search(count,category,query),picks,demos,all||clipTest);
 
@@ -60,13 +63,16 @@ export default function Discover({favorites,toggleFeed,team,client,useTeam,picks
     </Pressable>
   </ScrollView>;
   const playable=feedItems(results,videos,demos,client?extra:[]);
-  if(feed&&playable.length)return <Feed favorites={favorites} toggle={toggleFeed} items={startAt(playable,feed)} client={client} Player={Player} close={()=>setFeed(false)}
+  if(feed&&playable.length)return <Feed favorites={favorites} toggle={toggleFeed} items={startAt(playable,feed)} client={client} Player={Player} close={()=>stream?go(0):setFeed(false)}
     useItem={item=>item.team?useTeam(item.team):enter(item.id)}
     detail={item=>{setFeed(false);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
+  if(!browse&&!detail)return <><Header go={go} balance={balance}/>
+    <Shelves open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
+  </>;
   return <ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
     {detail?<Pressable style={[s.link,{alignSelf:'flex-start'}]} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.heading}>‹  Keşfet</Text></Pressable>:<>
-    <Text style={s.brand}>V   /   PROJECT V</Text>
+    <Pressable style={s.link} onPress={()=>setBrowse(false)}><Text style={s.heading}>‹  Şablonlar</Text></Pressable>
     <View style={s.line}>
       <Text style={s.title}>Keşfet</Text>
       {playable.length>0&&<Pressable accessibilityRole="button" style={[s.chip,{backgroundColor:'#c6abff'}]} onPress={()=>{Keyboard.dismiss();setFeed(true);}}>
@@ -119,9 +125,20 @@ export default function Discover({favorites,toggleFeed,team,client,useTeam,picks
       <Text style={s.info}>1 selfie · {min===max?min:min+'–'+max} kombin</Text>
       <Text style={s.brand}>{price} deneme jetonu</Text>
     </View>
-    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:colors[id]}]} onPress={()=>enter(id)}>
-      <Text style={s.label}>Stüdyoda kullan   →</Text>
+    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:"#c6abff"}]} onPress={()=>setHelp(true)}>
+      <Text style={s.label}>Oluştur  ·  {price} ✦</Text>
     </Pressable>
+    {help&&<Sheet title="Talimatlar" close={()=>setHelp(false)}>
+      <ScrollView horizontal contentContainerStyle={{gap:8}}>
+        {Array.from({length:min+1},(_,i)=><View key={i} style={{width:86,gap:5}}>
+          <Image source={i===0?require('./clips/portrait.jpg'):i%2?require('./clips/look0.jpg'):require('./clips/weekly2.jpg')} style={{width:86,height:112,borderRadius:12}}/>
+          <Text style={s.info}>{i?'Kombin '+i:'Selfie'}</Text></View>)}
+      </ScrollView>
+      <Text style={s.info}>✓  Yüzünün net göründüğü bir selfie seç.</Text>
+      {max>0&&<Text style={s.info}>✓  Her fotoğrafta tek kombin olsun. Başka kişilerin yüzlerini kırp.</Text>}
+      <Text style={s.info}>✓  Fotoğraflar cihazında kalır. Bu deneme kişisel video üretmez.</Text>
+      <Pressable style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{setHelp(false);enter(id);}}><Text style={s.label}>Devam Et</Text></Pressable>
+    </Sheet>}
     <Text style={s.info}>{video?'Galeriden seçildi':source?'İllüstrasyon demo · Yapay zekâ çıktısı değildir':'Hareketli kapak · Demo'}</Text>
     <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
     <Text style={s.info}>{guides[id][1]}</Text>
