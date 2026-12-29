@@ -479,3 +479,6 @@ Trend adayları → üretim için işaretli satır → Üretim planı hazırla �
 
 ### 042-B14 · Yerel üretim taslakları
 Ekip Stüdyosu → Video ritminden hareket metni hazırla → Örnekle dene veya İzinli video seç → Taslağı kaydet. Taslak aç ile .vplan dosyasını seç. Fikir adı, kesimler, hareketler, ekip kararları ve seçilen plan korunur. Metin güncel plan tanımından oluşturulur. Kayıt elle yapılır. Video ve dosya yolu saklanmaz. Yeniden kare incelemek için aynı kaynak SHA-256 ile eşleştirilir. 21 Python testi, pilot ve team-media geçti. Web ve iPhone denenmedi. Canlı işlem yok.
+
+### 042-B15 · Yerel üretim paketi
+Video ritminden hareket metni hazırla → Taslak aç veya Örnekle dene → Üretim paketi. Eksikleri kontrol et ve .vpack.json kaydet. Paket 1 selfie, sabit kombin sayısı, planın standart hareket komutları, ayrı ekip kararları, kırpma aralıkları ve 24 fps kurgu karelerini içerir (bitiş hariç). Fiyat boş, yayın kapalı. Dosya katalog kaydı oluşturmaz. 22 Python testi, pilot ve team-media geçti. Web ve iPhone denenmedi.

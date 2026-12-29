@@ -20,3 +20,4 @@ mobile/dist/
 mobile/*.tgz
 /team-media/
 *.vplan
+*.vpack.json

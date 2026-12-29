@@ -5,6 +5,24 @@ from team_rhythm import rhythm,brief,open_rhythm,PLANS
 
 
 class Rhythm(unittest.TestCase):
+    def test_packages(self):
+        from team_rhythm import production_package
+        for index,(looks,total) in enumerate([(2,8),(3,9),(1,6)]):
+            item=production_package(dict(motion=[(0,1,'Dönüş')]),index,'x'*49,False)
+            self.assertEqual(item['inputs'],dict(selfies=1,looks=looks))
+            self.assertEqual(item['catalog']['seconds'],total)
+            self.assertIn('Adı 48 karaktere kısalt',item['pending'])
+            self.assertIsNone(item['catalog']['tokens'])
+            self.assertFalse(item['publish'])
+            self.assertEqual(item['liveLimit'],0)
+            frames=[]
+            for clip in item['clips']:
+                frames.extend(range(*clip['outputFrames']))
+                self.assertLessEqual(clip['trimSeconds'][1],clip['generateSeconds'])
+                self.assertIn('9:16',clip['prompt'])
+            self.assertEqual(frames,list(range(total*24)))
+            self.assertIn(item['coverFrame'],frames)
+
     def test_plans(self):
         for i,(length,cuts) in enumerate([(8,[96]),(9,[72,144]),(6,[])]):
             data=dict(fps=24,seconds=length,cuts=cuts)
@@ -69,6 +87,16 @@ class Rhythm(unittest.TestCase):
                         with patch('team_rhythm.fingerprint',return_value='wrong'), patch('tkinter.messagebox.showwarning') as warn:
                             top.winfo_children()[2].invoke()
                             warn.assert_called_once()
+                        import json
+                        target=path.with_name('test.vpack.json')
+                        with patch('tkinter.messagebox.askokcancel',return_value=True), patch('tkinter.filedialog.asksaveasfilename',return_value=str(target)):
+                            top.winfo_children()[5].invoke()
+                        package=json.loads(target.read_text(encoding='utf8'))
+                        self.assertEqual(package['catalog']['title'],'Avlu')
+                        self.assertEqual(package['decisions'],{'0':'Dönüş'})
+                        self.assertTrue(package['sample'])
+                        self.assertNotIn('digest',package)
+                        self.assertIn(package['clips'][0]['prompt'],text)
                         path.write_text('{}')
                         with patch('tkinter.messagebox.showerror') as error:
                             top.winfo_children()[3].invoke()

@@ -32,11 +32,37 @@ def rhythm(data):
     return choice, typical
 
 
+def production_package(data, index, idea, sample):
+    title, shots, seconds, cover = PLANS[index]
+    scene, actions = STYLES[index]
+    count = len(shots)
+    if len(actions)!=count or not 1<=count<=5:
+        raise ValueError('Kombin sayısı ve hareketler uyuşmuyor.')
+    name = (idea or '').strip() or title
+    total = seconds*count
+    clips = []
+    for i,action in enumerate(actions):
+        clips.append(dict(look=i+1, generateSeconds=5 if seconds<=4 else 10,
+            trimSeconds=[.5,.5+seconds], outputFrames=[i*seconds*24,(i+1)*seconds*24],
+            prompt=f'Kombin {i+1} için onaylı tam boy görseli kullan. Dikey 9:16. {scene} '
+                   f'Tek yetişkin, tam boy. {action} Yüz, kumaş ve renkler sabit kalsın. '
+                   'Eller ve ayakkabılar kadrajda olsun. Yazı, logo ve ses yok.'))
+    pending = ['Jeton fiyatı (1–100)', 'Son MP4 (en fazla 50 MB)', 'Kapak', 'Kullanım izni', 'Üretim testi']
+    if sample:pending.insert(0,'Örnek klip yerine izinli çekim')
+    if len(name)>48:pending.insert(0,'Adı 48 karaktere kısalt')
+    if not 1<=total<=60:pending.insert(0,'Süreyi 1–60 saniye aralığına getir')
+    if len(data.get('decisions',{}))<len(data.get('motion',[])):
+        pending.insert(0,'Bölüm kontrollerini tamamla')
+    return dict(version=1,plan=title,sample=sample,publish=False,liveLimit=0,
+                inputs=dict(selfies=1,looks=count),clips=clips,fps=24,coverFrame=cover,
+                catalog=dict(title=name,min=count,max=count,seconds=total,tokens=None),
+                pending=pending,decisions=data.get('decisions',{}))
+
+
 def brief(data, index):
     suggested, typical = rhythm(data)
     title, prompts, seconds, _ = PLANS[index]
-    scene, actions = STYLES[index]
-    duration = 5 if seconds <= 4 else 10
+    clips = production_package(data,index,None,False)['clips']
     marks = ', '.join(f'{i/data["fps"]:.2f}' for i in data['cuts'][:10]) or 'yok'
     lines = [f"Kaynak {data['seconds']:.2f} sn · Tahmini kesim sayısı {len(data['cuts'])}",
              f'Kesim adayları (sn, ilk 10) · {marks}',
@@ -52,10 +78,9 @@ def brief(data, index):
         edits = data['decisions']
         lines[3:3] = [f'Ekip kontrolü · {len(edits)}/{len(data["motion"])} bölüm'] + [
             f'{i+1}. bölüm · {data["original"][i][2]} → {edits[i]}' for i in sorted(edits)]
-    for i, action in enumerate(actions):
-        lines.extend(['',f'Kombin {i+1} · {duration} sn üret · kurguda {i*seconds}–{(i+1)*seconds} sn',
-            f'Dikey 9:16. {scene} Tek yetişkin, tam boy. {action} '
-            'Yüz, kumaş ve renkler sabit kalsın. Eller ve ayakkabılar kadrajda olsun. Yazı, logo ve ses yok.'])
+    for i,clip in enumerate(clips):
+        lines.extend(['',f"Kombin {i+1} · {clip['generateSeconds']} sn üret · kurguda {i*seconds}–{(i+1)*seconds} sn",
+                      clip['prompt']])
     lines.extend(['',f'Kurgu · Her klibin 0,5–{seconds},5 sn aralığı kullanılır.',
                   'Kesimde omuz ve ayak konumunu kontrol et. Yalnızca metin hazırlandı.'])
     return '\n'.join(lines)
@@ -98,6 +123,7 @@ def open_rhythm(root, *, idea=None):
         if data is None:return
         box.config(state='normal')
         box.delete('1.0','end')
+        pack_btn.config(state='normal')
         box.insert('1.0',plan_text())
         box.config(state='disabled')
     def choose(sample=False):
@@ -108,6 +134,7 @@ def open_rhythm(root, *, idea=None):
         source = 'Örnek klip · prova' if sample else 'Yerel çekim'
         data = None
         save_btn.config(state='disabled')
+        pack_btn.config(state='disabled')
         review.config(state='disabled')
         for w in buttons:w.config(state='disabled')
         box.config(state='normal')
@@ -170,16 +197,32 @@ def open_rhythm(root, *, idea=None):
                   plan=PLANS[selection.get()][0],fps=data['fps'],frames=data['frames'],
                   cuts=data['cuts'],labels=[r[2] for r in data.get('original',data['motion'])],
                   decisions=data.get('decisions',{}))
+        write_file(path,item,'Taslak kaydedildi')
+    def export_package():
+        if data is None:return
+        item=production_package(data,selection.get(),idea,source.startswith('Örnek'))
+        info=item['catalog']
+        summary=f"{info['title']} · 1 selfie · {info['min']} kombin · {info['seconds']} sn"
+        if not messagebox.askokcancel('Üretim paketi',summary+'\n\nKatalog için eksikler\n• '+
+                '\n• '.join(item['pending'])+'\n\nYalnızca yerel paket kaydedilecek.',parent=win):return
+        path=filedialog.asksaveasfilename(parent=win,filetypes=[('Project V JSON','*.vpack.json')],
+                                          initialfile='plan.vpack.json',defaultextension='.vpack.json')
+        if not path:return
+        if not path.lower().endswith('.vpack.json'):
+            messagebox.showerror('Paket','Dosya adı .vpack.json ile bitmeli.',parent=win)
+            return
+        write_file(path,item,'Paket kaydedildi')
+    def write_file(path,item,label):
         temp=None
         try:
             with NamedTemporaryFile(dir=Path(path).parent,delete=False,mode='w',encoding='utf8') as f:
                 temp=Path(f.name)
-                json.dump(item,f,ensure_ascii=False,allow_nan=False)
+                json.dump(item,f,indent=2,ensure_ascii=False,allow_nan=False)
             temp.replace(path)
-            note.set('Taslak kaydedildi · '+Path(path).name)
+            note.set(label+' · '+Path(path).name)
         except (OSError,ValueError,TypeError):
             if temp:temp.unlink(missing_ok=True)
-            messagebox.showerror('Taslak','Dosya kaydedilemedi.',parent=win)
+            messagebox.showerror('Kayıt','Dosya kaydedilemedi.',parent=win)
     def resume(sample,expected):
         path=sample_path if sample else filedialog.askopenfilename(parent=win,title='Aynı izinli çekimi seç',filetypes=[('Video','*.mp4 *.mov *.m4v')])
         if not path:return
@@ -228,6 +271,8 @@ def open_rhythm(root, *, idea=None):
     buttons.append(load_btn)
     save_btn=tk.Button(top,text='Taslağı kaydet',command=save_plan,state='disabled',pady=6)
     save_btn.pack(side='left')
+    pack_btn=tk.Button(top,text='Üretim paketi',command=export_package,state='disabled',pady=6,bg='#c6abff')
+    pack_btn.pack(side='left')
     row=tk.Frame(win)
     row.pack()
     for i,plan in enumerate(PLANS):
