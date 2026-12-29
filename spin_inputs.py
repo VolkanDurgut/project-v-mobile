@@ -102,6 +102,45 @@ def first_preview(items):
     return local_preview(items[:2], '--first')
 
 
+def inspect_first(items):
+    pair = tuple(items[:2])
+    if len(pair) != 2 or None in pair:
+        raise ValueError('Selfie ve Kombin 1 seç.')
+    lines, warnings, pixels = [], [], []
+    for role, (_, data) in zip(ROLES[:2], pair):
+        try:
+            with Image.open(BytesIO(data), formats=['JPEG']) as im:
+                w, h = im.size
+                if max(w, h) > 2048:
+                    raise ValueError(f'{role} görselini yeniden seç.')
+                rgb = im.convert('RGB')
+        except (OSError, Image.DecompressionBombError):
+            raise ValueError(f'{role} okunamadı. Başka dosya seç.')
+        if all(lo == hi for lo, hi in rgb.getextrema()):
+            raise ValueError(f'{role} tek renk. Fotoğraf seç.')
+        pixels.append((rgb.size, rgb.tobytes()))
+        lines.append(f'{role} · {w} × {h} px · {len(data)/1024:.0f} KB')
+        if min(w,h) < 720:
+            warnings.append(f'{role} için daha yüksek çözünürlük önerilir.')
+        if max(w,h) > 2*min(w,h):
+            warnings.append(f'{role} kadrajını kontrol et.')
+        if role == ROLES[0]:
+            gray = rgb.convert('L')
+            histogram = gray.histogram()
+            if sum(histogram[:35]) > w*h*.8 or sum(histogram[225:]) > w*h*.8:
+                warnings.append('Selfie ışığını kontrol et. Yüz ayrıntıları kaybolabilir.')
+    if pixels[0] == pixels[1]:
+        raise ValueError('Selfie ve kombin aynı görsel. Farklı fotoğraf seç.')
+    plan = first_preview(pair)
+    lines.append(f"{plan['model']} · {plan['mode']} · {plan['resolution']} · {plan['ratio']}")
+    lines.append('Tahmin 3 kredi (0,225 USD) · Tek kare')
+    if warnings:
+        lines.extend(['', 'Öneriler', *warnings])
+    lines.extend(['', 'Yüz net mi? Kombin tek başına ve tamamı görünür mü?',
+                  'Yüz ve kıyafet içeriğini kendin kontrol et.'])
+    return '\n'.join(lines)
+
+
 def local_preview(items, *flags):
     import json
     import subprocess
@@ -494,7 +533,7 @@ def gui():
         from tkinter import messagebox
         import subprocess
         try:
-            plan = first_preview(items)
+            summary = inspect_first(items)
         except ValueError as exc:
             status.config(text=str(exc))
             return
@@ -502,10 +541,10 @@ def gui():
             status.config(text='Node.js kontrolü tamamlanamadı.')
             return
         messagebox.showinfo('İlk kare · Çevrimdışı kontrol',
-            f"Selfie + Kombin 1 · {plan['model']}\n"
-            f"{plan['mode']} · {plan['resolution']} · {plan['ratio']} · 1 görsel\n"
-            "Tahmin 3 kredi (0,225 USD). Fotoğraf gönderilmedi, harcama yok.")
+                            summary + '\nFotoğraf gönderilmedi. Harcama yok.', parent=root)
+
     def paid_first():
+        from tkinter import messagebox
         import subprocess
         from concurrent.futures import ThreadPoolExecutor
         pair = tuple(items[:2])
@@ -513,9 +552,15 @@ def gui():
             limit = int(subprocess.check_output(['node','spin-once.cjs','--limit'],
                         cwd=Path(__file__).resolve().parent, timeout=5))
             if limit == 3:
-                first_preview(pair)
+                summary = inspect_first(pair)
+                if not messagebox.askyesno('Görsel kontrolü', summary + '\nBu seçimle devam edilsin mi?',
+                                           default='no', parent=root):
+                    return
             key = authorize_first(root, limit)
-        except (ValueError, OSError, subprocess.SubprocessError):
+        except ValueError as exc:
+            status.config(text=str(exc))
+            return
+        except (OSError, subprocess.SubprocessError):
             status.config(text='Girişleri ve Node.js kurulumunu kontrol et.')
             return
         if not key:

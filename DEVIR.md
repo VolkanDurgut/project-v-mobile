@@ -436,3 +436,6 @@ Canlı satışa kapalı. İlk denemeden önce ilk sonucu açık seçimle yerel k
 
 ## 042-A · İlk kareyi kaydet ve yeniden aç
 python -B spin_inputs.py → selfie ve ilk kombini seç → İlk sonucu aç ve incele → üç kontrolü onayla → Onaylı ilk kareyi kaydet. Proje dışına yeni JPEG seç. İlk kare otomatik kaydedilmez. Oturum kapanmadan kaydet. Tekrar açınca selfie ve ilk kombini yeniden seç, kaydedilen JPEG’i aç ve yeniden onayla. Mevcut dosyanın üzerine yazılmaz. 20 Python testi, pilot ve spin-once geçti. Gerçek API, web ve iPhone denenmedi. Limitler 0. 042-B için ayrı harcama onayı bekleniyor.
+
+## 042-B1 · İlk görsel için ücretsiz ön kontrol
+python -B spin_inputs.py → Selfie ve Kombin 1 → İlk kareyi kontrol et · Tek kombin. Hazırlanmış JPEG boyutları, kadraj ve selfie ışığı gösterilir. Bozuk, eksik, tek renkli veya aynı pikselli çift durdurulur. Uyarılar öneridir. Yüz ve kıyafet kullanıcı tarafından kontrol edilir. Canlı izin öncesinde vazgeçme testi dahil 21 Python testi ve Node pilot ile spin-once geçti. Web ve telefon denenmedi. Limit 0. Gerçek ilk üretim için bütçe ve ayrı izin bekleniyor.

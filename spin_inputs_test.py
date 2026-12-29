@@ -98,6 +98,23 @@ class Inputs(unittest.TestCase):
                 save_result(dest,clean)
             self.assertEqual(open_result(dest), clean)
 
+    def test_first_quality(self):
+        from spin_inputs import inspect_first
+        def frame(im):
+            buf = BytesIO()
+            im.save(buf, 'JPEG')
+            return (4096,4096), buf.getvalue()
+        dark = Image.new('RGB',(100,300),'black')
+        dark.paste('white',(0,0,5,5))
+        a,b = frame(dark),frame(Image.effect_noise((200,250),40))
+        summary = inspect_first([a,b,None])
+        for text in ('100 × 300','ışığını','kadrajını','çözünürlük','0,225'):
+            self.assertIn(text, summary)
+        for pair in ([a,None], [a,((),b'bad')], [a,((),a[1]+b'extra')],
+                     [a,frame(Image.new('RGB',(100,300),'red'))]):
+            with self.assertRaises(ValueError):
+                inspect_first(pair)
+
     def test_orientation(self):
         with TemporaryDirectory() as folder:
             path = Path(folder)/'a.jpg'
@@ -152,6 +169,10 @@ class Inputs(unittest.TestCase):
                     self.assertIn('tamam',status.cget('text'))
                     with patch('tkinter.messagebox.showinfo') as dialog:
                         buttons = {x['text']: x for x in root.winfo_children() if isinstance(x, tk.Button)}
+                        with patch('subprocess.check_output',return_value=b'3'), patch('spin_inputs.authorize_first') as auth, patch('spin_inputs.inspect_first',return_value='Test'), patch('tkinter.messagebox.askyesno',return_value=False) as confirm:
+                            buttons['Tek kare üretim izni'].invoke()
+                            confirm.assert_called_once()
+                            auth.assert_not_called()
                         buttons['Giydirme adımlarını kontrol et'].invoke()
                         self.assertIn('bekleniyor', dialog.call_args.args[1])
                         result = Path(folder)/'result.png'
