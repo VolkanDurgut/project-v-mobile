@@ -64,6 +64,30 @@ def gui():
     def button(text,fn):
         tk.Button(root,text=text,command=fn,bg='#c6abff',padx=10,pady=4).pack(pady=4)
     label('V   /   EKİP     •     Yerel test kataloğu')
+    preview_dir = None
+    def watch():
+        import os
+        try:
+            duration(files[0])
+            os.startfile(str(files[0]))
+        except (OSError, ValueError):
+            messagebox.showerror('Önizleme','Önce bir video seç.')
+    def apply_cut(plan, outputs, temp):
+        nonlocal preview_dir
+        preview_dir = temp
+        files[:] = outputs
+        title.delete(0,'end')
+        title.insert(0,plan[0])
+        for box in fields[:2]:
+            box.delete(0,'end')
+            box.insert(0,len(plan[1]))
+        for check in checks:check.set(False)
+        info.set(f'{plan[0]} · {duration(outputs[0])} sn · Geçici kurgu ve kapak hazır')
+        watch()
+    def plans():
+        from team_cuts import open_plans
+        open_plans(root,apply_cut)
+    button('Çekim planları · Otomatik kurgu',plans)
     label('Şablon adı')
     title=tk.Entry(root,width=45)
     title.pack()
@@ -89,6 +113,7 @@ def gui():
         except Exception as e:messagebox.showerror('Seçim',str(e))
     button('1  Video seç',lambda:choose(0))
     button('2  Kapak seç',lambda:choose(1))
+    button('Videoyu izle',watch)
     tk.Label(root,textvariable=info,wraplength=410).pack()
     checks=[]
     for text in ['Video, kişi ve kapak için kullanım iznim var','Kombin aralığını ve geçişi test ettim']:
@@ -127,6 +152,7 @@ def gui():
     label('Değişiklikten sonra telefonda Sunucudan yenile seç.')
     refresh()
     root.mainloop()
+    if preview_dir:preview_dir.cleanup()
 
 
 if __name__=='__main__':

@@ -454,3 +454,6 @@ Giriş kapağı 9:16 alana sığar. Outfit Spin çiziminde yatay sıkıştırma 
 
 ## 042-B6 · Mobil keşif ve stüdyo
 Dahili katalogda oynatılabilir kapak akışı, başlık detayı, kalp favorileri açar veya değiştirir. Video detayında tam ekran düğmesi oynatıcı üzerinde. Selfie ve kombin kontrolleri ayrı bölümlerde. Mobil testler, pilot ve iOS export geçti. Web ve fiziksel cihaz denenmedi. Gerçek üretim kapalı.
+
+## 042-B7 · Ekip çekim planları
+python -B team_studio.py → Çekim planları · Otomatik kurgu. Avlu Dönüşü 2×5 sn, Üç Durak 3×4 sn, Işık Yürüyüşü 1×7 sn veya uzun, izinli dikey 9:16 sabit hız çekim. Her klibin ilk yarım saniyesi atlanır, sırasıyla 4, 3 veya 6 sn alınır. Sessiz 540×960 24 fps demo ve kapak geçicidir. Kontroller sonrası taslak oluştur. Yayın ayrıca seçilir. Yalnız çizimlerle kurgu, plan seçimi, iptal, team-media ve pilot testleri geçti. Gerçek çekim ve cihaz testi bekliyor. Harcama yok.
