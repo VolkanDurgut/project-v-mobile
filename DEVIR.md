@@ -416,3 +416,6 @@ python -B spin_inputs.py → Selfie ve Kombin 1 → İlk kareyi kontrol et. Yaln
 
 ## 041-U · Tek kare izni
 Canlı limit kodda 0. Tek kare üretim izni düğmesi anahtar istemez. Etkinleştirme için ayrıca kullanıcı izni gerekir. Hazırlanan akışta onaydan sonra maskeli anahtar yerel boruyla aktarılır. ~/.project-v/first-041-u.lock ilk gönderim öncesi alınır. Zaman aşımında otomatik tekrar yok. Kilit yalnız bu kullanıcı profilindeki denemeyi korur, sağlayıcı tarafında harcama üst sınırı değildir. Sonuç RAM’de. Altı Python giriş testi, spin-once, pilot ve pricing geçti. Canlı servis, web ve telefon sınanmadı.
+
+## 041-V · Manuel kare onayı
+Masaüstünde ilk sonucu dosyadan seç veya ileride izinli FASHN çıktısını incele. Selfie, ilgili kombin ve sonuç yan yana gösterilir. Üç kontrol işaretlenmeden onay açılamaz. Kapatma ve ret eşlemeyi durdurur. Yalnız Kombin 2 değişince ilk onay korunur. İkinci sonuç eşlemeden hemen önce ayrıca incelenir. Bağımsız hazır klip kurgusu korunur. 12 Python testi, pilot ve tek gönderim testleri geçti. Otomatik yüz analizi, canlı çağrı, web veya telefon testi yok. Limit 0.

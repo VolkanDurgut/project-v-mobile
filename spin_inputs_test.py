@@ -19,6 +19,38 @@ class Inputs(unittest.TestCase):
             with self.assertRaises(ValueError):
                 preview_requests(items, invalid)
 
+    def test_frame_review(self):
+        import tkinter as tk
+        from spin_inputs import review_frame
+        buf = BytesIO()
+        Image.new('RGB', (90,160), 'blue').save(buf,'JPEG')
+        item = ((90,160), buf.getvalue())
+        root = tk.Tk()
+        root.withdraw()
+        try:
+            for decision in ('close','reject','accept'):
+                states = []
+                def click():
+                    win = root.winfo_children()[0]
+                    widgets = win.winfo_children()
+                    save = next(w for w in widgets if isinstance(w,tk.Button) and w['text']=='Onayla')
+                    states.append(str(save['state']))
+                    for w in widgets:
+                        if isinstance(w, tk.Checkbutton):
+                            w.invoke()
+                            states.append(str(save['state']))
+                    if decision=='close':
+                        win.destroy()
+                    elif decision=='reject':
+                        next(w for w in widgets if isinstance(w,tk.Button) and w['text']=='Reddet').invoke()
+                    else:
+                        save.invoke()
+                root.after(30, click)
+                self.assertEqual(review_frame(root,item,item,item,1),decision=='accept')
+                self.assertEqual(states,['disabled']*3+['normal'])
+        finally:
+            root.destroy()
+
     def test_permission(self):
         from spin_inputs import authorize_first
         from unittest.mock import patch
@@ -105,7 +137,7 @@ class Inputs(unittest.TestCase):
                         self.assertIn('bekleniyor', dialog.call_args.args[1])
                         result = Path(folder)/'result.png'
                         Image.new('RGB', (180, 320), 'orange').save(result)
-                        with patch('tkinter.filedialog.askopenfilename', return_value=str(result)):
+                        with patch('tkinter.filedialog.askopenfilename', return_value=str(result)), patch('spin_inputs.review_frame',return_value=True):
                             buttons['İlk sonuç görseliyle ikinci adımı dene'].invoke()
                         self.assertIn('ikinci istek hazır', dialog.call_args.args[1])
                         self.assertIn('tryon-max',dialog.call_args.args[1])
@@ -117,7 +149,7 @@ class Inputs(unittest.TestCase):
                             select.assert_called_once()
                         buttons['Kombin sırasını değiştir'].invoke()
                         buttons['İki sonucu hareketle eşleştir'].invoke()
-                        self.assertIsNone(show.call_args.args[1])
+                        show.assert_called_once()
                         self.assertIn('02', root.winfo_children()[1]['text'])
                     import time
                     with patch('tempfile.gettempdir',return_value=folder), patch('os.startfile') as player:

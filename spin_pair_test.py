@@ -36,6 +36,10 @@ class Pairs(unittest.TestCase):
                 from unittest.mock import Mock
                 approved = Mock()
                 with patch('tkinter.filedialog.askopenfilename',return_value=str(a)) as select, patch('tkinter.messagebox.askyesno',return_value=False), patch('spin_pair.pair_frames',return_value=jobs) as build:
+                    show(root, clean(b), approved, lambda candidate: False)
+                    build.assert_not_called()
+                    approved.assert_not_called()
+                    select.reset_mock()
                     show(root, clean(b), approved)
                     select.assert_called_once()
                     build.assert_called_once_with([clean(b), clean(a)], None)

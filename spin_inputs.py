@@ -156,6 +156,42 @@ def run_first(pair, key):
         return im.size, buf.getvalue()
 
 
+def review_frame(root, face, look, candidate, number):
+    import tkinter as tk
+    from PIL import ImageTk
+    win = tk.Toplevel(root)
+    win.title(f'Kombin {number} · Görsel kontrol')
+    win.configure(bg='#100d19')
+    accepted = False
+    for col, (title, item) in enumerate(zip(('Selfie', f'Kombin {number}', 'Sonuç'), (face, look, candidate))):
+        with Image.open(BytesIO(item[1])) as im:
+            im.thumbnail((240, 340))
+            photo = ImageTk.PhotoImage(im, master=win)
+        tile = tk.Label(win, text=title, image=photo, compound='top', bg='#241d34', fg='white')
+        tile.photo = photo
+        tile.grid(row=0, column=col, padx=6, pady=8)
+    checks = []
+    def confirm():
+        nonlocal accepted
+        accepted = all(v.get() for v in checks)
+        if accepted:
+            win.destroy()
+    save = tk.Button(win, text='Onayla', command=confirm, state='disabled', bg='#c6abff')
+    def update():
+        save.config(state='normal' if all(v.get() for v in checks) else 'disabled')
+    for col, text in enumerate(('Yüz benziyor', 'Renk ve kıyafet uyumlu', 'Tam boy ve poz doğal')):
+        flag = tk.BooleanVar(win)
+        checks.append(flag)
+        tk.Checkbutton(win, text=text, variable=flag, command=update, bg='#100d19',
+                       fg='white', selectcolor='#241d34').grid(row=1, column=col, padx=5)
+    tk.Button(win, text='Reddet', command=win.destroy).grid(row=2, column=0, pady=10)
+    save.grid(row=2, column=2)
+    win.transient(root)
+    win.grab_set()
+    root.wait_window(win)
+    return accepted
+
+
 def gui():
     import tkinter as tk
     from tkinter import filedialog
@@ -182,14 +218,17 @@ def gui():
 
     first_result = None
 
-    def refresh():
+    def refresh(keep_first=False):
         nonlocal first_result
-        first_result = None
+        if not keep_first:
+            first_result = None
         ready = None not in items and len({x[1] for x in items}) == 3
         pair_ready = None not in items[:2] and items[0][1] != items[1][1]
         step.config(text='02   Giydirme adımlarını kontrol et' if ready else
                     'İlk kareyi kontrol et veya Kombin 2 seç' if pair_ready else
                     '01   Selfie ve Kombin 1 seç')
+        if first_result:
+            step.config(text='04   İkinci sonucu hareketle eşleştir' if ready else 'İlk sonuç onaylandı · Kombin 2 seç')
         for card, item in zip(cards, items):
             card.photo = None
             card.config(image='', text='+')
@@ -212,7 +251,7 @@ def gui():
         except (OSError, ValueError, Image.DecompressionBombError) as error:
             status.config(text=str(error) if isinstance(error, ValueError) else 'Görsel okunamadı. Başka bir dosya seç.')
             return
-        refresh()
+        refresh(keep_first=i == 2)
 
     for i, role in enumerate(ROLES):
         frame = tk.Frame(row, bg=panel, width=220, height=224)
@@ -239,8 +278,7 @@ def gui():
         try:
             result = first_result
             if with_result:
-                if None in items:
-                    raise ValueError('Önce selfie ve iki kombin seç.')
+                first_preview(items)
                 path = filedialog.askopenfilename(title='İlk kombinle tam boy sonuç · 9:16',
                     filetypes=[('Fotoğraf', '*.jpg *.jpeg *.png *.webp')])
                 if not path:
@@ -249,6 +287,18 @@ def gui():
                     result = prepare(path)
                 except (OSError, Image.DecompressionBombError):
                     raise ValueError('Sonuç görseli okunamadı.')
+                first_result = None
+                if abs(result[0][0]/result[0][1]-9/16) > .005 or any(x and x[1] == result[1] for x in items):
+                    raise ValueError('Girişlerden farklı, dikey 9:16 bir sonuç seç.')
+                if not review_frame(root, items[0], items[1], result, 1):
+                    refresh()
+                    status.config(text='İlk sonuç onaylanmadı. Hareket eşleştirmesi kapalı.')
+                    return
+                first_result = result
+                if items[2] is None:
+                    refresh(keep_first=True)
+                    status.config(text='İlk sonuç bellekte. İkinci kombini ekleyebilirsin.')
+                    return
             a, b = preview_requests(items, result)
         except ValueError as error:
             status.config(text=str(error))
@@ -367,7 +417,21 @@ def gui():
             step.config(text='05   İki hareket klibini seç')
             status.config(text='Sıra onaylandı · Hareket kliplerini aynı sırayla seç.')
             render(True)
-        show(root, first_result, approved)
+        if first_result is None or None in items or len({x[1] for x in items}) != 3:
+            status.config(text='Önce ilk sonucu onayla ve iki farklı kombin seç.')
+            return
+        if first_result[1] == items[2][1]:
+            status.config(text='Kombin 2 için ilk sonuçtan farklı bir görsel seç.')
+            return
+        def review_second(candidate):
+            if any(candidate[1] == x[1] for x in [*items, first_result]):
+                status.config(text='İkinci sonuç için farklı bir kare seç.')
+                return False
+            ok = review_frame(root, items[0], items[2], candidate, 2)
+            if not ok:
+                status.config(text='İkinci sonuç onaylanmadı. Eşleştirme durdu.')
+            return ok
+        show(root, first_result, approved, review_second)
 
     action('İki sonucu hareketle eşleştir', inspect_pairs, 2)
     action('İki hareket klibini birleştir', lambda: render(True), 3)
@@ -417,18 +481,15 @@ def gui():
             for c in controls:
                 c.config(state='normal')
             try:
-                first_result = job.result()
+                candidate = job.result()
             except Exception:
                 status.config(text='Sonuç alınamadı. Yeniden göndermeden FASHN geçmişini kontrol et.')
                 return
-            status.config(text='İlk kare bellekte · Yüzü ve kıyafeti kontrol et.')
-            win = tk.Toplevel(root)
-            win.title('İlk sonuç · FASHN')
-            with Image.open(BytesIO(first_result[1])) as image:
-                image.thumbnail((320,560))
-                win.photo = ImageTk.PhotoImage(image)
-            tk.Label(win,image=win.photo).pack()
-            win.grab_set()
+            first_result = None
+            if review_frame(root, pair[0], pair[1], candidate, 1):
+                first_result = candidate
+            refresh(keep_first=True)
+            status.config(text='İlk kare onaylandı.' if first_result else 'Onay verilmedi. Eşleştirme durdu.')
         root.after(150,finish)
     action('İlk kareyi kontrol et · Tek kombin', check_first, 7)
     action('Tek kare üretim izni', paid_first, 5)

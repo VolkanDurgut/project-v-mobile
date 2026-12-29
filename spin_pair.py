@@ -46,7 +46,7 @@ def pair_frames(frames, source=None):
         return pairs
 
 
-def show(root, first=None, approve=None):
+def show(root, first=None, approve=None, review=None):
     import tkinter as tk
     from tkinter import filedialog, messagebox
     from PIL import ImageTk
@@ -57,6 +57,16 @@ def show(root, first=None, approve=None):
         if not path:
             return
         paths.append(path)
+    if first:
+        try:
+            second = clean(paths[0])
+            if abs(second[0][0]/second[0][1]-9/16) > .005:
+                raise ValueError()
+        except (ValueError, OSError, Image.DecompressionBombError):
+            messagebox.showerror('Eşleme', 'Dikey 9:16 sonuç seç.', parent=root)
+            return
+        if review and not review(second):
+            return
     source = None
     if messagebox.askyesno('Hareket', 'İzinli 9 saniyelik çekimini seçmek ister misin? Hayır ile hazır çizim kullanılır.', parent=root):
         source = filedialog.askopenfilename(parent=root, title='İlk 9 saniye kullanılır',
@@ -64,7 +74,7 @@ def show(root, first=None, approve=None):
         if not source:
             return
     try:
-        jobs = pair_frames([first, clean(paths[0])], source) if first else pair(*paths, source)
+        jobs = pair_frames([first, second], source) if first else pair(*paths, source)
     except ValueError as exc:
         return messagebox.showerror('Eşleme', str(exc), parent=root)
     except Exception:
