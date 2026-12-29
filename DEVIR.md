@@ -517,3 +517,6 @@ Stüdyo demo bakiyesi, işlem geçmişi ve son 10 üretimin adı, süresi ve kom
 
 ### 042-B24 · Mobil vitrin
 Klip/kapak ayrımı, karttan favori seçimi, kategoriye dönüş, Trend filtresi, alt menü, sabit detay düğmesi, kaydırılabilir talimat paneli ve selfie/kombin alanları. node mobile/showcase-test.cjs üç simüle genişlikte kategori, menü ve favori eylemlerini kontrol eder. Görsel cihaz testi değildir. Mobil ve pilot testleri, iOS ve Android Expo export başarılı. team-media eşzamanlı paketlemede ECONNRESET verdi, tek başına tekrar geçti. Web ve fiziksel cihaz denenmedi. Canlı hizmet açılmadı.
+
+### 042-B25 · Özgün moda kapakları
+Sekiz şablonun konsept görselleri mobile/covers.js üzerinden eşlenir. 358 × 539 JPEG kapaklar vitrin, arama, favoriler, araçlar ve demo mağazasında kullanılır. Üç demo videosu illüstrasyondur. Kapaklar kullanıcı sonucu değildir. iOS ve Android export içinde 8/8 JPEG içerik karşılaştırması geçti. Showcase, studio, media, demo, ledger, shareClip ve pilot testleri geçti. Fiziksel cihaz ve web denenmedi. FASHN ve fal.ai kapalı.

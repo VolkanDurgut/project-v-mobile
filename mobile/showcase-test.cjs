@@ -6,10 +6,19 @@ const code=require('@babel/core').transformFileSync(require.resolve('./Showcase'
   cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']
 }).code
 const ui={}
+const fs=require('node:fs')
+const covers=[]
+new Function('require','module',fs.readFileSync(require.resolve('./covers'),'utf8'))(file=>{
+  assert.ok(fs.statSync(require.resolve(file)).size>10000)
+  covers.push(file)
+  return file
+},{})
+assert.equal(new Set(covers).size,require('./studio').templates.length)
+
 let width=320
 const native=new Proxy({StyleSheet:{create:s=>s},useWindowDimensions:()=>({width,height:700})},{get:(o,k)=>o[k]||k})
 const react={...React,useState:x=>[x,()=>{}]}
-new Function('require','exports',code)(n=>n==='react'?react:n.startsWith('react-native')?native:n.endsWith('.jpg')?n:require(n),ui)
+new Function('require','exports',code)(n=>n==='./covers'?covers:n==='react'?react:n.startsWith('react-native')?native:n.endsWith('.jpg')?n:require(n),ui)
 function pressAll(el){
   if(Array.isArray(el))return el.forEach(pressAll)
   if(!React.isValidElement(el))return

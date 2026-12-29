@@ -25,8 +25,8 @@ function Cover({id}){
       transform:[{rotate:phase.interpolate({inputRange:[0,1],outputRange:['0deg','360deg']})}]}}>
       {Array.from({length:10},(_,i)=><View key={i} style={[s.ring,{width:62+id*9,transform:[{rotate:i*12+'deg'}]}]}/>)}
     </Animated.View>
-    <Text style={s.tag}>HAREKETLİ KAPAK</Text>
-    <Text style={s.number}>0{id+1}</Text>
+    <Image source={require('./covers')[id]} resizeMode="contain"
+      style={{height:'100%',aspectRatio:358/539,alignSelf:'center',borderRadius:15}}/>
   </View>;
 }
 export default function Discover({go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
@@ -140,7 +140,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
       <Text style={s.info}>✓  Fotoğraflar cihazında kalır. Bu deneme kişisel video üretmez.</Text>
       <Pressable style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{setHelp(false);enter(id);}}><Text style={s.label}>Devam Et</Text></Pressable>
     </Sheet>}
-    <Text style={s.info}>{video?'Galeriden seçildi':source?'İllüstrasyon demo · Yapay zekâ çıktısı değildir':'Hareketli kapak · Demo'}</Text>
+    <Text style={s.info}>{video?'Galeriden seçildi':source?'İllüstrasyon demo · Kapaktaki kişi videoda yer almaz.':'Konsept kapağı · Bu şablonun demo videosu henüz yok.'}</Text>
     <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
     <Text style={s.info}>{guides[id][1]}</Text>
     {clipTest&&<>
@@ -195,7 +195,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
       <Text style={s.info}>Fotoğrafsız dene  →  Outfit Spin</Text>
     </Pressable>
     {!clipTest&&<Pressable accessibilityRole="button" style={s.link} onPress={()=>showAll(!all)}>
-      <Text style={s.brand}>{all?'Yalnız hazır klipler':'Hareketli kapakları da göster'}</Text>
+      <Text style={s.brand}>{all?'Yalnız hazır klipler':'Konsept kapaklarını da göster'}</Text>
     </Pressable>}
     </>}
   </ScrollView>
@@ -210,7 +210,7 @@ const s=StyleSheet.create({
   line:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:6},
   input:{backgroundColor:"#201a2d",borderRadius:16,padding:14,fontSize:16},page:{padding:18,gap:12,paddingBottom:38},brand:{color:'#c6abff',fontWeight:'800',letterSpacing:1,fontSize:12},
   title:{color:'white',fontSize:32,letterSpacing:-1,fontWeight:'800'},name:{color:'white',fontSize:29,letterSpacing:-0.8,fontWeight:'700'},
-  cover:{height:218,borderRadius:26,overflow:'hidden',padding:16,justifyContent:'space-between',alignItems:'flex-start'},
+  cover:{height:380,borderRadius:26,overflow:'hidden',padding:16,justifyContent:'space-between',alignItems:'flex-start'},
   ring:{borderRadius:120,borderWidth:3,borderColor:'#211634',height:250,position:'absolute',top:5,left:65},
   tag:{fontWeight:'800',fontSize:11,letterSpacing:1,backgroundColor:'#191227',color:'white',padding:9,borderRadius:12},
   number:{fontSize:72,fontWeight:'900',letterSpacing:-4,color:'#191227'},

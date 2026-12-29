@@ -14,7 +14,7 @@ export default function Account({page,session,send,go,Preview}){
   }
   return <ScrollView contentContainerStyle={s.page}>
     {page===4&&<View style={{flexDirection:'row',height:210,borderRadius:22,overflow:'hidden'}}>
-      {[require('./clips/look1.jpg'),require('./clips/weekly2.jpg'),require('./clips/luxury0.jpg')].map(src=><Image key={src} source={src} style={{flex:1,height:'100%'}}/>)}
+      {[1,2,3].map(id=><View key={id} style={{flex:1,overflow:'hidden'}}><Image source={require('./covers')[id]} style={{width:'100%',height:'100%'}}/></View>)}
       <View style={{position:'absolute',bottom:0,width:'100%',padding:14,backgroundColor:'#100c1bd9'}}>
         <Text style={s.name}>Project V  ✦  Demo</Text>
         <Text style={s.body}>Şablonları ücretsiz dene</Text>

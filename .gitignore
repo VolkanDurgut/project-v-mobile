@@ -21,3 +21,5 @@ mobile/*.tgz
 /team-media/
 *.vplan
 *.vpack.json
+
+!mobile/covers/look-[0-7].jpg

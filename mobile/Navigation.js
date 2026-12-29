@@ -5,11 +5,8 @@ function Action({text,onPress}){
   return <Pressable accessibilityRole="button" onPress={onPress}
     style={({pressed})=>[s.button,{opacity:pressed?0.7:1}]}><Text style={s.action}>{text}</Text></Pressable>;
 }
-const featured=[
-  [0,require('./clips/look0.jpg'),'#c6abff'],
-  [2,require('./clips/weekly2.jpg'),'#d5ef82'],
-  [3,require('./clips/luxury0.jpg'),'#f7d392']
-];
+const covers=require('./covers');
+const featured=[0,2,3].map(id=>[id,covers[id]]);
 export function Heart({saved,toggle,name}){
   return <Pressable accessibilityRole="button" accessibilityState={{selected:saved}}
     accessibilityLabel={name+(saved?' favorilerden çıkar':' favorilere ekle')} style={s.heart} onPress={toggle}>
@@ -36,6 +33,7 @@ export function Library({persistent,favorites,toggle,open,go}){
     {favorites.map(id=>{
       const [name,min,max,time]=templates[id];
       return <View key={id} style={s.row}>
+        <Image source={covers[id]} style={{width:54,height:81,borderRadius:10}}/>
         <Pressable accessibilityRole="button" style={{flex:1,gap:6}} onPress={()=>open(id)}>
           <Text style={s.name}>{name}</Text>
           <Text style={s.copy}>{time} sn · {min===max?min:min+'–'+max} kombin</Text>

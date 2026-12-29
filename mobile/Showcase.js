@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {View,Pressable,Text,Image,ScrollView,StyleSheet,Modal,useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 const {templates}=require('./studio');
-const pics=[require('./clips/look0.jpg'),require('./clips/look1.jpg'),require('./clips/weekly2.jpg'),require('./clips/luxury0.jpg'),require('./clips/portrait.jpg'),require('./clips/weekly3.jpg')];
+const pics=require('./covers');
 const accent='#c6abff', ink='#0d0a13';
 function Tap({children,onPress,style,label,selected}){
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected===undefined?undefined:{selected}} onPress={onPress} style={({pressed})=>[style,{opacity:pressed?0.65:1}]}>{children}</Pressable>;
@@ -55,11 +55,11 @@ export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,fa
     return <View key={id} style={{width:size}}>
       <Tap label={title+' · '+inputs+' · '+seconds+' saniye'} onPress={()=>open(id)}>
         <View style={[s.card,{height:wide?Math.min(340,width*.76):w*1.52}]}>
-          <Image source={pics[[0,1,2,3,4,5,1,3][id]]} style={{width:'100%',height:'100%'}} resizeMode="cover"/>
+          <Image source={pics[id]} style={wide?s.topImage:{width:'100%',height:'100%'}} resizeMode="cover"/>
           <View style={s.duration}><Text style={s.txt}>{demos[id]?'▶  ':''}{seconds} sn</Text></View>
         </View>
         <Text style={[s.txt,{marginTop:9,fontSize:15}]}>{title}</Text>
-        <Text style={[s.small,{marginTop:4,color:'#b8adc9'}]}>{inputs} · {demos[id]?'Klip':'Kapak'}</Text>
+        <Text style={[s.small,{marginTop:4,color:'#b8adc9'}]}>{inputs} · {demos[id]?'Çizim demo':'Konsept'}</Text>
       </Tap>
       <Tap label={title+(saved?' favorilerden çıkar':' favorilere ekle')} selected={saved} onPress={()=>toggle(id)}
         style={[s.round,{position:'absolute',right:5,top:5,backgroundColor:'#140d20cc'}]}>
@@ -80,8 +80,9 @@ export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,fa
         {[1,2].map((i,n)=><Image key={i} source={pics[i]} style={{position:'absolute',width:'62%',height:'85%',top:n?'12%':'4%',left:n?'31%':'4%',borderRadius:14,transform:[{rotate:n?'9deg':'-10deg'}]}}/>)}
       </View>
     </Tap>
+    <Text style={[s.small,{marginHorizontal:14,color:'#bfb3ce'}]}>Kapaklar konsept görselidir. Demo klipler illüstrasyondur.</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
-      <Tap label="Şablon ara" style={s.pill} onPress={search}><Text style={s.h}>⌕</Text></Tap>
+      <Tap label="Şablon ara"  style={s.pill} onPress={search}><Text style={s.h}>⌕</Text></Tap>
       {['Tümü','Araçlar','Portre','Favoriler'].map((t,i)=>{
         const active=i===0?tag===null:i===2&&tag===4;
         return <Tap key={t} selected={active} style={[s.pill,active&&{backgroundColor:accent}]}
@@ -92,7 +93,9 @@ export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,fa
     </ScrollView>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
       {groups.map(([name,ids],i)=><Tap key={name} selected={tag===i} style={{alignItems:'center',gap:5}} onPress={()=>set(tag===i?null:i)}>
-        <Image source={pics[i]} style={{width:74,height:74,borderRadius:37,borderWidth:2,borderColor:i===tag?accent:'#393345'}}/>
+        <View style={{width:74,height:74,borderRadius:37,overflow:'hidden',borderWidth:2,borderColor:i===tag?accent:'#393345'}}>
+          <Image source={pics[[0,6,5,3,4][i]]} style={s.topImage}/>
+        </View>
         <Text style={[s.small,tag===i&&{color:accent,fontWeight:'800'}]}>{i?name:'Trend'}</Text></Tap>)}
     </ScrollView>
     {tag===null&&!!team.length&&<><Text style={[s.h,{marginLeft:12}]}>Ekipten yeni</Text><ScrollView horizontal contentContainerStyle={s.rail}>{team.map(t=><Tap key={t.id} onPress={()=>local(t)} style={[s.card,{width:w,height:w*1.58}]}><Image source={client.media(t.id,'jpg')} style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%'}]}/><View style={s.caption}><Text style={s.txt}>{t.title}</Text></View></Tap>)}</ScrollView></>}
@@ -108,7 +111,7 @@ export function Tools({go,open,trial}){
   return <ScrollView contentContainerStyle={{padding:12,gap:14}}>
     <Text style={s.h}>Araçlar</Text>
     {[[0,'Kombin geçişi',()=>open(0)],[4,'Flaş portre',()=>open(4)],[2,'Haftalık kombinler',()=>open(2)],[3,'Fotoğrafsız prova',trial],[5,'Yerel ekip kataloğu',()=>go(7)]].map(([id,name,run])=>
-      <Tap key={name} style={[s.card,{height:205}]} onPress={run}><Image source={pics[id]} style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%'}]}/><View style={[s.caption,s.row,{justifyContent:'space-between'}]}><Text style={s.h}>{name}</Text><Text style={s.txt}>Dene ›</Text></View></Tap>)}
+      <Tap key={name} style={[s.card,{height:205}]} onPress={run}><Image source={pics[id]} style={s.topImage}/><View style={[s.caption,s.row,{justifyContent:'space-between'}]}><Text style={s.h}>{name}</Text><Text style={s.txt}>Dene ›</Text></View></Tap>)}
   </ScrollView>;
 }
 export function Sheet({title,close,children}){
@@ -126,6 +129,7 @@ const s=StyleSheet.create({
  txt:{color:'white',fontSize:13,fontWeight:'700'},small:{color:'#e5ddf1',fontSize:12},sub:{color:'#d7c9ed',textAlign:'center',fontSize:14,lineHeight:21},
  h:{color:'white',fontWeight:'700',fontSize:19},dark:{color:ink,fontSize:15,fontWeight:'800'},
  round:{width:44,height:44,borderRadius:22,justifyContent:'center',alignItems:'center',backgroundColor:'#251e32'},
+ topImage:{position:'absolute',top:0,left:0,width:'100%',aspectRatio:358/539},
  duration:{position:'absolute',bottom:8,left:8,paddingHorizontal:9,paddingVertical:5,backgroundColor:'#140d20d9',borderRadius:16},
  pill:{minHeight:44,borderRadius:24,paddingHorizontal:11,justifyContent:'center',backgroundColor:'#251e32'},
  cta:{borderRadius:32,minHeight:50,backgroundColor:accent,alignItems:'center',justifyContent:'center'},

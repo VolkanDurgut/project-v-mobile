@@ -1,11 +1,10 @@
 import React,{useState,useEffect,useRef} from 'react';
 import {Animated,Easing,Image,Pressable,StyleSheet,Text,View} from 'react-native';
-const lilac=require('./clips/look0.jpg'),red=require('./clips/look1.jpg'),portrait=require('./clips/portrait.jpg');
-const green=require('./clips/weekly2.jpg'),gold=require('./clips/weekly3.jpg'),walk=require('./clips/luxury0.jpg');
-const covers=[[lilac],[red,green],[lilac,green,gold],[walk],[portrait],[green,red],[red],[gold,lilac]];
+const portrait=require('./clips/portrait.jpg'),green=require('./clips/weekly2.jpg');
+const covers=require('./covers');
 export function Poster({id,seconds}){
   return <View style={s.poster}>
-    {covers[id].map((src,i)=><Image key={i} source={src} style={{flex:1,height:'100%'}} resizeMode="cover"/>)}
+    <Image source={covers[id]} style={{flex:1,height:'100%'}} resizeMode="cover"/>
     <Text style={s.time}>{seconds} sn</Text>
   </View>;
 }
@@ -43,7 +42,7 @@ export function Progress({active,step,total,quick,send}){
 }
 const s=StyleSheet.create({
   track:{height:8,backgroundColor:'#403255',borderRadius:4},
-  poster:{width:"100%",aspectRatio:0.7,flexDirection:'row',borderRadius:14,overflow:'hidden',backgroundColor:'#302047'},
+  poster:{width:"100%",aspectRatio:358/539,flexDirection:'row',borderRadius:14,overflow:'hidden',backgroundColor:'#302047'},
   time:{position:'absolute',bottom:8,right:8,backgroundColor:'#181227',paddingHorizontal:9,paddingVertical:4,borderRadius:10,color:'white',fontWeight:'700',fontSize:12},
   guide:{backgroundColor:'#201a2d',borderRadius:18,padding:12,gap:10},
   line:{flexDirection:'row',alignItems:'center',gap:12},label:{flex:1,fontSize:16,fontWeight:'700',color:'white'},
