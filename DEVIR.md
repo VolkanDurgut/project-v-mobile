@@ -439,3 +439,6 @@ python -B spin_inputs.py → selfie ve ilk kombini seç → İlk sonucu aç ve i
 
 ## 042-B1 · İlk görsel için ücretsiz ön kontrol
 python -B spin_inputs.py → Selfie ve Kombin 1 → İlk kareyi kontrol et · Tek kombin. Hazırlanmış JPEG boyutları, kadraj ve selfie ışığı gösterilir. Bozuk, eksik, tek renkli veya aynı pikselli çift durdurulur. Uyarılar öneridir. Yüz ve kıyafet kullanıcı tarafından kontrol edilir. Canlı izin öncesinde vazgeçme testi dahil 21 Python testi ve Node pilot ile spin-once geçti. Web ve telefon denenmedi. Limit 0. Gerçek ilk üretim için bütçe ve ayrı izin bekleniyor.
+
+## 042-B2 · Mobil akış ve iPhone başlangıcı
+Depo kökünde node iphone.cjs --check ile Wi-Fi IPv4 kontrolü, node iphone.cjs ile Expo Go LAN 8082. Her başlatmada adres yeniden seçilir. Güvenilir ağda aynı Wi-Fi üzerinden yeni QR okutulur. Akışta dokunma ile oynatma, yerleşik klip favorileri, stüdyoda zorunlu ve isteğe bağlı kombin sayısı. Mobil testler, pilot, Wi-Fi testi ve iOS export geçti. Fiziksel cihaz ve web denenmedi. Harcama yok.

@@ -35,6 +35,7 @@ function Playback({onFirstFrameRender,retry,uri,compact=false,visible=true,feed=
       player.play();
     }catch{Alert.alert('Tam ekran açılamadı','Klibi ekrandaki oynatıcıdan izleyebilirsin.');}
   }
+  const [paused,setPaused]=useState(false);
   const player=useVideoPlayer(uri,p=>{p.loop=true;p.muted=true;});
   useEffect(()=>{
     if(!visible)player.pause();
@@ -61,7 +62,12 @@ function Playback({onFirstFrameRender,retry,uri,compact=false,visible=true,feed=
     <Button label="Tekrar dene" onPress={retry}/>
   </View>:
     <View style={feed?{flex:1}:s.stack}>
-      <VideoView onFirstFrameRender={onFirstFrameRender} ref={view} style={feed?{flex:1}:compact?[s.compact,{height:Math.min(width*1.45,Math.max(240,height*0.46))}]:s.player} player={player} nativeControls contentFit="contain"/>
+      <VideoView onFirstFrameRender={onFirstFrameRender} ref={view} style={feed?{flex:1}:compact?[s.compact,{height:Math.min(width*1.45,Math.max(240,height*0.46))}]:s.player} player={player} nativeControls={!feed} contentFit="contain"/>
+      {feed&&<Pressable accessibilityRole="button" accessibilityLabel={paused?'Oynat':'Duraklat'}
+        style={{position:'absolute',inset:0,alignItems:'center',justifyContent:'center'}}
+        onPress={()=>{if(paused)player.play();else player.pause();setPaused(!paused);}}>
+        {paused&&<Text style={{color:'white',fontSize:32,backgroundColor:'#100d19cc',padding:18,borderRadius:36}}>▶</Text>}
+      </Pressable>}
       {!feed&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}
     </View>;
 }
@@ -140,8 +146,8 @@ function ClipActions({clip}){
   }
   if(Platform.OS!=='ios')return null;
   return <View style={s.tile}>
-    <Text style={s.copy}>Yalnızca hazır çizim klibi paylaşılır. Fotoğrafların eklenmez. Telefona kaydetmek için menüden “Videoyu Kaydet” seçeneğini kullan.</Text>
-    <Button primary disabled={loading} label={loading?'Klip hazırlanıyor…':'Örnek videoyu kaydet veya paylaş'} onPress={open}/>
+    <Text style={s.copy}>Paylaşılan klipte kişisel fotoğrafların yer almaz. Galeriye eklemek için “Videoyu Kaydet”i seç.</Text>
+    <Button primary disabled={loading} label={loading?'Klip hazırlanıyor…':'Örnek klibi kaydet veya paylaş'} onPress={open}/>
   </View>;
 }
 function OutfitDemoActions(){
@@ -290,7 +296,7 @@ function Studio(){
       <Discover team={client?team:[]} client={client} useTeam={item=>{
         if(looks.length>item.max)return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+item.max+' kombin bırak.');
         change({type:'custom',item});go(1);
-      }} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+      }} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={i=>{if(select(i))go(1);}} Player={Player}/>
@@ -331,7 +337,15 @@ function Studio(){
           <View style={s.row}><Button label={video?'Klibi değiştir':'Örnek video seç'} onPress={()=>pick('video')}/>
           {video&&<Button label="Kaldır" onPress={()=>change({type:'video',uri:null})}/>}</View>
           </>}
-          <Text style={s.section}>Fotoğrafların · {looks.length}/{max} kombin</Text>
+          <View style={s.stack}>
+            <Text style={s.section}>{!face?'Selfie seç':looks.length<min?'Kombinlerini ekle':'Fotoğrafların hazır'}</Text>
+            <View style={{flexDirection:'row',gap:5}}>
+              {Array.from({length:1+max},(_,i)=><View key={i} style={{flex:1,height:5,borderRadius:4,
+                backgroundColor:(i===0?face:looks[i-1])?'#c6abff':'#403255'}}/>)}
+            </View>
+            <Text style={s.copy}>{face?'Selfie seçildi':'1 selfie gerekli'} · {looks.length}/{max} kombin
+              {looks.length<min?' · '+(min-looks.length)+' kombin daha gerekli':remaining?' · '+remaining+' isteğe bağlı':''}</Text>
+          </View>
           <View style={{flexDirection:'row',gap:5}}>
             {[face,...looks,...(remaining?[null]:[])].map((uri,n)=>{
               const i=n-1,selected=slot===i;

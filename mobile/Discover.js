@@ -28,7 +28,7 @@ function Cover({id}){
     <Text style={s.number}>0{id+1}</Text>
   </View>;
 }
-export default function Discover({team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [local,setLocal]=React.useState(null);
   const [count,filter]=React.useState(null);
   const [visible,setVisible]=React.useState(true);
@@ -60,7 +60,7 @@ export default function Discover({team,client,useTeam,picks,clipTest,openDetail,
     </Pressable>
   </ScrollView>;
   const playable=feedItems(results,videos,demos,client?extra:[]);
-  if(feed&&playable.length)return <Feed items={playable} client={client} Player={Player} close={()=>setFeed(false)}
+  if(feed&&playable.length)return <Feed favorites={favorites} toggle={toggleFeed} items={playable} client={client} Player={Player} close={()=>setFeed(false)}
     useItem={item=>item.team?useTeam(item.team):enter(item.id)}
     detail={item=>{setFeed(false);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
   return <ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
