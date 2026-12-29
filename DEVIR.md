@@ -404,3 +404,6 @@ python -B spin_inputs.py → İki sonucu hareketle eşleştir. İki ayrı 9:16 t
 
 ## 041-Q · Masaüstünde son kurgu
 python -B spin_inputs.py → İki hareket klibini birleştir → iki farklı dikey klip (aynı çözünürlük, en az 5 sn) → yeni MP4 adı → 95 ve 96. karelerde pozu elle kontrol et → MP4 kaydet. Örnek için mobile/clips/luxury.mp4 ve weekly.mp4 kullanılabilir. İptalde geçici kurgu silinir. Çıktı sessiz, 24 fps, 192 kare. 9 Python testi ve pilot geçti. Web ve iPhone denenmedi. Yapay zekâ çağrısı yok.
+
+## 041-R · Masaüstü stüdyo akışı
+python -B spin_inputs.py ile aç. İlk sonuç ikinci istek provası başarılı olunca RAM’de tutulur. Hareket eşleme yalnız ikinci kareyi ister. Giriş değişimi, sıralama veya Temizle ilk sonucu ve aşamayı sıfırlar. Sıra doğru → Kurguyu aç ile iki hazır hareket klibi elle seçilir. Bağımsız kurgu da açık. Otomatik giydirme ve hareket üretimi kapalı. 9 Python testi ve pilot geçti. Web ve iPhone denenmedi. Harcama 0.

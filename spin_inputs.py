@@ -129,22 +129,28 @@ def gui():
         obj.pack(pady=6)
         return obj
 
-    label('V   /   OUTFIT SPIN     •     01   GÖRSELLER', 11, accent)
-    label('Bir selfie ve iki kombin seç', 20)
+    label('V   /   OUTFIT SPIN     •     ÇEVRİMDIŞI STÜDYO', 11, accent)
+    step = label('', 16)
     label('Yalnızca yerel önizleme • Görseller yüklenmez veya kaydedilmez.', 10)
     row = tk.Frame(root, bg=bg)
     row.pack(padx=14, pady=8)
     status = label('', 11, accent)
     notes = label('', 10)
 
+    first_result = None
+
     def refresh():
+        nonlocal first_result
+        first_result = None
+        ready = None not in items and len({x[1] for x in items}) == 3
+        step.config(text='02   Giydirme adımlarını kontrol et' if ready else '01   Bir selfie ve iki kombin seç')
         for card, item in zip(cards, items):
             card.photo = None
             card.config(image='', text='+')
             if item:
                 (w, h), data = item
                 with Image.open(BytesIO(data)) as im:
-                    im.thumbnail((200, 232))
+                    im.thumbnail((168, 162))
                     card.photo = ImageTk.PhotoImage(im)
                 card.config(image=card.photo, text=f'{w} × {h} px')
         message, warnings = report(items)
@@ -163,7 +169,7 @@ def gui():
         refresh()
 
     for i, role in enumerate(ROLES):
-        frame = tk.Frame(row, bg=panel, width=220, height=310)
+        frame = tk.Frame(row, bg=panel, width=220, height=224)
         frame.pack(side='left', padx=6)
         frame.pack_propagate(False)
         tk.Button(frame, text=role + ' seç', command=lambda i=i: choose(i),
@@ -181,10 +187,11 @@ def gui():
         refresh()
 
     def preview(with_result=False):
+        nonlocal first_result
         import subprocess
         from tkinter import messagebox
         try:
-            result = None
+            result = first_result
             if with_result:
                 if None in items:
                     raise ValueError('Önce selfie ve iki kombin seç.')
@@ -203,6 +210,9 @@ def gui():
         except (OSError, subprocess.SubprocessError):
             status.config(text='Yerel Node.js çalıştırılamadı.')
             return
+        first_result = result
+        step.config(text='04   İkinci sonucu hareketle eşleştir' if result else '03   İlk giydirme sonucunu seç')
+        status.config(text='İlk sonuç bellekte · Yalnızca ikinci kareyi seçmen yeterli.' if result else 'İstekler kontrol edildi.')
         detail = ('İlk sonuç bekleniyor.' if b['pending'] else
                   'Seçilen ilk sonuç ve Kombin 2 ile ikinci istek hazır.')
         messagebox.showinfo('Outfit Spin · Çevrimdışı prova',
@@ -274,6 +284,7 @@ def gui():
                         status.config(text='İptal edildi. Video kaydedilmedi.')
                         return
                     result = result.rename(target)
+                    step.config(text='MP4 kaydedildi · 8 sn · 192 kare')
             except ValueError as error:
                 status.config(text=str(error))
                 return
@@ -294,23 +305,29 @@ def gui():
         root.after(100, finish)
 
     label('Demo, hazır çizimlerle oynatılır. Fotoğrafların yalnızca giriş kontrolünde kullanılır.', 10)
-    tk.Button(root, text='Demo video oluştur', command=render, bg=accent,
-              font=('Segoe UI', 11, 'bold'), relief='flat', padx=24, pady=8).pack(pady=4)
-    tk.Button(root, text='Giydirme adımlarını kontrol et', command=preview,
-              bg=accent, relief='flat', padx=16, pady=6).pack(pady=4)
-    tk.Button(root, text='İlk sonuç görseliyle ikinci adımı dene', command=lambda: preview(True),
-              bg=panel, fg='white', relief='flat', padx=16, pady=6).pack(pady=4)
+    actions = tk.Frame(root, bg=bg)
+    actions.pack(pady=4)
+    def action(title, fn, pos):
+        primary = pos in (0, 1, 2, 3)
+        tk.Button(root, text=title, command=fn, bg=accent if primary else panel,
+                  fg=bg if primary else 'white', relief='flat', pady=6).grid(
+                      in_=actions, row=pos//2, column=pos%2, sticky='ew', padx=4, pady=3)
+    actions.columnconfigure((0,1), minsize=310)
+    action('Giydirme adımlarını kontrol et', preview, 0)
+    action('İlk sonuç görseliyle ikinci adımı dene', lambda: preview(True), 1)
     def inspect_pairs():
         from spin_pair import show
-        show(root)
+        def approved():
+            step.config(text='05   İki hareket klibini seç')
+            status.config(text='Sıra onaylandı · Hareket kliplerini aynı sırayla seç.')
+            render(True)
+        show(root, first_result, approved)
 
-    tk.Button(root, text='İki sonucu hareketle eşleştir', command=inspect_pairs,
-              bg=accent, relief='flat', padx=16, pady=6).pack(pady=4)
-    tk.Button(root, text='İki hareket klibini birleştir', command=lambda: render(True),
-              bg=accent, relief='flat', padx=16, pady=6).pack(pady=4)
-    for title, action in [('Kombin sırasını değiştir', swap), ('Temizle', clear)]:
-        tk.Button(root, text=title, command=action, bg=panel, fg='white',
-                  relief='flat', padx=16, pady=6).pack(pady=4)
+    action('İki sonucu hareketle eşleştir', inspect_pairs, 2)
+    action('İki hareket klibini birleştir', lambda: render(True), 3)
+    action('Demo video oluştur', render, 4)
+    action('Kombin sırasını değiştir', swap, 5)
+    action('Temizle', clear, 6)
     refresh()
     root.mainloop()
 

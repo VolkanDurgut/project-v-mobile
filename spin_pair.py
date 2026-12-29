@@ -1,4 +1,4 @@
-"""Pair two manually reviewed stills with local motion clips in memory."""
+﻿"""Pair two manually reviewed stills with local motion clips in memory."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from io import BytesIO
@@ -9,7 +9,10 @@ from spin_motion import prepare, ROOT
 
 
 def pair(first, second, source=None):
-    frames = [clean(first), clean(second)]
+    return pair_frames([clean(first), clean(second)], source)
+
+
+def pair_frames(frames, source=None):
     if frames[0][1] == frames[1][1]:
         raise ValueError('İki farklı sonuç görseli seç.')
     for (w, h), _ in frames:
@@ -43,12 +46,12 @@ def pair(first, second, source=None):
         return pairs
 
 
-def show(root):
+def show(root, first=None, approve=None):
     import tkinter as tk
     from tkinter import filedialog, messagebox
     from PIL import ImageTk
     paths = []
-    for i in (1, 2):
+    for i in ((2,) if first else (1, 2)):
         path = filedialog.askopenfilename(parent=root, title=f'Kombin {i} · Giydirilmiş tam boy kare',
                                            filetypes=[('Fotoğraf', '*.jpg *.jpeg *.png *.webp')])
         if not path:
@@ -61,7 +64,7 @@ def show(root):
         if not source:
             return
     try:
-        jobs = pair(*paths, source)
+        jobs = pair_frames([first, clean(paths[0])], source) if first else pair(*paths, source)
     except ValueError as exc:
         return messagebox.showerror('Eşleme', str(exc), parent=root)
     except Exception:
@@ -84,3 +87,12 @@ def show(root):
             tile.pack(side='left',padx=3,pady=6)
     label('Çevrimdışı · Hareket aktarılmadı',2,0)
     label('8 sn · 192 kare · 0 jeton',2,1)
+
+    if approve:
+        def accept():
+            win.destroy()
+            approve()
+        tk.Button(win, text='Sıra doğru · Kurguyu aç', command=accept,
+                  bg='#c6abff', relief='flat', padx=16, pady=8).grid(row=3,columnspan=2,pady=8)
+        win.transient(root)
+        win.grab_set()

@@ -81,6 +81,16 @@ class Inputs(unittest.TestCase):
                             buttons['İlk sonuç görseliyle ikinci adımı dene'].invoke()
                         self.assertIn('ikinci istek hazır', dialog.call_args.args[1])
                         self.assertIn('tryon-max',dialog.call_args.args[1])
+                    with patch('spin_pair.show') as show:
+                        buttons['İki sonucu hareketle eşleştir'].invoke()
+                        self.assertEqual(show.call_args.args[1], prepare(result))
+                        with patch('tkinter.filedialog.askopenfilename', return_value='') as select:
+                            show.call_args.args[2]()
+                            select.assert_called_once()
+                        buttons['Kombin sırasını değiştir'].invoke()
+                        buttons['İki sonucu hareketle eşleştir'].invoke()
+                        self.assertIsNone(show.call_args.args[1])
+                        self.assertIn('02', root.winfo_children()[1]['text'])
                     import time
                     with patch('tempfile.gettempdir',return_value=folder), patch('os.startfile') as player:
                         button = buttons['Demo video oluştur']

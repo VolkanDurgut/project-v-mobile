@@ -1,4 +1,4 @@
-import unittest
+﻿import unittest
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from PIL import Image
@@ -32,6 +32,17 @@ class Pairs(unittest.TestCase):
                 with patch('tkinter.filedialog.askopenfilename',side_effect=[b,a]), patch('tkinter.messagebox.askyesno',return_value=False), patch('spin_pair.pair',return_value=jobs):
                     show(root)
                     self.assertEqual(len(root.winfo_children()),1)
+                    root.winfo_children()[0].destroy()
+                from unittest.mock import Mock
+                approved = Mock()
+                with patch('tkinter.filedialog.askopenfilename',return_value=str(a)) as select, patch('tkinter.messagebox.askyesno',return_value=False), patch('spin_pair.pair_frames',return_value=jobs) as build:
+                    show(root, clean(b), approved)
+                    select.assert_called_once()
+                    build.assert_called_once_with([clean(b), clean(a)], None)
+                    approved.assert_not_called()
+                    win = root.winfo_children()[0]
+                    next(x for x in win.winfo_children() if isinstance(x, tk.Button)).invoke()
+                    approved.assert_called_once_with()
             finally:
                 root.destroy()
             self.assertEqual(set(Path(tmp).iterdir()), {a,b})
