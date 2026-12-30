@@ -35,11 +35,52 @@ function archive({File,Directory,Paths}){
     }
     return target.uri
   }
+  const draftFile=()=>new File(dir,'draft-v1.json')
+  function forget(){const file=draftFile();if(file.exists)file.delete()}
+  function load(){
+    const file=draftFile()
+    if(!file.exists)return null
+    const {template,face,looks}=JSON.parse(file.textSync())
+    const item=Number.isInteger(template)&&require('./studio').templates[template]
+    if(!item||!Array.isArray(looks)||looks.length>item[2]||(face===null&&!looks.length))throw Error('INVALID')
+    const items=list()
+    function resolve(role,name){
+      const match=items.find(x=>x.role===role&&new File(x.uri).name===name)
+      if(!match)throw Error('MISSING')
+      return match.uri
+    }
+    return {template,face:face===null?null:resolve('face',face),looks:looks.map(n=>resolve('add',n))}
+  }
+  async function store({custom,template,face,looks}){
+    if(custom||draftFile().exists||(!face&&!looks.length))throw Error('INVALID')
+    const added=[]
+    async function keep(role,uri){
+      const hash=new File(uri).md5
+      let path=list().find(x=>x.role===role&&x.hash===hash)?.uri
+      if(!path){path=await save(role,uri);added.push(path)}
+      return new File(path).name
+    }
+    try{
+      const data={template,face:face?await keep('face',face):null,looks:[]}
+      for(const uri of looks)data.looks.push(await keep('add',uri))
+      const file=draftFile()
+      file.create()
+      file.write(JSON.stringify(data))
+      return load()
+    }catch(error){
+      forget()
+      for(const uri of added)new File(uri).delete()
+      throw error
+    }
+  }
   function remove(uri){
     if(!list().some(x=>x.uri===uri))throw Error('MISSING')
+    let draft
+    try{draft=load()}catch{forget()}
+    if(draft&&[draft.face,...draft.looks].includes(uri))forget()
     new File(uri).delete()
   }
   function clear(){if(dir.exists)dir.delete()}
-  return {list,save,remove,clear}
+  return {list,save,remove,clear,load,store,forget}
 }
 module.exports={archive,limit}

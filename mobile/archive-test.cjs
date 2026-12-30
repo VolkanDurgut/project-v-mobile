@@ -8,6 +8,9 @@ class File {
   get exists(){return files.has(this.uri)}
   get size(){return files.get(this.uri)?.size}
   get md5(){return files.get(this.uri)?.hash}
+  create(){files.set(this.uri,'')}
+  write(text){files.set(this.uri,text)}
+  textSync(){return files.get(this.uri)}
   async copy(target){
     files.set(target.uri,files.get(this.uri))
     if(this.size===1)throw Error('DISK')
@@ -36,7 +39,36 @@ async function test(){
   const b=open()
   assert.equal(b.list().find(x=>x.uri===face).role,'face')
   assert.throws(()=>b.remove(src),/MISSING/)
+  const {update,initial}=require('./studio')
+  const failed='file:///picker/bad.jpg'
+  files.set(failed,{size:1,hash:'a'.repeat(32)})
+  photo(9)
+  await assert.rejects(a.store({template:0,face,looks:[src,failed]}),/DISK/)
+  assert.equal(a.list().length,2)
+  assert.equal(b.load(),null)
+  files.delete(failed)
+  await a.store({template:0,face,looks:[src,look]})
+  const restored=open().load()
+  assert.equal(restored.face,face)
+  assert.equal(restored.looks[1],look)
+  assert.notEqual(restored.looks[0],look)
+  assert.equal(a.list().length,3)
+  assert.deepEqual(update(initial,{type:'restore',draft:restored}).looks,restored.looks)
+  await assert.rejects(a.store({template:1,face,looks:[]}),/INVALID/)
+  b.forget()
+  assert.equal(open().load(),null)
+  assert.equal(a.list().length,3)
+  b.remove(restored.looks[0])
+  await a.store({template:2,face:null,looks:[look]})
+  assert.deepEqual(open().load(),{template:2,face:null,looks:[look]})
+  const key=[...files.keys()].find(k=>k.endsWith('/draft-v1.json'))
+  files.set(key,JSON.stringify({template:0,face:null,looks:['../bad.jpg']}))
+  assert.throws(()=>open().load(),/MISSING/)
+  a.forget()
+  await a.store({template:0,face,looks:[look]})
   b.remove(face)
+  assert.equal(open().load(),null)
+  console.log('PASS 043-K partial draft, restart, order, rollback, invalid path and deletion')
   assert.deepEqual(a.list().map(x=>x.uri),[look])
   const other={photos:[src,look]}
   const state=demo({...start,productions:[{title:'A',seconds:8,photos:[face,look]},other]},{type:'removeArchived',uri:face})

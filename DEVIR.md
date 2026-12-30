@@ -705,3 +705,7 @@ Mobil npm test komutu artık showcase ve look-preview dahil 8 test dosyasını k
 ## 043-J · Son kontrolde ücretsiz demo paketi
 
 Fotoğraf kontrolü geçtiğinde bakiye eksikse yeterli en küçük demo paketi sunulur. Mağaza ile aynı onay ve işlem geçmişi kontrolü kullanılır. Demo ayrı başlatılır. Demo, medya, ledger, showcase, pilot ve JSX kontrolleri geçti. Cihaz ve web denenmedi. Gerçek ödeme ve API kapalı.
+
+## 043-K · Tek yerel stüdyo taslağı
+
+Yerleşik şablonlarda onayla kaydet. Selfie ve kombinler medya arşivinde, sıra ve şablon ayrı kayıtta. Yeni kayıt için önce eski taslağı sil. Taslağı silmek fotoğrafları silmez. Kullanılan arşiv fotoğrafını silmek taslağı kaldırır. Otomatik kayıt ve özel ekip şablonu desteği yok. Arşiv simülasyonu, stüdyo, pilot ve JSX geçti. Cihaz ve web denenmedi. Canlı işlem yok.

@@ -16,6 +16,7 @@ function ready(s){
 function update(s,a){
   const looks=[...s.looks];
   switch(a.type){
+    case 'restore': return {...initial,...a.draft,videos:s.videos};
     case 'custom':
       if(!require('./team').valid(a.item)||looks.length>a.item.max)return s
       return {...s,custom:a.item}
