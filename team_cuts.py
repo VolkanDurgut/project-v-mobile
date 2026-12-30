@@ -132,7 +132,7 @@ def open_plans(root, apply, *, initial=None, suggested=None):
         package=None
         custom=plan
         selection.set(-1)
-        summary='\n'.join(line if len(line)<=48 else line[:47]+'…' for line in timeline(plan).splitlines())
+        summary=timeline(plan)
         text.set(summary+'\nDikey 9:16 çek. Her iki uçta yarım saniye pay bırak.')
     def customize():
         from team_custom import editor
@@ -204,6 +204,5 @@ def open_plans(root, apply, *, initial=None, suggested=None):
     tk.Button(win,text='İzinli çekimleri sırayla seç',command=begin,bg='#c6abff',pady=8).pack(pady=12)
     if suggested:
         use(suggested)
-        customize()
     else:
         describe()

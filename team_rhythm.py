@@ -69,9 +69,14 @@ def brief(data, index):
              f'Kesim adayları (sn, ilk 10) · {marks}',
              f'Ortanca plan {typical:.2f} sn · Öneri {PLANS[suggested][0]}',
              'Flaş ve kamera hareketi yanıltabilir. Yumuşak geçişler kaçabilir.',
-             '',f'{title} · {len(prompts)} kombin · {len(prompts)*seconds} sn çıktı',
+             '',f'Hazır plan · {title} · {len(prompts)} kombin · {len(prompts)*seconds} sn çıktı',
              'Her klipte aynı kişinin onaylı tam boy kombin görselini kullan.',
              'Kaynak videoyu yükleme. Aşağıdaki hareketler ekip önerisidir.']
+    if data.get('motion'):
+        from team_custom import suggest
+        selected=custom_range(data)
+        plan=suggest(selected)
+        lines.insert(1,f"Özel taslak · {selected['seconds']:.2f} sn seçildi → {len(plan[1])} kombin · {sum(plan[2])} sn")
     if data.get('keep',0) and data['keep']<len(data['motion']):
         lines.insert(3,f"Özel taslak · İlk {data['keep']} bölüm · {custom_range(data)['seconds']:.2f} sn")
     if data.get('motion'):
@@ -130,6 +135,7 @@ def open_rhythm(root, *, idea=None, apply=None):
         if apply:
             cut_btn.config(state='normal')
             auto_btn.config(state='normal')
+            restore_btn.config(state='normal' if data.get('keep',len(data['motion']))<len(data['motion']) else 'disabled')
         box.insert('1.0',plan_text())
         box.config(state='disabled')
     def choose(sample=False):
@@ -317,25 +323,43 @@ def open_rhythm(root, *, idea=None, apply=None):
         try:
             if auto:
                 from team_custom import suggest
+                from team_custom import editor
                 selected=custom_range(data)
+                if selected['seconds']<1 and selected is not data:
+                    answer=messagebox.askyesnocancel('Çok kısa seçim',
+                        f"Yalnızca {selected['seconds']:.2f} sn seçildi. Tüm videoyu kullanmak ister misin?\n"
+                        "Evet · Tüm video      Hayır · Seçimi 1 saniyeye yuvarla",parent=win)
+                    if answer is None:return
+                    if answer:
+                        restore()
+                        selected=data
                 plan=suggest(selected,idea)
                 summary=(f"{len(selected['motion'])} bölüm → {len(plan[1])} kombin önerisi · {sum(plan[2])} sn\n"
                          "Geçişler tam saniyeye yuvarlanır. Kısa bölümler birleşebilir. "
                          "60 sn üzerindeki süreler orantılı kısalır. Hareketleri ve kombin sayısını kontrol et. "
                          "Kurgu tamamlanınca analiz kapanır.")
                 if messagebox.askokcancel('Videodan özel taslak',summary,parent=win):
-                    open_plans(win,done,suggested=plan)
+                    def approved(result):
+                        win.after_idle(lambda:open_plans(win,done,suggested=result))
+                    editor(win,plan,approved)
             else:
                 item=production_package(data,selection.get(),idea,source.startswith('Örnek'))
                 open_plans(win,done,initial=item)
         except ValueError as exc:
             messagebox.showerror('Kurgu',str(exc),parent=win)
+    def restore():
+        if data is not None:
+            data['keep']=len(data['motion'])
+            display()
     bar=win
     if apply:
         bar=tk.Frame(win,bg='#100d19')
         bar.pack()
-        cut_btn=tk.Button(bar,text='Kurguya geç',command=handoff,state='disabled',bg='#c6abff')
+        cut_btn=tk.Button(bar,text='Hazır planı kullan',command=handoff,state='disabled',bg='#c6abff')
         cut_btn.pack(side='right',padx=6)
         auto_btn=tk.Button(bar,text='Videodan özel taslak',command=lambda:handoff(True),state='disabled',bg='#c6abff')
         auto_btn.pack(side='right',padx=6)
-    tk.Button(bar,text='Planı kopyala',command=copy,bg='#c6abff').pack(side='left' if apply else 'top',pady=6)
+        restore_btn=tk.Button(bar,text='Tüm videoyu kullan',command=restore,state='disabled')
+        restore_btn.pack(side='right')
+        buttons.append(restore_btn)
+    tk.Button(bar,text='Hazır planı kopyala',command=copy,bg='#c6abff').pack(side='left' if apply else 'top',pady=6)

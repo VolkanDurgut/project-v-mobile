@@ -115,6 +115,7 @@ def review_motion(parent,path,data,apply):
     for name in LABELS:
         tk.Button(controls,text=name,command=lambda n=name:decide(n),pady=6).pack(side='left',padx=2)
     tk.Button(controls,text='Geri al',command=lambda:decide(None),pady=6).pack(side='left')
+    compare=tk.BooleanVar(win,False)
     def move(delta):
         nonlocal index
         index = max(0,min(len(original)-1,index+delta))
@@ -125,6 +126,10 @@ def review_motion(parent,path,data,apply):
         update()
         try:
             shots = list(frames(path,data,index))
+            names=('İlk','Orta','Son')
+            if compare.get() and index+1<len(original):
+                shots=[shots[0],shots[-1],next(frames(path,data,index+1))]
+                names=('Başlangıç','Kesim öncesi','Sonraki bölüm')
         except (ValueError,cv2.error):
             for tile in cards:
                 tile.config(image='',text='Kare okunamadı')
@@ -132,7 +137,7 @@ def review_motion(parent,path,data,apply):
             for button in controls.winfo_children():button.config(state='disabled')
             return
         for button in controls.winfo_children():button.config(state='normal')
-        for name,tile,(pos,img) in zip(('İlk','Orta','Son'),cards,shots):
+        for name,tile,(pos,img) in zip(names,cards,shots):
             tile.photo = ImageTk.PhotoImage(img,master=win)
             tile.config(image=tile.photo,text=f"{name} · #{pos} · {pos/data['fps']:.2f} sn")
     def commit():
@@ -140,6 +145,8 @@ def review_motion(parent,path,data,apply):
         apply(reviewed(dict(data,keep=keep),decisions))
     nav=tk.Frame(win,bg='#100d19')
     nav.pack(pady=12)
+    tk.Checkbutton(nav,text='Geçişi karşılaştır',variable=compare,command=lambda:move(0),
+                   bg='#100d19',fg='#c6abff',selectcolor='#241d34').pack(side='left')
     prev=tk.Button(nav,text='‹ Önceki',command=lambda:move(-1))
     prev.pack(side='left')
     tk.Button(nav,text='Plana uygula',bg='#c6abff',command=commit).pack(side='left',padx=12)

@@ -47,6 +47,10 @@ class Review(unittest.TestCase):
             review_motion(root,VIDEO,DATA,results.append)
             win=root.winfo_children()[0]
             buttons={b['text']:b for row in win.winfo_children() for b in row.winfo_children() if isinstance(b,tk.Button)}
+            toggle=next(w for row in win.winfo_children() for w in row.winfo_children() if isinstance(w,tk.Checkbutton))
+            toggle.invoke()
+            self.assertTrue(any('Sonraki bölüm · #72' in w['text'] for row in win.winfo_children()
+                                for w in row.winfo_children() if isinstance(w,tk.Label)))
             timeline=next(w for w in win.winfo_children() if isinstance(w,tk.Canvas))
             root.update()
             timeline.event_generate('<Button-1>',x=580,y=20)

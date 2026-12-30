@@ -133,19 +133,33 @@ class DirectCut(unittest.TestCase):
         wait(lambda:str(transfer['state'])=='normal')
         row.winfo_children()[0].invoke()
         auto=bar.winfo_children()[1]
+        def short(parent,path,data,apply):
+            apply(dict(data,keep=1,motion=[(0,.2,'Belirsiz'),(.2,15,'Dönüş')],cuts=[5]))
+        with patch('team_motion_review.review_motion',side_effect=short):
+            top.winfo_children()[2].invoke()
+        self.assertIn('0.20 sn seçildi',box.get('1.0','end'))
+        with patch('tkinter.messagebox.askyesnocancel',return_value=None):
+            auto.invoke()
+        self.assertEqual(str(bar.winfo_children()[2]['state']),'normal')
+        with patch('tkinter.messagebox.askyesnocancel',return_value=True), patch('tkinter.messagebox.askokcancel',return_value=False):
+            auto.invoke()
+        self.assertIn('15.00 sn seçildi',box.get('1.0','end'))
+        self.assertEqual(str(bar.winfo_children()[2]['state']),'disabled')
         with patch('tkinter.messagebox.askokcancel',return_value=True):
             auto.invoke()
-            draft=win.winfo_children()[-1]
-            edit=draft.winfo_children()[-1]
+            edit=win.winfo_children()[-1]
             self.assertEqual(edit.title(),'Project V · Özel kurgu')
             for widget in edit.winfo_children():
                 if type(widget) is tk.Menubutton and widget['state']=='normal':
                     widget.nametowidget(str(widget['menu'])).invoke(0)
             buttons=edit.winfo_children()[-1].winfo_children()
-            with patch.object(draft,'clipboard_clear'),patch.object(draft,'clipboard_append') as copied:
+            with patch.object(win,'clipboard_clear'),patch.object(win,'clipboard_append') as copied:
                 buttons[-2].invoke()
                 self.assertIn('Kombin 1',copied.call_args.args[0])
             buttons[-1].invoke()
+            root.update()
+            draft=win.winfo_children()[-1]
+            self.assertEqual(draft.title(),'Project V · Çekim planları')
             draft.destroy()
             apply.assert_not_called()
         transfer.invoke()

@@ -619,3 +619,7 @@ Yeni analizde dört ardışık ölçümde tek bilek hareketi belirsiz ipucu olab
 ## 042-B42 · Özel taslakta zaman çizelgesi
 
 Hareketleri incele ekranında çizgiden bölüm seç. İlk, orta ve son kareyi kontrol et. Bu bölümde bitir seçili bölümü dahil eder. Plana uygula ve Videodan özel taslak ile devam et. Hareket metinleri özel kurgu ekranında düzenlenir. .vplan keep değerini saklar, eski kayıtta tüm bölümler kullanılır. Kaynak ve hazır planlar değişmez. Standart analizde örnek 18,10 sn kaynağın 21. bölümü 13,32 sn sonunda bitti, özel taslak 13 sn oldu. 36 Python testi ve pilot geçti. Web ve telefon denenmedi. Harcama 0.
+
+## 042-B43 · Özel taslak süresi ve geçiş kontrolü
+
+Hazır plan ve özel taslak süreleri ayrıldı. Bir saniyeden kısa kırpılmış seçimde tüm videoya dönme, yuvarlama veya iptal seçenekleri var. Tüm videoyu kullan hareket kararlarını korur. Geçişi karşılaştır sonraki bölümün ilk karesini gösterir. Özel düzenleyici doğrudan açılır, çekim planı onaydan sonra görünür. .vcut.json yalnız çıktı planıdır. Kaynak aralığı için .vplan veya yeniden analiz gerekir. 36 Python testi ve pilot geçti. Web ve telefon denenmedi. Ücretli API kapalı.
