@@ -104,12 +104,9 @@ def first_preview(items):
     return local_preview(items[:2], '--first')
 
 
-def inspect_first(items):
-    pair = tuple(items[:2])
-    if len(pair) != 2 or None in pair:
-        raise ValueError('Selfie ve Kombin 1 seç.')
+def inspect_images(items):
     lines, warnings, pixels = [], [], []
-    for role, (_, data) in zip(ROLES[:2], pair):
+    for role, (_, data) in zip(ROLES, items):
         try:
             with Image.open(BytesIO(data), formats=['JPEG']) as im:
                 w, h = im.size
@@ -131,8 +128,18 @@ def inspect_first(items):
             histogram = gray.histogram()
             if sum(histogram[:35]) > w*h*.8 or sum(histogram[225:]) > w*h*.8:
                 warnings.append('Selfie ışığını kontrol et. Yüz ayrıntıları kaybolabilir.')
+    if len(pixels)==3 and pixels[2] in pixels[:2]:
+        raise ValueError('Kombin 2 diğer görsellerden farklı olmalı.')
     if pixels[0] == pixels[1]:
         raise ValueError('Selfie ve kombin aynı görsel. Farklı fotoğraf seç.')
+    return lines, warnings
+
+
+def inspect_first(items):
+    pair = tuple(items[:2])
+    if len(pair) != 2 or None in pair:
+        raise ValueError('Selfie ve Kombin 1 seç.')
+    lines, warnings = inspect_images(pair)
     plan = first_preview(pair)
     lines.append(f"{plan['model']} · {plan['mode']} · {plan['resolution']} · {plan['ratio']}")
     lines.append('Tahmin 3 kredi (0,225 USD) · Tek kare')
@@ -420,6 +427,7 @@ def gui():
                     status.config(text='İlk sonuç bellekte. İkinci kombini ekleyebilirsin.')
                     return
             a, b = preview_requests(items, result)
+            lines, warnings = inspect_images(items)
         except ValueError as error:
             status.config(text=str(error))
             return
@@ -435,7 +443,8 @@ def gui():
             f"1. {a['model']} · Selfie + Kombin 1\n"
             f"2. {b['model']} · İlk sonuç + Kombin 2\n\n"
             f"{a['mode']} · {a['resolution']} · {a['ratio']}\n"
-            f"{detail}\n"
+            f"{detail}\n" + '\n'.join(lines + warnings) +
+            '\nYüz net mi? Her görselde tek kombin ve kıyafetin tamamı görünüyor mu?\n' +
             "Fotoğraf gönderilmedi. Üretim ve harcama kapalı.")
 
     def render(edit=False, batch=None, fal_key=None):

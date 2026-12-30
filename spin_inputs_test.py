@@ -190,7 +190,9 @@ class Inputs(unittest.TestCase):
             paths = []
             for color in ('red','green','blue'):
                 path = Path(folder)/(color+'.png')
-                Image.new('RGB',(720,960),color).save(path)
+                sample = Image.new('RGB',(720,960),color)
+                sample.paste('white',(0,0,80,80))
+                sample.save(path)
                 paths.append(str(path))
             items = list(map(prepare, paths))
             a, b = preview_requests(items)

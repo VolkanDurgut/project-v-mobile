@@ -564,3 +564,9 @@ Vitrin, arama ve favorilerde örnek video, galeri videosu ve görsel önizleme a
 node --no-warnings spin-rehearsal-test.cjs komutu 11 girdi testini ve spin-once kontrollerini çalıştırır. Ardından sentetik kimliklerle iki sahte FASHN karesini hareket kuyruğuna eşler. fal.ai yerine yerel yanıtlar kullanır. Weekly örneğinden kesilen iki referans, sağlayıcı çıktısı yerine kurguya girer. Geçici 8 sn sessiz MP4 doğrulanır ve prova sonunda silinir. Başka kullanıcı teslim alamaz. İki okumada yalnız bir kez 40 demo jetonu düşer.
 
 Prova, pilot ve kuyruk testleri geçti. Web ve cihaz testi yapılmadı. Canlı limit 0. Gerçek FASHN ikinci kare ve fal.ai aktarımı çevrimdışı aşamada. Yüz, giysi, hareket tutarlılığı ve gerçek maliyet ölçülmedi. Bütçe ve görsel aktarım onayı olmadan canlı işlem yok.
+
+## 042-B32 · İlk deneme ön kontrolü
+
+python -B spin_check.py iki canlı limitin sıfır olduğunu denetler. spin_inputs.py içinde Giydirme adımlarını kontrol et üç hazırlanmış JPEG için çözünürlük, kadraj, tek renk ve tekrar kontrolü yapar. Yüz ve giysi uygunluğu insan incelemesi gerektirir.
+
+python -B spin_check.py --olcum yalnızca sonradan girilen tüketimi hesaplar. FASHN kredi sayısı × ödenen USD/kredi + fal.ai kullanım USD. Tekrarlar dahil, bakiye yüklemesi hariç. Ağ bağlantısı ve gerçek harcama ölçümü yapılmadı. İkinci kare simülasyonu ve kilitli fal.ai taşıyıcısı canlı doğrulama bekliyor. 21 Python testi ve pilot geçti. Web ve cihaz testi yapılmadı.
