@@ -236,7 +236,39 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
     </ScrollView>
   </SafeAreaView>;
 }
+function LookPreview({looks,seconds,edit}){
+  const [index,setIndex]=useState(0);
+  const [playing,play]=useState(true);
+  const {height}=useWindowDimensions();
+  const count=looks.length;
+  useEffect(()=>{
+    if(!playing||count<2)return;
+    let active=AppState.currentState==='active';
+    const sub=AppState.addEventListener('change',state=>{active=state==='active';});
+    const timer=setInterval(()=>{
+      if(active)setIndex(i=>(i+1)%count);
+    },seconds*1000/count);
+    return ()=>{clearInterval(timer);sub.remove();};
+  },[playing,count,seconds]);
+  return <>
+    <Text style={s.kicker}>KOMBİN {index+1} / {count} · {seconds} sn · Ücretsiz fotoğraf önizlemesi</Text>
+    <Image key={looks[index]} source={{uri:looks[index]}} resizeMode="contain"
+      style={{height:height*.38,backgroundColor:'#08070a',borderRadius:18}}/>
+    <View style={s.row}>
+      {looks.map((uri,i)=><Pressable key={i} accessibilityRole="button"
+        accessibilityLabel={'Kombin '+(i+1)} accessibilityState={{selected:i===index}}
+        onPress={()=>{play(false);setIndex(i);}}
+        style={[s.position,i===index&&s.activePosition]}>
+        <Image source={{uri}} style={{width:36,height:44,borderRadius:10,margin:4}}/>
+      </Pressable>)}
+    </View>
+    <Button label={playing?'Duraklat':'Devam et'} onPress={()=>play(!playing)}/>
+    <Button primary label={'Kombin '+(index+1)+' için düzenlemeye dön'} onPress={()=>edit(index)}/>
+  </>;
+}
+
 function Studio({restart}){
+  const [watching,watch]=useState(false);
   const [archive]=useState(()=>require('./archive').archive({Directory,File,Paths}));
   const [library,refreshLibrary]=useState(()=>{
     try{return archive.list();}catch{return null;}
@@ -477,6 +509,9 @@ function Studio({restart}){
   const missing=[!face?'1 selfie':'',min>looks.length?(min-looks.length)+' kombin':''].filter(Boolean);
   return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
+    {watching&&looks.length>1&&<Sheet title="Kombin sırası" close={()=>watch(false)}>
+      <LookPreview looks={looks} seconds={seconds} edit={i=>{focusSlot(i);watch(false);}}/>
+    </Sheet>}
     {mediaSlot&&<Sheet title="Medya Seç" close={()=>mediaMenu(null)}>
       <View style={s.row}>{[['Kamera',true,false],['Galeri',false,false],['Seç ve kırp',false,true]].map(([label,camera,crop])=>
         <Pressable accessibilityRole="button" key={label} style={{flex:1,backgroundColor:'#382e49',borderRadius:18,paddingVertical:24,alignItems:'center'}}
@@ -503,7 +538,7 @@ function Studio({restart}){
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>
         </View>:<>
-          {studioClip&&!clipTest&&<Player compact key={state.custom?.id??template} uri={studioClip}/>}
+          {studioClip&&!clipTest&&!watching&&<Player compact key={state.custom?.id??template} uri={studioClip}/>}
           <Pressable accessibilityRole="button" accessibilityState={{expanded:switching}} onPress={()=>setSwitching(!switching)} style={{minHeight:44,justifyContent:'center'}}>
             <Text style={s.kicker}>{switching?'Listeyi kapat  −':'Şablonu değiştir  ＋'}</Text>
           </Pressable>
@@ -543,6 +578,7 @@ function Studio({restart}){
             })}
           </ScrollView>
           <Text style={s.copy}>{!face?'Önce yüzünün net göründüğü bir selfie seç.':looks.length<min?(min-looks.length)+' kombin daha ekle.':'Hazır. Sırayı düzenlemek için bir fotoğrafa dokun.'}</Text>
+          {looks.length>1&&<Button label="Kombin sırasını izle · Ücretsiz" disabled={busy} onPress={()=>watch(true)}/>}
           {slot===-1&&<View style={s.tile}>
             <Text style={s.brand}>01   /   SELFIE</Text>
             {face?<Photo key={face} uri={face}/>:<Text style={s.copy}>Yüzünün net göründüğü bir fotoğraf seç.</Text>}

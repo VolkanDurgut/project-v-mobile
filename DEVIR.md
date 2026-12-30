@@ -674,3 +674,7 @@ spin_inputs.py ilk kare ve iki kombin kontrolünde kısa kenarı en az 720 px ol
 ## 043-D · Mobil stüdyoda doğrudan sıralama
 
 3–5 kombin için hedef sıra düğmeleri, iki kombin için tek taşıma düğmesi. 2–5 kombin için 54 kaynak ve hedef çifti test edildi. Studio, showcase, pilot ve JSX kontrolü geçti. Web ve fiziksel cihaz denenmedi. Canlı işlem yok.
+
+## 043-E · Ücretsiz kombin sırası önizlemesi
+
+Stüdyoda 2–5 kombinle selfie gerekmeden yerel slayt gösterisi açılır. Şablon süresi eşit bölünür. Küçük görsele dokununca durur, seçilen kombine dönülebilir. Jeton ve API kullanılmaz. look-preview, studio, showcase, pilot ve JSX kontrolleri geçti. Fiziksel cihaz ve web denenmedi.
