@@ -654,3 +654,7 @@ team-media-test 5 sahne 360 kare, aynı ad ve fiyatta hareket değişimi, eski s
 ## 042-B49 · Beş klipli katalog provası
 
 node --no-warnings team-media-test.cjs beş ayrı geçici numaralı test klibini 4+3+2+2+4 sn olarak kurgular. Yerel mobil katalog üzerinden tekrar alınan MP4 dosyasının 360 karesi, 540×960 boyutu, 24 fps hızı ve üçüncü klibin ilk karesinden alınan 168 numaralı JPG kapak doğrulandı. Dört kombinle başlatma hazırlığı eksik, beşle hazır. Başarıda 100→60, hatada 100→60→100, tekrarlı onay ve hata etkisiz. Geçici dosyalar temizlenir. Pilot, mobil demo, ledger ve 9 Python testi geçti. Gerçek cihaz oynatma, web ve yapay zekâ kalitesi test edilmedi. Harcama 0.
+
+## 042-B50 · Yerel teslim ve kesinti provası
+
+node --no-warnings team-media-test.cjs geçici katalog ve gerçek iki disk dosyası kullanır. Beş klip, örnek selfie ve kombin adresleri, mobil seçim, plan kuyruğu ve demo kayıt zinciri sınandı. İşlem ve onay sırasında iki ayrı yeniden açılış simülasyonunda birer 40 jeton iadesi, teslim sonrası 60 bakiye ve tek üretim özeti doğrulandı. Jeton dosyalarında fotoğraf yolları yok. Yazma başarısızsa iade başarı mesajı gösterilmez. Yedi Node test dosyası geçti. Fiziksel cihaz, tarayıcı ve canlı üretim denenmedi. 043 öncesi gerçek cihazda kapatıp açma, izinli girdiler ve açık bütçe onayı bekleniyor. Canlı limitler kapalı kalacak.

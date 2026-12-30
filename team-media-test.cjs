@@ -13,6 +13,59 @@ async function python(code){
  const {stdout}=await execFile('python',['-B','-c','from team_studio import *; import sys; root=Path(sys.argv[1]); '+code,root],{cwd:__dirname,encoding:'utf8',windowsHide:true})
  return stdout.trim()
 }
+// Same two-slot file interface as the phone, backed by temporary real files.
+async function restartProbe(client,offer){
+ const {openLedger,recoveryNotice}=require('./mobile/ledger')
+ const {teamList,checkAction,applyChecked}=require('./mobile/team')
+ const names=[0,1].map(i=>path.join(root,'probe-'+i+'.json'))
+ function reopen(){
+   return openLedger(names.map(name=>({
+     get exists(){return fs.existsSync(name)},
+     create(){fs.writeFileSync(name,'',{flag:'wx'})},
+     write(text){fs.writeFileSync(name,text)},
+     textSync(){return fs.readFileSync(name,'utf8')},
+     delete(){fs.unlinkSync(name)}
+   })))
+ }
+ try{
+   let ledger=reopen()
+   for(const phase of ['running','review','done']){
+     const item=teamList((await client.sync()).team).find(t=>t.id===offer.id)
+     assert.deepEqual(item,offer)
+     let state=update(initial,{type:'custom',item})
+     state=update(state,{type:'face',uri:'file:///private/selfie.jpg'})
+     state=update(state,{type:'add',uris:Array.from({length:5},(_,i)=>'file:///private/'+i+'.jpg')})
+     assert.ok(ready(state))
+     ledger.dispatch({type:'open',amount:item.tokens})
+     let session
+     const send=action=>session=ledger.dispatch(action)
+     const begin=await checkAction(client,item,{type:'begin',title:item.title,count:state.looks.length})
+     assert.equal(applyChecked(begin,send),null)
+     assert.equal(session.balance,60)
+     assert.equal(session.sceneFrames.reduce((a,b)=>a+b),360)
+     for(let step=0;step<(phase==='running'?2:5);step++)send({type:'tick',step})
+     if(phase==='done'){
+       const approve=await checkAction(client,item,{type:'approve',title:item.title,
+         seconds:item.seconds,photos:[state.face,...state.looks]})
+       assert.equal(applyChecked(approve,send),null)
+     }
+     assert.equal(session.status,phase)
+     ledger=reopen()
+     assert.equal(ledger.warning,false)
+     assert.equal(ledger.recovered,phase==='done'?0:40)
+     recoveryNotice(ledger)
+     ledger=reopen()
+     assert.equal(recoveryNotice(ledger),null)
+     assert.equal(ledger.initial.balance,phase==='done'?60:100)
+     assert.deepEqual(ledger.initial.productions,phase==='done'?[{title:item.title,seconds:15,count:5}]:[])
+     for(const name of names)assert.doesNotMatch(fs.readFileSync(name,'utf8'),/file:|private|pose0|photos|sceneFrames/)
+   }
+   assert.deepEqual(ledger.initial.history.map(e=>e.delta),[0,-40,40,-40,40,-40])
+   console.log('PASS 042-B50 disk restart during work, review and delivery, two refunds, one charge, metadata only')
+ }finally{
+   for(const name of names)if(fs.existsSync(name))fs.unlinkSync(name)
+ }
+}
 async function test(){
  const url=await api.listen(0,false)
  const client=require('./mobile/sync').connect(url.slice(7)+':'+api.session('tester'))
@@ -131,6 +184,7 @@ async function test(){
  assert.equal(failed.balance,100)
  assert.equal(demo(failed,{type:'fail'}),failed)
  console.log('PASS 042-B49 five encoded clips, 360 decoded frames, cover 168, mobile demo charge and single refund')
+ await restartProbe(client,offer)
  const file=path.join(root,five+'.json')
  const saved=JSON.parse(fs.readFileSync(file,'utf8'))
  saved.plan.prompts[0]='new movement'

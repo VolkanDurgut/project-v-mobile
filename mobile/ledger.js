@@ -77,4 +77,11 @@ function openLedger(files){
   }
   return {initial:state,dispatch,clear,warning,recovered,checkpoint}
 }
-module.exports={openLedger}
+function recoveryNotice(ledger){
+  try{ledger.checkpoint()}
+  catch{return ['Kayıt başarısız','İade bu oturumda uygulandı. Depolama alanını kontrol et.']}
+  if(ledger.warning)return ['Yerel kayıt okunamadı','Son geçerli kayıt varsa geri yüklendi. Bakiyeni ve geçmişini kontrol et.']
+  if(ledger.recovered)return ['Yarım kalan demo',ledger.recovered+' deneme jetonu geri verildi.']
+  return null
+}
+module.exports={openLedger,recoveryNotice}

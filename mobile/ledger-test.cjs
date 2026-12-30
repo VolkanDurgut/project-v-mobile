@@ -76,3 +76,19 @@ console.log('PASS 042-B23 restart, one refund, metadata only, reset, corrupt and
  assert.match(applyChecked({reason:'offline',action:{type:'exit'}},send),/Jeton ayrılmadı/)
  console.log('PASS 042-B47 failed refund write, retry, restart and accurate alerts')
 }
+
+{
+ const {recoveryNotice}=require('./ledger')
+ const pair=files()
+ begin(openLedger(pair))
+ const reopened=openLedger(pair)
+ const writers=pair.map(slot=>slot.write)
+ for(const slot of pair)slot.write=()=>{throw Error('disk full')}
+ assert.equal(recoveryNotice(reopened)[0],'Kayıt başarısız')
+ assert.equal(reopened.initial.balance,100)
+ pair.forEach((slot,i)=>{slot.write=writers[i]})
+ assert.equal(recoveryNotice(openLedger(pair))[0],'Yarım kalan demo')
+ assert.equal(recoveryNotice(openLedger(pair)),null)
+ assert.deepEqual(openLedger(pair).initial.history.map(e=>e.delta),[37,-37])
+ console.log('PASS 042-B50 storage error suppresses refund success until durable restart')
+}

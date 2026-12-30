@@ -256,11 +256,12 @@ function Studio({restart}){
     }
     catch{Alert.alert('Kayıt başarısız','İşlem tamamlanmadı. Cihazda boş alan olduğunu kontrol edip tekrar dene.');}
   },[ledger]);
+  const notifiedLedger=useRef(null);
   useEffect(()=>{
-    try{ledger.checkpoint();}catch{Alert.alert('Kayıt başarısız','İade bu oturumda uygulandı. Depolama alanını kontrol et.');}
-    if(ledger.warning)Alert.alert('Yerel kayıt okunamadı','Son geçerli kayıt varsa geri yüklendi. Bakiyeni ve geçmişini kontrol et.');
-    else if(ledger.recovered)
-      Alert.alert('Yarım kalan demo',ledger.initial.history[0].delta+' deneme jetonu geri verildi.');
+    if(notifiedLedger.current===ledger)return;
+    notifiedLedger.current=ledger;
+    const notice=require('./ledger').recoveryNotice(ledger);
+    if(notice)Alert.alert(...notice);
   },[ledger]);
   function clearLocal(){
     Alert.alert('Cihazdaki demo verileri silinsin mi?',
