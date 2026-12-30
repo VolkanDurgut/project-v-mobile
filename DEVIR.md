@@ -658,3 +658,7 @@ node --no-warnings team-media-test.cjs beş ayrı geçici numaralı test klibini
 ## 042-B50 · Yerel teslim ve kesinti provası
 
 node --no-warnings team-media-test.cjs geçici katalog ve gerçek iki disk dosyası kullanır. Beş klip, örnek selfie ve kombin adresleri, mobil seçim, plan kuyruğu ve demo kayıt zinciri sınandı. İşlem ve onay sırasında iki ayrı yeniden açılış simülasyonunda birer 40 jeton iadesi, teslim sonrası 60 bakiye ve tek üretim özeti doğrulandı. Jeton dosyalarında fotoğraf yolları yok. Yazma başarısızsa iade başarı mesajı gösterilmez. Yedi Node test dosyası geçti. Fiziksel cihaz, tarayıcı ve canlı üretim denenmedi. 043 öncesi gerçek cihazda kapatıp açma, izinli girdiler ve açık bütçe onayı bekleniyor. Canlı limitler kapalı kalacak.
+
+## 043-A · iPhone bağlantısı ve paket kontrolü
+
+node iphone.cjs ile Expo başlat. Açık oturumda node iphone.cjs --verify ile QR göster ve iOS paketini kontrol et. --check eklenirse QR basılmaz. Bilgisayarda 4.0.19 için 4253992 bayt alındı. iphone-test, ledger-test, pilot-test geçti. Web ve iPhone kullanıcı akışı doğrulanmadı. Fiziksel testte ana stüdyo bakiyesini kaydet. Outfit Spin için 1 selfie ve 2 kombinle onay ekranında Expo Go tamamen kapatılıp aynı QR ile açılınca tek kesinti iadesi ve ilk bakiye beklenir. Fotoğrafsız deneme ayrı bakiyedir. Ücretli üretim kapalı.
