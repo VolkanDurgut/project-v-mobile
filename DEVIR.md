@@ -725,3 +725,7 @@ Yerleşik ve ekip kliplerinde komşu kapakları ve ilk kareye kadar yükleme gö
 ## 043-O · Kapak kadrajı ve Araçlar
 
 Sekiz konsept kapak 358 × 539. Keşfet kartları ve Araçlar kapak oranını korur. Araçlar şablon süresi ve kombin bilgisini katalogdan okur. Üç yerel örnek 360 × 640, 24 fps, süreler 6/8/15 sn. Showcase bileşen simülasyonu ve pilot geçti. Web ve fiziksel cihaz denenmedi. Klip içerikleri değişmedi.
+
+## 043-P · Yerel MP4 içinden kapak seçimi
+
+Ekip Stüdyosu seçili videodan 9:16 merkez kadrajlı kapak önizler. Kaydırıcı ve önceki/sonraki düğmeleriyle kare seçilir. Kapak taslak kaydına kadar bellekte kalır. İzin ve geçiş onayları sıfırlanır. Üç demo klibinde ilk, orta ve son kareler, geçersiz indeks, izin ve geçici taslak kaydı test edildi. Pilot geçti. Masaüstü arayüzü, web ve cihaz denenmedi. Yayın veya ücretli işlem yok.

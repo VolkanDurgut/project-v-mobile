@@ -26,6 +26,24 @@ def duration(path):
         video.release()
 
 
+def cover_frame(path, index):
+    video = cv2.VideoCapture(str(Path(path).resolve()))
+    try:
+        count = int(video.get(cv2.CAP_PROP_FRAME_COUNT))
+        fps = video.get(cv2.CAP_PROP_FPS)
+        if not 0 <= index < count or not fps > 0:
+            raise ValueError('Kare bulunamadı.')
+        if index and not video.set(cv2.CAP_PROP_POS_FRAMES, index):
+            raise ValueError('Kareye gidilemedi.')
+        ok, frame = video.read()
+        if not ok:
+            raise ValueError('Kare okunamadı.')
+        rgb = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        return ImageOps.fit(rgb, (360,640)), count, fps
+    finally:
+        video.release()
+
+
 def save(name, low, high, tokens, video, cover, rights, tested, root=ROOT, *, plan=None):
     if not rights or not tested:
         raise ValueError('İzin ve üretim kontrolü gerekiyor.')
@@ -33,7 +51,7 @@ def save(name, low, high, tokens, video, cover, rights, tested, root=ROOT, *, pl
     if not 1 <= len(name) <= 48 or not 0 <= low <= high <= 5 or not 1 <= tokens <= 100:
         raise ValueError('Ad 1–48 karakter, kombin 0–5, jeton 1–100 olmalı.')
     seconds = duration(video)
-    if not Path(cover).is_file():
+    if not isinstance(cover, Image.Image) and not Path(cover).is_file():
         raise ValueError('Kapak seç.')
     root.mkdir(exist_ok=True)
     key = uuid.uuid4().hex
@@ -48,8 +66,12 @@ def save(name, low, high, tokens, video, cover, rights, tested, root=ROOT, *, pl
         if not low==high==len(times) or seconds!=sum(times):
             raise ValueError('Kombin sayısı ve süre çekim planıyla eşleşmeli.')
         row['plan']=dict(format=1,cover=frame,prompts=prompts,seconds=times)
-    with Image.open(cover) as img:
-        ImageOps.fit(ImageOps.exif_transpose(img).convert('RGB'), (360,640)).save(root/(key+'.jpg'),quality=90)
+    if isinstance(cover, Image.Image):
+        poster = cover
+    else:
+        with Image.open(cover) as img:
+            poster = ImageOps.fit(ImageOps.exif_transpose(img).convert('RGB'), (360,640))
+    poster.save(root/(key+'.jpg'),quality=90)
     shutil.copyfile(video, root/(key+'.mp4'))
     temp = root/(key+'.tmp')
     temp.write_text(json.dumps(row,ensure_ascii=False), encoding='utf8')
@@ -122,6 +144,53 @@ def gui():
         fields.append(box)
     files=['','']
     info=tk.StringVar(value='MP4 ve kapak seç. Süre videodan alınır.')
+    def pick_frame():
+        from PIL import ImageTk
+        try:
+            duration(files[0])
+            first, count, fps = cover_frame(files[0], 0)
+        except (ValueError, OSError, cv2.error):
+            messagebox.showerror('Kapak', 'Önce okunabilir bir MP4 seç.')
+            return
+        dialog=tk.Toplevel(root,bg='#171326')
+        dialog.title('Kapak seç · 9:16')
+        dialog.transient(root)
+        dialog.grab_set()
+        picture=tk.Label(dialog,bg='#171326')
+        picture.pack(pady=8)
+        status=tk.StringVar()
+        tk.Label(dialog,textvariable=status,bg='#171326',fg='white').pack()
+        def render(value):
+            index=int(float(value))
+            try:
+                frame=first if not index else cover_frame(files[0],index)[0]
+            except (ValueError, OSError, cv2.error):
+                status.set('Kare okunamadı. Başka kare seç.')
+                accept.configure(state='disabled')
+                return
+            picture.image=ImageTk.PhotoImage(frame.resize((198,352),Image.Resampling.LANCZOS))
+            picture.configure(image=picture.image)
+            status.set(f'{index/fps:.2f} sn · Kare {index+1}/{count} · Orta kadraj')
+            accept.configure(state='normal',command=lambda:apply(frame,index))
+        def apply(frame,index):
+            nonlocal active_plan
+            files[1]=frame
+            if active_plan is not None:
+                active_plan=(*active_plan[:3],index)
+            info.set(f'{Path(files[0]).name} · Kapak {index/fps:.2f} sn · 9:16')
+            for check in checks:check.set(False)
+            dialog.destroy()
+        slider=tk.Scale(dialog,from_=0,to=count-1,orient='horizontal',length=320,
+                        showvalue=False,command=render)
+        slider.pack(padx=12,pady=8)
+        bar=tk.Frame(dialog,bg='#171326')
+        bar.pack(pady=8)
+        tk.Button(bar,text='‹ Önceki',command=lambda:slider.set(slider.get()-1)).pack(side='left')
+        accept=tk.Button(bar,text='Kapak yap',bg='#c6abff')
+        accept.pack(side='left',padx=6)
+        tk.Button(bar,text='Sonraki ›',command=lambda:slider.set(slider.get()+1)).pack(side='left')
+        render(0)
+
     def choose(i):
         nonlocal active_plan
         path=filedialog.askopenfilename(filetypes=[('Medya','*.jpg *.jpeg *.png *.webp' if i else '*.mp4')])
@@ -129,13 +198,17 @@ def gui():
         try:
             if not i:
                 duration(path)
+                if isinstance(files[1],Image.Image):files[1]=""
                 active_plan=None
             files[i]=path
             info.set(' · '.join(Path(p).name for p in files if p)+(' · '+str(duration(files[0]))+' sn' if files[0] else ''))
             for v in checks:v.set(False)
         except Exception as e:messagebox.showerror('Seçim',str(e))
     button('1  Video seç',lambda:choose(0))
-    button('2  Kapak seç',lambda:choose(1))
+    covers=tk.Frame(root,bg='#171326')
+    covers.pack()
+    tk.Button(covers,text='2  Videodan kapak seç',command=pick_frame,bg='#c6abff').pack(side='left')
+    tk.Button(covers,text='Dosyadan seç',command=lambda:choose(1)).pack(side='left')
     button('Videoyu izle',watch)
     tk.Label(root,textvariable=info,wraplength=410).pack()
     checks=[]
