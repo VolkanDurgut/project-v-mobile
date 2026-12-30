@@ -24,4 +24,14 @@ async function checkAction(client,item,action){
   }
   return {items,action}
 }
-module.exports={teamList,valid,available,checkAction}
+function applyChecked(result,send){
+  const next=send(result.action)
+  // A failed write already raised a storage error. Never report a refund for it.
+  if(!result.reason||!next)return null
+  if(result.action.type==='cancel'&&next.status==='cancel')
+    return 'Ayrılan deneme jetonları iade edildi.'
+  if(result.action.type==='exit'&&next.status==='idle')
+    return 'Jeton ayrılmadı. Katalogdan tekrar seç.'
+  return null
+}
+module.exports={teamList,valid,available,checkAction,applyChecked}

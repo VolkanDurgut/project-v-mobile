@@ -248,7 +248,11 @@ function Studio({restart}){
     new File(Paths.document,'project-v-demo-v1-'+i+'.json'))));
   const [session,updateSession]=useState(ledger.initial);
   const send=React.useCallback(action=>{
-    try{updateSession(ledger.dispatch(action));}
+    try{
+      const next=ledger.dispatch(action);
+      updateSession(next);
+      return next;
+    }
     catch{Alert.alert('Kayıt başarısız','İşlem tamamlanmadı. Cihazda boş alan olduğunu kontrol edip tekrar dene.');}
   },[ledger]);
   useEffect(()=>{
@@ -335,10 +339,10 @@ function Studio({restart}){
     try{
       const result=await catalog.checkAction(client,state.custom,action);
       setTeam(result.items);
-      send(result.action);
-      if(result.reason){
+      const message=catalog.applyChecked(result,send);
+      if(message){
         show(false);
-        Alert.alert(result.reason,action.type==='approve'?'Ayrılan deneme jetonları iade edildi.':'Jeton ayrılmadı. Katalogdan tekrar seç.');
+        Alert.alert(result.reason,message);
       }
     }finally{checking.current=false;}
   }

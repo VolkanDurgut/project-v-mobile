@@ -635,3 +635,12 @@ Yeni analizden veya kaynak doğrulamasından sonra her kombin için ilk önerini
 ## 042-B46 · Ad, kapak ve plan kontrolü
 
 Özel taslakta verilen ad korunur. Ad yoksa kombin sayısı ve hareketten üretilir. Kapak önerisi kaynak önizlemelerinde parlaklık, kontrast ve keskinliğe göre seçilen sahnenin çıktı ortasıdır. Uygun görsel yoksa en uzun sahne kullanılır. Süre değiştiğinde Kapak öner ile yeniden hesaplanır. Kayıtlı kapak kendiliğinden değişmez. Hareket ve süre hataları satır numarasıyla gösterilir. Standart klip denemesi 13 sn, 48. kare. 41 Python testi ve pilot geçti. Web ve cihaz denenmedi. Harcama 0.
+
+## 042-B47 · Genel denetim ve iade bildirimi
+
+Karar — Yerel demo test edilebilir. Ücretli yayın için hazır değil. 32f18d9 üzerinde 32 adet *-test.cjs geçti. Değişiklik sonrası ledger, showcase, team-media ve sync tekrar geçti. Python keşfi 73 test geçti. Cihaz ve tarayıcı senaryoları bu denetimde çalıştırılmadı.
+
+- Mobil ekip şablonunun doğrulaması başarısızsa iptal kaydı yazılmadan iade başarısı bildirilmemeli. App.js ve team.js artık kayıt sonucuna bakıyor. ledger-test iki depolama yuvası da doluyken hata, yeniden deneme ve yeniden başlatmada tek iadeyi sınar.
+- 042-B48 önceliği — team-media.cjs ve mobile/team.js üzerinden önizleme, başlık, süre, kombin sınırı ve demo jetonu doğrulanıyor. Özel hareketler ve sahne zamanları bu sözleşmede yok. Sunucuda sürümlü planı şablon kimliğine bağla. Mobilde yalnız kimlik ve sürüm gönder. Plan değişirse eski teklifi jeton ayırmadan reddet. Kabul testi — aynı başlık ve fiyatla farklı hareket planları karışmamalı, 5 sahnenin sırası ve süreleri çevrimdışı kuyruğa taşınmalı.
+- Canlı üretim — mobile/sync.js örnek girdiler kullanıyor. spin_check canlı limitleri 0, ikinci giydirme simülasyon. Gerçek kimlik ve kıyafet tutarlılığı, süre, ret ve yeniden denemeli maliyet ölçülmedi. Açık bütçe onayı olmadan açma.
+- Yayın — yerel HTTP oturumu ve cihazdaki demo paketi gerçek hesap veya ödeme doğrulaması sağlamıyor. Hesap bazlı erişim, güvenli aktarım, medya silme, mağaza makbuzlarının tekil sunucu doğrulaması, gerçek cihazda kesinti ve kurtarma testi açık. MediaPipe telemetri kontrolü sürüyor.

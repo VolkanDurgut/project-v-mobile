@@ -48,3 +48,31 @@ const fallback=openLedger(bad)
 assert.equal(fallback.initial.balance,140)
 assert.ok(fallback.warning)
 console.log('PASS 042-B23 restart, one refund, metadata only, reset, corrupt and failed writes')
+
+// Catalog disappeared during review. A full disk must not produce a success alert.
+{
+ const {applyChecked}=require('./team')
+ const slots=files(),ledger=openLedger(slots)
+ const blocked={reason:'offline',action:{type:'cancel'}}
+ begin(ledger)
+ ledger.dispatch({type:'tick',step:0})
+ const writers=slots.map(slot=>slot.write)
+ for(const slot of slots)slot.write=()=>{throw Error('disk full')}
+ let failures=0
+ const send=action=>{
+   try{return ledger.dispatch(action)}
+   catch(e){assert.match(e.message,/disk full/);failures++}
+ }
+ assert.equal(applyChecked(blocked,send),null)
+ assert.equal(failures,1)
+ assert.equal(openLedger(slots).recovered,37)
+ slots.forEach((slot,i)=>{slot.write=writers[i]})
+ assert.match(applyChecked(blocked,send),/iade edildi/)
+ const restored=openLedger(slots)
+ assert.equal(restored.recovered,0)
+ assert.equal(restored.initial.balance,100)
+ assert.deepEqual(restored.initial.history.map(e=>e.delta),[37,-37])
+ assert.equal(applyChecked(blocked,()=>({status:'review'})),null)
+ assert.match(applyChecked({reason:'offline',action:{type:'exit'}},send),/Jeton ayrılmadı/)
+ console.log('PASS 042-B47 failed refund write, retry, restart and accurate alerts')
+}
