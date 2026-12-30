@@ -40,12 +40,28 @@ def classify(rows):
     return 'Belirsiz'
 
 
+def direction(flow):
+    """Screen-space cue only. Reject global motion and weak or mixed signals."""
+    h,w=flow.shape[:2]
+    edge=max(1,w//8)
+    sides=np.concatenate((flow[:,:edge],flow[:,-edge:]),axis=1)
+    if np.percentile(np.linalg.norm(sides,axis=2),75)>1.8:
+        return None
+    center=flow[h//5:4*h//5,w//4:3*w//4]-np.median(sides,axis=(0,1))
+    dx,dy=center.reshape(-1,2).T
+    scores=[np.mean(v>1.8) for v in (-dy,dy,-dx,dx)]
+    best=int(np.argmax(scores))
+    if scores[best]>=.22 and scores[best]>1.4*sorted(scores)[-2]:
+        return ('yukarı','aşağı','sola','sağa')[best]
+
+
 class Tracker:
     def __init__(self):
         self.hog = cv2.HOGDescriptor()
         self.hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
         self.prev = self.box = None
         self.rows = []
+        self.cues = []
 
     def sample(self, frame, number, fps):
         if number % max(1,round(fps/6)):
@@ -63,9 +79,11 @@ class Tracker:
             boxes,_ = self.hog.detectMultiScale(gray,winStride=(8,8),padding=(0,0),scale=1.08)
             self.box = boxes[0] if len(boxes)==1 else None
         value = None
-        if self.prev is not None and old is not None and self.box is not None:
+        if self.prev is not None:
             flow = cv2.calcOpticalFlowFarneback(self.prev,gray,None,.5,3,15,3,5,1.2,0)
-            value = features(flow,old)
+            self.cues.append((self.rows[-1][0],number,direction(flow)))
+            if old is not None and self.box is not None:
+                value = features(flow,old)
         self.rows.append((number,value))
         self.prev = gray
 
@@ -84,4 +102,6 @@ def inspect(path):
     tracker = Tracker()
     data = analyze(path, sample=tracker.sample)
     data['motion'] = tracker.summarize(data)
+    data['cues']=[(a/data['fps'],b/data['fps'],label) for a,b,label in tracker.cues
+                  if not any(a<c<=b for c in data['cuts'])]
     return data

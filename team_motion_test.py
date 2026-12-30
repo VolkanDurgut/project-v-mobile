@@ -36,6 +36,25 @@ class MotionHints(unittest.TestCase):
         data['motion']=[(0,4,'Yürüyüş')]
         self.assertEqual(rhythm(data)[0],2)
 
+    def test_direction(self):
+        from team_motion import direction
+        from team_custom import suggest,prompt_text
+        f=np.zeros((256,144,2),np.float32)
+        self.assertIsNone(direction(f))
+        f[:,:,1]=-4
+        self.assertIsNone(direction(f))
+        f.fill(0)
+        f[60:180,40:100,1]=-4
+        self.assertEqual(direction(f),'yukarı')
+        data=dict(seconds=2,motion=[(0,2,'Belirsiz')],
+                  cues=[(0,.2,'yukarı'),(.4,.6,'yukarı')])
+        self.assertNotIn('merkez',suggest(data)[1][0])
+        data['cues'].append((.6,.8,'yukarı'))
+        plan=suggest(data)
+        self.assertIn('0.4 sn merkez yukarı',plan[1][0])
+        with self.assertRaises(ValueError):
+            prompt_text(plan)
+
     def test_empty(self):
         t=Tracker()
         for i in range(0,72,4):

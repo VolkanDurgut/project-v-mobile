@@ -83,6 +83,7 @@ def editor(parent, previous, use):
         field.insert(0,value)
         field.icursor(0)
         field.xview_moveto(0)
+    label('Merkez yönü görüntüdeki kaymayı gösterir. Saniye kaynak videoya aittir.',11,1)
     menus=[]
     rows=[]
     for i in range(5):
@@ -150,9 +151,28 @@ def editor(parent, previous, use):
         except (OSError,ValueError,RecursionError) as error:
             messagebox.showerror('Plan',str(error),parent=win)
     bar=tk.Frame(win,bg='#0d0a13')
-    bar.grid(row=11,columnspan=4,pady=12)
+    bar.grid(row=12,columnspan=4,pady=12)
     for key,text in [('load','Plan aç'),('save','Yeni dosyaya kaydet'),('copy','Metinleri kopyala'),('use','Geçişleri incele ve uygula')]:
         tk.Button(bar,text=text,bg='#c6abff',command=lambda k=key:action(k)).pack(side='left',padx=4)
+
+def direction_hint(data,start,end,scale):
+    previous=None
+    best=0
+    hint='Belirsiz · Hareket seç'
+    for a,b,label in data.get('cues',()):
+        if not label or a*scale<start or b*scale>end:
+            previous=None
+            continue
+        if previous!=(a,label):
+            first=a
+            count=0
+        previous=(b,label)
+        count+=1
+        if count>=2 and b-first>best:
+            best=b-first
+            hint=f'Belirsiz · {first:.1f} sn merkez {label}'
+    return hint
+
 
 def suggest(data, title=None):
     """Map source boundaries to whole seconds, grouping adjacent short shots."""
@@ -184,7 +204,7 @@ def suggest(data, title=None):
         dominant=max(votes,key=votes.get,default='Belirsiz')
         if votes.get(dominant,0)<=(end-start)*.5:
             dominant='Belirsiz'
-        prompts.append('Belirsiz · Hareket seç' if dominant=='Belirsiz' else actions[dominant])
+        prompts.append(direction_hint(data,start,end,scale) if dominant=='Belirsiz' else actions[dominant])
         durations.append(end-start)
     return checked((title or '').strip()[:48] or 'Yeni seçki',prompts,durations,durations[0]*12)
 

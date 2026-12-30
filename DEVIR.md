@@ -594,3 +594,7 @@ Geçişler tam saniyeye yuvarlanır. Aynı zamana gelenler birleşir. En kısa k
 ## 042-B36 · Belirsiz hareketleri ekip tamamlar
 
 Özel kurguda otomatik sabit poz kaldırıldı. Hareket seç menüsü veya serbest metin kullanılır. Belirsiz satırlar kaydedilebilir. Eski taslaklar dahil kopyalama, uygulama ve kesim öncesi eksik satırlar bildirilir. Hareket tanıma modeli değişmedi. Sosyal medya kapanışını elle ayır. 23 Python testi, pilot ve ekip medya testleri geçti. Web ve cihaz doğrulanmadı. Canlı harcama 0.
+
+## 042-B37 · Merkezde hareket yönü
+
+Belirsiz sahnelerde art arda en az iki uyumlu ölçüm varsa kaynak zamanı ve yön gösterilir. Kesimler atlanır. Bu bir poz tespiti değildir. Kopyalama ve uygulama için ekip hareketi yazmalı veya seçmeli. Örnekte 5 sahneden 2 yön ipucu çıktı. Düzeltme sonrası 13 hedefli Python testi ve pilot geçti. Ekip medya testinde aralıklı ECONNRESET araştırılmalı. Web ve telefon denenmedi. Harcama 0.
