@@ -14,8 +14,8 @@ export function Heart({saved,toggle,name}){
     <Text style={[s.icon,s.lilac]}>{saved?'♥':'♡'}</Text>
   </Pressable>;
 }
-export function Library({demos,videos,persistent,favorites,toggle,open,go,enter}){
-  return <ScrollView contentContainerStyle={s.page}>
+export function Library({memory,demos,videos,persistent,favorites,toggle,open,go,enter}){
+  return <ScrollView key={favorites.length?'saved':'empty'} {...require('./scrollMemory')(memory,favorites.length?'saved':'empty')} contentContainerStyle={s.page}>
     <Text style={s.brand}>V    /    KOLEKSİYON</Text><Text style={s.title}>Favoriler</Text>
     <Text style={s.copy}>{favorites.length?(persistent?'Favorilerin bu cihazda saklanır.':'Yalnızca bu oturumda kullanılabilir.'):'Beğendiğin şablonları kalbe dokunarak buraya kaydet.'}</Text>
     {!favorites.length&&<View style={s.showcase}>

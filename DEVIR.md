@@ -686,3 +686,7 @@ Stüdyo düğmesi ücretsiz kontrolü belirtir. Uyarılı satırdan selfie veya 
 ## 043-G · Favorilerden Stüdyo’ya geçiş
 
 Kayıtlı şablondaki Stüdyoda kullan düğmesi mevcut kombin sınırı kontrolünü kullanır. Favorilerden açılan detay aynı sekmeye döner. Liste kaydırma konumu saklanmaz. Showcase, studio, pilot ve JSX kontrolü geçti. Web ve cihaz denenmedi. Canlı işlem yok.
+
+## 043-H · Detaydan liste konumuna dönüş
+
+Favoriler, Keşfet rafları ve arama sonuçları detaydan dönüşte kaydırma konumunu bellekte tutar. Keşfet raflarında yatay konum ve genişletilmiş grup korunur. Keşfet sekmesinden ayrılınca bu ekranın belleği sıfırlanır. Showcase, pilot ve JSX kontrolleri geçti. Fiziksel cihaz ve web denenmedi. Canlı işlem yok.

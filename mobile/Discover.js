@@ -48,9 +48,9 @@ export default function Discover({fromFavorites,go,balance,stream,favorites,togg
 
   function inspect(i){
     Keyboard.dismiss();
-    select(i);setDetail(true);setVisible(true);page.current?.scrollTo({y:0,animated:false});
+    select(i);setDetail(true);setVisible(true);
   }
-  const page=useRef(null);
+  const memory=useRef({}).current;
   const [name,min,max,time]=templates[id];
   const extra=team.filter(t=>!category&&(count===null||count>=t.min&&count<=t.max)&&t.title.toLocaleLowerCase('tr').includes(query.trim().toLocaleLowerCase('tr')));
   useEffect(()=>{
@@ -71,10 +71,10 @@ export default function Discover({fromFavorites,go,balance,stream,favorites,togg
     useItem={item=>item.team?useTeam(item.team):enter(item.id)}
     detail={item=>{setFeed(item.key);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
   if(!browse&&!detail)return <><Header go={go} balance={balance}/>
-    <Shelves tag={tag} set={setTag} favorites={favorites} toggle={toggleFeed} demos={demos} videos={videos} open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
+    <Shelves memory={memory} tag={tag} set={setTag} favorites={favorites} toggle={toggleFeed} demos={demos} videos={videos} open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
   </>;
-  return <View style={{flex:1}}><ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
-    onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
+  return <View style={{flex:1}}><ScrollView keyboardShouldPersistTaps="handled" key={detail?'detail':'results'}
+    {...(detail?{scrollEventThrottle:100,onScroll:e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)}:require('./scrollMemory')(memory,'results'))} contentContainerStyle={s.page}>
     {detail?<Pressable style={[s.link,{alignSelf:'flex-start'}]} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.heading}>{fromFavorites?'‹  Favorilere dön':feed?'‹  Akışa dön':'‹  Şablonlar'}</Text></Pressable>:<>
     <Pressable style={s.link} onPress={()=>setBrowse(false)}><Text style={s.heading}>‹  Şablonlar</Text></Pressable>
     <View style={s.line}>

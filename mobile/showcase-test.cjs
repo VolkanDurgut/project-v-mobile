@@ -132,3 +132,30 @@ const favorite=discovery.default({fromFavorites:true,openDetail:true,id:selected
 findBack(favorite,'‹  Favorilere dön')()
 assert.equal(selected,null)
 console.log('PASS 043-G favorite preview, direct studio selection and back')
+
+const remember=require('./scrollMemory')
+const memory={}
+for(const [key,horizontal] of [['saved',false],['results',false],['group0',true]]){
+  const props=remember(memory,key,horizontal)
+  const moves=[]
+  const view={scrollTo:args=>moves.push(args)}
+  const layout=()=>props.onLayout({nativeEvent:{layout:{width:300,height:500}}})
+  const scroll=n=>props.onScroll({nativeEvent:{contentOffset:horizontal?{x:n,y:0}:{x:0,y:n}}})
+  props.ref(view)
+  scroll(375)
+  props.ref(null)
+  assert.equal(remember(memory,key,horizontal),props)
+  props.ref(view)
+  scroll(0)
+  props.onContentSizeChange(900,1000)
+  assert.equal(moves.length,0)
+  layout()
+  layout()
+  assert.deepEqual(moves,[{[horizontal?'x':'y']:375,animated:false}])
+  props.ref(null)
+  props.ref(view)
+  layout()
+  props.onContentSizeChange(400,600)
+  assert.equal(moves[1][horizontal?'x':'y'],100)
+}
+console.log('PASS 043-H vertical and horizontal restore, layout order and shorter lists')

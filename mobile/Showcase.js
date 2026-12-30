@@ -59,12 +59,14 @@ export function Header({go,balance}){
     <Tap label="Profil ve ayarlar" onPress={()=>go(3)} style={s.round}><Text style={[s.h,{color:accent}]}>⚙︎</Text></Tap></View>
   </View>;
 }
-export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,favorites,toggle,demos,videos={}}){
+export function Shelves({memory={},open,search,go,team,client,local,picks,trial,tag,set,favorites,toggle,demos,videos={}}){
   const {width}=useWindowDimensions();
   const w=Math.min(235,width*.395);
   const top=[...new Set([...picks,0,2,3,1,6])];
 
-  const [expanded,expand]=useState(null);
+  const [expanded,setExpanded]=useState(memory.expanded??null);
+  function expand(value){memory.expanded=value;setExpanded(value)}
+  const remember=require('./scrollMemory');
   const groups=[['Haftanın Trendleri',top],['Reels',[6,0,1,2]],['GRWM',[5,2,1]],['Podyum',[3,7]],['Portre',[4]]];
   function card(id,wide=false){
     const [title,min,max,seconds]=templates[id];
@@ -88,7 +90,7 @@ export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,fa
       </Tap>
     </View>;
   }
-  return <ScrollView contentContainerStyle={{paddingBottom:32,gap:16}} showsVerticalScrollIndicator={false}>
+  return <ScrollView {...remember(memory,'shelves')} contentContainerStyle={{paddingBottom:32,gap:16}} showsVerticalScrollIndicator={false}>
     <Tap label="Haftanın stili · Weekly Outfits" onPress={()=>open(2)}
       style={[s.card,{marginHorizontal:12,flexDirection:'row',minHeight:Math.min(width*.55,270),backgroundColor:'#2b1e41'}]}>
       <View style={{flex:1,padding:16,justifyContent:'center',gap:10}}>
@@ -102,7 +104,7 @@ export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,fa
       </View>
     </Tap>
     <Text style={[s.small,{marginHorizontal:14,color:'#bfb3ce'}]}>Kapaklar konsept görselidir. Demo klipler illüstrasyondur.</Text>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
+    <ScrollView {...remember(memory,'tools',true)} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
       <Tap label="Şablon ara"  style={s.pill} onPress={search}><Text style={s.h}>⌕</Text></Tap>
       {['Tümü','Araçlar','Portre','Favoriler'].map((t,i)=>{
         const active=i===0?tag===null:i===2&&tag===4;
@@ -112,18 +114,18 @@ export function Shelves({open,search,go,team,client,local,picks,trial,tag,set,fa
         </Tap>;
       })}
     </ScrollView>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
+    <ScrollView {...remember(memory,'categories',true)} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
       {groups.map(([name,ids],i)=><Tap key={name} selected={tag===i} style={{alignItems:'center',gap:5}} onPress={()=>set(tag===i?null:i)}>
         <View style={{width:74,height:74,borderRadius:37,overflow:'hidden',borderWidth:2,borderColor:i===tag?accent:'#393345'}}>
           <Image source={pics[[0,6,5,3,4][i]]} style={s.topImage}/>
         </View>
         <Text style={[s.small,tag===i&&{color:accent,fontWeight:'800'}]}>{i?name:'Trend'}</Text></Tap>)}
     </ScrollView>
-    {tag===null&&!!team.length&&<><Text style={[s.h,{marginLeft:12}]}>Ekipten yeni</Text><ScrollView horizontal contentContainerStyle={s.rail}>{team.map(t=><Tap key={t.id} onPress={()=>local(t)} style={[s.card,{width:w,height:w*1.58}]}><Image source={client.media(t.id,'jpg')} style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%'}]}/><View style={s.caption}><Text style={s.txt}>{t.title}</Text><Text style={s.small}>Ekip videosu</Text></View></Tap>)}</ScrollView></>}
+    {tag===null&&!!team.length&&<><Text style={[s.h,{marginLeft:12}]}>Ekipten yeni</Text><ScrollView {...remember(memory,'team',true)} horizontal contentContainerStyle={s.rail}>{team.map(t=><Tap key={t.id} onPress={()=>local(t)} style={[s.card,{width:w,height:w*1.58}]}><Image source={client.media(t.id,'jpg')} style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%'}]}/><View style={s.caption}><Text style={s.txt}>{t.title}</Text><Text style={s.small}>Ekip videosu</Text></View></Tap>)}</ScrollView></>}
     {groups.map(([name,ids],i)=>tag!==null&&tag!==i?null:<View key={name} style={{gap:10}}>
       <View style={[s.row,{justifyContent:'space-between',paddingHorizontal:12}]}><Text style={s.h}>{name}</Text><Tap style={{minHeight:44,justifyContent:'center'}} onPress={()=>expand(expanded===i?null:i)}><Text style={s.small}>{expanded===i?'Küçült  ‹':'Tümünü gör  ›'}</Text></Tap></View>
        {expanded===i?<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'center',gap:10}}>{ids.map(id=>card(id,ids.length===1))}</View>:
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>{ids.map(id=>card(id,ids.length===1))}</ScrollView>}
+      <ScrollView {...remember(memory,'group'+i,true)} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>{ids.map(id=>card(id,ids.length===1))}</ScrollView>}
       {i===0&&<View style={{marginHorizontal:12,gap:12}}><CTA title="Outfit Spin · Fotoğrafsız dene" run={trial}/></View>}
     </View>)}
   </ScrollView>;

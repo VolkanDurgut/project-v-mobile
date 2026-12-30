@@ -323,6 +323,7 @@ function Studio({restart}){
   const [busy,lock]=useState(false),[preview,show]=useState(false);
   const gate=useRef(false),scroll=useRef(null);
   const [mediaSlot,mediaMenu]=useState(null);
+  const favoriteScroll=useRef({});
   const [page,setPage]=useState(-1);
   const [saved,setSaved]=useState(()=>{
     try{return {ids:readFavorites(favoriteFile()),ok:true};}
@@ -496,7 +497,7 @@ function Studio({restart}){
     <StatusBar barStyle="light-content"/>
     {page===2&&<><Header go={go} balance={session.balance}/>{historyTabs}</>}
     {page===-1?<Intro go={go} trial={trialStart} Player={Player} demos={demos}/>:page===2?
-      <Library demos={demos} videos={videos} persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={inspect} enter={enterStudio}/>:
+      <Library memory={favoriteScroll.current} demos={demos} videos={videos} persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={inspect} enter={enterStudio}/>:
       <Profile clearLocal={clearLocal} persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
