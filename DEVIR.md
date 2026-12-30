@@ -650,3 +650,7 @@ Karar — Yerel demo test edilebilir. Ücretli yayın için hazır değil. 32f18
 Ekip panelinde kurgudan oluşturulan yeni taslakta sahne metinleri, süreler ve kapak saklanır. Elle yeni MP4 seçmek plan bağını kaldırır. Önceki plansız kayıtlar mevcut demo akışını kullanır. Sunucu planı ve katalog bilgisini sürümlendirir. Telefon /team/rehearse isteğinde yalnız id ve revision gönderir. Sunucu anlık bellek kuyruğunda sahne sırasını ve 24 fps aralıklarını hazırlar, telefona hareket metni veya dosya yolu dönmez. Telefon her adımda plan süresini gösterir. Demo oynatma hızı değişmedi. Kalıcı üretim işi veya ücretli çağrı yok.
 
 team-media-test 5 sahne 360 kare, aynı ad ve fiyatta hareket değişimi, eski seçimde kesinti engeli, onayda iade ve bozuk süreyi sınadı. Pilot, local-demo, sync, mobil demo, ledger, showcase ve 14 Python testi geçti. Tarayıcı ve gerçek cihaz denenmedi. Sonraki adım 5 ayrı çekimden gerçek yerel kurgu ve prova sonucunu karşılaştırmak.
+
+## 042-B49 · Beş klipli katalog provası
+
+node --no-warnings team-media-test.cjs beş ayrı geçici numaralı test klibini 4+3+2+2+4 sn olarak kurgular. Yerel mobil katalog üzerinden tekrar alınan MP4 dosyasının 360 karesi, 540×960 boyutu, 24 fps hızı ve üçüncü klibin ilk karesinden alınan 168 numaralı JPG kapak doğrulandı. Dört kombinle başlatma hazırlığı eksik, beşle hazır. Başarıda 100→60, hatada 100→60→100, tekrarlı onay ve hata etkisiz. Geçici dosyalar temizlenir. Pilot, mobil demo, ledger ve 9 Python testi geçti. Gerçek cihaz oynatma, web ve yapay zekâ kalitesi test edilmedi. Harcama 0.

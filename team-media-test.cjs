@@ -85,11 +85,7 @@ async function test(){
  assert.equal(res.status,206)
  await res.arrayBuffer()
  assert.deepEqual((await client.rehearse(entry.id,entry.revision)).frames,[96,96])
- const five=await python([
-   "plan=('Five',['pose'+str(i) for i in range(5)],[4,3,2,2,4],48)",
-   "key=save('Five',5,5,40,'mobile/clips/weekly.mp4','mobile/clips/look0.jpg',True,True,root,plan=plan)",
-   "toggle(root,root/(key+'.draft'))",'print(key)'
- ].join('; '))
+ const five=await python('from team_rehearsal import publish; print(publish(root))')
  const lookup=async()=> (await client.sync()).team.find(t=>t.id===five)
  const offer=await lookup()
  assert.ok(offer.revision)
@@ -97,11 +93,44 @@ async function test(){
  const run5=media.rehearse(five,offer.revision)
  assert.deepEqual(run5.queue.map(s=>[s.prompt,s.start,s.end]),[
    ['pose0',0,96],['pose1',96,168],['pose2',168,216],['pose3',216,264],['pose4',264,360]])
+ assert.equal(run5.cover,168)
+ const downloads=[]
+ try{
+   for(const ext of ['mp4','jpg']){
+     const asset=client.media(five,ext)
+     const response=await fetch(asset.uri,{headers:asset.headers})
+     assert.equal(response.status,200)
+     const local=path.join(root,'received.'+ext)
+     fs.writeFileSync(local,Buffer.from(await response.arrayBuffer()),{flag:'wx'})
+     downloads.push(local)
+   }
+   assert.equal(await python("from team_rehearsal import verify; print(verify(root/'received.mp4',root/'received.jpg'))"),'360')
+ }finally{for(const file of downloads)fs.unlinkSync(file)}
+ let studio=update(initial,{type:'custom',item:offer})
+ studio=update(studio,{type:'face',uri:'face'})
+ studio=update(studio,{type:'add',uris:['a','b','c','d']})
+ assert.equal(ready(studio),false)
+ studio=update(studio,{type:'add',uris:['e']})
+ assert.ok(ready(studio))
  const begin5={type:'begin',count:5}
  const quote5=demo(start,{type:'open',amount:40})
  const state=demo(quote5,(await checkAction(client,offer,begin5)).action)
  assert.deepEqual(state.sceneFrames,[96,72,48,48,96])
  assert.equal(state.balance,60)
+ let review5=state
+ for(let step=0;step<5;step++)review5=demo(review5,{type:'tick',step})
+ assert.equal(review5.status,'review')
+ const approval=(await checkAction(client,offer,{type:'approve',title:offer.title,
+   seconds:offer.seconds,photos:[studio.face,...studio.looks]})).action
+ const delivered=demo(review5,approval)
+ assert.equal(delivered.status,'done')
+ assert.equal(delivered.balance,60)
+ assert.equal(demo(delivered,approval),delivered)
+ assert.deepEqual(delivered.productions[0].photos,['face','a','b','c','d','e'])
+ const failed=demo(state,{type:'fail'})
+ assert.equal(failed.balance,100)
+ assert.equal(demo(failed,{type:'fail'}),failed)
+ console.log('PASS 042-B49 five encoded clips, 360 decoded frames, cover 168, mobile demo charge and single refund')
  const file=path.join(root,five+'.json')
  const saved=JSON.parse(fs.readFileSync(file,'utf8'))
  saved.plan.prompts[0]='new movement'
@@ -113,7 +142,7 @@ async function test(){
  const rejected=await checkAction(client,offer,begin5)
  assert.equal(rejected.action.type,'exit')
  assert.equal(demo(quote5,rejected.action).balance,100)
- assert.equal(demo(state,(await checkAction(client,offer,{type:'approve'})).action).balance,100)
+ assert.equal(demo(review5,(await checkAction(client,offer,{type:'approve'})).action).balance,100)
  saved.plan.seconds[0]=1
  fs.writeFileSync(file,JSON.stringify(saved))
  assert.equal(await lookup(),undefined)
