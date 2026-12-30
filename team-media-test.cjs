@@ -68,7 +68,7 @@ async function test(){
    "path.write_text(json.dumps(production_package({},0,'Summer',True)))",
    'index,title,_=package_plan(path)',
    "video,image=cut(PLANS[index],['mobile/clips/outfit.mp4','mobile/clips/weekly.mp4'],tmp.name)",
-   'key=save(title,2,2,40,video,image,True,True,root)',
+   'key=save(title,2,2,40,video,image,True,True,root,plan=PLANS[index])',
    "toggle(root,root/(key+'.draft'))",
    'print(key)',
    'tmp.cleanup()'
@@ -84,6 +84,40 @@ async function test(){
  const res=await fetch(preview.uri,{headers:{...preview.headers,Range:'bytes=0-15'}})
  assert.equal(res.status,206)
  await res.arrayBuffer()
+ assert.deepEqual((await client.rehearse(entry.id,entry.revision)).frames,[96,96])
+ const five=await python([
+   "plan=('Five',['pose'+str(i) for i in range(5)],[4,3,2,2,4],48)",
+   "key=save('Five',5,5,40,'mobile/clips/weekly.mp4','mobile/clips/look0.jpg',True,True,root,plan=plan)",
+   "toggle(root,root/(key+'.draft'))",'print(key)'
+ ].join('; '))
+ const lookup=async()=> (await client.sync()).team.find(t=>t.id===five)
+ const offer=await lookup()
+ assert.ok(offer.revision)
+ assert.ok(!JSON.stringify(offer).includes('pose0'))
+ const run5=media.rehearse(five,offer.revision)
+ assert.deepEqual(run5.queue.map(s=>[s.prompt,s.start,s.end]),[
+   ['pose0',0,96],['pose1',96,168],['pose2',168,216],['pose3',216,264],['pose4',264,360]])
+ const begin5={type:'begin',count:5}
+ const quote5=demo(start,{type:'open',amount:40})
+ const state=demo(quote5,(await checkAction(client,offer,begin5)).action)
+ assert.deepEqual(state.sceneFrames,[96,72,48,48,96])
+ assert.equal(state.balance,60)
+ const file=path.join(root,five+'.json')
+ const saved=JSON.parse(fs.readFileSync(file,'utf8'))
+ saved.plan.prompts[0]='new movement'
+ fs.writeFileSync(file,JSON.stringify(saved))
+ const fresh=await lookup()
+ assert.notEqual(offer.revision,fresh.revision)
+ assert.equal(media.rehearse(five,fresh.revision).queue[0].prompt,'new movement')
+ await assert.rejects(client.rehearse(five,offer.revision),/409/)
+ const rejected=await checkAction(client,offer,begin5)
+ assert.equal(rejected.action.type,'exit')
+ assert.equal(demo(quote5,rejected.action).balance,100)
+ assert.equal(demo(state,(await checkAction(client,offer,{type:'approve'})).action).balance,100)
+ saved.plan.seconds[0]=1
+ fs.writeFileSync(file,JSON.stringify(saved))
+ assert.equal(await lookup(),undefined)
+ console.log('PASS 042-B48 five private cues, exact frames, stale revision blocked and refunded')
  console.log('PASS package -> cut -> local catalog -> mobile preview and studio')
  console.log('PASS local draft, publish, session, video range, cover, bounds, pricing, refund and removal')
 }

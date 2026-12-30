@@ -204,6 +204,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
           <Text style={s.brand}>ÖNİZLEME   /   {active?'SİMÜLASYON':'DURAKLATILDI'}</Text>
           <Text style={s.section}>{photos.length===1?'Portre hazırlanıyor':'Kombin '+(step+1)+' / '+total}</Text>
           <Image style={s.photo} source={imageSource(photos.length===1?0:step+1)} resizeMode="contain"/>
+          {session.sceneFrames&&<Text style={s.copy}>Plandaki sahne süresi · {session.sceneFrames[step]/24} sn</Text>}
           <Progress active={active} step={step} total={total} quick={quick} send={send}/>
           <View style={{flexDirection:'row',gap:8}}>
             {photos.slice(photos.length===1?0:1).map((_,i)=>

@@ -32,6 +32,7 @@ function connect(code,request=fetch){
   return {
     video:id=>({uri:base+'/jobs/'+id+'/video',contentType:'progressive',headers:{Authorization:'Bearer '+token}}),
     sync:()=>call('/sync'),
+    rehearse:(id,revision)=>call('/team/rehearse',{id,revision}),
     media:(id,ext)=>({uri:base+'/team/'+id+'.'+ext,headers:{Authorization:'Bearer '+token}}),
     async submit(template,count,offer){
       if(!pending)pending={requestId:'mob_'+Date.now()+'_'+Math.random().toString(36).slice(2),

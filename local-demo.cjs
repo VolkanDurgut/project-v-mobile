@@ -46,7 +46,7 @@ function localDemo(db,{host="127.0.0.1",catalog=()=>({version:1,ids:[]}),media=n
       if(req.method==='GET'&&req.url==='/jobs')return send(200,db.list(account))
       if(req.method==='GET'&&req.url==='/profile')return send(200,db.profile(account))
       if(req.method==='GET'&&req.url==='/wallet')return send(200,db.wallet(account))
-      if(req.method==='POST'&&req.url==='/jobs'){
+      if(req.method==='POST'&&(req.url==='/jobs'||req.url==='/team/rehearse')){
         if(req.headers['content-type']!=='application/json')return send(415,'JSON_ONLY')
         let size=0
         const chunks=[]
@@ -55,6 +55,18 @@ function localDemo(db,{host="127.0.0.1",catalog=()=>({version:1,ids:[]}),media=n
           chunks.push(chunk)
         }
         const input=JSON.parse(Buffer.concat(chunks).toString())
+        if(req.url==='/team/rehearse'){
+          if(!input||Object.keys(input).sort().join(',')!=='id,revision')return send(400,'INPUT')
+          const run=media?.rehearse(input.id,input.revision)
+          if(!run)return send(409,'STALE_PLAN')
+          // Drain the simulation in order. Never return team instructions to the phone.
+          const frames=[]
+          while(run.queue.length){
+            const scene=run.queue.shift()
+            frames.push(scene.end-scene.start)
+          }
+          return send(200,{id:run.id,revision:run.revision,frames})
+        }
         if(!input||Object.keys(input).some(k=>!['requestId','template','face','looks','model','amount'].includes(k)))return send(400,'INPUT')
         if(!input.model||!Number.isSafeInteger(input.amount))return send(422,'QUOTE')
         return send(200,db.create(account,input))

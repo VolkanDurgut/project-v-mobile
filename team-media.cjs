@@ -8,15 +8,38 @@ function mediaLibrary(root){
     if(!stat.isFile()||!stat.size||stat.size>50*1024**2)throw Error('INVALID_FILE')
     return stat
   }
-  function read(id){
+  function read(id,internal=false){
     try{
-      if(!/^[a-f0-9]{32}$/.test(id)||info(id+'.json').size>4096)return null
+      if(typeof id!=='string'||!/^[a-f0-9]{32}$/.test(id)||info(id+'.json').size>16384)return null
       const item=JSON.parse(fs.readFileSync(path.join(root,id+'.json'),'utf8'))
       if(item.id!==id)return null
       info(id+'.jpg')
       info(id+'.mp4')
-      return teamList([item])[0]||null
+      const {id:key,title,min,max,tokens,seconds,plan}=item
+      const entry=teamList([{id:key,title,min,max,tokens,seconds}])[0]
+      if(!entry||plan===undefined)return internal?null:entry||null
+      if(plan?.format!==1||min!==max||min<1||!Array.isArray(plan.prompts)||plan.prompts.length!==min||
+        !Array.isArray(plan.seconds)||plan.seconds.length!==min||
+        plan.seconds.some(n=>!Number.isInteger(n)||n<1)||plan.seconds.reduce((a,b)=>a+b,0)!==seconds||
+        !Number.isInteger(plan.cover)||plan.cover<0||plan.cover>=seconds*24||
+        plan.prompts.some(p=>typeof p!=='string'||!p.trim()||Array.from(p).length>160||
+          /[\x00-\x1f\x7f]/.test(p)||p.toLowerCase().replaceAll('\u0307','').includes('belirsiz')))return null
+      entry.revision=require('node:crypto').createHash('sha256').update(JSON.stringify([entry,plan])).digest('hex')
+      return internal?{entry,plan}:entry
     }catch{return null}
+  }
+  // In-memory offline queue only. Each request re-reads the published revision.
+  function rehearse(id,revision){
+    const snapshot=read(id,true)
+    if(!snapshot||snapshot.entry.revision!==revision)return null
+    const {plan}=snapshot
+    let cursor=0
+    const queue=plan.seconds.map((seconds,i)=>{
+      const start=cursor
+      cursor+=seconds*24
+      return {look:i+1,prompt:plan.prompts[i],start,end:cursor}
+    })
+    return {id,revision,cover:plan.cover,queue}
   }
   function list(){
     if(!fs.existsSync(root))return []
@@ -41,6 +64,6 @@ function mediaLibrary(root){
     res.once('close',()=>file.destroy())
     file.on('error',()=>res.destroy()).pipe(res)
   }
-  return {list,serve}
+  return {list,serve,rehearse}
 }
 module.exports={mediaLibrary}

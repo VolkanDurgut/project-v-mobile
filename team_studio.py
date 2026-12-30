@@ -26,7 +26,7 @@ def duration(path):
         video.release()
 
 
-def save(name, low, high, tokens, video, cover, rights, tested, root=ROOT):
+def save(name, low, high, tokens, video, cover, rights, tested, root=ROOT, *, plan=None):
     if not rights or not tested:
         raise ValueError('İzin ve üretim kontrolü gerekiyor.')
     name = name.strip()
@@ -38,11 +38,21 @@ def save(name, low, high, tokens, video, cover, rights, tested, root=ROOT):
     root.mkdir(exist_ok=True)
     key = uuid.uuid4().hex
     row = dict(id=key, title=name, min=low, max=high, tokens=tokens, seconds=seconds)
+    if plan is not None:
+        from team_custom import checked, require_motion
+        _,prompts,times,frame=plan
+        if type(times) is int:
+            times=(times,)*len(prompts)
+        _,prompts,times,frame=checked(name,prompts,times,frame)
+        require_motion(prompts)
+        if not low==high==len(times) or seconds!=sum(times):
+            raise ValueError('Kombin sayısı ve süre çekim planıyla eşleşmeli.')
+        row['plan']=dict(format=1,cover=frame,prompts=prompts,seconds=times)
     with Image.open(cover) as img:
         ImageOps.fit(ImageOps.exif_transpose(img).convert('RGB'), (360,640)).save(root/(key+'.jpg'),quality=90)
     shutil.copyfile(video, root/(key+'.mp4'))
     temp = root/(key+'.tmp')
-    temp.write_text(json.dumps(row), encoding='utf8')
+    temp.write_text(json.dumps(row,ensure_ascii=False), encoding='utf8')
     temp.replace(root/(key+'.draft'))
     return key
 
@@ -65,6 +75,7 @@ def gui():
         tk.Button(root,text=text,command=fn,bg='#c6abff',padx=10,pady=4).pack(pady=4)
     label('V   /   EKİP     •     Yerel test kataloğu')
     preview_dir = None
+    active_plan = None
     def watch():
         import os
         try:
@@ -73,7 +84,8 @@ def gui():
         except (OSError, ValueError):
             messagebox.showerror('Önizleme','Önce bir video seç.')
     def apply_cut(plan, outputs, temp):
-        nonlocal preview_dir
+        nonlocal preview_dir,active_plan
+        active_plan=plan
         preview_dir = temp
         files[:] = outputs
         title.delete(0,'end')
@@ -111,10 +123,13 @@ def gui():
     files=['','']
     info=tk.StringVar(value='MP4 ve kapak seç. Süre videodan alınır.')
     def choose(i):
+        nonlocal active_plan
         path=filedialog.askopenfilename(filetypes=[('Medya','*.jpg *.jpeg *.png *.webp' if i else '*.mp4')])
         if not path:return
         try:
-            if not i:duration(path)
+            if not i:
+                duration(path)
+                active_plan=None
             files[i]=path
             info.set(' · '.join(Path(p).name for p in files if p)+(' · '+str(duration(files[0]))+' sn' if files[0] else ''))
             for v in checks:v.set(False)
@@ -142,7 +157,7 @@ def gui():
             except (ValueError,KeyError,OSError):continue
     def create():
         try:
-            save(title.get(),*[int(v.get()) for v in fields],*files,*[v.get() for v in checks])
+            save(title.get(),*[int(v.get()) for v in fields],*files,*[v.get() for v in checks],plan=active_plan)
             refresh()
             title.delete(0,'end')
             for v in checks:v.set(False)

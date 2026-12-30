@@ -9,7 +9,7 @@ function transition(s,a){
     case 'open':return s.status==='idle'&&(a.amount===undefined||Number.isInteger(a.amount)&&a.amount>=1&&a.amount<=100)?{...s,amount:a.amount??price,status:'quote'}:s
     case 'begin':
       if(s.status!=='quote'||s.balance<amount||!Number.isInteger(a.count)||a.count<1||a.count>5)return s
-      return {amount,status:'running',step:0,total:a.count,balance:s.balance-amount}
+      return {...(a.sceneFrames?{sceneFrames:a.sceneFrames}:{}),amount,status:'running',step:0,total:a.count,balance:s.balance-amount}
     case 'tick':
       if(s.status!=='running'||s.step!==a.step)return s
       return {...s,step:s.step+1,status:s.step+1===s.total?'review':'running'}
