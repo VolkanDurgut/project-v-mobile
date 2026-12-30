@@ -662,3 +662,7 @@ node --no-warnings team-media-test.cjs geçici katalog ve gerçek iki disk dosya
 ## 043-A · iPhone bağlantısı ve paket kontrolü
 
 node iphone.cjs ile Expo başlat. Açık oturumda node iphone.cjs --verify ile QR göster ve iOS paketini kontrol et. --check eklenirse QR basılmaz. Bilgisayarda 4.0.19 için 4253992 bayt alındı. iphone-test, ledger-test, pilot-test geçti. Web ve iPhone kullanıcı akışı doğrulanmadı. Fiziksel testte ana stüdyo bakiyesini kaydet. Outfit Spin için 1 selfie ve 2 kombinle onay ekranında Expo Go tamamen kapatılıp aynı QR ile açılınca tek kesinti iadesi ve ilk bakiye beklenir. Fotoğrafsız deneme ayrı bakiyedir. Ücretli üretim kapalı.
+
+## 043-B · 30.12.2026 tarife kontrolü
+
+node --no-warnings spin-budget.cjs. Kaynak bağlantıları kodda. Balanced 1K yüz referanslı ilk çıktı 3 kredi, ikinci 1 kredi. Kling 2.6 Standard Motion Control 2 × 5 sn. Tek deneme tahmini 1 USD. Asgari yükleme 7,50 + 1 USD. Tek ücretli klip tekrarı toplamı 1,35 USD yapar, fal.ai bakiyesi 0,05 USD eksik kalır. Ödeme ekranı ve tüketim doğrulanmadı. Demo 40 jeton satış fiyatı değildir. Bütçe, fiyat ve pilot testleri geçti. İki canlı limit 0. 043-A fiziksel cihaz sonucu bekleniyor. 043-C için ödeme ve görsel gönderimine ayrı onay gerekiyor.
