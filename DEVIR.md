@@ -582,3 +582,11 @@ Mevcut üç plan kullanılır. Analizden yeni bir koreografi oluşturulmaz. 12 e
 Ekip stüdyosu → Çekim planları · Otomatik kurgu → Özel plan oluştur veya aç. 1–5 kombin için ayrı hareket metni ve tam saniye girilir. Toplam en fazla 60 sn. Kapak sıfırdan başlayan 24 fps çıktı karesidir. Geçişler ardışık sahne sınırlarıdır. Her çekim için bir saniye ek pay gerekir. Hareket metni çekim talimatıdır. Yeni dosyaya kaydet ile yerel .vcut.json oluşturulur. Bu dosya Git dışında tutulur. Otomatik yayın veya ücretli çağrı yok.
 
 11 Python testi, pilot ve ekip medya testleri geçti. 2+3 sn yerel kurgu 120 kare verdi. Kapak 48. karede ikinci çekimin ilk kullanılan görüntüsüyle eşleşti. Web ve fiziksel telefon testi yapılmadı.
+
+## 042-B35 · Videodan özel taslak
+
+Ekip stüdyosu → Video ritminden hareket metni hazırla → izinli yerel video veya örnek klip → isteğe bağlı hareket incelemesi → Videodan özel taslak. Hazır üç plandan bağımsızdır. Özel plan düzenleyicisinde öneriyi değiştir, Metinleri kopyala ile sahne yönergelerini incele, istersen .vcut.json olarak kaydet. Kurgu için ayrı izinli çekimler gerekir.
+
+Geçişler tam saniyeye yuvarlanır. Aynı zamana gelenler birleşir. En kısa komşu çiftler en fazla beş bölüm kalana kadar birleştirilir. 60 saniyeyi aşan kaynaklar orantılı kısalır. Baskın hareket sürenin yarısını geçmezse belirsiz gösterilir. Kombin sayısı sahne önerisidir. Kıyafet tanıma veya canlı model çağrısı yoktur. İlk sahnenin ortası kapak önerisidir.
+
+23 Python testi, pilot ve ekip medya kontrolleri geçti. Panoya yazma simüle edildi. Web ve fiziksel telefon test edilmedi. Bütçe 0.

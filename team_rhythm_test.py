@@ -131,6 +131,19 @@ class DirectCut(unittest.TestCase):
             self.assertTrue(condition())
         wait(lambda:str(transfer['state'])=='normal')
         row.winfo_children()[0].invoke()
+        auto=bar.winfo_children()[1]
+        with patch('tkinter.messagebox.askokcancel',return_value=True):
+            auto.invoke()
+            draft=win.winfo_children()[-1]
+            edit=draft.winfo_children()[-1]
+            self.assertEqual(edit.title(),'Project V · Özel kurgu')
+            buttons=edit.winfo_children()[-1].winfo_children()
+            with patch.object(draft,'clipboard_clear'),patch.object(draft,'clipboard_append') as copied:
+                buttons[-2].invoke()
+                self.assertIn('Kombin 1',copied.call_args.args[0])
+            buttons[-1].invoke()
+            draft.destroy()
+            apply.assert_not_called()
         transfer.invoke()
         cuts=win.winfo_children()[-1]
         self.assertIsInstance(cuts,tk.Toplevel)

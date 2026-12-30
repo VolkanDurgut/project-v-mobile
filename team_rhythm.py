@@ -1,4 +1,4 @@
-﻿"""Local edit rhythm to original image-to-video directions. No uploads."""
+"""Local edit rhythm to original image-to-video directions. No uploads."""
 from pathlib import Path
 from statistics import median
 from team_cuts import PLANS
@@ -124,7 +124,9 @@ def open_rhythm(root, *, idea=None, apply=None):
         box.config(state='normal')
         box.delete('1.0','end')
         pack_btn.config(state='normal')
-        if apply: cut_btn.config(state='normal')
+        if apply:
+            cut_btn.config(state='normal')
+            auto_btn.config(state='normal')
         box.insert('1.0',plan_text())
         box.config(state='disabled')
     def choose(sample=False):
@@ -136,7 +138,9 @@ def open_rhythm(root, *, idea=None, apply=None):
         data = None
         save_btn.config(state='disabled')
         pack_btn.config(state='disabled')
-        if apply: cut_btn.config(state='disabled')
+        if apply:
+            cut_btn.config(state='disabled')
+            auto_btn.config(state='disabled')
         review.config(state='disabled')
         for w in buttons:w.config(state='disabled')
         box.config(state='normal')
@@ -287,15 +291,25 @@ def open_rhythm(root, *, idea=None, apply=None):
         if data is not None:
             win.clipboard_clear()
             win.clipboard_append(plan_text())
-    def handoff():
+    def handoff(auto=False):
         if data is None:return
         from team_cuts import open_plans
-        item=production_package(data,selection.get(),idea,source.startswith('Örnek'))
         def done(plan, files, tmp):
             win.destroy()
             apply(plan, files, tmp)
         try:
-            open_plans(win,done,initial=item)
+            if auto:
+                from team_custom import suggest
+                plan=suggest(data,idea)
+                summary=(f"{len(data['motion'])} bölüm → {len(plan[1])} kombin önerisi · {sum(plan[2])} sn\n"
+                         "Geçişler tam saniyeye yuvarlanır. Kısa bölümler birleşebilir. "
+                         "60 sn üzerindeki süreler orantılı kısalır. Hareketleri ve kombin sayısını kontrol et. "
+                         "Kurgu tamamlanınca analiz kapanır.")
+                if messagebox.askokcancel('Videodan özel taslak',summary,parent=win):
+                    open_plans(win,done,suggested=plan)
+            else:
+                item=production_package(data,selection.get(),idea,source.startswith('Örnek'))
+                open_plans(win,done,initial=item)
         except ValueError as exc:
             messagebox.showerror('Kurgu',str(exc),parent=win)
     bar=win
@@ -304,4 +318,6 @@ def open_rhythm(root, *, idea=None, apply=None):
         bar.pack()
         cut_btn=tk.Button(bar,text='Kurguya geç',command=handoff,state='disabled',bg='#c6abff')
         cut_btn.pack(side='right',padx=6)
+        auto_btn=tk.Button(bar,text='Videodan özel taslak',command=lambda:handoff(True),state='disabled',bg='#c6abff')
+        auto_btn.pack(side='right',padx=6)
     tk.Button(bar,text='Planı kopyala',command=copy,bg='#c6abff').pack(side='left' if apply else 'top',pady=6)

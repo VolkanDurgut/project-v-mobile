@@ -97,13 +97,13 @@ def validate_package(item):
     return index,title,item['sample']
 
 
-def open_plans(root, apply, *, initial=None):
+def open_plans(root, apply, *, initial=None, suggested=None):
     import tkinter as tk
     from tkinter import filedialog, messagebox
     from concurrent.futures import ThreadPoolExecutor
     package = validate_package(initial) if initial is not None else None
     win = tk.Toplevel(root)
-    if package:
+    if package or suggested:
         win.bind('<Destroy>',lambda e:root.grab_set() if e.widget==win and root.winfo_viewable() else None)
     win.title('Project V · Çekim planları')
     win.transient(root)
@@ -125,15 +125,16 @@ def open_plans(root, apply, *, initial=None):
         custom=None
         selection.set(package[0])
         describe()
+    from team_custom import timeline
+    def use(plan):
+        nonlocal package, custom
+        package=None
+        custom=plan
+        selection.set(-1)
+        summary='\n'.join(line if len(line)<=48 else line[:47]+'…' for line in timeline(plan).splitlines())
+        text.set(summary+'\nDikey 9:16 çek. Her iki uçta yarım saniye pay bırak.')
     def customize():
-        from team_custom import editor, timeline
-        def use(plan):
-            nonlocal package, custom
-            package=None
-            custom=plan
-            selection.set(-1)
-            summary='\n'.join(line if len(line)<=48 else line[:47]+'…' for line in timeline(plan).splitlines())
-            text.set(summary+'\nDikey 9:16 çek. Her iki uçta yarım saniye pay bırak.')
+        from team_custom import editor
         editor(win,custom,use)
     def manual():
         nonlocal package, custom
@@ -185,7 +186,9 @@ def open_plans(root, apply, *, initial=None):
             win.destroy()
             apply(plan,files,tmp)
         finish()
-    if initial is None:
+    if suggested:
+        tk.Button(win,text="Taslağı düzenle veya kaydet",command=customize,bg="#c6abff").pack(pady=6)
+    elif initial is None:
         tk.Button(win,text='Üretim paketi aç',command=load,bg='#c6abff',pady=6).pack(pady=6)
         tk.Button(win,text='Özel plan oluştur veya aç',command=customize,bg='#c6abff',pady=6).pack(pady=4)
         for i,plan in enumerate(PLANS):
@@ -193,4 +196,8 @@ def open_plans(root, apply, *, initial=None):
                            bg='#322740',fg='white',selectcolor='#66488e',pady=9).pack(fill='x',padx=18,pady=3)
     tk.Label(win,textvariable=text,wraplength=400,justify='left',fg='white',bg='#100d19').pack(padx=20,pady=16)
     tk.Button(win,text='İzinli çekimleri sırayla seç',command=begin,bg='#c6abff',pady=8).pack(pady=12)
-    describe()
+    if suggested:
+        use(suggested)
+        customize()
+    else:
+        describe()

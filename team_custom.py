@@ -106,7 +106,12 @@ def editor(parent, previous, use):
             except ValueError:
                 raise ValueError('Süre ve kapak karesi için tam sayı gir.') from None
             plan=checked(name.get(),[p.get() for p,_ in active],times,frame)
-            if mode=='save':
+            if mode=='copy':
+                text=prompt_text(plan)
+                if messagebox.askokcancel('Üretim metinlerini kopyala',text,parent=win):
+                    parent.clipboard_clear()
+                    parent.clipboard_append(text)
+            elif mode=='save':
                 path=filedialog.asksaveasfilename(parent=win,initialfile='plan.vcut.json',defaultextension='.vcut.json')
                 if path:write_plan(path,plan)
             elif messagebox.askokcancel('Geçişleri kontrol et',timeline(plan),parent=win):
@@ -118,5 +123,48 @@ def editor(parent, previous, use):
             messagebox.showerror('Plan',str(error),parent=win)
     bar=tk.Frame(win,bg='#0d0a13')
     bar.grid(row=10,columnspan=3,pady=12)
-    for key,text in [('load','Plan aç'),('save','Yeni dosyaya kaydet'),('use','Geçişleri incele ve uygula')]:
+    for key,text in [('load','Plan aç'),('save','Yeni dosyaya kaydet'),('copy','Metinleri kopyala'),('use','Geçişleri incele ve uygula')]:
         tk.Button(bar,text=text,bg='#c6abff',command=lambda k=key:action(k)).pack(side='left',padx=4)
+
+def suggest(data, title=None):
+    """Map source boundaries to whole seconds, grouping adjacent short shots."""
+    import math
+    actions={
+        'Dönüş':'Dönüş · Omzunu kameraya yaklaştır, çeyrek tur dön ve dur.',
+        'Yürüyüş':'Yürüyüş · Kameraya doğru kısa bir adım at, bakışını sabitle.',
+        'Poz değişimi':'Poz değişimi · Ağırlığını diğer ayağına ver ve omuzlarını çevir.',
+        'Belirsiz':'Belirsiz · Öneri olarak kameraya bak ve sabit dur. Hareketi kontrol et.'
+    }
+    shots=data['motion']
+    length=data['seconds']
+    if not shots or not 0<length<=121:
+        raise ValueError('Geçerli bir hareket analizi gerekli.')
+    total=max(1,min(60,math.floor(length+.5)))
+    scale=total/length
+    edges=sorted({0,total,*(math.floor(end*scale+.5) for _,end,_ in shots[:-1])})
+    # Remove boundaries between the shortest neighboring pairs first.
+    while len(edges)>6:
+        del edges[min(range(1,len(edges)-1),key=lambda i:edges[i+1]-edges[i-1])]
+    prompts=[]
+    durations=[]
+    for start,end in zip(edges,edges[1:]):
+        votes={}
+        for a,b,label in shots:
+            overlap=min(b*scale,end)-max(a*scale,start)
+            if overlap>0:
+                votes[label]=votes.get(label,0)+overlap
+        dominant=max(votes,key=votes.get,default='Belirsiz')
+        if votes.get(dominant,0)<=(end-start)*.5:
+            dominant='Belirsiz'
+        prompts.append(actions[dominant])
+        durations.append(end-start)
+    return checked((title or '').strip()[:48] or 'Yeni seçki',prompts,durations,durations[0]*12)
+
+
+def prompt_text(plan):
+    _,prompts,times,_=checked(*plan)
+    return '\n\n'.join(
+        f'Kombin {i} · Hedef {seconds} sn. Onaylı kombin görselini kullan. '
+        f'Dikey 9:16, sabit kamera, tek yetişkin, tam boy. {action} '
+        'Yüz ve kıyafet ayrıntıları sabit kalsın. Eller ve ayaklar kadrajda. Yazı, logo ve ses yok.'
+        for i,(action,seconds) in enumerate(zip(prompts,times),1))

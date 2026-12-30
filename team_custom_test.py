@@ -60,3 +60,20 @@ class Custom(unittest.TestCase):
                 self.assertEqual(cover.read_bytes(),cv2.imencode('.jpg',expected)[1].tobytes())
             finally:
                 cap.release()
+
+
+    def test_suggestion(self):
+        from team_custom import suggest, prompt_text
+        from team_motion_review import reviewed
+        data=dict(seconds=8,motion=[(0,.2,'Belirsiz'),(.2,3.8,'Dönüş'),(3.8,8,'Yürüyüş')])
+        plan=suggest(reviewed(data,{2:'Poz değişimi'}),'Avlu')
+        self.assertEqual(plan[2],(4,4))
+        self.assertEqual(plan[3],48)
+        self.assertIn('Dönüş',plan[1][0])
+        self.assertIn('Poz değişimi',plan[1][1])
+        self.assertEqual(prompt_text(plan).count('Dikey 9:16'),2)
+        long=suggest(dict(seconds=120,motion=[(i,i+10,'Belirsiz') for i in range(0,120,10)]))
+        self.assertEqual(sum(long[2]),60)
+        self.assertEqual(len(long[2]),5)
+        self.assertTrue(all('Belirsiz' in text for text in long[1]))
+        self.assertEqual(suggest(dict(seconds=.4,motion=[(0,.4,'Dönüş')]))[2],(1,))
