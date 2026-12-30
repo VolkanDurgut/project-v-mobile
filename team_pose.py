@@ -53,11 +53,29 @@ def classify(samples):
     return None
 
 
+def wrist_hint(rows):
+    """Four adjacent measurements within a single shot. Never authorize a prompt."""
+    for i in range(len(rows)-3):
+        window = rows[i:i+4]
+        if any(p is None for _,p in window):
+            continue
+        for side in (3,4):
+            values = [p[side] for _,p in window]
+            if None in values:
+                continue
+            delta = values[-1]-values[0]
+            if abs(delta)>=.5 and all((b-a)*delta>.01 for a,b in zip(values,values[1:])):
+                return window[0][0], 'Bilek yukarı' if delta<0 else 'Bilek aşağı'
+
+
 class LocalPose:
-    def __init__(self):
+    def __init__(self, enabled=True):
         self.detector = None
         self.status = 'Eklem takibi kapalı · Yerel model seçilmedi'
         path = os.environ.get('PROJECT_V_POSE_MODEL')
+        if not enabled:
+            self.status = 'Standart analiz · Eklem takibi kapalı'
+            return
         if not path:
             return
         try:

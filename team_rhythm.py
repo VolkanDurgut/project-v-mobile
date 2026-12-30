@@ -130,6 +130,14 @@ def open_rhythm(root, *, idea=None, apply=None):
         box.insert('1.0',plan_text())
         box.config(state='disabled')
     def choose(sample=False):
+        import os
+        use_pose = True
+        if os.environ.get('PROJECT_V_POSE_MODEL'):
+            use_pose = messagebox.askyesnocancel('Analiz yöntemi',
+                'MediaPipe yerel çalışır ancak kullanım verileri için ağ bağlantısı deneyebilir.\n'
+                'Evet · Eklem takibiyle analiz et\nHayır · MediaPipe olmadan standart analiz yap',
+                parent=win)
+            if use_pose is None:return
         path = sample_path if sample else filedialog.askopenfilename(
             parent=win,title='İzinli video · En fazla 120 sn', filetypes=[('Video','*.mp4 *.mov *.m4v')])
         if not path:return
@@ -152,7 +160,7 @@ def open_rhythm(root, *, idea=None, apply=None):
         gc.collect()
         pool = ThreadPoolExecutor(max_workers=1)
         def analyze():
-            return inspect(path),fingerprint(path)
+            return (inspect(path) if use_pose else inspect(path,pose_enabled=False)),fingerprint(path)
         job = pool.submit(analyze)
         pool.shutdown(wait=False)
         def done():
@@ -165,6 +173,10 @@ def open_rhythm(root, *, idea=None, apply=None):
                 data,digest = job.result()
                 save_btn.config(state='normal')
                 note.set(('Fikir · '+idea if idea else source)+' · '+data.get('pose_status',''))
+                if data.get('dark_end'):
+                    note.set(note.get()+' · Karanlık son bölüm, kapanış kartı olabilir. Süreyi kontrol et.')
+                if data.get('zoom_shots'):
+                    note.set(note.get()+' · Olası kamera yakınlaşması veya uzaklaşması. Bölümler '+', '.join(str(i+1) for i in data['zoom_shots'][:8]))
                 review.config(state='normal',command=lambda:edit(path))
                 selection.set(rhythm(data)[0])
                 display()

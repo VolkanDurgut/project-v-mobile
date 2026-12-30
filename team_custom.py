@@ -209,7 +209,12 @@ def suggest(data, title=None):
             # Retain minority pose evidence for review, never as a confirmed action.
             candidates=[(min(b,end/scale)-max(a,start/scale),max(a,start/scale),label)
                         for a,b,label in shots if label in ACTIONS and a*scale<end and b*scale>start]
-            if candidates:
+            wrists=[(t,label) for i,(t,label) in data.get('wrist_hints',{}).items()
+                    if i not in data.get('decisions',{}) and start<=t*scale<end]
+            if wrists:
+                at,label=wrists[0]
+                prompts.append(f'Belirsiz · {at:.1f} sn · {label}?')
+            elif candidates:
                 _,at,label=max(candidates)
                 prompts.append(f'Belirsiz · {at:.1f} sn · {label}?')
             else:

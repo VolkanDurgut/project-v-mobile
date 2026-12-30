@@ -56,6 +56,22 @@ def direction(flow):
         return ('yukarı','aşağı','sola','sağa')[best]
 
 
+def edge_zoom(flow):
+    # Opposite motion along both axes is consistent with a global scale change.
+    h,w=flow.shape[:2]
+    edges=(-flow[:,:w//6,0], flow[:,-w//6:,0], -flow[:h//6,:,1], flow[-h//6:,:,1])
+    return any(sum(np.median(edge)*sign>.65 for edge in edges)>=3 for sign in (-1,1))
+
+
+def dark_ending(levels,fps):
+    if len(levels)<8:
+        return False
+    last=levels[-1][0]
+    tail=[v for n,v in levels if last-n<.7*fps]
+    before=[v for n,v in levels if fps<=last-n<=10*fps]
+    return bool(len(tail)>=3 and len(before)>=3 and max(tail)<55 and max(tail)<.55*np.median(before))
+
+
 class Tracker:
     def __init__(self):
         self.hog = cv2.HOGDescriptor()
@@ -63,6 +79,8 @@ class Tracker:
         self.prev = self.box = None
         self.rows = []
         self.cues = []
+        self.levels = []
+        self.zoom = []
         self.pose = None
         self.measurements = []
 
@@ -79,6 +97,7 @@ class Tracker:
                           (round(w*scale),round(h*scale)),interpolation=cv2.INTER_AREA)
         if self.prev is not None and self.prev.shape != gray.shape:
             self.prev = self.box = None
+        self.levels.append((number,float(gray.mean())))
         old = self.box
         if len(self.rows)%2==0:
             boxes,_ = self.hog.detectMultiScale(gray,winStride=(8,8),padding=(0,0),scale=1.08)
@@ -86,6 +105,8 @@ class Tracker:
         value = None
         if self.prev is not None:
             flow = cv2.calcOpticalFlowFarneback(self.prev,gray,None,.5,3,15,3,5,1.2,0)
+            if edge_zoom(flow):
+                self.zoom.append((self.rows[-1][0],number))
             self.cues.append((self.rows[-1][0],number,direction(flow)))
             if old is not None and self.box is not None:
                 value = features(flow,old)
@@ -96,23 +117,36 @@ class Tracker:
         fps = data['fps']
         bounds = [0,*data['cuts'],data['frames']]
         result = []
+        data['wrist_hints']={}
+        data['zoom_shots']=[]
         for a,b in zip(bounds,bounds[1:]):
             rows = [v for n,v in self.rows if a+.35*fps<=n<b-.18*fps]
             label = classify(rows)
             if self.pose and self.pose.detector is not None:
-                points = [v for n,v in self.measurements if a<=n<b]
-                label = team_pose.classify(points) or label
+                samples = [(n,v) for n,v in self.measurements if a<=n<b]
+                pose = team_pose.classify([v for _,v in samples])
+                if sum(a<=i<j<b for i,j in self.zoom)>=2:
+                    data['zoom_shots'].append(len(result))
+                    if pose in ('Yaklaşma','Uzaklaşma') or label=='Yürüyüş':
+                        label='Belirsiz'
+                        if pose in ('Yaklaşma','Uzaklaşma'):
+                            pose=None
+                label = pose or label
+                hint = team_pose.wrist_hint(samples)
+                if hint and label not in ('Eller yukarı','Eller aşağı'):
+                    data['wrist_hints'][len(result)]=(hint[0]/fps,hint[1])
             result.append((a/fps,b/fps,label))
         return result
 
 
-def inspect(path):
+def inspect(path, *, pose_enabled=True):
     from reference_review import analyze
     tracker = Tracker()
-    tracker.pose = team_pose.LocalPose()
+    tracker.pose = team_pose.LocalPose(pose_enabled)
     try:
         data = analyze(path, sample=tracker.sample)
         data['motion'] = tracker.summarize(data)
+        data['dark_end'] = dark_ending(tracker.levels,data['fps'])
         data['pose_status'] = tracker.pose.status
         if tracker.pose.detector is not None:
             usable = sum(value is not None for _,value in tracker.measurements)

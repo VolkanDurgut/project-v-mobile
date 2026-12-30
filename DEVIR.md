@@ -611,3 +611,7 @@ Etkin Python ortamında MediaPipe ve güvenilir yerel Pose Landmarker .task mode
 ## 042-B40 · Model ile yeni analiz
 
 Windows'ta ekip-pose.cmd komşu project-v-pose-b40 sanal ortamını kullanır (MediaPipe 0.10.35, Google pose_landmarker_lite float16 v1). Kurulum ve model Git dışında. Standart team_studio.py değişmedi. Yeni video analizinde kısa eklem ipuçları soru işaretiyle gösterilir, onay yerine geçmez. Eski taslak korunur. 18,1 sn yerel deneme 106/115 kullanılabilir örnek, 3/23 kısa omuz tahmini, 0/5 baskın hareket. Bu doğruluk ölçümü değildir. Clearcut bağlantı girişimi başarısız oldu, ağsız çalışma garantisi yok. Hassas içerikten önce telemetriyi incele. Standart 31 test ve pilot, son düzenleme sonrası 17 hedefli test geçti. Web ve cihaz denenmedi. Ücretli API kapalı.
+
+## 042-B41 · Kısa hareket ve kapanış kontrolü
+
+Yeni analizde dört ardışık ölçümde tek bilek hareketi belirsiz ipucu olabilir. Kamera ölçek değişimi şüphesinde adım tahmini bastırılır. Karanlık son bölüm uyarısı otomatik kesmez. İpuçları oturumluk. MediaPipe bağlantı denemesi nedeniyle yöntem seçimi eklendi. Hayır standart OpenCV kullanır. Telemetri kapatıldığı doğrulanmadı. 18,1 sn klip standart modda kapanış uyarısı verdi. Bilek ve yakınlaştırma sentetik test edildi. 35 Python ve pilot geçti. Web ve cihaz denenmedi. Canlı harcama yok.
