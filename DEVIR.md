@@ -666,3 +666,7 @@ node iphone.cjs ile Expo başlat. Açık oturumda node iphone.cjs --verify ile Q
 ## 043-B · 30.12.2026 tarife kontrolü
 
 node --no-warnings spin-budget.cjs. Kaynak bağlantıları kodda. Balanced 1K yüz referanslı ilk çıktı 3 kredi, ikinci 1 kredi. Kling 2.6 Standard Motion Control 2 × 5 sn. Tek deneme tahmini 1 USD. Asgari yükleme 7,50 + 1 USD. Tek ücretli klip tekrarı toplamı 1,35 USD yapar, fal.ai bakiyesi 0,05 USD eksik kalır. Ödeme ekranı ve tüketim doğrulanmadı. Demo 40 jeton satış fiyatı değildir. Bütçe, fiyat ve pilot testleri geçti. İki canlı limit 0. 043-A fiziksel cihaz sonucu bekleniyor. 043-C için ödeme ve görsel gönderimine ayrı onay gerekiyor.
+
+## 043-C · 30 Aralık 2026 · Yerel fotoğraf kontrolü
+
+spin_inputs.py ilk kare ve iki kombin kontrolünde kısa kenarı en az 720 px olan görsellerin merkezinde ayrıntı azsa netlik kontrolü önerir. Seçimi engellemez. Düz kumaşta da uyarabilir. Sentetik JPEG ile test edildi. 15 Python testi, pilot-test ve spin-once-test geçti. Web ve cihaz testi yapılmadı. Canlı limitler 0.

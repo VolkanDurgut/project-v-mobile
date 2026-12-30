@@ -4,6 +4,26 @@ from spin_inputs import Image, Path, BytesIO, prepare, report, gui, preview_requ
 
 
 class Inputs(unittest.TestCase):
+    def test_detail_hints(self):
+        from PIL import ImageFilter, ImageDraw
+        from spin_inputs import inspect_images, ROLES
+        def jpeg(image):
+            out = BytesIO()
+            image.save(out, "JPEG", quality=95)
+            return image.size, out.getvalue()
+        sharp = Image.new("RGB", (800, 1000), "white")
+        draw = ImageDraw.Draw(sharp)
+        for x in range(0, 800, 80):
+            draw.rectangle((x, 0, x+39, 999), fill="black")
+        pair = [jpeg(sharp), jpeg(sharp.filter(ImageFilter.GaussianBlur(10)))]
+        for index in (1, 0):
+            lines, warnings = inspect_images(pair)
+            self.assertEqual(len(lines), 2)
+            self.assertEqual(len(warnings), 1)
+            self.assertIn(ROLES[index], warnings[0])
+            self.assertIn("ayrıntı az", warnings[0])
+            pair.reverse()
+
     def test_acknowledge_saved(self):
         import hashlib,json
         from spin_inputs import acknowledge_saved

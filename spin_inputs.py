@@ -1,7 +1,7 @@
 """Local Outfit Spin input preparation. No uploads or media files written."""
 from io import BytesIO
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageChops, ImageFilter
 
 ROLES = ('Selfie', 'Kombin 1', 'Kombin 2')
 
@@ -104,6 +104,21 @@ def first_preview(items):
     return local_preview(items[:2], '--first')
 
 
+def detail_hint(rgb, role):
+    # Compare at a common scale. Ignore the outer border and isolated noisy pixels.
+    gray = rgb.convert("L")
+    gray.thumbnail((512, 512), Image.Resampling.LANCZOS)
+    w, h = gray.size
+    if min(w, h) < 128:
+        return None
+    center = gray.crop((w//8, h//8, w-w//8, h-h//8))
+    delta = ImageChops.difference(center, center.filter(ImageFilter.GaussianBlur(1)))
+    if sum(delta.histogram()[9:]) < center.width * center.height * .005:
+        subject = "Gözlerin ve yüz hatlarının" if role == ROLES[0] else "Kumaşın ve kıyafet kenarlarının"
+        return f"{role} · Orta bölgede ayrıntı az. {subject} netliğini kontrol et."
+    return None
+
+
 def inspect_images(items):
     lines, warnings, pixels = [], [], []
     for role, (_, data) in zip(ROLES, items):
@@ -128,6 +143,9 @@ def inspect_images(items):
             histogram = gray.histogram()
             if sum(histogram[:35]) > w*h*.8 or sum(histogram[225:]) > w*h*.8:
                 warnings.append('Selfie ışığını kontrol et. Yüz ayrıntıları kaybolabilir.')
+        hint = detail_hint(rgb, role) if min(w, h) >= 720 else None
+        if hint:
+            warnings.append(hint)
     if len(pixels)==3 and pixels[2] in pixels[:2]:
         raise ValueError('Kombin 2 diğer görsellerden farklı olmalı.')
     if pixels[0] == pixels[1]:
