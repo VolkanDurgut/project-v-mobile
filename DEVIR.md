@@ -717,3 +717,7 @@ Stüdyoda yerleşik şablonlarla birden çok yerel kayıt. İlk kombin veya self
 ## 043-M · Taslak adları ve güncelleme
 
 Taslaklarım içinde ad değiştirilebilir (1–40 karakter). Açılan veya yeni kaydedilen taslağı onayla güncelle ya da yeni kayıt oluştur. Güncelleme eski arşiv fotoğraflarını silmez. Yarım yazmada önceki kayıt yedekten okunur. Arşiv simülasyonu, stüdyo, pilot ve JSX kontrolleri geçti. Web ve cihaz denenmedi. Canlı işlem yok.
+
+## 043-N · Video akışı
+
+Yerleşik ve ekip kliplerinde komşu kapakları ve ilk kareye kadar yükleme görünümünü ekledik. Galeri klibinde yalnız yükleme yazısı var. Mor çubuk oynatıcı süresini izler. Akış duraklatma durumunu korur. Showcase, pilot ve JSX kontrolleri geçti. Web ve fiziksel cihaz denenmedi. Ücretli işlem yok.

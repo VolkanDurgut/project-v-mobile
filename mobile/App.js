@@ -32,6 +32,13 @@ function Player(props){
   const [attempt,retry]=useReducer(n=>n+1,0);
   return <Playback key={attempt} {...props} retry={retry}/>;
 }
+function FeedProgress({player}){
+  const [progress,setProgress]=useState(0);
+  useEffect(()=>require('./feedProgress').listen(player,setProgress),[player]);
+  return <View pointerEvents="none" style={{position:'absolute',bottom:0,left:0,right:0,height:4,backgroundColor:'#ffffff38'}}>
+    <View style={{height:4,width:progress+'%',backgroundColor:'#c6abff'}}/>
+  </View>;
+}
 function Playback({onFirstFrameRender,onUnavailable,retry,uri,cinema=false,compact=false,visible=true,feed=false}){
   const {height,width}=useWindowDimensions();
   const view=useRef(null);
@@ -42,11 +49,11 @@ function Playback({onFirstFrameRender,onUnavailable,retry,uri,cinema=false,compa
     }catch{Alert.alert('Tam ekran açılamadı','Klibi ekrandaki oynatıcıdan izleyebilirsin.');}
   }
   const [paused,setPaused]=useState(false);
-  const player=useVideoPlayer(uri,p=>{p.loop=true;p.muted=true;});
+  const player=useVideoPlayer(uri,p=>{p.loop=true;p.muted=true;if(feed)p.timeUpdateEventInterval=0.1;});
   useEffect(()=>{
-    if(!visible)player.pause();
+    if(!visible||(feed&&paused))player.pause();
     else if((feed||(compact&&(typeof uri==='number'||uri?.headers)))&&AppState.currentState==='active')player.play();
-  },[player,visible,compact,uri,feed]);
+  },[player,visible,compact,uri,feed,paused]);
   const [error,setError]=useState(false);
   useEffect(()=>{
     let resume=false;
@@ -72,9 +79,10 @@ function Playback({onFirstFrameRender,onUnavailable,retry,uri,cinema=false,compa
       <VideoView onFirstFrameRender={onFirstFrameRender} ref={view} style={feed?{flex:1}:compact?[s.compact,{height:Math.min(width*1.45,Math.max(240,height*(cinema?0.51:0.46)))}]:s.player} player={player} nativeControls={!feed} contentFit="contain"/>
       {feed&&<Pressable accessibilityRole="button" accessibilityLabel={paused?'Oynat':'Duraklat'}
         style={{position:'absolute',inset:0,alignItems:'center',justifyContent:'center'}}
-        onPress={()=>{if(paused)player.play();else player.pause();setPaused(!paused);}}>
+        onPress={()=>setPaused(value=>!value)}>
         {paused&&<Text style={{color:'white',fontSize:32,backgroundColor:'#100d19cc',padding:18,borderRadius:36}}>▶</Text>}
       </Pressable>}
+      {feed&&<FeedProgress player={player}/>}
       {cinema&&<Pressable accessibilityRole="button" accessibilityLabel="Tam ekranda izle" onPress={fullscreen}
         style={{position:'absolute',right:8,top:8,minHeight:44,justifyContent:'center',paddingHorizontal:12,backgroundColor:'#120d21dd',borderRadius:22}}>
         <Text style={{color:'white',fontWeight:'700'}}>⤢  Tam ekran</Text>

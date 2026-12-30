@@ -1,8 +1,27 @@
 import React,{useState} from 'react';
-import {Modal,ScrollView,Pressable,View,Text,StyleSheet} from 'react-native';
+import {Image,Modal,ScrollView,Pressable,View,Text,StyleSheet} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {Heart} from './Navigation';
+
+const covers=require('./covers')
+function FeedClip({item,client,Player}){
+  const [waiting,wait]=useState(true)
+  const uri=React.useMemo(()=>item.team?client.media(item.id,'mp4'):item.source,
+    [client,item.id,item.source,item.team])
+  return <>
+    <Player uri={uri} feed
+      onFirstFrameRender={()=>wait(false)} onUnavailable={()=>wait(false)}/>
+    {waiting&&<View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{backgroundColor:'#100d19',justifyContent:'center',alignItems:'center'}]}>
+      <Cover item={item} client={client}/>
+      <Text style={[s.light,s.pill]}>Klip yükleniyor…</Text>
+    </View>}
+  </>
+}
+function Cover({item,client}){
+  const source=item.team?client.media(item.id,'jpg'):typeof item.source==='number'?covers[item.id]:null
+  return source?<Image source={source} resizeMode="contain" style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%'}]}/>:null
+}
 
 export default function Feed({favorites,toggle,items,client,Player,close,detail,useItem}){
   const [height,resize]=useState(0);
@@ -18,7 +37,8 @@ export default function Feed({favorites,toggle,items,client,Player,close,detail,
           onScroll={e=>focus(Math.max(0,Math.min(items.length-1,Math.round(e.nativeEvent.contentOffset.y/height))))}>
           {items.map((item,i)=><View key={item.key} style={{height}}>
             <View style={{flex:1,backgroundColor:'black'}}>
-              {index===i&&<Player uri={item.team?client.media(item.id,'mp4'):item.source} feed/>}
+              {index===i?<FeedClip item={item} client={client} Player={Player}/>:
+                Math.abs(index-i)===1&&<Cover item={item} client={client}/>}
               <View pointerEvents="box-none" style={[s.row,{position:'absolute',top:10,left:0,right:0}]}>
                 <Text pointerEvents="none" style={[s.tag,s.pill]}>{item.kind} · {item.seconds} sn</Text>
                 {!item.team&&<Heart name={item.title} saved={favorites.includes(item.id)} toggle={()=>toggle(item.id)}/>}

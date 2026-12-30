@@ -159,3 +159,22 @@ for(const [key,horizontal] of [['saved',false],['results',false],['group0',true]
   assert.equal(moves[1][horizontal?'x':'y'],100)
 }
 console.log('PASS 043-H vertical and horizontal restore, layout order and shorter lists')
+
+{
+  const values=[]
+  let tick
+  const player={duration:0,
+    addListener(event,callback){
+      assert.equal(event,'timeUpdate')
+      tick=currentTime=>callback({currentTime})
+      return {remove(){tick=null}}
+    }}
+  const stop=require('./feedProgress').listen(player,value=>values.push(value))
+  tick(1)
+  player.duration=12
+  for(const t of [-1,3,6,13,0,NaN])tick(t)
+  assert.deepEqual(values,[0,25,50,100,0])
+  stop()
+  assert.equal(tick,null)
+  console.log('PASS 043-N feed progress, duration, bounds, loop and cleanup')
+}
