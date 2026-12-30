@@ -122,6 +122,7 @@ def open_rhythm(root, *, idea=None, apply=None):
     sample_path = Path(__file__).parent/'mobile/clips/weekly.mp4'
     source = ''
     digest = None
+    source_path = None
     note = tk.StringVar(win,'Fikir · '+idea if idea else 'Taslaklar videoyu içermez.')
     tk.Label(win,textvariable=note,wraplength=540,bg='#100d19',fg='#c6abff').pack()
     if idea:
@@ -176,13 +177,14 @@ def open_rhythm(root, *, idea=None, apply=None):
         job = pool.submit(analyze)
         pool.shutdown(wait=False)
         def done():
-            nonlocal data,digest
+            nonlocal data,digest,source_path
             if not job.done():
                 win.after(120,done)
                 return
             for w in buttons:w.config(state='normal')
             try:
                 data,digest = job.result()
+                source_path=path
                 save_btn.config(state='normal')
                 note.set(('Fikir · '+idea if idea else source)+' · '+data.get('pose_status',''))
                 if data.get('keep'):
@@ -208,6 +210,8 @@ def open_rhythm(root, *, idea=None, apply=None):
         b.pack(side='left')
         buttons.append(b)
     def edit(path):
+        nonlocal source_path
+        source_path=path
         from team_motion_review import review_motion
         def apply(result):
             nonlocal data
@@ -268,7 +272,7 @@ def open_rhythm(root, *, idea=None, apply=None):
             return
         edit(path)
     def load_plan():
-        nonlocal idea,data,source,digest
+        nonlocal idea,data,source,digest,source_path
         path=filedialog.askopenfilename(parent=win,filetypes=types)
         if not path:return
         try:
@@ -298,6 +302,7 @@ def open_rhythm(root, *, idea=None, apply=None):
             messagebox.showerror('Taslak','Geçersiz veya okunamayan taslak.',parent=win)
             return
         if data and not messagebox.askyesno('Taslak','Açık planın yerini bu taslak alsın mı?',parent=win):return
+        source_path=None
         idea,data,digest=d['idea'],restored,expected
         source='Örnek klip · prova' if d['sample'] else 'Yerel çekim'
         selection.set(index)
@@ -351,7 +356,15 @@ def open_rhythm(root, *, idea=None, apply=None):
                 if messagebox.askokcancel('Videodan özel taslak',summary,parent=win):
                     def approved(result):
                         win.after_idle(lambda:open_plans(win,done,suggested=result))
-                    editor(win,plan,approved)
+                    from team_custom import references
+                    previews=[]
+                    if source_path:
+                        try:
+                            if fingerprint(source_path)==digest:
+                                previews=references(source_path,selected,plan[2])
+                        except OSError:
+                            pass
+                    editor(win,plan,approved,previews)
             else:
                 item=production_package(data,selection.get(),idea,source.startswith('Örnek'))
                 open_plans(win,done,initial=item)

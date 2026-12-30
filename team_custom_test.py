@@ -40,6 +40,33 @@ class Custom(unittest.TestCase):
             button.invoke()
         use.assert_called_once_with(self.plan)
 
+    def test_cards(self):
+        from team_custom import references
+        source=Path(__file__).parent/'mobile/clips/weekly.mp4'
+        previews=references(source,dict(seconds=5,frames=120,fps=24),(2,3))
+        self.assertEqual([at for at,_ in previews],[1,3.5])
+        root=tk.Tk()
+        root.withdraw()
+        self.addCleanup(root.destroy)
+        editor(root,self.plan,Mock(),previews)
+        win=root.winfo_children()[0]
+        def cell(r,c):
+            return win.grid_slaves(row=r,column=c)[0]
+        self.assertTrue(cell(3,0)['image'])
+        self.assertIn('2/2',cell(1,2)['text'])
+        cell(3,2).delete(0,'end')
+        cell(3,2).insert(0,'4')
+        self.assertIn('4–7 sn',cell(4,0)['text'])
+        cell(3,1).delete(0,'end')
+        self.assertIn('1/2',cell(1,2)['text'])
+        with TemporaryDirectory() as folder:
+            target=Path(folder)/'other.vcut.json'
+            write_plan(target,self.plan)
+            with patch('tkinter.filedialog.askopenfilename',return_value=str(target)):
+                win.winfo_children()[-1].winfo_children()[0].invoke()
+            self.assertFalse(cell(3,0)['image'])
+            self.assertIn('2/2',cell(1,2)['text'])
+
     def test_cut(self):
         clips=Path(__file__).parent/'mobile'/'clips'
         with TemporaryDirectory() as folder:

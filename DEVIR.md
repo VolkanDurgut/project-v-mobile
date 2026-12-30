@@ -627,3 +627,7 @@ Hazır plan ve özel taslak süreleri ayrıldı. Bir saniyeden kısa kırpılmı
 ## 042-B44 · Renk geçişleri ve kapanış önerisi
 
 Yeni analizde merkez renk değişimleri arka plan ve kısa dalgalanmalarla karşılaştırılır. Turkuaz işaretler kıyafet değişimi kanıtı değildir. Tam saniye birleştirmede bu kesimlere öncelik verilir. Puanlar .vplan içinde saklanır. Son 6 sn içindeki kalıcı kararma bir kesimle örtüşürse özel taslak orada biter. Tüm videoyu kullan ile geri alınır. Standart test 18,10 → 13,32 sn, 4+3+2+2+2 sn, hareketler belirsiz. 39 Python testi ve pilot geçti. Web, telefon ve yeni MediaPipe koşusu yapılmadı. Ücretli API kapalı.
+
+## 042-B45 · Özel kurgu kartları
+
+Yeni analizden veya kaynak doğrulamasından sonra her kombin için ilk önerinin orta karesi bellekte gösterilir. Kurgu aralıkları ve hareket sayacı anlık güncellenir. Başka .vcut.json açıldığında görüntüler kaldırılır. .vplan açıldığında önce Hareketleri incele ile kaynağı doğrula. Referanslar plan dosyasına yazılmaz. Standart denemede 13 sn için 5 kare okundu. 40 Python testi ve pilot geçti. Web ve fiziksel cihaz denenmedi. Harcama 0.

@@ -51,7 +51,32 @@ def write_plan(path,plan):
                   f,ensure_ascii=False,indent=2)
 
 
-def editor(parent, previous, use):
+def references(path,data,times):
+    """Sample the midpoint of each proposed source interval once. No file output."""
+    import cv2
+    from PIL import Image
+    cap=cv2.VideoCapture(str(path))
+    result=[]
+    try:
+        scale=data['seconds']/sum(times)
+        for end,seconds in zip(accumulate(times),times):
+            pos=min(data['frames']-1,int((end-seconds/2)*scale*data['fps']))
+            if not cap.set(cv2.CAP_PROP_POS_FRAMES,pos):
+                return []
+            ok,frame=cap.read()
+            if not ok:
+                return []
+            image=Image.fromarray(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB))
+            image.thumbnail((60,60))
+            result.append((pos/data['fps'],image))
+        return result
+    except cv2.error:
+        return []
+    finally:
+        cap.release()
+
+
+def editor(parent, previous, use, previews=()):
     import tkinter as tk
     from tkinter import filedialog,messagebox
     win=tk.Toplevel(parent)
@@ -65,10 +90,17 @@ def editor(parent, previous, use):
     name=tk.StringVar(win)
     count=tk.IntVar(win,2)
     cover=tk.StringVar(win,'0')
+    from PIL import ImageTk
+    photos=[(at,ImageTk.PhotoImage(img,master=win)) for at,img in previews]
+    cards=[]
+    fields=[]
+    summary=tk.Label(win,bg='#271b3b',fg='#cfb6ff',font=('Segoe UI',10,'bold'),pady=7)
+    summary.grid(row=1,column=1,columnspan=3,sticky='ew',padx=(76,8))
     label('Şablon adı',0,0)
     tk.Entry(win,textvariable=name,width=46).grid(row=0,column=1)
     label('Kombin',1,0)
     tk.OptionMenu(win,count,1,2,3,4,5).grid(row=1,column=1,sticky='w')
+    label('Kaynak kare',2,0)
     label('Hareket açıklaması',2,1)
     label('Süre (sn)',2,2)
     label('Hızlı seçim',2,3)
@@ -83,16 +115,22 @@ def editor(parent, previous, use):
         field.insert(0,value)
         field.icursor(0)
         field.xview_moveto(0)
-    label('Merkez yönü görüntüdeki kaymayı gösterir. Saniye kaynak videoya aittir.',11,1)
+    hint=tk.Label(win,bg='#0d0a13',fg='#bfb4cf')
+    hint.grid(row=11,columnspan=4)
     menus=[]
     rows=[]
     for i in range(5):
-        label(str(i+1),3+i,0)
-        prompt=tk.Entry(win,width=46)
-        seconds=tk.Entry(win,width=8)
+        card=tk.Label(win,compound='left',bg='#261e38',fg='#ede4ff',padx=7,pady=3,justify='left')
+        card.grid(row=3+i,column=0,pady=2,padx=6,sticky='ew')
+        cards.append(card)
+        values=(tk.StringVar(win),tk.StringVar(win))
+        fields.append(values)
+        style=dict(bg='#211b30',fg='white',insertbackground='white',relief='flat',font=('Segoe UI',10))
+        prompt=tk.Entry(win,width=50,textvariable=values[0],**style)
+        seconds=tk.Entry(win,width=7,textvariable=values[1],justify='center',**style)
         seconds.insert(0,'4')
-        prompt.grid(row=3+i,column=1,pady=3)
-        seconds.grid(row=3+i,column=2,padx=8)
+        prompt.grid(row=3+i,column=1,pady=3,ipady=8,sticky="ew")
+        seconds.grid(row=3+i,column=2,padx=8,ipady=8)
         button=tk.Menubutton(win,text='Hareket seç ▾',bg='#c6abff')
         menu=tk.Menu(button,tearoff=False)
         button.configure(menu=menu)
@@ -101,11 +139,46 @@ def editor(parent, previous, use):
         button.grid(row=3+i,column=3,padx=6)
         menus.append(button)
         rows.append((prompt,seconds))
-    def toggle(*args):
-        for i,row in enumerate(rows):
-            for field in (*row,menus[i]):field.config(state='normal' if i<count.get() else 'disabled')
-    count.trace_add('write',toggle)
-    toggle()
+    def refresh(*args):
+        n=count.get()
+        total=ready=0
+        valid=True
+        for i,(prompt,seconds) in enumerate(rows):
+            for widget in (cards[i],prompt,seconds,menus[i]):
+                if i<n:widget.grid()
+                else:widget.grid_remove()
+            menus[i].config(state='normal' if i<n else 'disabled')
+            if i>=n:continue
+            value=fields[i][0].get().strip()
+            try:
+                require_motion([value])
+                ok=bool(value and value.isprintable() and len(value)<=160)
+            except ValueError:
+                ok=False
+            ready+=int(ok)
+            try: duration=int(fields[i][1].get())
+            except ValueError: duration=0
+            valid=valid and duration>0
+            span=f'{total}–{total+duration} sn' if valid else 'Süre?'
+            total+=duration
+            at,image=photos[i] if i<len(photos) else (None,'')
+            source=f'  {at:.1f} sn' if at is not None else ''
+            cards[i].configure(image=image,text=f'  {i+1:02d}{source}\n  Kurgu {span}',
+                               fg='#97e9cb' if ok and duration>0 else '#ffd18c')
+            menus[i].configure(text='Değiştir ▾' if ok else 'Hareket seç ▾',bg='#c6abff' if ok else '#ffd18c')
+        try:
+            checked(name.get(),[v.get() for v,_ in fields[:n]],
+                    [int(v.get()) for _,v in fields[:n]],int(cover.get()))
+            state='Kurguya hazır' if ready==n else 'Hareket bekleniyor'
+        except ValueError:
+            state='Adı, süreyi ve kapağı kontrol et'
+        length=f'{total} sn' if valid else 'Süre eksik'
+        summary.config(text=f'{ready}/{n} hareket   ·   {length}   ·   {state}')
+        hint.config(text='Kaynak kareleri ilk öneriye aittir. Süre değişince kurgu aralığı güncellenir.'
+                    if photos else 'Kaynak önizlemesi yok. Hareket ve süreleri elle düzenleyebilirsin.')
+    for var in [name,count,cover,*[v for pair in fields for v in pair]]:
+        var.trace_add('write',refresh)
+    refresh()
     label('Kapak karesi',8,0)
     tk.Entry(win,textvariable=cover,width=8).grid(row=8,column=1,sticky='w')
     label('24 kare = 1 sn. İlk kare 0. Geçişler sahne sürelerinden hesaplanır.',9,1)
@@ -125,7 +198,11 @@ def editor(parent, previous, use):
         try:
             if mode=='load':
                 path=filedialog.askopenfilename(parent=win,filetypes=[('Özel plan','*.vcut.json')])
-                if path:fill(read_plan(path))
+                if path:
+                    saved=read_plan(path)
+                    for card in cards:card.configure(image='')
+                    photos.clear()
+                    fill(saved)
                 return
             active=rows[:count.get()]
             try:
