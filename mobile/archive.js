@@ -35,15 +35,28 @@ function archive({File,Directory,Paths}){
     }
     return target.uri
   }
-  const draftFile=()=>new File(dir,'draft-v1.json')
-  function forget(){const file=draftFile();if(file.exists)file.delete()}
-  function load(){
-    const file=draftFile()
+  function draftFile(id=0){
+    if(!Number.isSafeInteger(id)||id<0)throw Error('INVALID')
+    return new File(dir,id?'draft-'+id+'.json':'draft-v1.json')
+  }
+  function drafts(){
+    if(!dir.exists)return []
+    const items=list()
+    return dir.list().flatMap(file=>{
+      if(!(file instanceof File))return []
+      const match=/^draft-([1-9][0-9]*)\.json$/.exec(file.name)
+      const id=file.name==='draft-v1.json'?0:Number(match?.[1])
+      if(!Number.isSafeInteger(id))return []
+      try{return [{id,...load(id,items)}]}catch{return [{id,invalid:true}]}
+    }).sort((a,b)=>b.id-a.id)
+  }
+  function forget(id){const file=draftFile(id);if(file.exists)file.delete()}
+  function load(id,items=list()){
+    const file=draftFile(id)
     if(!file.exists)return null
     const {template,face,looks}=JSON.parse(file.textSync())
     const item=Number.isInteger(template)&&require('./studio').templates[template]
     if(!item||!Array.isArray(looks)||looks.length>item[2]||(face===null&&!looks.length))throw Error('INVALID')
-    const items=list()
     function resolve(role,name){
       const match=items.find(x=>x.role===role&&new File(x.uri).name===name)
       if(!match)throw Error('MISSING')
@@ -51,8 +64,13 @@ function archive({File,Directory,Paths}){
     }
     return {template,face:face===null?null:resolve('face',face),looks:looks.map(n=>resolve('add',n))}
   }
-  async function store({custom,template,face,looks}){
-    if(custom||draftFile().exists||(!face&&!looks.length))throw Error('INVALID')
+  async function addDraft(state){
+    let id=Date.now()
+    while(draftFile(id).exists)id++
+    return store(state,id)
+  }
+  async function store({custom,template,face,looks},id=0){
+    if(custom||draftFile(id).exists||(!face&&!looks.length))throw Error('INVALID')
     const added=[]
     async function keep(role,uri){
       const hash=new File(uri).md5
@@ -63,24 +81,24 @@ function archive({File,Directory,Paths}){
     try{
       const data={template,face:face?await keep('face',face):null,looks:[]}
       for(const uri of looks)data.looks.push(await keep('add',uri))
-      const file=draftFile()
+      const file=draftFile(id)
       file.create()
       file.write(JSON.stringify(data))
-      return load()
+      return load(id)
     }catch(error){
-      forget()
+      forget(id)
       for(const uri of added)new File(uri).delete()
       throw error
     }
   }
   function remove(uri){
     if(!list().some(x=>x.uri===uri))throw Error('MISSING')
-    let draft
-    try{draft=load()}catch{forget()}
-    if(draft&&[draft.face,...draft.looks].includes(uri))forget()
+    for(const draft of drafts()){
+      if(!draft.invalid&&[draft.face,...draft.looks].includes(uri))forget(draft.id)
+    }
     new File(uri).delete()
   }
   function clear(){if(dir.exists)dir.delete()}
-  return {list,save,remove,clear,load,store,forget}
+  return {list,save,remove,clear,load,store,forget,drafts,addDraft}
 }
 module.exports={archive,limit}

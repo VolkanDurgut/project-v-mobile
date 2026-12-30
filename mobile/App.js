@@ -280,26 +280,28 @@ function Studio({restart}){
     try{return archive.list();}catch{return null;}
   });
   function readDraft(){
-    try{return archive.load()}catch{return {invalid:true}}
+    try{return archive.drafts()}catch{return null}
   }
-  const [draft,setDraft]=useState(readDraft)
+  const [drafts,setDraft]=useState(readDraft)
+  const [draftPanel,panel]=useState(false)
   function saveDraft(){
     Alert.alert('Taslak kaydedilsin mi?', 'Seçtiğin selfie ve kombinler cihazdaki medya arşivine kopyalanır. Taslağı silsen de fotoğraflar arşivde kalır.',[
       {text:'Vazgeç',style:'cancel'},{text:'Kaydet',onPress:async()=>{
         if(gate.current)return
         gate.current=true;lock(true);setSaving(true)
-        try{setDraft(await archive.store(state));refreshLibrary(archive.list())}
+        try{await archive.addDraft(state);setDraft(readDraft());refreshLibrary(archive.list());panel(true)}
         catch(e){setDraft(readDraft());Alert.alert('Taslak kaydedilemedi',e.message==='FULL'?'Arşiv dolu. Yer açıp tekrar dene.':'Fotoğrafları ve boş alanı kontrol et.')}
         finally{gate.current=false;lock(false);setSaving(false)}
       }}
     ])
   }
-  function resumeDraft(){
+  function resumeDraft(id){
     const apply=()=>{
-      const fresh=readDraft()
-      setDraft(fresh)
+      const rows=readDraft()
+      setDraft(rows)
+      const fresh=rows?.find(row=>row.id===id)
       if(!fresh||fresh.invalid)return Alert.alert('Taslak açılamadı')
-      change({type:'restore',draft:fresh});focusSlot(fresh.face?-1:0);setSwitching(false)
+      panel(false);change({type:'restore',draft:{template:fresh.template,face:fresh.face,looks:fresh.looks}});focusSlot(fresh.face?-1:0);setSwitching(false)
     }
     if(face||looks.length)Alert.alert('Taslak açılsın mı?','Mevcut seçimlerin yerini kayıtlı taslak alacak.',[
       {text:'Vazgeç',style:'cancel'},{text:'Aç',onPress:apply}])
@@ -436,7 +438,7 @@ function Studio({restart}){
     ]);
   }
   function discard(uri){
-    Alert.alert('Arşivden sil?', 'Bu fotoğrafı kullanan taslak silinir. Fotoğraf seçim ve önizlemelerden kaldırılır. Telefon galerindeki orijinal korunur.',[
+    Alert.alert('Arşivden sil?', 'Bu fotoğrafı kullanan tüm taslaklar silinir. Fotoğraf seçim ve önizlemelerden kaldırılır. Telefon galerindeki orijinal korunur.',[
       {text:'Vazgeç',style:'cancel'},
       {text:'Sil',style:'destructive',onPress:()=>{
         try{
@@ -574,16 +576,31 @@ function Studio({restart}){
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>
         </View>:<>
-          {draft?<View style={s.tile}>
-            <Text style={s.copy}>{draft.invalid?'Taslak okunamadı':'Kayıtlı taslak · '+templates[draft.template][0]+' · '+draft.looks.length+' kombin'}</Text>
-            <View style={s.row}>
-              {!draft.invalid&&<Button label="Taslağı aç" onPress={resumeDraft}/>}
-              <Button label="Taslağı sil" onPress={()=>Alert.alert('Taslak silinsin mi?','Arşivdeki fotoğraflar korunur.',[
-                {text:'Vazgeç',style:'cancel'},{text:'Sil',style:'destructive',onPress:()=>{
-                  try{archive.forget();setDraft(null)}catch{Alert.alert('Taslak silinemedi')}
-                }}])}/>
-            </View>
-          </View>:!state.custom&&(face||looks.length>0)&&<Button label="Taslak olarak kaydet" onPress={saveDraft}/>}
+          <View style={s.row}>
+            <Button label={'Taslaklarım · '+(drafts?.length??'—')} onPress={()=>{setDraft(readDraft());panel(true)}}/>
+            {!state.custom&&(face||looks.length>0)&&<Button label="Yeni taslak kaydet" onPress={saveDraft}/>}
+          </View>
+          {draftPanel&&<Sheet title="Taslaklarım" close={()=>panel(false)}>
+            {!drafts?<Text style={s.warn}>Arşiv okunamadı.</Text>:drafts.length===0?
+              <Text style={s.copy}>Bir selfie veya kombin seçip “Yeni taslak kaydet” ile burada saklayabilirsin.</Text>:
+              drafts.map(d=><View key={d.id} style={s.tile}>
+                {!d.invalid?<View style={{flexDirection:'row',gap:14,alignItems:'center'}}>
+                  <Image source={{uri:d.looks[0]??d.face}} style={{width:72,height:96,borderRadius:12}}/>
+                  <View style={{flex:1,gap:5}}>
+                    <Text style={s.name}>{templates[d.template][0]}</Text>
+                    <Text style={s.copy}>{d.looks.length} kombin · {d.face?'Selfie var':'Selfie eksik'}</Text>
+                    <Text style={s.copy}>{d.id?new Date(d.id).toLocaleString('tr-TR'):'Önceki kayıt'}</Text>
+                  </View>
+                </View>:<Text style={s.warn}>Taslak okunamadı</Text>}
+                <View style={s.row}>
+                  {!d.invalid&&<Button primary label="Taslağı aç" onPress={()=>resumeDraft(d.id)}/>}
+                  <Button label="Sil" onPress={()=>Alert.alert('Taslak silinsin mi?','Arşivdeki fotoğraflar korunur.',[
+                    {text:'Vazgeç',style:'cancel'},{text:'Sil',style:'destructive',onPress:()=>{
+                      try{archive.forget(d.id);setDraft(readDraft())}catch{Alert.alert('Taslak silinemedi')}
+                    }}])}/>
+                </View>
+              </View>)}
+          </Sheet>}
           {studioClip&&!clipTest&&!watching&&<Player compact key={state.custom?.id??template} uri={studioClip}/>}
           <Pressable accessibilityRole="button" accessibilityState={{expanded:switching}} onPress={()=>setSwitching(!switching)} style={{minHeight:44,justifyContent:'center'}}>
             <Text style={s.kicker}>{switching?'Listeyi kapat  −':'Şablonu değiştir  ＋'}</Text>

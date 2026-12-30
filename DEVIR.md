@@ -709,3 +709,7 @@ Fotoğraf kontrolü geçtiğinde bakiye eksikse yeterli en küçük demo paketi 
 ## 043-K · Tek yerel stüdyo taslağı
 
 Yerleşik şablonlarda onayla kaydet. Selfie ve kombinler medya arşivinde, sıra ve şablon ayrı kayıtta. Yeni kayıt için önce eski taslağı sil. Taslağı silmek fotoğrafları silmez. Kullanılan arşiv fotoğrafını silmek taslağı kaldırır. Otomatik kayıt ve özel ekip şablonu desteği yok. Arşiv simülasyonu, stüdyo, pilot ve JSX geçti. Cihaz ve web denenmedi. Canlı işlem yok.
+
+## 043-L · Taslaklarım
+
+Stüdyoda yerleşik şablonlarla birden çok yerel kayıt. İlk kombin veya selfie kapaktır. Eski kayıt korunur. Yeni kayıt ayrı oluşturulur. Taslak silme arşivi etkilemez. Arşiv fotoğrafını silmek ona bağlı taslakları kaldırır. 24 fotoğraf arşiv sınırı sürüyor. Arşiv, stüdyo, showcase, pilot ve JSX kontrolleri geçti. Web ve cihaz denenmedi. Canlı işlem yok.
