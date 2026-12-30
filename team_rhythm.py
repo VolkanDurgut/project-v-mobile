@@ -95,7 +95,7 @@ def fingerprint(path):
     return h.hexdigest()
 
 
-def open_rhythm(root, *, idea=None):
+def open_rhythm(root, *, idea=None, apply=None):
     import tkinter as tk
     from tkinter import filedialog, messagebox
     from concurrent.futures import ThreadPoolExecutor
@@ -124,6 +124,7 @@ def open_rhythm(root, *, idea=None):
         box.config(state='normal')
         box.delete('1.0','end')
         pack_btn.config(state='normal')
+        if apply: cut_btn.config(state='normal')
         box.insert('1.0',plan_text())
         box.config(state='disabled')
     def choose(sample=False):
@@ -135,6 +136,7 @@ def open_rhythm(root, *, idea=None):
         data = None
         save_btn.config(state='disabled')
         pack_btn.config(state='disabled')
+        if apply: cut_btn.config(state='disabled')
         review.config(state='disabled')
         for w in buttons:w.config(state='disabled')
         box.config(state='normal')
@@ -285,4 +287,21 @@ def open_rhythm(root, *, idea=None):
         if data is not None:
             win.clipboard_clear()
             win.clipboard_append(plan_text())
-    tk.Button(win,text='Planı kopyala',command=copy,bg='#c6abff').pack(pady=6)
+    def handoff():
+        if data is None:return
+        from team_cuts import open_plans
+        item=production_package(data,selection.get(),idea,source.startswith('Örnek'))
+        def done(plan, files, tmp):
+            win.destroy()
+            apply(plan, files, tmp)
+        try:
+            open_plans(win,done,initial=item)
+        except ValueError as exc:
+            messagebox.showerror('Kurgu',str(exc),parent=win)
+    bar=win
+    if apply:
+        bar=tk.Frame(win,bg='#100d19')
+        bar.pack()
+        cut_btn=tk.Button(bar,text='Kurguya geç',command=handoff,state='disabled',bg='#c6abff')
+        cut_btn.pack(side='right',padx=6)
+    tk.Button(bar,text='Planı kopyala',command=copy,bg='#c6abff').pack(side='left' if apply else 'top',pady=6)

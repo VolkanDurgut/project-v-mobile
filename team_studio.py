@@ -89,10 +89,10 @@ def gui():
         open_plans(root,apply_cut)
     def rhythm():
         from team_rhythm import open_rhythm
-        open_rhythm(root)
+        open_rhythm(root, apply=apply_cut)
     def trends():
         from team_trends import show
-        show(root)
+        show(root, apply=apply_cut)
     button('Instagram · Trend adayları',trends)
     button('Video ritminden hareket metni hazırla',rhythm)
     button('Çekim planları · Otomatik kurgu',plans)

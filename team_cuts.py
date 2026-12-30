@@ -64,12 +64,19 @@ def cut(plan, sources, folder):
 
 def package_plan(path):
     import json
-    from team_rhythm import production_package
     path = Path(path)
     if not path.name.lower().endswith('.vpack.json') or path.stat().st_size > 2_000_000:
         raise ValueError('Geçerli bir .vpack.json dosyası seç.')
     try:
         item = json.loads(path.read_text(encoding='utf8'))
+    except (ValueError, RecursionError):
+        raise ValueError('Paket okunamadı.') from None
+    return validate_package(item)
+
+
+def validate_package(item):
+    from team_rhythm import production_package
+    try:
         index = [p[0] for p in PLANS].index(item['plan'])
         title = item['catalog']['title']
         if not isinstance(title,str) or not 1<=len(title.strip())<=48:
@@ -85,18 +92,21 @@ def package_plan(path):
     return index,title,item['sample']
 
 
-def open_plans(root, apply):
+def open_plans(root, apply, *, initial=None):
     import tkinter as tk
     from tkinter import filedialog, messagebox
     from concurrent.futures import ThreadPoolExecutor
+    package = validate_package(initial) if initial is not None else None
     win = tk.Toplevel(root)
+    if package:
+        win.bind('<Destroy>',lambda e:root.grab_set() if e.widget==win and root.winfo_viewable() else None)
     win.title('Project V · Çekim planları')
     win.transient(root)
     win.grab_set()
     win.configure(bg='#100d19')
     selection = tk.IntVar(win,0)
     text = tk.StringVar(win)
-    package = None
+    if package: selection.set(package[0])
     def load():
         nonlocal package
         path=filedialog.askopenfilename(parent=win,title='Üretim paketi',filetypes=[('Project V','*.vpack.json')])
@@ -118,6 +128,8 @@ def open_plans(root, apply):
         if package:
             kind='Örnek plan' if package[2] else 'Üretim paketi'
             header=f'{kind} · {package[1]}\n'
+        if initial is not None:
+            header+='Kurgu bitince plan kapanır ve stüdyo formu yenilenir. Taslağı saklamak için önce geri dönüp kaydet.\n'
         text.set(header+f'{len(prompts)} kombin · {len(prompts)*seconds} sn · Sessiz demo\n\n'
                  f'Her çekim {seconds+1} sn veya uzun olsun. Dikey 9:16, sabit kamera. '
                  'Başta ve sonda yarım saniye pay bırak. Baş ve ayaklar kadrajda kalsın.\n\n'
@@ -155,10 +167,11 @@ def open_plans(root, apply):
             win.destroy()
             apply(plan,files,tmp)
         finish()
-    tk.Button(win,text='Üretim paketi aç',command=load,bg='#c6abff',pady=6).pack(pady=6)
-    for i,plan in enumerate(PLANS):
-        tk.Radiobutton(win,text=plan[0],variable=selection,value=i,command=manual,indicatoron=False,
-                       bg='#322740',fg='white',selectcolor='#66488e',pady=9).pack(fill='x',padx=18,pady=3)
+    if initial is None:
+        tk.Button(win,text='Üretim paketi aç',command=load,bg='#c6abff',pady=6).pack(pady=6)
+        for i,plan in enumerate(PLANS):
+            tk.Radiobutton(win,text=plan[0],variable=selection,value=i,command=manual,indicatoron=False,
+                           bg='#322740',fg='white',selectcolor='#66488e',pady=9).pack(fill='x',padx=18,pady=3)
     tk.Label(win,textvariable=text,wraplength=400,justify='left',fg='white',bg='#100d19').pack(padx=20,pady=16)
     tk.Button(win,text='İzinli çekimleri sırayla seç',command=begin,bg='#c6abff',pady=8).pack(pady=12)
     describe()

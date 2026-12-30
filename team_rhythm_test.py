@@ -108,3 +108,43 @@ class Rhythm(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+class DirectCut(unittest.TestCase):
+    def test_handoff(self):
+        from unittest.mock import Mock, patch
+        from pathlib import Path
+        root=tk.Tk()
+        root.withdraw()
+        self.addCleanup(root.destroy)
+        apply=Mock()
+        open_rhythm(root,idea='Avlu',apply=apply)
+        win=root.winfo_children()[0]
+        top,row,box,bar=win.winfo_children()[-4:]
+        transfer=bar.winfo_children()[0]
+        self.assertEqual(str(transfer['state']),'disabled')
+        top.winfo_children()[1].invoke()
+        def wait(condition):
+            until=monotonic()+30
+            while not condition() and monotonic()<until:
+                root.update()
+                sleep(.05)
+            self.assertTrue(condition())
+        wait(lambda:str(transfer['state'])=='normal')
+        row.winfo_children()[0].invoke()
+        transfer.invoke()
+        cuts=win.winfo_children()[-1]
+        self.assertIsInstance(cuts,tk.Toplevel)
+        choose=cuts.winfo_children()[-1]
+        clips=Path(__file__).parent/'mobile'/'clips'
+        with patch('tkinter.filedialog.askopenfilename',side_effect=['',str(clips/'outfit.mp4'),str(clips/'weekly.mp4')]):
+            choose.invoke()
+            apply.assert_not_called()
+            self.assertTrue(win.winfo_exists())
+            choose.invoke()
+            wait(lambda:apply.called)
+        apply.assert_called_once()
+        plan,files,temp=apply.call_args.args
+        self.addCleanup(temp.cleanup)
+        self.assertEqual(plan,('Avlu',*PLANS[0][1:]))
+        self.assertTrue(all(Path(f).is_file() for f in files))
+        self.assertFalse(win.winfo_exists())

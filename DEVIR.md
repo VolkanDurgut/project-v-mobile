@@ -570,3 +570,9 @@ Prova, pilot ve kuyruk testleri geçti. Web ve cihaz testi yapılmadı. Canlı l
 python -B spin_check.py iki canlı limitin sıfır olduğunu denetler. spin_inputs.py içinde Giydirme adımlarını kontrol et üç hazırlanmış JPEG için çözünürlük, kadraj, tek renk ve tekrar kontrolü yapar. Yüz ve giysi uygunluğu insan incelemesi gerektirir.
 
 python -B spin_check.py --olcum yalnızca sonradan girilen tüketimi hesaplar. FASHN kredi sayısı × ödenen USD/kredi + fal.ai kullanım USD. Tekrarlar dahil, bakiye yüklemesi hariç. Ağ bağlantısı ve gerçek harcama ölçümü yapılmadı. İkinci kare simülasyonu ve kilitli fal.ai taşıyıcısı canlı doğrulama bekliyor. 21 Python testi ve pilot geçti. Web ve cihaz testi yapılmadı.
+
+## 042-B33 · Ekip stüdyosunda doğrudan kurgu
+
+Trend adayını üretim için işaretle ve Üretim planı hazırla seçeneğini aç veya doğrudan ritim aracına gir. İzinli çekimi analiz et, planı seç ve Kurguya geç düğmesiyle paketi bellekte doğrula. Paket dosyasıyla çalışma seçeneği de korunur. Çekimleri sırayla seç. İptalde plan açık kalır. Başarılı kurgu plan pencerelerini kapatır, geçici MP4 ve kapağı stüdyo formuna aktarır. Kalıcı taslak isteniyorsa önceden kaydet. Hak ve test kutuları sıfırlanır. Otomatik yayın veya ücretli işlem yok.
+
+Mevcut üç plan kullanılır. Analizden yeni bir koreografi oluşturulmaz. 12 ekip testi, doğrudan kurgu testi, pilot ve team-media geçti. Dosya seçimi simüle edildi, yerel kurgu çalıştırıldı. Web ve iPhone testi yapılmadı.

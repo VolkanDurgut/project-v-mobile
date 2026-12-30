@@ -90,7 +90,7 @@ def by_speed(db,rows):
     return sorted(rows,key=lambda r:values[r[0]][0] if values[r[0]] else -math.inf,reverse=True)
 
 
-def show(root,path=None):
+def show(root,path=None,*,apply=None):
     import tkinter as tk
     from tkinter import ttk,messagebox
     if path is None:
@@ -208,7 +208,13 @@ def show(root,path=None):
             status.set('Önce üretim için işaretlediğin bir adayı seç.')
             return
         from team_rhythm import open_rhythm
-        open_rhythm(win,idea=row[2])
+        if apply is None:
+            open_rhythm(win,idea=row[2])
+            return
+        def done(plan, files, tmp):
+            win.destroy()
+            apply(plan, files, tmp)
+        open_rhythm(win,idea=row[2],apply=done)
     options=tk.Frame(win)
     options.pack(before=table,pady=4)
     tk.Button(options,text='Üretim planı hazırla',command=prepare,bg='#c6abff').pack(side='right')
