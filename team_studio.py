@@ -44,6 +44,55 @@ def cover_frame(path, index):
         video.release()
 
 
+def cover_score(image):
+    import numpy as np
+    sample = np.asarray(image.resize((144, 256), Image.Resampling.LANCZOS))
+    gray = cv2.cvtColor(sample, cv2.COLOR_RGB2GRAY)[24:-24, 12:-12]
+    light = gray.mean()
+    if light < 20 or light > 238 or gray.std() < 6:
+        return None
+    detail = cv2.Laplacian(gray, cv2.CV_32F).var()
+    exposure = 1 - abs(light - 128) / 128
+    return float(detail / (detail + 160) + .35 * exposure)
+
+
+def suggest_covers(path, count, stop=None):
+    # Sample a bounded number of frames using the same crop as the final cover.
+    candidates = []
+    steps = min(count, 35)
+    for n in range(steps):
+        if stop is not None and stop.is_set():
+            return []
+        index = (2*n+1)*count//(2*steps)
+        try:
+            image = cover_frame(path, index)[0]
+        except (ValueError, OSError, cv2.error):
+            continue
+        score = cover_score(image)
+        if score is not None:
+            thumb = image.resize((72,128), Image.Resampling.LANCZOS)
+            candidates.append((index, thumb, score))
+    import numpy as np
+    selected = []
+    while candidates and len(selected)<5:
+        def rank(item):
+            i, thumb, score = item
+            if not selected:
+                return score
+            difference = min(cv2.absdiff(np.asarray(thumb), np.asarray(other)).mean()
+                             for _, other in selected)
+            distance = min(abs(i-j) for j, _ in selected)
+            if difference < 2 or distance < count/25:
+                return -1
+            return score + .45*min(1, difference/35) + .25*min(1, distance*5/count)
+        best = max(candidates, key=rank)
+        if rank(best)<0:
+            break
+        candidates.remove(best)
+        selected.append(best[:2])
+    return selected
+
+
 def save(name, low, high, tokens, video, cover, rights, tested, root=ROOT, *, plan=None):
     if not rights or not tested:
         raise ValueError('İzin ve üretim kontrolü gerekiyor.')
@@ -190,6 +239,40 @@ def gui():
         accept.pack(side='left',padx=6)
         tk.Button(bar,text='Sonraki ›',command=lambda:slider.set(slider.get()+1)).pack(side='left')
         render(0)
+        import queue
+        import threading
+        results=queue.Queue()
+        source=files[0]
+        stop=threading.Event()
+        dialog.bind('<Destroy>',lambda e:stop.set() if e.widget==dialog else None)
+        note=tk.Label(dialog,text='Kapak önerileri hazırlanıyor…',bg='#171326',fg='#c6abff')
+        note.pack()
+        strip=tk.Frame(dialog,bg='#171326')
+        strip.pack(padx=8,pady=6)
+        def scan():
+            try:
+                results.put(suggest_covers(source,count,stop))
+            except Exception:
+                results.put(None)
+        def display():
+            try:
+                picks=results.get_nowait()
+            except queue.Empty:
+                dialog.after(100,display)
+                return
+            if not picks:
+                note.configure(text='Öneri bulunamadı. Elle kare seçebilirsin.' if picks==[] else
+                               'Analiz tamamlanamadı. Elle kare seçebilirsin.')
+                return
+            note.configure(text=f'{len(picks)} öneri · Önizlemek için dokun')
+            for index,thumb in picks:
+                photo=ImageTk.PhotoImage(thumb)
+                option=tk.Button(strip,image=photo,compound='top',text=f'{index/fps:.2f} sn',
+                                 bg='#302447',fg='white',command=lambda i=index:slider.set(i))
+                option.image=photo
+                option.pack(side='left',padx=3)
+        threading.Thread(target=scan,daemon=True).start()
+        dialog.after(100,display)
 
     def choose(i):
         nonlocal active_plan

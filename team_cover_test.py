@@ -2,13 +2,36 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from PIL import Image
-from team_studio import cover_frame, save
+from team_studio import cover_frame, save, cover_score, suggest_covers
 
 
 class CoverTest(unittest.TestCase):
+    def test_ranking(self):
+        from unittest.mock import patch
+        from PIL import ImageFilter
+        import threading
+        path=Path(__file__).parent/'mobile'/'clips'/'outfit.mp4'
+        sharp=cover_frame(path,0)[0]
+        blurry=sharp.filter(ImageFilter.GaussianBlur(8))
+        self.assertGreater(cover_score(sharp),cover_score(blurry))
+        for color in ('black','white','gray'):
+            self.assertIsNone(cover_score(Image.new('RGB',(360,640),color)))
+        with patch('team_studio.cover_frame',return_value=(sharp,90,24)) as read:
+            self.assertEqual(len(suggest_covers(path,90)),1)
+            self.assertEqual(read.call_count,35)
+            stop=threading.Event()
+            stop.set()
+            self.assertEqual(suggest_covers(path,90,stop),[])
+            self.assertEqual(read.call_count,35)
+        with patch('team_studio.cover_frame',side_effect=ValueError):
+            self.assertEqual(suggest_covers(path,5),[])
+
     def test_local_cover(self):
         for clip, count in [('outfit',192),('luxury',144),('weekly',360)]:
             path=Path(__file__).parent/'mobile'/'clips'/(clip+'.mp4')
+            picks=suggest_covers(path,count)
+            self.assertEqual(len(set(i for i,_ in picks)),5)
+            self.assertTrue(all(0<=i<count and t.size==(72,128) for i,t in picks))
             for index in (0,count//2,count-1):
                 frame,total,fps=cover_frame(path,index)
                 self.assertEqual((frame.size,total,fps),((360,640),count,24))

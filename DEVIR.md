@@ -729,3 +729,7 @@ Sekiz konsept kapak 358 × 539. Keşfet kartları ve Araçlar kapak oranını ko
 ## 043-P · Yerel MP4 içinden kapak seçimi
 
 Ekip Stüdyosu seçili videodan 9:16 merkez kadrajlı kapak önizler. Kaydırıcı ve önceki/sonraki düğmeleriyle kare seçilir. Kapak taslak kaydına kadar bellekte kalır. İzin ve geçiş onayları sıfırlanır. Üç demo klibinde ilk, orta ve son kareler, geçersiz indeks, izin ve geçici taslak kaydı test edildi. Pilot geçti. Masaüstü arayüzü, web ve cihaz denenmedi. Yayın veya ücretli işlem yok.
+
+## 043-Q · Otomatik kapak adayları
+
+Videodan kapak seç ekranında en fazla 35 kare yerel olarak örneklenir. Merkez netliği, ışık, zaman aralığı ve görsel farka göre en çok 5 seçenek sunulur. Seçim ekipte. Yüz ve kıyafet tanıma yok. Üç klipte beşer aday, sabit kare, bulanıklık, ışık, iptal, okuma hatası ve pilot kontrolleri geçti. Masaüstü arayüzü ve web denenmedi. Yayın ve ücretli işlem yok.
