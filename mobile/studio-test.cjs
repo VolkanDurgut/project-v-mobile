@@ -111,3 +111,18 @@ console.log('PASS curated default, filters, optional covers')
   check.equal(clips[0].key,'team-x')
   console.log('PASS selected clip first, original catalog order retained')
 }
+
+for(let count=2;count<=5;count++){
+ const looks=Array.from({length:count},(_,i)=>'look'+i)
+ const before={...initial,template:7,face:'selfie',looks}
+ for(let index=0;index<count;index++)for(let to=0;to<count;to++){
+  const action={type:'move',index,to}
+  const after=update(before,action)
+  assert.equal(after.looks[to],looks[index])
+  assert.deepEqual(after.looks.filter((_,i)=>i!==to),looks.filter((_,i)=>i!==index))
+  assert.equal(require('./studio').nextSlot(index,count,action),to)
+  assert.equal(after.face,before.face)
+  assert.ok(ready(after))
+ }
+}
+console.log('PASS 043-D direct ordering and selection for 2-5 looks')

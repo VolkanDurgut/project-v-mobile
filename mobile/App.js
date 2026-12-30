@@ -562,10 +562,21 @@ function Studio({restart}){
             <Photo key={uri} uri={uri}/>
             <Button label="Kombini arşive kaydet" onPress={()=>keep('add',uri)}/>
             <Button label="Galeriden yeniden seç ve kırp" onPress={()=>pick('add',false,true,i)}/>
-            <Text style={s.kicker}>KOMBİN {i+1}</Text>
+            <Text style={s.kicker}>KOMBİN {i+1} / {looks.length}</Text>
+            {looks.length>=3&&<>
+              <Text style={s.copy}>Bu kombini hangi sıraya taşıyalım?</Text>
+              <View style={s.row}>
+                {looks.map((_,to)=><Pressable key={to} accessibilityRole="button"
+                  accessibilityLabel={to===i?('Mevcut sıra '+(to+1)):((to+1)+'. sıraya taşı')}
+                  accessibilityState={{selected:to===i,disabled:to===i}} disabled={to===i}
+                  style={[s.position,to===i&&s.activePosition]}
+                  onPress={()=>change({type:'move',index:i,to})}>
+                  <Text style={{color:to===i?'#171022':'#fff',fontWeight:'700'}}>{to+1}</Text>
+                </Pressable>)}
+              </View>
+            </>}
             <View style={s.row}>
-              <Button label="Öne" disabled={!i} onPress={()=>change({type:'move',index:i,to:i-1})}/>
-              <Button label="Arkaya" disabled={i===looks.length-1} onPress={()=>change({type:'move',index:i,to:i+1})}/>
+              {looks.length===2&&<Button label={i?'Öne':'Arkaya'} onPress={()=>change({type:'move',index:i,to:1-i})}/>}
               <Button label="Sil" onPress={()=>change({type:'remove',index:i})}/>
             </View></View>)}
           {remaining>0&&<View style={s.tile}>
@@ -587,6 +598,8 @@ export default function App(){
 }
 const s=StyleSheet.create({
   warn:{color:"#f7d392",lineHeight:21},bg:{flex:1,backgroundColor:'#0d0a13'},page:{padding:18,gap:22},stack:{gap:13},
+  position:{minWidth:44,minHeight:44,justifyContent:'center',alignItems:'center',borderRadius:14,backgroundColor:'#292238'},
+  activePosition:{backgroundColor:'#c8adff'},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:6},
   brand:{color:'#ccafff',fontSize:14,letterSpacing:2,fontWeight:'800'},title:theme.title,
   section:{color:'#f2eaff',fontSize:20,fontWeight:'700',marginTop:10},copy:theme.body,

@@ -670,3 +670,7 @@ node --no-warnings spin-budget.cjs. Kaynak bağlantıları kodda. Balanced 1K y�
 ## 043-C · 30 Aralık 2026 · Yerel fotoğraf kontrolü
 
 spin_inputs.py ilk kare ve iki kombin kontrolünde kısa kenarı en az 720 px olan görsellerin merkezinde ayrıntı azsa netlik kontrolü önerir. Seçimi engellemez. Düz kumaşta da uyarabilir. Sentetik JPEG ile test edildi. 15 Python testi, pilot-test ve spin-once-test geçti. Web ve cihaz testi yapılmadı. Canlı limitler 0.
+
+## 043-D · Mobil stüdyoda doğrudan sıralama
+
+3–5 kombin için hedef sıra düğmeleri, iki kombin için tek taşıma düğmesi. 2–5 kombin için 54 kaynak ve hedef çifti test edildi. Studio, showcase, pilot ve JSX kontrolü geçti. Web ve fiziksel cihaz denenmedi. Canlı işlem yok.
