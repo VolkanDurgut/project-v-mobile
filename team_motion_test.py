@@ -55,6 +55,34 @@ class MotionHints(unittest.TestCase):
         with self.assertRaises(ValueError):
             prompt_text(plan)
 
+    def test_palette(self):
+        from team_motion import palette,transitions
+        frame=np.full((96,64,3),100,np.uint8)
+        def shirt(color):
+            frame[30:65,17:47]=color
+            return palette(frame)
+        red,blue=shirt((0,0,255)),shirt((255,0,0))
+        def score(seq):
+            return transitions(list(enumerate(seq)),[3],6)[0]
+        self.assertGreater(score([red]*3+[blue]*3),15)
+        self.assertEqual(score([red]*6),0)
+        self.assertLess(score([red]*3+[blue,red,red]),15)
+
+    def test_visual_plan(self):
+        from team_custom import suggest,prompt_text
+        data=dict(seconds=8,motion=[(i,i+1,'Dönüş') for i in range(8)],color_scores=[0,45,0,0,0,40,0])
+        plan=suggest(data)
+        self.assertEqual(plan[2],(2,2,2,2))
+        self.assertIn('Önceki klibin bitiş',prompt_text(plan))
+        self.assertIn('Son pozu',prompt_text(plan))
+
+    def test_ending_boundary(self):
+        from team_motion import ending_cut
+        levels=[(i,90 if i<48 else 20) for i in range(76)]
+        self.assertEqual(ending_cut(levels,[10,30,48,56],6),3)
+        self.assertIsNone(ending_cut(levels,[10,30],6))
+        self.assertIsNone(ending_cut([(i,15) for i in range(76)],[48],6))
+
     def test_empty(self):
         t=Tracker()
         for i in range(0,72,4):

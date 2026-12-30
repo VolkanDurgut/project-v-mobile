@@ -76,6 +76,9 @@ def brief(data, index):
         from team_custom import suggest
         selected=custom_range(data)
         plan=suggest(selected)
+        markers=[f'{cut/data["fps"]:.2f}' for cut,score in zip(selected['cuts'],data.get('color_scores',[])) if score>=15]
+        if markers:
+            lines.insert(1,'Renk geçişleri (sn) · '+', '.join(markers[:10])+' · Kombini doğrula')
         lines.insert(1,f"Özel taslak · {selected['seconds']:.2f} sn seçildi → {len(plan[1])} kombin · {sum(plan[2])} sn")
     if data.get('keep',0) and data['keep']<len(data['motion']):
         lines.insert(3,f"Özel taslak · İlk {data['keep']} bölüm · {custom_range(data)['seconds']:.2f} sn")
@@ -182,7 +185,9 @@ def open_rhythm(root, *, idea=None, apply=None):
                 data,digest = job.result()
                 save_btn.config(state='normal')
                 note.set(('Fikir · '+idea if idea else source)+' · '+data.get('pose_status',''))
-                if data.get('dark_end'):
+                if data.get('keep'):
+                    note.set(note.get()+f" · Olası kapanış {custom_range(data)['seconds']:.2f} sn sonrasında özel taslaktan çıkarıldı. Tüm videoyu kullan ile geri al.")
+                elif data.get('dark_end'):
                     note.set(note.get()+' · Karanlık son bölüm, kapanış kartı olabilir. Süreyi kontrol et.')
                 if data.get('zoom_shots'):
                     note.set(note.get()+' · Olası kamera yakınlaşması veya uzaklaşması. Bölümler '+', '.join(str(i+1) for i in data['zoom_shots'][:8]))
@@ -223,6 +228,7 @@ def open_rhythm(root, *, idea=None, apply=None):
         item=dict(version=1,idea=idea,sample=source.startswith('Örnek'),digest=digest,
                   plan=PLANS[selection.get()][0],fps=data['fps'],frames=data['frames'],
                   cuts=data['cuts'],labels=[r[2] for r in data.get('original',data['motion'])],
+                  color_scores=data.get('color_scores',[]),
                   keep=data.get('keep',len(data['motion'])),decisions=data.get('decisions',{}))
         write_file(path,item,'Taslak kaydedildi')
     def export_package():
@@ -279,6 +285,10 @@ def open_rhythm(root, *, idea=None, apply=None):
             motion=[(a/fps,b/fps,x) for a,b,x in zip(bounds,bounds[1:],d['labels'])]
             restored=reviewed(dict(fps=fps,frames=frames,seconds=frames/fps,cuts=cuts,motion=motion),
                               {int(k):v for k,v in d['decisions'].items()})
+            scores=d.get('color_scores',[])
+            if not isinstance(scores,list) or len(scores) not in (0,len(cuts)) or any(type(s) is not int or not 0<=s<=100 for s in scores):
+                raise ValueError
+            restored['color_scores']=scores
             restored['keep']=d.get('keep',len(motion))
             custom_range(restored)
             expected=d['digest']
@@ -350,6 +360,7 @@ def open_rhythm(root, *, idea=None, apply=None):
     def restore():
         if data is not None:
             data['keep']=len(data['motion'])
+            note.set('Tüm video seçildi · '+data.get('pose_status',''))
             display()
     bar=win
     if apply:

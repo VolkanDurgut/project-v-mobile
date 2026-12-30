@@ -191,9 +191,18 @@ def suggest(data, title=None):
     total=max(1,min(60,math.floor(length+.5)))
     scale=total/length
     edges=sorted({0,total,*(math.floor(end*scale+.5) for _,end,_ in shots[:-1])})
-    # Remove boundaries between the shortest neighboring pairs first.
+    # Keep visible changes first. With weak evidence retain the rhythm heuristic.
+    weights={}
+    for (_,end,_),score in zip(shots[:-1],data.get('color_scores',[])):
+        edge=math.floor(end*scale+.5)
+        if 0<edge<total and score>=15:
+            weights[edge]=max(weights.get(edge,0),score)
+    if weights:
+        for edge in edges[1:-1]:
+            if edge not in weights and any(abs(edge-k)<=1 for k in weights):
+                edges.remove(edge)
     while len(edges)>6:
-        del edges[min(range(1,len(edges)-1),key=lambda i:edges[i+1]-edges[i-1])]
+        del edges[min(range(1,len(edges)-1),key=lambda i:(weights.get(edges[i],0),edges[i+1]-edges[i-1]))]
     prompts=[]
     durations=[]
     for start,end in zip(edges,edges[1:]):
@@ -231,5 +240,7 @@ def prompt_text(plan):
     return '\n\n'.join(
         f'Kombin {i} · Hedef {seconds} sn. Onaylı kombin görselini kullan. '
         f'Dikey 9:16, sabit kamera, tek yetişkin, tam boy. {action} '
+        f'{("İlk karede dengeli bir pozla başla." if i==1 else "Önceki klibin bitiş pozuyla başla. Kadrajı ve ışığı koru.")} '
+        f'{("Son pozu kısa süre koru." if i==len(times) else "Geçiş için son karede hareketi yavaşlat.")} '
         'Yüz ve kıyafet ayrıntıları sabit kalsın. Eller ve ayaklar kadrajda. Yazı, logo ve ses yok.'
         for i,(action,seconds) in enumerate(zip(prompts,times),1))

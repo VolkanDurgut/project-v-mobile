@@ -64,6 +64,8 @@ def review_motion(parent,path,data,apply):
     keep=data.get('keep',len(original))
     timeline=tk.Canvas(win,width=620,height=48,bg='#100d19',highlightthickness=0)
     timeline.pack(padx=10)
+    if any(score>=15 for score in data.get('color_scores',[])):
+        tk.Label(win,text='▼ Renk geçişi adayı · Kıyafeti karşılaştır',fg='#7dffe5',bg='#100d19').pack()
     duration=original[-1][1]
     def seek(event):
         time=duration*event.x/620
@@ -100,6 +102,10 @@ def review_motion(parent,path,data,apply):
             timeline.create_rectangle(x,3,y,44,fill=color,outline='#100d19')
             if y-x>22:
                 timeline.create_text((x+y)/2,23,text=str(i+1),fill='white')
+        for cut,score in zip(data['cuts'],data.get('color_scores',[])):
+            if score>=15:
+                x=620*cut/data['fps']/duration
+                timeline.create_polygon(x-5,0,x+5,0,x,8,fill='#7dffe5')
         a,b,_=original[index]
         timeline.create_rectangle(620*a/duration,3,620*b/duration,44,outline='#ecdcff',width=2)
         cut=620*original[keep-1][1]/duration

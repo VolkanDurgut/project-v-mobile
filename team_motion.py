@@ -72,6 +72,47 @@ def dark_ending(levels,fps):
     return bool(len(tail)>=3 and len(before)>=3 and max(tail)<55 and max(tail)<.55*np.median(before))
 
 
+def palette(frame):
+    # Coarse color bins in the central torso area and both background margins.
+    small=cv2.resize(frame,(64,96),interpolation=cv2.INTER_AREA)
+    h,s,v=cv2.split(cv2.cvtColor(small[30:65],cv2.COLOR_BGR2HSV))
+    bins=np.where(v<40,12,np.where(s<45,13+v//86,((h.astype(int)+7)%180)//15))
+    def hist(region):
+        return np.bincount(region.ravel(),minlength=16)/region.size
+    return hist(bins[:,17:47]),hist(bins[:,[0,1,2,3,-4,-3,-2,-1]])
+
+
+def transitions(samples,cuts,fps):
+    # Require persistent changes on both sides. Discount changes in the background.
+    scores=[]
+    for cut in cuts:
+        left=[p for n,p in samples if cut-.55*fps<=n<cut]
+        right=[p for n,p in samples if cut<=n<cut+.55*fps]
+        if min(len(left),len(right))<2:
+            scores.append(0)
+            continue
+        def distance(a,b):
+            return np.abs(np.subtract(a,b)).sum(axis=1)/2
+        center,border=distance(np.mean(left,axis=0),np.mean(right,axis=0))
+        noise=max(distance(group[0],group[-1])[0] for group in (left,right))
+        scores.append(int(round(100*max(0,center-.65*border-.4*noise))))
+    return scores
+
+
+def ending_cut(levels,cuts,fps):
+    if not dark_ending(levels,fps):
+        return None
+    last=levels[-1][0]
+    for i,cut in enumerate(cuts):
+        if cut<2*fps or not .7*fps<=last-cut<=6*fps:
+            continue
+        before=[v for n,v in levels if cut-fps<=n<cut]
+        after=[v for n,v in levels if n>=cut]
+        if len(before)>=3 and max(after)<55 and max(after)<.55*np.median(before):
+            return i+1
+    return None
+
+
 class Tracker:
     def __init__(self):
         self.hog = cv2.HOGDescriptor()
@@ -80,6 +121,7 @@ class Tracker:
         self.rows = []
         self.cues = []
         self.levels = []
+        self.colors = []
         self.zoom = []
         self.pose = None
         self.measurements = []
@@ -97,6 +139,7 @@ class Tracker:
                           (round(w*scale),round(h*scale)),interpolation=cv2.INTER_AREA)
         if self.prev is not None and self.prev.shape != gray.shape:
             self.prev = self.box = None
+        self.colors.append((number,palette(frame)))
         self.levels.append((number,float(gray.mean())))
         old = self.box
         if len(self.rows)%2==0:
@@ -146,6 +189,10 @@ def inspect(path, *, pose_enabled=True):
     try:
         data = analyze(path, sample=tracker.sample)
         data['motion'] = tracker.summarize(data)
+        data['color_scores']=transitions(tracker.colors,data['cuts'],data['fps'])
+        keep=ending_cut(tracker.levels,data['cuts'],data['fps'])
+        if keep:
+            data['keep']=keep
         data['dark_end'] = dark_ending(tracker.levels,data['fps'])
         data['pose_status'] = tracker.pose.status
         if tracker.pose.detector is not None:

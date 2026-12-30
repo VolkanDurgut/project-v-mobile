@@ -623,3 +623,7 @@ Hareketleri incele ekranında çizgiden bölüm seç. İlk, orta ve son kareyi k
 ## 042-B43 · Özel taslak süresi ve geçiş kontrolü
 
 Hazır plan ve özel taslak süreleri ayrıldı. Bir saniyeden kısa kırpılmış seçimde tüm videoya dönme, yuvarlama veya iptal seçenekleri var. Tüm videoyu kullan hareket kararlarını korur. Geçişi karşılaştır sonraki bölümün ilk karesini gösterir. Özel düzenleyici doğrudan açılır, çekim planı onaydan sonra görünür. .vcut.json yalnız çıktı planıdır. Kaynak aralığı için .vplan veya yeniden analiz gerekir. 36 Python testi ve pilot geçti. Web ve telefon denenmedi. Ücretli API kapalı.
+
+## 042-B44 · Renk geçişleri ve kapanış önerisi
+
+Yeni analizde merkez renk değişimleri arka plan ve kısa dalgalanmalarla karşılaştırılır. Turkuaz işaretler kıyafet değişimi kanıtı değildir. Tam saniye birleştirmede bu kesimlere öncelik verilir. Puanlar .vplan içinde saklanır. Son 6 sn içindeki kalıcı kararma bir kesimle örtüşürse özel taslak orada biter. Tüm videoyu kullan ile geri alınır. Standart test 18,10 → 13,32 sn, 4+3+2+2+2 sn, hareketler belirsiz. 39 Python testi ve pilot geçti. Web, telefon ve yeni MediaPipe koşusu yapılmadı. Ücretli API kapalı.
