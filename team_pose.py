@@ -12,6 +12,25 @@ ACTIONS = {
 }
 
 
+def cover_bonus(poses):
+    """Small positive preference on the final crop. Missing landmarks are neutral."""
+    if len(poses)!=1 or len(poses[0])<13:
+        return 0
+    points=poses[0]
+    def inside(p):
+        return ((p.visibility or 0)>=.7 and (p.presence or 0)>=.7
+                and .05<=p.x<=.95 and .05<=p.y<=.95)
+    nose,left,right=(points[i] for i in (0,11,12))
+    if not all(map(inside,(nose,left,right))) or nose.y<.10:
+        return 0
+    center=(left.x+right.x)/2
+    if not nose.y<(left.y+right.y)/2 or abs(left.x-right.x)<.06:
+        return 0
+    alignment=max(0,1-max(abs(center-.5),abs(nose.x-.5))/.35)
+    feet=len(points)>=33 and all(inside(points[i]) for i in (27,28,31,32))
+    return alignment*(.24 if feet else .16)
+
+
 def measure(poses):
     if len(poses) != 1 or len(poses[0]) < 25:
         return None
@@ -90,12 +109,12 @@ class LocalPose:
         except (ImportError, AttributeError, OSError, RuntimeError, ValueError, TypeError):
             self.status = 'Eklem takibi kapalı · MediaPipe paketini ve model dosyasını kontrol et'
 
-    def sample(self, frame):
+    def sample(self, frame, metric=measure):
         import cv2
         try:
             image = self.mp.Image(image_format=self.mp.ImageFormat.SRGB,
                                   data=cv2.cvtColor(frame,cv2.COLOR_BGR2RGB))
-            return measure(self.detector.detect(image).pose_landmarks)
+            return metric(self.detector.detect(image).pose_landmarks)
         except (RuntimeError, ValueError, TypeError, AttributeError, cv2.error):
             self.close()
             self.status = 'Eklem takibi durdu · Standart analiz kullanıldı'

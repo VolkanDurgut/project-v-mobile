@@ -57,7 +57,16 @@ def cover_score(image):
 
 
 def suggest_covers(path, count, stop=None):
+    from contextlib import closing
+    from team_pose import LocalPose
+    with closing(LocalPose()) as pose:
+        return rank_covers(path, count, stop, pose)
+
+
+def rank_covers(path, count, stop, pose):
+    from team_pose import cover_bonus
     # Sample a bounded number of frames using the same crop as the final cover.
+    import numpy as np
     candidates = []
     steps = min(count, 35)
     for n in range(steps):
@@ -70,9 +79,11 @@ def suggest_covers(path, count, stop=None):
             continue
         score = cover_score(image)
         if score is not None:
+            if pose.detector is not None:
+                bgr = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2BGR)
+                score += pose.sample(bgr, cover_bonus) or 0
             thumb = image.resize((72,128), Image.Resampling.LANCZOS)
             candidates.append((index, thumb, score))
-    import numpy as np
     selected = []
     while candidates and len(selected)<5:
         def rank(item):

@@ -733,3 +733,7 @@ Ekip Stüdyosu seçili videodan 9:16 merkez kadrajlı kapak önizler. Kaydırıc
 ## 043-Q · Otomatik kapak adayları
 
 Videodan kapak seç ekranında en fazla 35 kare yerel olarak örneklenir. Merkez netliği, ışık, zaman aralığı ve görsel farka göre en çok 5 seçenek sunulur. Seçim ekipte. Yüz ve kıyafet tanıma yok. Üç klipte beşer aday, sabit kare, bulanıklık, ışık, iptal, okuma hatası ve pilot kontrolleri geçti. Masaüstü arayüzü ve web denenmedi. Yayın ve ücretli işlem yok.
+
+## 043-R · Kapaklarda isteğe bağlı poz puanı
+
+ekip-pose.cmd üzerinden yerel modelle 9:16 kırpımın burun ve omuz hizası, ayak bileği ve uçlarının görünürlüğü ek puan getirir. Belirsiz veya çok kişili kareler standart puanı korur. 14 test ve pilot geçti. Sekiz konsept kapaktan üçü ek puan aldı. Outfit Spin beş aday verdi. MediaPipe Clearcut bağlantısı başarısız oldu. Arayüz ve web denenmedi. Ücretli işlem yok.

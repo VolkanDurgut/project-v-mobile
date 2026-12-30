@@ -6,6 +6,26 @@ from team_studio import cover_frame, save, cover_score, suggest_covers
 
 
 class CoverTest(unittest.TestCase):
+    def test_pose_bonus(self):
+        from types import SimpleNamespace
+        from team_pose import cover_bonus
+        def point(x,y):
+            return SimpleNamespace(x=x,y=y,visibility=.95,presence=.95)
+        points=[point(.5,.9) for _ in range(33)]
+        points[0],points[11],points[12]=point(.5,.2),point(.38,.35),point(.62,.35)
+        full=cover_bonus([points])
+        portrait=cover_bonus([points[:13]])
+        self.assertGreater(full,portrait)
+        self.assertGreater(portrait,0)
+        self.assertEqual(cover_bonus([]),0)
+        self.assertEqual(cover_bonus([points,points]),0)
+        points[0].x=.75
+        self.assertLess(cover_bonus([points]),portrait)
+        points[0].visibility=.2
+        self.assertEqual(cover_bonus([points]),0)
+        points[0]=point(.5,.04)
+        self.assertEqual(cover_bonus([points]),0)
+
     def test_ranking(self):
         from unittest.mock import patch
         from PIL import ImageFilter
