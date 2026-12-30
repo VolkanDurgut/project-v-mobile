@@ -356,7 +356,7 @@ def open_rhythm(root, *, idea=None, apply=None):
                 if messagebox.askokcancel('Videodan özel taslak',summary,parent=win):
                     def approved(result):
                         win.after_idle(lambda:open_plans(win,done,suggested=result))
-                    from team_custom import references
+                    from team_custom import references,cover_frame
                     previews=[]
                     if source_path:
                         try:
@@ -364,6 +364,8 @@ def open_rhythm(root, *, idea=None, apply=None):
                                 previews=references(source_path,selected,plan[2])
                         except OSError:
                             pass
+                    if previews:
+                        plan=(*plan[:3],cover_frame(plan[2],previews))
                     editor(win,plan,approved,previews)
             else:
                 item=production_package(data,selection.get(),idea,source.startswith('Örnek'))

@@ -51,6 +51,29 @@ def write_plan(path,plan):
                   f,ensure_ascii=False,indent=2)
 
 
+def draft_name(prompts):
+    labels=('Dönüş','Yürüyüş','Omuz dönüşü','Eller yukarı','Eller aşağı','Poz değişimi')
+    style=next((label for label in labels if any(p.startswith(label+' ·') for p in prompts)),None)
+    return f'{len(prompts)} Kombin · {style or ("Stüdyo" if len(prompts)==1 else "Stil Geçişleri")}'
+
+
+def cover_frame(times,previews=()):
+    """Map a clear reference midpoint to the corresponding output scene at 24 fps."""
+    if not times or any(type(t)!=int or t<1 for t in times) or sum(times)>60:
+        raise ValueError('Önce sahne sürelerini düzelt.')
+    import cv2
+    import numpy as np
+    scores=[]
+    for i,(_,image) in enumerate(previews[:len(times)]):
+        gray=np.asarray(image.convert('L'))
+        contrast=gray.std()
+        if 35<=gray.mean()<=220 and contrast>=12:
+            sharpness=cv2.Laplacian(gray,cv2.CV_64F).std()
+            scores.append((contrast+min(60,sharpness)*.5,-i))
+    index=-max(scores)[1] if scores else max(range(len(times)),key=times.__getitem__)
+    return 24*sum(times[:index])+12*times[index]
+
+
 def references(path,data,times):
     """Sample the midpoint of each proposed source interval once. No file output."""
     import cv2
@@ -98,13 +121,18 @@ def editor(parent, previous, use, previews=()):
     summary.grid(row=1,column=1,columnspan=3,sticky='ew',padx=(76,8))
     label('Şablon adı',0,0)
     tk.Entry(win,textvariable=name,width=46).grid(row=0,column=1)
+    tk.Button(win,text='Ad öner',bg='#c6abff',command=lambda:name.set(
+        draft_name([v.get() for v,_ in fields[:count.get()]]))).grid(row=0,column=3)
     label('Kombin',1,0)
     tk.OptionMenu(win,count,1,2,3,4,5).grid(row=1,column=1,sticky='w')
     label('Kaynak kare',2,0)
     label('Hareket açıklaması',2,1)
     label('Süre (sn)',2,2)
     label('Hızlı seçim',2,3)
-    label('Belirsiz satırlara hareket yaz veya seç. Eksik taslağı kaydedebilirsin.',10,1)
+    issues=tk.Label(win,bg='#0d0a13',fg='#ffd18c',wraplength=620)
+    issues.grid(row=10,columnspan=4,pady=4)
+    cover_info=tk.Label(win,bg='#0d0a13',fg='#c6abff')
+    cover_info.grid(row=8,column=1,sticky='e')
     choices={'Bakış':'Başını hafifçe kaldır ve kameraya bak.',
              'Omuz':'Bir omzunu öne çevir, sonra merkeze dön.',
              'Eller':'İki elini göğüs hizasına kaldır, avuçlarını kameraya çevir.',
@@ -142,6 +170,11 @@ def editor(parent, previous, use, previews=()):
     def refresh(*args):
         n=count.get()
         total=ready=0
+        missing=[]
+        invalid=[]
+        try: frame=int(cover.get())
+        except ValueError: frame=-1
+        scene=None
         valid=True
         for i,(prompt,seconds) in enumerate(rows):
             for widget in (cards[i],prompt,seconds,menus[i]):
@@ -152,12 +185,15 @@ def editor(parent, previous, use, previews=()):
             value=fields[i][0].get().strip()
             try:
                 require_motion([value])
-                ok=bool(value and value.isprintable() and len(value)<=160)
+                ok=bool(value and fields[i][0].get().isprintable() and len(value)<=160)
             except ValueError:
                 ok=False
             ready+=int(ok)
+            if not ok:missing.append(str(i+1))
             try: duration=int(fields[i][1].get())
             except ValueError: duration=0
+            if duration<1:invalid.append(str(i+1))
+            if total*24<=frame<(total+duration)*24:scene=i+1
             valid=valid and duration>0
             span=f'{total}–{total+duration} sn' if valid else 'Süre?'
             total+=duration
@@ -166,12 +202,16 @@ def editor(parent, previous, use, previews=()):
             cards[i].configure(image=image,text=f'  {i+1:02d}{source}\n  Kurgu {span}',
                                fg='#97e9cb' if ok and duration>0 else '#ffd18c')
             menus[i].configure(text='Değiştir ▾' if ok else 'Hareket seç ▾',bg='#c6abff' if ok else '#ffd18c')
-        try:
-            checked(name.get(),[v.get() for v,_ in fields[:n]],
-                    [int(v.get()) for _,v in fields[:n]],int(cover.get()))
-            state='Kurguya hazır' if ready==n else 'Hareket bekleniyor'
-        except ValueError:
-            state='Adı, süreyi ve kapağı kontrol et'
+        problems=[]
+        if not 1<=len(name.get().strip())<=48:problems.append('Ad 1–48 karakter olmalı')
+        if missing:problems.append('Hareketi düzenle ('+', '.join(missing)+')')
+        if invalid:problems.append('Tam saniye gir ('+', '.join(invalid)+')')
+        elif total>60:problems.append('Toplam süreyi 60 sn veya altına indir')
+        elif scene is None:problems.append(f'Kapak 0–{24*total-1} arasında olmalı')
+        cover_info.config(text=f'Kombin {scene} · {frame/24:.2f} sn' if valid and scene else 'Kapak bekleniyor')
+        state='Kontrol gerekli' if problems else 'Kurguya hazır'
+        issues.config(text='  ·  '.join(problems) or 'Plan alanları tamam. Geçişleri ve kapağı görsel olarak kontrol et.',
+                      fg='#ffd18c' if problems else '#97e9cb')
         length=f'{total} sn' if valid else 'Süre eksik'
         summary.config(text=f'{ready}/{n} hareket   ·   {length}   ·   {state}')
         hint.config(text='Kaynak kareleri ilk öneriye aittir. Süre değişince kurgu aralığı güncellenir.'
@@ -181,7 +221,14 @@ def editor(parent, previous, use, previews=()):
     refresh()
     label('Kapak karesi',8,0)
     tk.Entry(win,textvariable=cover,width=8).grid(row=8,column=1,sticky='w')
-    label('24 kare = 1 sn. İlk kare 0. Geçişler sahne sürelerinden hesaplanır.',9,1)
+    def recommend():
+        try:
+            times=[int(v.get()) for _,v in fields[:count.get()]]
+            cover.set(str(cover_frame(times,previews if photos else ())))
+        except ValueError:
+            messagebox.showerror('Kapak','Önce sahne sürelerini düzelt.',parent=win)
+    tk.Button(win,text='Kapak öner',bg='#c6abff',command=recommend).grid(row=8,column=3)
+    label('24 kare = 1 sn. Kapak, çıktı videosundaki kare numarasıdır.',9,1)
     def fill(plan):
         title,texts,times,frame=plan
         name.set(title)
@@ -308,14 +355,14 @@ def suggest(data, title=None):
         else:
             prompts.append(actions[dominant])
         durations.append(end-start)
-    return checked((title or '').strip()[:48] or 'Yeni seçki',prompts,durations,durations[0]*12)
+    return checked((title or '').strip()[:48] or draft_name(prompts),prompts,durations,cover_frame(durations))
 
 
 def prompt_text(plan):
     _,prompts,times,_=checked(*plan)
     require_motion(prompts)
     return '\n\n'.join(
-        f'Kombin {i} · Hedef {seconds} sn. Onaylı kombin görselini kullan. '
+        f'Kombin {i} · Hedef {seconds} sn. Kurgu {sum(times[:i-1])}–{sum(times[:i])} sn. Onaylı kombin görselini kullan. '
         f'Dikey 9:16, sabit kamera, tek yetişkin, tam boy. {action} '
         f'{("İlk karede dengeli bir pozla başla." if i==1 else "Önceki klibin bitiş pozuyla başla. Kadrajı ve ışığı koru.")} '
         f'{("Son pozu kısa süre koru." if i==len(times) else "Geçiş için son karede hareketi yavaşlat.")} '

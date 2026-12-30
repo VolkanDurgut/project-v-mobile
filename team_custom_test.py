@@ -12,6 +12,22 @@ from team_cuts import cut
 class Custom(unittest.TestCase):
     plan=('Gece',('Dön','Yürü'),(2,3),48)
 
+    def test_auto_cover(self):
+        from team_custom import cover_frame,suggest,prompt_text
+        from PIL import Image
+        black=Image.new('L',(30,60),0)
+        clear=Image.new('L',(30,60),60)
+        clear.paste(210,(8,10,24,50))
+        self.assertEqual(cover_frame([4,2],[(2,black),(5,clear)]),120)
+        self.assertEqual(cover_frame([1,3]),60)
+        with self.assertRaises(ValueError):
+            cover_frame([0])
+        data=dict(seconds=6,motion=[(0,4,'Dönüş'),(4,6,'Yürüyüş')])
+        plan=suggest(data)
+        self.assertEqual(plan[0],'2 Kombin · Dönüş')
+        self.assertEqual(suggest(data,'Avlu')[0],'Avlu')
+        self.assertIn('Kurgu 4–6 sn',prompt_text(plan))
+
     def test_storage(self):
         with TemporaryDirectory() as folder:
             target=Path(folder)/'test.vcut.json'
@@ -59,12 +75,20 @@ class Custom(unittest.TestCase):
         self.assertIn('4–7 sn',cell(4,0)['text'])
         cell(3,1).delete(0,'end')
         self.assertIn('1/2',cell(1,2)['text'])
+        self.assertIn('Hareketi düzenle (1)',cell(10,0)['text'])
+        cell(4,2).delete(0,'end')
+        self.assertIn('Tam saniye gir (2)',cell(10,0)['text'])
         with TemporaryDirectory() as folder:
             target=Path(folder)/'other.vcut.json'
             write_plan(target,self.plan)
             with patch('tkinter.filedialog.askopenfilename',return_value=str(target)):
                 win.winfo_children()[-1].winfo_children()[0].invoke()
             self.assertFalse(cell(3,0)['image'])
+            info=next(w for w in win.grid_slaves(row=8,column=1) if isinstance(w,tk.Label))
+            self.assertEqual(cell(8,1).get(),'48')
+            self.assertIn('Kombin 2',info['text'])
+            cell(8,3).invoke()
+            self.assertIn('3.50 sn',info['text'])
             self.assertIn('2/2',cell(1,2)['text'])
 
     def test_cut(self):

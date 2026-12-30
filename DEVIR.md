@@ -631,3 +631,7 @@ Yeni analizde merkez renk değişimleri arka plan ve kısa dalgalanmalarla karş
 ## 042-B45 · Özel kurgu kartları
 
 Yeni analizden veya kaynak doğrulamasından sonra her kombin için ilk önerinin orta karesi bellekte gösterilir. Kurgu aralıkları ve hareket sayacı anlık güncellenir. Başka .vcut.json açıldığında görüntüler kaldırılır. .vplan açıldığında önce Hareketleri incele ile kaynağı doğrula. Referanslar plan dosyasına yazılmaz. Standart denemede 13 sn için 5 kare okundu. 40 Python testi ve pilot geçti. Web ve fiziksel cihaz denenmedi. Harcama 0.
+
+## 042-B46 · Ad, kapak ve plan kontrolü
+
+Özel taslakta verilen ad korunur. Ad yoksa kombin sayısı ve hareketten üretilir. Kapak önerisi kaynak önizlemelerinde parlaklık, kontrast ve keskinliğe göre seçilen sahnenin çıktı ortasıdır. Uygun görsel yoksa en uzun sahne kullanılır. Süre değiştiğinde Kapak öner ile yeniden hesaplanır. Kayıtlı kapak kendiliğinden değişmez. Hareket ve süre hataları satır numarasıyla gösterilir. Standart klip denemesi 13 sn, 48. kare. 41 Python testi ve pilot geçti. Web ve cihaz denenmedi. Harcama 0.
