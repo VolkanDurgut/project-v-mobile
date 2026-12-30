@@ -88,7 +88,7 @@ function TokenSummary({amount,balance}){
     <View style={s.row}><Text style={s.copy}>Deneme bakiyesi</Text><Text style={s.name}>{balance}</Text></View>
     <View style={s.row}><Text style={s.copy}>Bu demo</Text><Text style={s.name}>−{amount}</Text></View>
     <View style={{height:1,backgroundColor:'#49395e'}}/>
-    <View style={s.row}><Text style={s.copy}>{left<0?'Eksik jeton':'Onaydan sonra'}</Text>
+    <View style={s.row}><Text style={s.copy}>{left<0?'Eksik jeton':'Demo başlayınca kalan'}</Text>
       <Text style={left<0?s.warn:s.kicker}>{Math.abs(left)} jeton</Text></View>
   </View>;
 }
@@ -200,7 +200,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
         <Text style={s.copy}>1 selfie · {photos.length-1} kombin · {seconds} sn</Text>
         <TokenSummary amount={price} balance={balance}/>
         <Text style={s.copy}>{balance>=price?'İptal veya hata durumunda ayrılan jetonlar geri döner.':'Bu demo için bakiyen yetersiz.'}</Text>
-        <Button primary disabled={balance<price} label="Demoyu başlat" onPress={()=>send({type:'begin',title,count:Math.max(1,photos.length-1)})}/>
+        <Button primary disabled={balance<price} label={'Demoyu başlat · '+price+' deneme jetonu ayır'} onPress={()=>send({type:'begin',title,count:Math.max(1,photos.length-1)})}/>
       </View>}
       {running&&<>
         <View style={s.tile}>
@@ -221,7 +221,7 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
       {review&&<>
         <Text style={s.name}>Fotoğraf sırasını onayla</Text>
         <ScrollView horizontal>{photos.map((uri,i)=><Image key={i} source={imageSource(i)} style={{width:110,height:150,marginRight:8}} resizeMode="contain"/>)}</ScrollView>
-        <Button primary label={'Onayla · '+price+' deneme jetonu'} onPress={()=>send({type:'approve',title,seconds,photos:quick?null:photos})}/>
+        <Button primary label="Sırayı onayla ve tamamla" onPress={()=>send({type:'approve',title,seconds,photos:quick?null:photos})}/>
       </>}
       {status==='done'&&<>
         <Text style={s.name}>{quick?'Demo tamamlandı · Hazır örnek klip':'Demo tamamlandı · Fotoğraf sırası'}</Text>
