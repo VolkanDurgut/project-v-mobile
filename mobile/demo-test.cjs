@@ -65,3 +65,21 @@ for(const amount of [1,37,100]){
   assert.equal(go(done,'cancel').balance,100-amount)
 }
 console.log('PASS variable price, duplicate refund and approval')
+
+{
+ const {suggestedPack,confirmPack}=require('./account')
+ assert.equal(suggestedPack(40,40),-1)
+ assert.equal(suggestedPack(20,40),0)
+ assert.equal(suggestedPack(0,100),1)
+ let buttons,state={...start,balance:20}
+ confirmPack((title,message,actions)=>{buttons=actions},0,0,action=>{state=demo(state,action)})
+ assert.equal(buttons[0].style,'cancel')
+ assert.equal(state.balance,20)
+ buttons[1].onPress()
+ buttons[1].onPress()
+ assert.equal(state.balance,60)
+ assert.equal(state.history.length,1)
+ assert.equal(state.status,'idle')
+ assert.equal(begin(state).balance,20)
+ console.log('PASS 043-J free demo pack, confirmation, duplicate guard and separate start')
+}

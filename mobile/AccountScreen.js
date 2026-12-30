@@ -2,7 +2,7 @@ const theme=require('./theme');
 import EmptyState from './EmptyState';
 import React,{useState} from 'react';
 import {Image,Alert,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
-const {packs}=require('./account');
+const {packs,confirmPack}=require('./account');
 const {price}=require('./demo');
 export default function Account({page,session,send,go,Preview}){
   const [index,select]=useState(0);
@@ -10,9 +10,7 @@ export default function Account({page,session,send,go,Preview}){
   const {balance,history=[],productions=[]}=session;
   const pack=packs[index];
   function add(){
-    Alert.alert('Ücretsiz demo',pack.tokens+' deneme jetonu eklensin mi? Kartından para çekilmez.',[
-      {text:'Vazgeç',style:'cancel'},{text:'Ekle',onPress:()=>send({type:'pack',index,version:history.length})}
-    ]);
+    confirmPack(Alert.alert,index,history.length,send)
   }
   return <ScrollView contentContainerStyle={s.page}>
     {page===4&&<View style={{flexDirection:'row',height:210,borderRadius:22,overflow:'hidden'}}>

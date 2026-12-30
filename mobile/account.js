@@ -10,4 +10,16 @@ function writeFavorites(file,ids){
   if(!file.exists)file.create()
   file.write(JSON.stringify(ids))
 }
-module.exports={packs,readFavorites,writeFavorites}
+function suggestedPack(balance,amount){
+  if(balance>=amount)return -1
+  return packs.findIndex(pack=>pack.tokens>=amount-balance)
+}
+function confirmPack(alert,index,version,send){
+  const pack=packs[index]
+  if(!pack)return
+  alert('Ücretsiz demo',pack.tokens+' deneme jetonu eklensin mi? Ödeme alınmaz.',[
+    {text:'Vazgeç',style:'cancel'},
+    {text:'Ekle',onPress:()=>send({type:'pack',index,version})}
+  ])
+}
+module.exports={packs,suggestedPack,confirmPack,readFavorites,writeFavorites}

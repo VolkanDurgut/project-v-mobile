@@ -8,7 +8,7 @@ async function test(){
    cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx']
  })
  let stored,selected
- const mocks={React:require('react'),View:'View',Text:'Text',Button:'Button',TokenSummary:'Summary',s:{},
+ const mocks={...require('./account'),React:require('react'),View:'View',Text:'Text',Button:'Button',TokenSummary:'Summary',s:{},
    useState:()=>[stored,value=>{stored=value}],useEffect:fn=>fn(),inspectPhotos,
    Image:{getSize:async uri=>{if(uri==='broken')throw Error();return {width:900,height:1200}}}}
  const check=new Function(...Object.keys(mocks),code+';return PhotoCheck')(...Object.values(mocks))
@@ -28,6 +28,12 @@ async function test(){
  await new Promise(resolve=>setImmediate(resolve))
  assert.equal(render(fixed)[5].props.disabled,false)
  assert.equal(render(fixed,true)[5].props.disabled,true)
+ let packIndex=null
+ const low=check({photos:fixed,busy:false,amount:40,balance:20,addPack:i=>packIndex=i})
+ const offer=low.props.children[5].props
+ assert.match(offer.label,/40 deneme jetonunu ücretsiz ekle/)
+ offer.onPress()
+ assert.equal(packIndex,0)
  console.log('PASS 043-F inline photo fixes, recheck and busy guard')
  const checks=await inspectPhotos(['face','low','wide','face','missing','unknown'],async uri=>{
    if(uri==='missing')throw Error('unreadable')

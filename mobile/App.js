@@ -4,7 +4,7 @@ import SyncScreen from './SyncScreen';
 import {Guide,Progress} from './Visuals';
 import {Directory,File,Paths} from 'expo-file-system';
 import Account from './AccountScreen';
-const {readFavorites,writeFavorites}=require('./account');
+const {readFavorites,writeFavorites,packs,suggestedPack,confirmPack}=require('./account');
 const favoriteFile=()=>new File(Paths.document,'project-v-favorites-v1.json');
 import {Dock,Intro,Header,Tools,Sheet} from './Showcase';
 import {Library,Profile} from './Navigation';
@@ -92,7 +92,7 @@ function TokenSummary({amount,balance}){
       <Text style={left<0?s.warn:s.kicker}>{Math.abs(left)} jeton</Text></View>
   </View>;
 }
-function PhotoCheck({photos,amount,balance,open,server,busy,replacePhoto}){
+function PhotoCheck({photos,amount,balance,open,server,busy,replacePhoto,addPack}){
   const key=JSON.stringify(photos);
   const [result,setResult]=useState(null);
   useEffect(()=>{
@@ -103,6 +103,7 @@ function PhotoCheck({photos,amount,balance,open,server,busy,replacePhoto}){
     return ()=>{active=false;};
   },[key]);
   const rows=result?.key===key?result.rows:null;
+  const packIndex=suggestedPack(balance,amount);
   const blocked=busy||!rows||rows.some(r=>r.size==='error');
   return <View style={s.stack}>
     <Text style={s.copy}>Yüzün net ve aydınlık mı? Her karede tek kombin ve kıyafetin tamamı görünüyor mu? İçeriği sen kontrol et.</Text>
@@ -121,7 +122,9 @@ function PhotoCheck({photos,amount,balance,open,server,busy,replacePhoto}){
     })}
     <TokenSummary amount={amount} balance={balance}/>
     <Text style={s.copy}>Çevrimdışı demo · Gerçek ödeme yok.</Text>
-    <Button primary disabled={blocked||balance<amount} label="İşlem özetini gör" onPress={open}/>
+    {packIndex>=0&&!blocked?
+      <Button primary label={packs[packIndex].tokens+' deneme jetonunu ücretsiz ekle'} onPress={()=>addPack(packIndex)}/>:
+      <Button primary disabled={blocked||balance<amount} label="İşlem özetini gör" onPress={open}/>}
     {server&&<Button disabled={blocked} label="Sunucu demosuna geç" onPress={server}/>}
   </View>;
 }
@@ -538,7 +541,7 @@ function Studio({restart}){
         {!available&&<Text style={s.warn}>Şablon doğrulanamadı. Bağlantıyı kontrol et veya katalogdan tekrar seç.</Text>}
         {preview&&ready(state)&&available?<View style={s.stack}>
           <Text style={s.brand}>03   SON KONTROL</Text>
-          <PhotoCheck busy={busy} replacePhoto={i=>pick(i===0?'face':'add',false,true,i===0?null:i-1,template,true)}
+          <PhotoCheck busy={busy} addPack={index=>confirmPack(Alert.alert,index,session.history?.length??0,send)} replacePhoto={i=>pick(i===0?'face':'add',false,true,i===0?null:i-1,template,true)}
             photos={[face,...looks]} amount={state.custom?.tokens??defaultPrice} balance={session.balance}
             open={()=>send({type:'open',amount:state.custom?.tokens})} server={state.custom?null:()=>go(7)}/>
           <Preview photos={[face,...looks]} seconds={seconds}/>

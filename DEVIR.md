@@ -701,3 +701,7 @@ Mobil npm test komutu artık showcase ve look-preview dahil 8 test dosyasını k
 1. Ücretsiz cihaz provası. Seçim, sıralama, iade, yeniden açma ve tek kesintiyi doğrula.
 2. Bütçe ve onay sonrasında izinli selfie ile iki gerçek kombin, iki hareket ve 8 sn çıktı kalitesini ölç. İkinci giydirme simülasyonda.
 3. Satış öncesinde gerçek satın alma doğrulaması ve sunucu bakiyesini mobil akışa bağla. Demo fiyatını canlı fiyat olarak kullanma.
+
+## 043-J · Son kontrolde ücretsiz demo paketi
+
+Fotoğraf kontrolü geçtiğinde bakiye eksikse yeterli en küçük demo paketi sunulur. Mağaza ile aynı onay ve işlem geçmişi kontrolü kullanılır. Demo ayrı başlatılır. Demo, medya, ledger, showcase, pilot ve JSX kontrolleri geçti. Cihaz ve web denenmedi. Gerçek ödeme ve API kapalı.
