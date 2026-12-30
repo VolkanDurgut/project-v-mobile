@@ -576,3 +576,9 @@ python -B spin_check.py --olcum yalnızca sonradan girilen tüketimi hesaplar. F
 Trend adayını üretim için işaretle ve Üretim planı hazırla seçeneğini aç veya doğrudan ritim aracına gir. İzinli çekimi analiz et, planı seç ve Kurguya geç düğmesiyle paketi bellekte doğrula. Paket dosyasıyla çalışma seçeneği de korunur. Çekimleri sırayla seç. İptalde plan açık kalır. Başarılı kurgu plan pencerelerini kapatır, geçici MP4 ve kapağı stüdyo formuna aktarır. Kalıcı taslak isteniyorsa önceden kaydet. Hak ve test kutuları sıfırlanır. Otomatik yayın veya ücretli işlem yok.
 
 Mevcut üç plan kullanılır. Analizden yeni bir koreografi oluşturulmaz. 12 ekip testi, doğrudan kurgu testi, pilot ve team-media geçti. Dosya seçimi simüle edildi, yerel kurgu çalıştırıldı. Web ve iPhone testi yapılmadı.
+
+## 042-B34 · Özel kurgu planı
+
+Ekip stüdyosu → Çekim planları · Otomatik kurgu → Özel plan oluştur veya aç. 1–5 kombin için ayrı hareket metni ve tam saniye girilir. Toplam en fazla 60 sn. Kapak sıfırdan başlayan 24 fps çıktı karesidir. Geçişler ardışık sahne sınırlarıdır. Her çekim için bir saniye ek pay gerekir. Hareket metni çekim talimatıdır. Yeni dosyaya kaydet ile yerel .vcut.json oluşturulur. Bu dosya Git dışında tutulur. Otomatik yayın veya ücretli çağrı yok.
+
+11 Python testi, pilot ve ekip medya testleri geçti. 2+3 sn yerel kurgu 120 kare verdi. Kapak 48. karede ikinci çekimin ilk kullanılan görüntüsüyle eşleşti. Web ve fiziksel telefon testi yapılmadı.

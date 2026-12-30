@@ -15,7 +15,11 @@ PLANS = [
 
 
 def cut(plan, sources, folder):
-    _, prompts, seconds, cover = plan
+    from team_custom import checked
+    title, prompts, times, cover = plan
+    if type(times) is int:
+        times = (times,)*len(prompts)
+    _, prompts, times, cover = checked(title,prompts,times,cover)
     files = [Path(x).resolve() for x in sources]
     if len(files) != len(prompts) or len(set(files)) != len(files):
         raise ValueError('Her çekim için ayrı bir klip seç.')
@@ -28,6 +32,7 @@ def cut(plan, sources, folder):
         if not writer.isOpened():
             raise ValueError('H.264 kodlayıcı açılamadı.')
         for index, path in enumerate(files):
+            seconds = times[index]
             if not path.is_file() or path.suffix.lower() not in ('.mov','.mp4','.m4v'):
                 raise ValueError('Yerel MOV, MP4 veya M4V seç.')
             cap = cv2.VideoCapture(str(path))
@@ -47,7 +52,7 @@ def cut(plan, sources, folder):
                         raise ValueError('Dikey 9:16 çekim gerekli.')
                     img = cv2.resize(img,(540,960),interpolation=cv2.INTER_AREA)
                     writer.write(img)
-                    if index*seconds*24+frame == cover:
+                    if sum(times[:index])*24+frame == cover:
                         image.write_bytes(cv2.imencode('.jpg',img)[1].tobytes())
                 while pos+1 < round((seconds+1)*rate):
                     if not cap.grab():
@@ -57,7 +62,7 @@ def cut(plan, sources, folder):
                 cap.release()
     finally:
         writer.release()
-    if duration(out) != seconds*len(files) or not image.is_file():
+    if duration(out) != sum(times) or not image.is_file():
         raise ValueError('Kurgu doğrulanamadı.')
     return out,image
 
@@ -107,8 +112,9 @@ def open_plans(root, apply, *, initial=None):
     selection = tk.IntVar(win,0)
     text = tk.StringVar(win)
     if package: selection.set(package[0])
+    custom = None
     def load():
-        nonlocal package
+        nonlocal package, custom
         path=filedialog.askopenfilename(parent=win,title='Üretim paketi',filetypes=[('Project V','*.vpack.json')])
         if not path:return
         try:
@@ -116,10 +122,22 @@ def open_plans(root, apply, *, initial=None):
         except (OSError,ValueError) as exc:
             messagebox.showerror('Paket',str(exc),parent=win)
             return
+        custom=None
         selection.set(package[0])
         describe()
+    def customize():
+        from team_custom import editor, timeline
+        def use(plan):
+            nonlocal package, custom
+            package=None
+            custom=plan
+            selection.set(-1)
+            summary='\n'.join(line if len(line)<=48 else line[:47]+'…' for line in timeline(plan).splitlines())
+            text.set(summary+'\nDikey 9:16 çek. Her iki uçta yarım saniye pay bırak.')
+        editor(win,custom,use)
     def manual():
-        nonlocal package
+        nonlocal package, custom
+        custom=None
         package=None
         describe()
     def describe():
@@ -135,12 +153,12 @@ def open_plans(root, apply, *, initial=None):
                  'Başta ve sonda yarım saniye pay bırak. Baş ve ayaklar kadrajda kalsın.\n\n'
                  + '\n\n'.join(f'{i+1}. {prompt}' for i,prompt in enumerate(prompts)))
     def begin():
-        plan = PLANS[selection.get()]
+        plan = custom or PLANS[selection.get()]
         if package:
             plan=(package[1],*plan[1:])
         paths = []
         for i,prompt in enumerate(plan[1]):
-            path = filedialog.askopenfilename(parent=win,title=f'{i+1}. {prompt}',filetypes=[('Video','*.mp4 *.mov *.m4v')])
+            path = filedialog.askopenfilename(parent=win,title=f'{i+1}. {prompt}' if not custom else f'{i+1}. En az {plan[2][i]+1} sn · {prompt}',filetypes=[('Video','*.mp4 *.mov *.m4v')])
             if not path:return
             paths.append(path)
         import gc
@@ -169,6 +187,7 @@ def open_plans(root, apply, *, initial=None):
         finish()
     if initial is None:
         tk.Button(win,text='Üretim paketi aç',command=load,bg='#c6abff',pady=6).pack(pady=6)
+        tk.Button(win,text='Özel plan oluştur veya aç',command=customize,bg='#c6abff',pady=6).pack(pady=4)
         for i,plan in enumerate(PLANS):
             tk.Radiobutton(win,text=plan[0],variable=selection,value=i,command=manual,indicatoron=False,
                            bg='#322740',fg='white',selectcolor='#66488e',pady=9).pack(fill='x',padx=18,pady=3)
