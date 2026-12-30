@@ -602,3 +602,8 @@ Belirsiz sahnelerde art arda en az iki uyumlu ölçüm varsa kaynak zamanı ve y
 ## 042-B38 · Yerel medya bağlantısı
 
 Medya testinde Python işlemleri artık Node sunucusunu bloke etmiyor. Yalnız GET /sync için ECONNRESET veya UND_ERR_SOCKET alınırsa mevcut 6 saniye içinde bir kez yeniden dene. POST ve HTTP hataları tekrarlanmaz. team-media-test üç kez geçti. sync-test, catalog-sync-test ve pilot-test geçti. Web ve fiziksel cihaz denenmedi. iOS hata kodu eşleşmesi henüz doğrulanmadı. MediaPipe etkin Python ortamında yok, depoda .task modeli yok. Sonraki adım isteğe bağlı çevrimdışı poz takibi. Canlı harcama 0.
+
+## 042-B39 · İsteğe bağlı eklem analizi
+
+Etkin Python ortamında MediaPipe ve güvenilir yerel Pose Landmarker .task modeli varsa PROJECT_V_POSE_MODEL tam dosya yolunu alır. team_studio.py açıp yeni analiz başlat. Model seçilmezse OpenCV devam eder. Durum üst bilgi satırındadır. Örneklenen karelerden çıkarılan ölçümler kaydedilmez. İki el, omuz ve boyut değişimi tahminleri özel taslağa aktarılır. Yakınlaştırma, perspektif ve kısmi kadraj için ekip kontrolü gerekli.
+31 Python testi, pilot ve ekip medya kontrolleri geçti. Gerçek model kurulu değil. Eklem testleri sentetik. Sonraki adım izinli klipte gerçek model doğrulaması. Web ve cihaz testi yapılmadı. Harcama 0.

@@ -177,7 +177,8 @@ def direction_hint(data,start,end,scale):
 def suggest(data, title=None):
     """Map source boundaries to whole seconds, grouping adjacent short shots."""
     import math
-    actions={
+    from team_pose import ACTIONS
+    actions={**ACTIONS,
         'Dönüş':'Dönüş · Omzunu kameraya yaklaştır, çeyrek tur dön ve dur.',
         'Yürüyüş':'Yürüyüş · Kameraya doğru kısa bir adım at, bakışını sabitle.',
         'Poz değişimi':'Poz değişimi · Ağırlığını diğer ayağına ver ve omuzlarını çevir.',

@@ -28,7 +28,7 @@ def rhythm(data):
         if label!='Belirsiz':
             durations[label] = durations.get(label,0)+b-a
     if durations and max(durations.values()) > data['seconds']*.5:
-        choice = {'Dönüş':0,'Poz değişimi':1,'Yürüyüş':2}[max(durations,key=durations.get)]
+        choice = {'Dönüş':0,'Poz değişimi':1,'Yürüyüş':2}.get(max(durations,key=durations.get),choice)
     return choice, typical
 
 
@@ -164,7 +164,7 @@ def open_rhythm(root, *, idea=None, apply=None):
             try:
                 data,digest = job.result()
                 save_btn.config(state='normal')
-                note.set('Fikir · '+idea if idea else source)
+                note.set(('Fikir · '+idea if idea else source)+' · '+data.get('pose_status',''))
                 review.config(state='normal',command=lambda:edit(path))
                 selection.set(rhythm(data)[0])
                 display()

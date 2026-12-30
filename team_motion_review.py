@@ -2,7 +2,8 @@
 import cv2
 from PIL import Image
 
-LABELS = ('Yürüyüş','Dönüş','Poz değişimi','Belirsiz')
+from team_pose import ACTIONS
+LABELS = (*ACTIONS,'Yürüyüş','Dönüş','Poz değişimi','Belirsiz')
 
 
 def reviewed(data, decisions):

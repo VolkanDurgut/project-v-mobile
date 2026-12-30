@@ -1,4 +1,5 @@
 """Local single-person motion hints, not pose estimation."""
+import team_pose
 import cv2
 import numpy as np
 
@@ -62,6 +63,8 @@ class Tracker:
         self.prev = self.box = None
         self.rows = []
         self.cues = []
+        self.pose = None
+        self.measurements = []
 
     def sample(self, frame, number, fps):
         if number % max(1,round(fps/6)):
@@ -70,6 +73,8 @@ class Tracker:
         scale = min(256/h,320/w)
         if h*scale < 128 or w*scale < 64:
             return
+        if self.pose and self.pose.detector is not None:
+            self.measurements.append((number,self.pose.sample(frame)))
         gray = cv2.resize(cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY),
                           (round(w*scale),round(h*scale)),interpolation=cv2.INTER_AREA)
         if self.prev is not None and self.prev.shape != gray.shape:
@@ -93,15 +98,24 @@ class Tracker:
         result = []
         for a,b in zip(bounds,bounds[1:]):
             rows = [v for n,v in self.rows if a+.35*fps<=n<b-.18*fps]
-            result.append((a/fps,b/fps,classify(rows)))
+            label = classify(rows)
+            if self.pose and self.pose.detector is not None:
+                points = [v for n,v in self.measurements if a<=n<b]
+                label = team_pose.classify(points) or label
+            result.append((a/fps,b/fps,label))
         return result
 
 
 def inspect(path):
     from reference_review import analyze
     tracker = Tracker()
-    data = analyze(path, sample=tracker.sample)
-    data['motion'] = tracker.summarize(data)
+    tracker.pose = team_pose.LocalPose()
+    try:
+        data = analyze(path, sample=tracker.sample)
+        data['motion'] = tracker.summarize(data)
+        data['pose_status'] = tracker.pose.status
+    finally:
+        tracker.pose.close()
     data['cues']=[(a/data['fps'],b/data['fps'],label) for a,b,label in tracker.cues
                   if not any(a<c<=b for c in data['cuts'])]
     return data
