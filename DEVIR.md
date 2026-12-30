@@ -678,3 +678,7 @@ spin_inputs.py ilk kare ve iki kombin kontrolünde kısa kenarı en az 720 px ol
 ## 043-E · Ücretsiz kombin sırası önizlemesi
 
 Stüdyoda 2–5 kombinle selfie gerekmeden yerel slayt gösterisi açılır. Şablon süresi eşit bölünür. Küçük görsele dokununca durur, seçilen kombine dönülebilir. Jeton ve API kullanılmaz. look-preview, studio, showcase, pilot ve JSX kontrolleri geçti. Fiziksel cihaz ve web denenmedi.
+
+## 043-F · Son kontrolde fotoğraf değiştirme
+
+Stüdyo düğmesi ücretsiz kontrolü belirtir. Uyarılı satırdan selfie veya kombin galeriden seçilip kırpılır. Sıra korunur, değişen seçim yeniden kontrol edilir. Medya, stüdyo, önizleme, pilot ve JSX kontrolleri geçti. Web ve fiziksel cihaz denenmedi. Canlı API ve ödeme yok.

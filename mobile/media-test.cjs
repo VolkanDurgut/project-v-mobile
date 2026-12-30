@@ -3,6 +3,32 @@ const {chooseMedia,quality}=require('./media')
 const {update,initial,ready}=require('./studio')
 async function test(){
  const {inspectPhotos}=require('./media')
+ const src=require('node:fs').readFileSync(require.resolve('./App'),'utf8')
+ const {code}=require('@babel/core').transformSync(src.slice(src.indexOf('function PhotoCheck('),src.indexOf('function Preview(')),{
+   cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx']
+ })
+ let stored,selected
+ const mocks={React:require('react'),View:'View',Text:'Text',Button:'Button',TokenSummary:'Summary',s:{},
+   useState:()=>[stored,value=>{stored=value}],useEffect:fn=>fn(),inspectPhotos,
+   Image:{getSize:async uri=>{if(uri==='broken')throw Error();return {width:900,height:1200}}}}
+ const check=new Function(...Object.keys(mocks),code+';return PhotoCheck')(...Object.values(mocks))
+ const render=(photos,busy=false)=>check({photos,busy,amount:40,balance:100,replacePhoto:i=>selected=i}).props.children
+ const photos=['broken','a','a']
+ render(photos)
+ await new Promise(resolve=>setImmediate(resolve))
+ const view=render(photos)
+ assert.equal(view[5].props.disabled,true)
+ for(const i of [0,2]){
+   view[2][i].props.children[1].props.onPress()
+   assert.equal(selected,i)
+ }
+ assert.equal(view[2][1].props.children[1],false)
+ const fixed=['face','a','b']
+ assert.equal(render(fixed)[5].props.disabled,true)
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(render(fixed)[5].props.disabled,false)
+ assert.equal(render(fixed,true)[5].props.disabled,true)
+ console.log('PASS 043-F inline photo fixes, recheck and busy guard')
  const checks=await inspectPhotos(['face','low','wide','face','missing','unknown'],async uri=>{
    if(uri==='missing')throw Error('unreadable')
    return {width:uri==='low'?719:720,height:uri==='wide'?1441:uri==='unknown'?0:1440}

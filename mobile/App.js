@@ -92,7 +92,7 @@ function TokenSummary({amount,balance}){
       <Text style={left<0?s.warn:s.kicker}>{Math.abs(left)} jeton</Text></View>
   </View>;
 }
-function PhotoCheck({photos,amount,balance,open,server}){
+function PhotoCheck({photos,amount,balance,open,server,busy,replacePhoto}){
   const key=JSON.stringify(photos);
   const [result,setResult]=useState(null);
   useEffect(()=>{
@@ -103,18 +103,21 @@ function PhotoCheck({photos,amount,balance,open,server}){
     return ()=>{active=false;};
   },[key]);
   const rows=result?.key===key?result.rows:null;
-  const blocked=!rows||rows.some(r=>r.size==='error');
+  const blocked=busy||!rows||rows.some(r=>r.size==='error');
   return <View style={s.stack}>
     <Text style={s.copy}>Yüzün net ve aydınlık mı? Her karede tek kombin ve kıyafetin tamamı görünüyor mu? İçeriği sen kontrol et.</Text>
     {!rows&&<Text style={s.copy}>Görseller kontrol ediliyor…</Text>}
-    {rows?.map(r=>{
+    {rows?.map((r,index)=>{
       const issues=[];
-      if(r.size==='error')issues.push('Okunamadı. Düzenlemeye dönüp yeniden seç.');
+      if(r.size==='error')issues.push('Okunamadı. Yeni bir fotoğraf seç.');
       if(r.size==='unknown')issues.push('Boyut doğrulanamadı.');
       if(r.size==='low')issues.push('Kısa kenar 720 pikselin altında.');
       if(r.wide)issues.push('Uzun veya geniş kadraj. Kırpmayı kontrol et.');
       if(r.duplicate)issues.push('Aynı dosya daha önce seçildi.');
-      return <Text key={r.name} style={issues.length?s.warn:s.copy}>{r.name} · {issues.join(' ')||'Boyut uygun'}</Text>;
+      return <View key={r.name}>
+        <Text style={issues.length?s.warn:s.copy}>{r.name} · {issues.join(' ')||'Boyut uygun'}</Text>
+        {issues.length>0&&<Button disabled={busy} label={r.name+' · Galeriden değiştir'} onPress={()=>replacePhoto(index)}/>}
+      </View>;
     })}
     <TokenSummary amount={amount} balance={balance}/>
     <Text style={s.copy}>Çevrimdışı demo · Gerçek ödeme yok.</Text>
@@ -381,8 +384,8 @@ function Studio({restart}){
     }finally{checking.current=false;}
   }
   const [title,min,max,seconds]=require('./studio').current(state),remaining=max-looks.length;
-  const change=action=>{
-    show(false);
+  const change=(action,keepPreview=false)=>{
+    if(!keepPreview)show(false);
     focusSlot(prev=>require('./studio').nextSlot(prev,looks.length,action));
     dispatch(action);
   };
@@ -442,7 +445,7 @@ function Studio({restart}){
       })}
     </View>;
   }
-  async function pick(type,camera=false,crop=false,index=null,target=template){
+  async function pick(type,camera=false,crop=false,index=null,target=template,keepPreview=false){
     if(gate.current||(type==='video'&&!clipTest))return;
     gate.current=true;lock(true);
     try{
@@ -455,7 +458,7 @@ function Studio({restart}){
         Alert.alert('Seçim tamamlanamadı','Seçimlerin korundu. Dosya türünü ve sayısını kontrol et.');return;
       }
       if(type==='video')change({...result.action,id:target});
-      else change(index===null?result.action:{type:'replace',index,uri:result.action.uri});
+      else change(index===null?result.action:{type:'replace',index,uri:result.action.uri},keepPreview);
       if(type==='video')scroll.current?.scrollTo({y:0});
     }catch{Alert.alert('Medya açılamadı','İzinleri ve dosya biçimini kontrol edip tekrar dene.');}
     finally{gate.current=false;lock(false);}
@@ -532,7 +535,8 @@ function Studio({restart}){
         {!available&&<Text style={s.warn}>Şablon doğrulanamadı. Bağlantıyı kontrol et veya katalogdan tekrar seç.</Text>}
         {preview&&ready(state)&&available?<View style={s.stack}>
           <Text style={s.brand}>03   SON KONTROL</Text>
-          <PhotoCheck photos={[face,...looks]} amount={state.custom?.tokens??defaultPrice} balance={session.balance}
+          <PhotoCheck busy={busy} replacePhoto={i=>pick(i===0?'face':'add',false,true,i===0?null:i-1,template,true)}
+            photos={[face,...looks]} amount={state.custom?.tokens??defaultPrice} balance={session.balance}
             open={()=>send({type:'open',amount:state.custom?.tokens})} server={state.custom?null:()=>go(7)}/>
           <Preview photos={[face,...looks]} seconds={seconds}/>
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
@@ -625,7 +629,7 @@ function Studio({restart}){
         </>}
       </View>
     </ScrollView>
-    {!preview&&<View style={s.dock}><Button primary loading={busy} disabled={busy||!ready(state)||!available} label={saving?'Arşive kaydediliyor…':busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Oluştur  ·  '+(state.custom?.tokens??defaultPrice)+' ✦  ›'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
+    {!preview&&<View style={s.dock}><Button primary loading={busy} disabled={busy||!ready(state)||!available} label={saving?'Arşive kaydediliyor…':busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Fotoğrafları kontrol et · Ücretsiz  ›'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
   </SafeAreaView>;
 }
 export default function App(){
