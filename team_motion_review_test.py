@@ -20,10 +20,23 @@ class Review(unittest.TestCase):
         with self.assertRaises(ValueError):
             reviewed(DATA,{5:'Dönüş'})
 
+    def test_trim(self):
+        from team_motion_review import custom_range
+        from team_custom import suggest
+        data=dict(DATA,keep=3,wrist_hints={3:(9,'Bilek yukarı')})
+        selected=custom_range(data)
+        self.assertEqual(selected['cuts'],[72,144])
+        self.assertEqual(selected['wrist_hints'],{})
+        self.assertEqual(suggest(selected)[2],(3,3,3))
+        self.assertEqual(len(data['motion']),5)
+        for invalid in (True,0,6,1.5):
+            with self.assertRaises(ValueError):
+                custom_range(dict(data,keep=invalid))
+
     def test_frames(self):
         for i in range(5):
             positions=[p for p,_ in frames(VIDEO,DATA,i)]
-            self.assertEqual(len(set(positions)),3)
+            self.assertEqual(positions,[i*72,i*72+36,(i+1)*72-1])
             self.assertTrue(all(i*72<=p<(i+1)*72 for p in positions))
 
     def test_gui(self):
@@ -34,8 +47,14 @@ class Review(unittest.TestCase):
             review_motion(root,VIDEO,DATA,results.append)
             win=root.winfo_children()[0]
             buttons={b['text']:b for row in win.winfo_children() for b in row.winfo_children() if isinstance(b,tk.Button)}
-            for name in ('Dönüş','Sonraki ›','Yürüyüş','Geri al','Plana uygula'):
+            timeline=next(w for w in win.winfo_children() if isinstance(w,tk.Canvas))
+            root.update()
+            timeline.event_generate('<Button-1>',x=580,y=20)
+            buttons['Bu bölümde bitir'].invoke()
+            timeline.event_generate('<Button-1>',x=12,y=20)
+            for name in ('Dönüş','Sonraki ›','Bu bölümde bitir','Yürüyüş','Geri al','Plana uygula'):
                 buttons[name].invoke()
+            self.assertEqual(results[0]['keep'],2)
             self.assertEqual(results[0]['decisions'],{0:'Dönüş'})
             review_motion(root,VIDEO,results[0],results.append)
             root.winfo_children()[0].destroy()

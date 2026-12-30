@@ -14,12 +14,27 @@ def reviewed(data, decisions):
     return dict(data,original=original,motion=motion,decisions=dict(decisions))
 
 
+def custom_range(data):
+    """Keep the complete analysis for undo. Only the custom draft uses the selection."""
+    shots=data['motion']
+    keep=data.get('keep',len(shots))
+    if type(keep) is not int or not 1<=keep<=len(shots):
+        raise ValueError('Geçersiz son bölüm.')
+    if keep==len(shots):
+        return data
+    end=shots[keep-1][1]
+    return dict(data,motion=shots[:keep],seconds=end,frames=round(end*data['fps']),
+                cuts=data['cuts'][:keep-1],
+                wrist_hints={i:v for i,v in data.get('wrist_hints',{}).items() if i<keep},
+                cues=[v for v in data.get('cues',[]) if v[1]<=end])
+
+
 def frames(path, data, index):
     a,b,_ = data['motion'][index]
     start,end = round(a*data['fps']),round(b*data['fps'])
     cap = cv2.VideoCapture(str(path))
     try:
-        for fraction in (.15,.5,.85):
+        for fraction in (0,.5,1):
             pos = min(end-1,start+int((end-start)*fraction))
             if not cap.set(cv2.CAP_PROP_POS_FRAMES,pos):
                 raise ValueError('Kareye gidilemedi.')
@@ -46,6 +61,15 @@ def review_motion(parent,path,data,apply):
     index = 0
     heading = tk.Label(win,bg='#100d19',fg='#c6abff',font=('Segoe UI',12,'bold'))
     heading.pack(pady=10)
+    keep=data.get('keep',len(original))
+    timeline=tk.Canvas(win,width=620,height=48,bg='#100d19',highlightthickness=0)
+    timeline.pack(padx=10)
+    duration=original[-1][1]
+    def seek(event):
+        time=duration*event.x/620
+        target=next((i for i,(_,end,_) in enumerate(original) if time<end),len(original)-1)
+        move(target-index)
+    timeline.bind('<Button-1>',seek)
     strip = tk.Frame(win,bg='#100d19')
     strip.pack()
     cards = []
@@ -57,7 +81,29 @@ def review_motion(parent,path,data,apply):
     status.pack(pady=10)
     controls = tk.Frame(win,bg='#100d19')
     controls.pack()
+    trim=tk.Frame(win,bg='#100d19')
+    trim.pack()
+    def set_end(count):
+        nonlocal keep
+        keep=count
+        update()
+    tk.Button(trim,text='Bu bölümde bitir',command=lambda:set_end(index+1)).pack(side='left')
+    tk.Button(trim,text='Tümünü geri al',command=lambda:set_end(len(original))).pack(side='left')
+    length=tk.Label(trim,bg='#100d19',fg='#c6abff')
+    length.pack(side='left',padx=8)
     def update():
+        length.config(text=f'Özel taslak · {keep} bölüm · {original[keep-1][1]:.2f} sn')
+        timeline.delete('all')
+        for i,(a,b,_) in enumerate(original):
+            x,y=620*a/duration,620*b/duration
+            color='#302b39' if i>=keep else '#39766b' if i in decisions else '#573991'
+            timeline.create_rectangle(x,3,y,44,fill=color,outline='#100d19')
+            if y-x>22:
+                timeline.create_text((x+y)/2,23,text=str(i+1),fill='white')
+        a,b,_=original[index]
+        timeline.create_rectangle(620*a/duration,3,620*b/duration,44,outline='#ecdcff',width=2)
+        cut=620*original[keep-1][1]/duration
+        timeline.create_line(cut-1,0,cut-1,48,fill='#ffcd82',width=2)
         changed = sum(original[i][2]!=v for i,v in decisions.items())
         status.config(text=f"Seçim · {decisions.get(index,'İncelenmedi')}     |     {len(decisions)} incelendi · {changed} düzeltildi")
     def decide(label):
@@ -86,12 +132,12 @@ def review_motion(parent,path,data,apply):
             for button in controls.winfo_children():button.config(state='disabled')
             return
         for button in controls.winfo_children():button.config(state='normal')
-        for tile,(pos,img) in zip(cards,shots):
+        for name,tile,(pos,img) in zip(('İlk','Orta','Son'),cards,shots):
             tile.photo = ImageTk.PhotoImage(img,master=win)
-            tile.config(image=tile.photo,text=f"{pos/data['fps']:.2f} sn")
+            tile.config(image=tile.photo,text=f"{name} · #{pos} · {pos/data['fps']:.2f} sn")
     def commit():
         win.destroy()
-        apply(reviewed(data,decisions))
+        apply(reviewed(dict(data,keep=keep),decisions))
     nav=tk.Frame(win,bg='#100d19')
     nav.pack(pady=12)
     prev=tk.Button(nav,text='‹ Önceki',command=lambda:move(-1))

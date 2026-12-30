@@ -3,6 +3,7 @@ from pathlib import Path
 from statistics import median
 from team_cuts import PLANS
 from team_motion import inspect
+from team_motion_review import custom_range
 
 STYLES = [
     ('Kiremit kemerli avlu, sabit kamera, sabah ışığı.',
@@ -71,6 +72,8 @@ def brief(data, index):
              '',f'{title} · {len(prompts)} kombin · {len(prompts)*seconds} sn çıktı',
              'Her klipte aynı kişinin onaylı tam boy kombin görselini kullan.',
              'Kaynak videoyu yükleme. Aşağıdaki hareketler ekip önerisidir.']
+    if data.get('keep',0) and data['keep']<len(data['motion']):
+        lines.insert(3,f"Özel taslak · İlk {data['keep']} bölüm · {custom_range(data)['seconds']:.2f} sn")
     if data.get('motion'):
         lines[3:3] = ['Hareket tahmini · İlk 10 bölüm · Elle doğrula'] + [
             f'{a:.1f}–{b:.1f} sn  {label}' for a,b,label in data['motion'][:10]]
@@ -214,7 +217,7 @@ def open_rhythm(root, *, idea=None, apply=None):
         item=dict(version=1,idea=idea,sample=source.startswith('Örnek'),digest=digest,
                   plan=PLANS[selection.get()][0],fps=data['fps'],frames=data['frames'],
                   cuts=data['cuts'],labels=[r[2] for r in data.get('original',data['motion'])],
-                  decisions=data.get('decisions',{}))
+                  keep=data.get('keep',len(data['motion'])),decisions=data.get('decisions',{}))
         write_file(path,item,'Taslak kaydedildi')
     def export_package():
         if data is None:return
@@ -270,6 +273,8 @@ def open_rhythm(root, *, idea=None, apply=None):
             motion=[(a/fps,b/fps,x) for a,b,x in zip(bounds,bounds[1:],d['labels'])]
             restored=reviewed(dict(fps=fps,frames=frames,seconds=frames/fps,cuts=cuts,motion=motion),
                               {int(k):v for k,v in d['decisions'].items()})
+            restored['keep']=d.get('keep',len(motion))
+            custom_range(restored)
             expected=d['digest']
             if not isinstance(expected,str) or len(expected)!=64:raise ValueError
             brief(restored,index)
@@ -312,8 +317,9 @@ def open_rhythm(root, *, idea=None, apply=None):
         try:
             if auto:
                 from team_custom import suggest
-                plan=suggest(data,idea)
-                summary=(f"{len(data['motion'])} bölüm → {len(plan[1])} kombin önerisi · {sum(plan[2])} sn\n"
+                selected=custom_range(data)
+                plan=suggest(selected,idea)
+                summary=(f"{len(selected['motion'])} bölüm → {len(plan[1])} kombin önerisi · {sum(plan[2])} sn\n"
                          "Geçişler tam saniyeye yuvarlanır. Kısa bölümler birleşebilir. "
                          "60 sn üzerindeki süreler orantılı kısalır. Hareketleri ve kombin sayısını kontrol et. "
                          "Kurgu tamamlanınca analiz kapanır.")

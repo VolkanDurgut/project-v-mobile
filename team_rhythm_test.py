@@ -66,12 +66,13 @@ class Rhythm(unittest.TestCase):
                 from pathlib import Path
                 from team_motion_review import reviewed
                 def decide(parent,path,data,apply):
-                    apply(reviewed(data,{0:'Dönüş'}))
+                    apply(reviewed(dict(data,keep=3),{0:'Dönüş'}))
                 with patch('team_motion_review.review_motion',side_effect=decide):
                     top.winfo_children()[2].invoke()
                 row.winfo_children()[0].invoke()
                 text=box.get('1.0','end-1c')
                 self.assertIn('Ekip kontrolü',text)
+                self.assertIn('İlk 3 bölüm',text)
                 with TemporaryDirectory() as folder:
                     path=Path(folder)/'test.vplan'
                     with patch('tkinter.filedialog.asksaveasfilename',return_value=str(path)):

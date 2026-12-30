@@ -615,3 +615,7 @@ Windows'ta ekip-pose.cmd komşu project-v-pose-b40 sanal ortamını kullanır (M
 ## 042-B41 · Kısa hareket ve kapanış kontrolü
 
 Yeni analizde dört ardışık ölçümde tek bilek hareketi belirsiz ipucu olabilir. Kamera ölçek değişimi şüphesinde adım tahmini bastırılır. Karanlık son bölüm uyarısı otomatik kesmez. İpuçları oturumluk. MediaPipe bağlantı denemesi nedeniyle yöntem seçimi eklendi. Hayır standart OpenCV kullanır. Telemetri kapatıldığı doğrulanmadı. 18,1 sn klip standart modda kapanış uyarısı verdi. Bilek ve yakınlaştırma sentetik test edildi. 35 Python ve pilot geçti. Web ve cihaz denenmedi. Canlı harcama yok.
+
+## 042-B42 · Özel taslakta zaman çizelgesi
+
+Hareketleri incele ekranında çizgiden bölüm seç. İlk, orta ve son kareyi kontrol et. Bu bölümde bitir seçili bölümü dahil eder. Plana uygula ve Videodan özel taslak ile devam et. Hareket metinleri özel kurgu ekranında düzenlenir. .vplan keep değerini saklar, eski kayıtta tüm bölümler kullanılır. Kaynak ve hazır planlar değişmez. Standart analizde örnek 18,10 sn kaynağın 21. bölümü 13,32 sn sonunda bitti, özel taslak 13 sn oldu. 36 Python testi ve pilot geçti. Web ve telefon denenmedi. Harcama 0.
