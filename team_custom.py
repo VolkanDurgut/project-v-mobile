@@ -18,6 +18,13 @@ def checked(title, prompts, durations, cover):
     return title.strip(),tuple(p.strip() for p in prompts),tuple(durations),cover
 
 
+def require_motion(prompts):
+    missing=[str(i) for i,p in enumerate(prompts,1)
+             if 'belirsiz' in p.casefold().replace(chr(775),'')]
+    if missing:
+        raise ValueError('Hareket seç veya açıklamayı değiştir. Kombin ' + ', '.join(missing))
+
+
 def timeline(plan):
     title, prompts, times, cover=checked(*plan)
     ends=list(accumulate(times))
@@ -64,6 +71,19 @@ def editor(parent, previous, use):
     tk.OptionMenu(win,count,1,2,3,4,5).grid(row=1,column=1,sticky='w')
     label('Hareket açıklaması',2,1)
     label('Süre (sn)',2,2)
+    label('Hızlı seçim',2,3)
+    label('Belirsiz satırlara hareket yaz veya seç. Eksik taslağı kaydedebilirsin.',10,1)
+    choices={'Bakış':'Başını hafifçe kaldır ve kameraya bak.',
+             'Omuz':'Bir omzunu öne çevir, sonra merkeze dön.',
+             'Eller':'İki elini göğüs hizasına kaldır, avuçlarını kameraya çevir.',
+             'Geri adım':'Bir adım geri çekil ve dengeni koru.',
+             'Final':'Ağırlığını tek ayağına ver ve son pozu koru.'}
+    def replace(field,value):
+        field.delete(0,'end')
+        field.insert(0,value)
+        field.icursor(0)
+        field.xview_moveto(0)
+    menus=[]
     rows=[]
     for i in range(5):
         label(str(i+1),3+i,0)
@@ -72,10 +92,17 @@ def editor(parent, previous, use):
         seconds.insert(0,'4')
         prompt.grid(row=3+i,column=1,pady=3)
         seconds.grid(row=3+i,column=2,padx=8)
+        button=tk.Menubutton(win,text='Hareket seç ▾',bg='#c6abff')
+        menu=tk.Menu(button,tearoff=False)
+        button.configure(menu=menu)
+        for key,value in choices.items():
+            menu.add_command(label=key,command=lambda p=prompt,v=value:replace(p,v))
+        button.grid(row=3+i,column=3,padx=6)
+        menus.append(button)
         rows.append((prompt,seconds))
     def toggle(*args):
         for i,row in enumerate(rows):
-            for field in row:field.config(state='normal' if i<count.get() else 'disabled')
+            for field in (*row,menus[i]):field.config(state='normal' if i<count.get() else 'disabled')
     count.trace_add('write',toggle)
     toggle()
     label('Kapak karesi',8,0)
@@ -106,6 +133,7 @@ def editor(parent, previous, use):
             except ValueError:
                 raise ValueError('Süre ve kapak karesi için tam sayı gir.') from None
             plan=checked(name.get(),[p.get() for p,_ in active],times,frame)
+            if mode=='use':require_motion(plan[1])
             if mode=='copy':
                 text=prompt_text(plan)
                 if messagebox.askokcancel('Üretim metinlerini kopyala',text,parent=win):
@@ -122,7 +150,7 @@ def editor(parent, previous, use):
         except (OSError,ValueError,RecursionError) as error:
             messagebox.showerror('Plan',str(error),parent=win)
     bar=tk.Frame(win,bg='#0d0a13')
-    bar.grid(row=10,columnspan=3,pady=12)
+    bar.grid(row=11,columnspan=4,pady=12)
     for key,text in [('load','Plan aç'),('save','Yeni dosyaya kaydet'),('copy','Metinleri kopyala'),('use','Geçişleri incele ve uygula')]:
         tk.Button(bar,text=text,bg='#c6abff',command=lambda k=key:action(k)).pack(side='left',padx=4)
 
@@ -133,7 +161,7 @@ def suggest(data, title=None):
         'Dönüş':'Dönüş · Omzunu kameraya yaklaştır, çeyrek tur dön ve dur.',
         'Yürüyüş':'Yürüyüş · Kameraya doğru kısa bir adım at, bakışını sabitle.',
         'Poz değişimi':'Poz değişimi · Ağırlığını diğer ayağına ver ve omuzlarını çevir.',
-        'Belirsiz':'Belirsiz · Öneri olarak kameraya bak ve sabit dur. Hareketi kontrol et.'
+        'Belirsiz':'Belirsiz'
     }
     shots=data['motion']
     length=data['seconds']
@@ -156,13 +184,14 @@ def suggest(data, title=None):
         dominant=max(votes,key=votes.get,default='Belirsiz')
         if votes.get(dominant,0)<=(end-start)*.5:
             dominant='Belirsiz'
-        prompts.append(actions[dominant])
+        prompts.append('Belirsiz · Hareket seç' if dominant=='Belirsiz' else actions[dominant])
         durations.append(end-start)
     return checked((title or '').strip()[:48] or 'Yeni seçki',prompts,durations,durations[0]*12)
 
 
 def prompt_text(plan):
     _,prompts,times,_=checked(*plan)
+    require_motion(prompts)
     return '\n\n'.join(
         f'Kombin {i} · Hedef {seconds} sn. Onaylı kombin görselini kullan. '
         f'Dikey 9:16, sabit kamera, tek yetişkin, tam boy. {action} '

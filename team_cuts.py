@@ -15,11 +15,12 @@ PLANS = [
 
 
 def cut(plan, sources, folder):
-    from team_custom import checked
+    from team_custom import checked, require_motion
     title, prompts, times, cover = plan
     if type(times) is int:
         times = (times,)*len(prompts)
     _, prompts, times, cover = checked(title,prompts,times,cover)
+    require_motion(prompts)
     files = [Path(x).resolve() for x in sources]
     if len(files) != len(prompts) or len(set(files)) != len(files):
         raise ValueError('Her çekim için ayrı bir klip seç.')
@@ -125,7 +126,7 @@ def open_plans(root, apply, *, initial=None, suggested=None):
         custom=None
         selection.set(package[0])
         describe()
-    from team_custom import timeline
+    from team_custom import timeline, require_motion
     def use(plan):
         nonlocal package, custom
         package=None
@@ -157,6 +158,11 @@ def open_plans(root, apply, *, initial=None, suggested=None):
         plan = custom or PLANS[selection.get()]
         if package:
             plan=(package[1],*plan[1:])
+        try:
+            require_motion(plan[1])
+        except ValueError as error:
+            messagebox.showerror('Plan',str(error),parent=win)
+            return
         paths = []
         for i,prompt in enumerate(plan[1]):
             path = filedialog.askopenfilename(parent=win,title=f'{i+1}. {prompt}' if not custom else f'{i+1}. En az {plan[2][i]+1} sn · {prompt}',filetypes=[('Video','*.mp4 *.mov *.m4v')])

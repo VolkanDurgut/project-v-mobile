@@ -73,6 +73,12 @@ class Custom(unittest.TestCase):
         self.assertIn('Poz değişimi',plan[1][1])
         self.assertEqual(prompt_text(plan).count('Dikey 9:16'),2)
         long=suggest(dict(seconds=120,motion=[(i,i+10,'Belirsiz') for i in range(0,120,10)]))
+        with self.assertRaisesRegex(ValueError,'1, 2, 3, 4, 5'):
+            prompt_text(long)
+        old='Belirsiz · Öneri olarak kameraya bak ve sabit dur. Hareketi kontrol et.'
+        with self.assertRaisesRegex(ValueError,'Kombin 2'):
+            prompt_text(('Eski',('Dön',old),(4,4),48))
+        self.assertNotIn('sabit dur',str(long))
         self.assertEqual(sum(long[2]),60)
         self.assertEqual(len(long[2]),5)
         self.assertTrue(all('Belirsiz' in text for text in long[1]))

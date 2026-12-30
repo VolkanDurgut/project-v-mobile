@@ -137,6 +137,9 @@ class DirectCut(unittest.TestCase):
             draft=win.winfo_children()[-1]
             edit=draft.winfo_children()[-1]
             self.assertEqual(edit.title(),'Project V · Özel kurgu')
+            for widget in edit.winfo_children():
+                if type(widget) is tk.Menubutton and widget['state']=='normal':
+                    widget.nametowidget(str(widget['menu'])).invoke(0)
             buttons=edit.winfo_children()[-1].winfo_children()
             with patch.object(draft,'clipboard_clear'),patch.object(draft,'clipboard_append') as copied:
                 buttons[-2].invoke()

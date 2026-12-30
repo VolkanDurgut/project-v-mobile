@@ -590,3 +590,7 @@ Ekip stüdyosu → Video ritminden hareket metni hazırla → izinli yerel video
 Geçişler tam saniyeye yuvarlanır. Aynı zamana gelenler birleşir. En kısa komşu çiftler en fazla beş bölüm kalana kadar birleştirilir. 60 saniyeyi aşan kaynaklar orantılı kısalır. Baskın hareket sürenin yarısını geçmezse belirsiz gösterilir. Kombin sayısı sahne önerisidir. Kıyafet tanıma veya canlı model çağrısı yoktur. İlk sahnenin ortası kapak önerisidir.
 
 23 Python testi, pilot ve ekip medya kontrolleri geçti. Panoya yazma simüle edildi. Web ve fiziksel telefon test edilmedi. Bütçe 0.
+
+## 042-B36 · Belirsiz hareketleri ekip tamamlar
+
+Özel kurguda otomatik sabit poz kaldırıldı. Hareket seç menüsü veya serbest metin kullanılır. Belirsiz satırlar kaydedilebilir. Eski taslaklar dahil kopyalama, uygulama ve kesim öncesi eksik satırlar bildirilir. Hareket tanıma modeli değişmedi. Sosyal medya kapanışını elle ayır. 23 Python testi, pilot ve ekip medya testleri geçti. Web ve cihaz doğrulanmadı. Canlı harcama 0.
