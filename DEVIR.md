@@ -598,3 +598,7 @@ Geçişler tam saniyeye yuvarlanır. Aynı zamana gelenler birleşir. En kısa k
 ## 042-B37 · Merkezde hareket yönü
 
 Belirsiz sahnelerde art arda en az iki uyumlu ölçüm varsa kaynak zamanı ve yön gösterilir. Kesimler atlanır. Bu bir poz tespiti değildir. Kopyalama ve uygulama için ekip hareketi yazmalı veya seçmeli. Örnekte 5 sahneden 2 yön ipucu çıktı. Düzeltme sonrası 13 hedefli Python testi ve pilot geçti. Ekip medya testinde aralıklı ECONNRESET araştırılmalı. Web ve telefon denenmedi. Harcama 0.
+
+## 042-B38 · Yerel medya bağlantısı
+
+Medya testinde Python işlemleri artık Node sunucusunu bloke etmiyor. Yalnız GET /sync için ECONNRESET veya UND_ERR_SOCKET alınırsa mevcut 6 saniye içinde bir kez yeniden dene. POST ve HTTP hataları tekrarlanmaz. team-media-test üç kez geçti. sync-test, catalog-sync-test ve pilot-test geçti. Web ve fiziksel cihaz denenmedi. iOS hata kodu eşleşmesi henüz doğrulanmadı. MediaPipe etkin Python ortamında yok, depoda .task modeli yok. Sonraki adım isteğe bağlı çevrimdışı poz takibi. Canlı harcama 0.

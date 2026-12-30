@@ -9,6 +9,25 @@ async function test(){
   for(const ip of ['0.0.0.0','192.168.1.256','8.8.8.8','010.0.0.1'])assert.ok(!privateIp(ip))
   assert.ok(privateIp('192.168.1.124'))
   assert.throws(()=>connect('bad'))
+  const reset=Object.assign(new TypeError('reset'),{cause:{code:'ECONNRESET'}})
+  let calls=0
+  const recover=connect(code,async(url,options)=>{
+    if(++calls===1)throw reset
+    return fetch(url,options)
+  })
+  assert.equal((await recover.sync()).jobs.length,0)
+  assert.equal(calls,2)
+  calls=0
+  const broken=connect(code,async()=>{calls++;throw reset})
+  await assert.rejects(broken.sync(),/reset/)
+  assert.equal(calls,2)
+  await assert.rejects(broken.submit(0,2,{}),/reset/)
+  await assert.rejects(broken.decide('x','receipt'),/reset/)
+  assert.equal(calls,4)
+  const denied=connect(code,async()=>{calls++;return {ok:false,status:401}})
+  await assert.rejects(denied.sync(),/401/)
+  assert.equal(calls,5)
+  console.log('PASS 042-B38 one reset retry on sync only, no POST or 401 retry')
   let lost=true
   const client=connect(code,async(url,options)=>{
     const response=await fetch(url,options)

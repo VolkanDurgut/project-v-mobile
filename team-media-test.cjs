@@ -1,22 +1,24 @@
 'use strict'
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path')
-const {execFileSync}=require('node:child_process')
+const execFile=require('node:util').promisify(require('node:child_process').execFile)
 const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'projectv-'))
 const media=require('./team-media.cjs').mediaLibrary(root)
 const db=require('./job-service.cjs').createJobService(':memory:')
 const api=require('./local-demo.cjs').localDemo(db,{media})
 const {demo,start}=require('./mobile/demo')
 const {update,initial,ready,current}=require('./mobile/studio')
-function python(code){
- return execFileSync('python',['-B','-c','from team_studio import *; import sys; root=Path(sys.argv[1]); '+code,root],{cwd:__dirname,encoding:'utf8'}).trim()
+// Keep the local HTTP server and idle socket timers running during video edits.
+async function python(code){
+ const {stdout}=await execFile('python',['-B','-c','from team_studio import *; import sys; root=Path(sys.argv[1]); '+code,root],{cwd:__dirname,encoding:'utf8',windowsHide:true})
+ return stdout.trim()
 }
 async function test(){
  const url=await api.listen(0,false)
  const client=require('./mobile/sync').connect(url.slice(7)+':'+api.session('tester'))
- const id=python("print(save('Local',1,2,65,'mobile/clips/outfit.mp4','mobile/clips/look0.jpg',True,True,root))")
+ const id=await python("print(save('Local',1,2,65,'mobile/clips/outfit.mp4','mobile/clips/look0.jpg',True,True,root))")
  assert.deepEqual((await client.sync()).team,[])
- python("toggle(root,next(root.glob('*.draft')))")
+ await python("toggle(root,next(root.glob('*.draft')))")
  const [item]=(await client.sync()).team
  assert.equal(item.id,id)
  const {checkAction}=require('./mobile/team')
@@ -51,14 +53,14 @@ async function test(){
  assert.equal(demo(run,{type:'cancel'}).balance,100)
  const review=demo(demo(run,{type:'tick',step:0}),{type:'tick',step:1})
  assert.equal(demo(review,{type:'approve'}).balance,35)
- python("toggle(root,next(root.glob('*.json')))")
+ await python("toggle(root,next(root.glob('*.json')))")
  assert.deepEqual((await client.sync()).team,[])
  assert.equal((await fetch(clip.uri,{headers:clip.headers})).status,404)
  const blocked=await checkAction(client,item,{type:'approve'})
  assert.equal(blocked.action.type,'cancel')
  assert.equal(demo(review,blocked.action).balance,100)
  assert.equal((await checkAction(client,item,begin)).action.type,'exit')
- const packaged=python([
+ const packaged=await python([
    'from team_rhythm import production_package',
    'from team_cuts import package_plan,PLANS,cut,TemporaryDirectory',
    'tmp=TemporaryDirectory()',

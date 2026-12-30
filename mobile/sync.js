@@ -14,8 +14,16 @@ function connect(code,request=fetch){
     const ctrl=new AbortController()
     const timer=setTimeout(()=>ctrl.abort(),6000)
     try{
-      const response=await request(base+path,{method:data?'POST':'GET',signal:ctrl.signal,
+      const send=()=>request(base+path,{method:data?'POST':'GET',signal:ctrl.signal,
         headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)})
+      let response
+      try{response=await send()}
+      catch(error){
+        // Only replay a read after a transport reset, within the original deadline.
+        const code=error?.cause?.code??error?.code
+        if(path!=='/sync'||data||ctrl.signal.aborted||!['ECONNRESET','UND_ERR_SOCKET'].includes(code))throw error
+        response=await send()
+      }
       if(!response.ok)throw Error(String(response.status))
       return await response.json()
     }finally{clearTimeout(timer)}
