@@ -9,7 +9,14 @@ class File {
   get size(){return files.get(this.uri)?.size}
   get md5(){return files.get(this.uri)?.hash}
   create(){files.set(this.uri,'')}
-  write(text){files.set(this.uri,text)}
+  write(text){
+    if(File.failNext&&this.name.endsWith('.json')){
+      File.failNext=false
+      files.set(this.uri,'{')
+      throw Error('DISK')
+    }
+    files.set(this.uri,text)
+  }
   textSync(){return files.get(this.uri)}
   async copy(target){
     files.set(target.uri,files.get(this.uri))
@@ -90,6 +97,26 @@ async function test(){
   assert.equal(open().load(),null)
   console.log('PASS 043-K partial draft, restart, order, rollback, invalid path and deletion')
   assert.deepEqual(a.list().map(x=>x.uri),[look])
+  const id=open().drafts()[0].id
+  assert.throws(()=>a.rename(id,'   '),/INVALID/)
+  assert.throws(()=>a.rename(id,'x'.repeat(41)),/INVALID/)
+  a.rename(id,'  İş günü  ')
+  const before=open().load(id)
+  assert.equal(before.name,'İş günü')
+  photo(8)
+  File.failNext=true
+  await assert.rejects(b.updateDraft(id,{template:0,face:null,looks:[src,look]}),/DISK/)
+  assert.deepEqual(open().load(id),before)
+  assert.equal(a.list().length,1)
+  await b.updateDraft(id,{template:0,face:null,looks:[src,look]})
+  const saved=open().load(id)
+  assert.equal(saved.template,0)
+  assert.equal(saved.name,before.name)
+  assert.equal(saved.looks[1],look)
+  assert.equal(open().drafts().length,1)
+  a.remove(saved.looks[0])
+  assert.equal(open().load(id),null)
+  console.log('PASS 043-M rename, update, restart and partial write recovery')
   const other={photos:[src,look]}
   const state=demo({...start,productions:[{title:'A',seconds:8,photos:[face,look]},other]},{type:'removeArchived',uri:face})
   assert.deepEqual(state.productions,[{title:'A',seconds:8,count:1},other])

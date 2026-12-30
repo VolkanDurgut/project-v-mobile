@@ -13,7 +13,7 @@ import {Asset} from 'expo-asset';
 import {Platform,Share} from 'react-native';
 const {shareClip}=require('./shareClip');
 import React,{useReducer,useRef,useState,useEffect} from 'react';
-import {ActivityIndicator,useWindowDimensions,Alert,AppState,Image,Pressable,ScrollView,StatusBar,StyleSheet,Text,View} from 'react-native';
+import {ActivityIndicator,useWindowDimensions,Alert,AppState,Image,TextInput,Pressable,ScrollView,StatusBar,StyleSheet,Text,View} from 'react-native';
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import * as Picker from 'expo-image-picker';
 import {useVideoPlayer,VideoView} from 'expo-video';
@@ -284,12 +284,20 @@ function Studio({restart}){
   }
   const [drafts,setDraft]=useState(readDraft)
   const [draftPanel,panel]=useState(false)
-  function saveDraft(){
-    Alert.alert('Taslak kaydedilsin mi?', 'Seçtiğin selfie ve kombinler cihazdaki medya arşivine kopyalanır. Taslağı silsen de fotoğraflar arşivde kalır.',[
+  const [activeId,setActiveId]=useState(null)
+  const [editing,setEditing]=useState(null)
+  const currentDraft=drafts?.find(d=>d.id===activeId&&!d.invalid)
+  function saveDraft(target){
+    const question=target?'“'+(target.name||templates[target.template][0])+'” güncellensin mi?':'Yeni taslak kaydedilsin mi?'
+    Alert.alert(question, 'Seçtiğin selfie ve kombinler cihazdaki medya arşivine kopyalanır. Taslağı silsen de fotoğraflar arşivde kalır.',[
       {text:'Vazgeç',style:'cancel'},{text:'Kaydet',onPress:async()=>{
         if(gate.current)return
         gate.current=true;lock(true);setSaving(true)
-        try{await archive.addDraft(state);setDraft(readDraft());refreshLibrary(archive.list());panel(true)}
+        try{
+          if(target)await archive.updateDraft(target.id,state)
+          else setActiveId(await archive.addDraft(state))
+          setDraft(readDraft());refreshLibrary(archive.list());panel(true)
+        }
         catch(e){setDraft(readDraft());Alert.alert('Taslak kaydedilemedi',e.message==='FULL'?'Arşiv dolu. Yer açıp tekrar dene.':'Fotoğrafları ve boş alanı kontrol et.')}
         finally{gate.current=false;lock(false);setSaving(false)}
       }}
@@ -301,7 +309,7 @@ function Studio({restart}){
       setDraft(rows)
       const fresh=rows?.find(row=>row.id===id)
       if(!fresh||fresh.invalid)return Alert.alert('Taslak açılamadı')
-      panel(false);change({type:'restore',draft:{template:fresh.template,face:fresh.face,looks:fresh.looks}});focusSlot(fresh.face?-1:0);setSwitching(false)
+      setActiveId(id);setEditing(null);panel(false);change({type:'restore',draft:{template:fresh.template,face:fresh.face,looks:fresh.looks}});focusSlot(fresh.face?-1:0);setSwitching(false)
     }
     if(face||looks.length)Alert.alert('Taslak açılsın mı?','Mevcut seçimlerin yerini kayıtlı taslak alacak.',[
       {text:'Vazgeç',style:'cancel'},{text:'Aç',onPress:apply}])
@@ -417,6 +425,7 @@ function Studio({restart}){
   }
   const [title,min,max,seconds]=require('./studio').current(state),remaining=max-looks.length;
   const change=(action,keepPreview=false)=>{
+    if(action.type==='reset'||action.type==='custom')setActiveId(null)
     if(!keepPreview)show(false);
     focusSlot(prev=>require('./studio').nextSlot(prev,looks.length,action));
     dispatch(action);
@@ -578,27 +587,41 @@ function Studio({restart}){
         </View>:<>
           <View style={s.row}>
             <Button label={'Taslaklarım · '+(drafts?.length??'—')} onPress={()=>{setDraft(readDraft());panel(true)}}/>
-            {!state.custom&&(face||looks.length>0)&&<Button label="Yeni taslak kaydet" onPress={saveDraft}/>}
+            {!state.custom&&(face||looks.length>0)&&<Button label="Yeni taslak kaydet" onPress={()=>saveDraft(null)}/>}
           </View>
-          {draftPanel&&<Sheet title="Taslaklarım" close={()=>panel(false)}>
+          {currentDraft&&!state.custom&&(face||looks.length>0)&&<Button label={'Güncelle · '+(currentDraft.name||templates[currentDraft.template][0])} onPress={()=>saveDraft(currentDraft)}/>}
+          {draftPanel&&<Sheet title="Taslaklarım" close={()=>{setEditing(null);panel(false)}}>
             {!drafts?<Text style={s.warn}>Arşiv okunamadı.</Text>:drafts.length===0?
               <Text style={s.copy}>Bir selfie veya kombin seçip “Yeni taslak kaydet” ile burada saklayabilirsin.</Text>:
               drafts.map(d=><View key={d.id} style={s.tile}>
                 {!d.invalid?<View style={{flexDirection:'row',gap:14,alignItems:'center'}}>
                   <Image source={{uri:d.looks[0]??d.face}} style={{width:72,height:96,borderRadius:12}}/>
                   <View style={{flex:1,gap:5}}>
-                    <Text style={s.name}>{templates[d.template][0]}</Text>
+                    <Text style={s.name}>{d.name||templates[d.template][0]}</Text>
+                    {d.name&&<Text style={s.copy}>{templates[d.template][0]}</Text>}
                     <Text style={s.copy}>{d.looks.length} kombin · {d.face?'Selfie var':'Selfie eksik'}</Text>
                     <Text style={s.copy}>{d.id?new Date(d.id).toLocaleString('tr-TR'):'Önceki kayıt'}</Text>
                   </View>
                 </View>:<Text style={s.warn}>Taslak okunamadı</Text>}
-                <View style={s.row}>
+                {editing?.id===d.id?<View style={s.stack}>
+                  <TextInput accessibilityLabel="Taslak adı" maxLength={40} value={editing.name}
+                    style={[s.copy,{borderWidth:1,borderColor:'#c6abff',padding:12,borderRadius:12}]}
+                    onChangeText={name=>setEditing({id:d.id,name})}/>
+                  <View style={s.row}>
+                    <Button label="Vazgeç" onPress={()=>setEditing(null)}/>
+                    <Button primary label="Adı kaydet" disabled={!editing.name.trim()} onPress={()=>{
+                      try{archive.rename(d.id,editing.name);setEditing(null);setDraft(readDraft())}
+                      catch{Alert.alert('Ad kaydedilemedi')}
+                    }}/>
+                  </View>
+                </View>:<View style={s.row}>
+                  {!d.invalid&&<Button label="Adını değiştir" onPress={()=>setEditing({id:d.id,name:d.name||templates[d.template][0]})}/>}
                   {!d.invalid&&<Button primary label="Taslağı aç" onPress={()=>resumeDraft(d.id)}/>}
                   <Button label="Sil" onPress={()=>Alert.alert('Taslak silinsin mi?','Arşivdeki fotoğraflar korunur.',[
                     {text:'Vazgeç',style:'cancel'},{text:'Sil',style:'destructive',onPress:()=>{
-                      try{archive.forget(d.id);setDraft(readDraft())}catch{Alert.alert('Taslak silinemedi')}
+                      try{archive.forget(d.id);if(activeId===d.id)setActiveId(null);setDraft(readDraft())}catch{Alert.alert('Taslak silinemedi')}
                     }}])}/>
-                </View>
+                </View>}
               </View>)}
           </Sheet>}
           {studioClip&&!clipTest&&!watching&&<Player compact key={state.custom?.id??template} uri={studioClip}/>}

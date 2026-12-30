@@ -713,3 +713,7 @@ Yerleşik şablonlarda onayla kaydet. Selfie ve kombinler medya arşivinde, sır
 ## 043-L · Taslaklarım
 
 Stüdyoda yerleşik şablonlarla birden çok yerel kayıt. İlk kombin veya selfie kapaktır. Eski kayıt korunur. Yeni kayıt ayrı oluşturulur. Taslak silme arşivi etkilemez. Arşiv fotoğrafını silmek ona bağlı taslakları kaldırır. 24 fotoğraf arşiv sınırı sürüyor. Arşiv, stüdyo, showcase, pilot ve JSX kontrolleri geçti. Web ve cihaz denenmedi. Canlı işlem yok.
+
+## 043-M · Taslak adları ve güncelleme
+
+Taslaklarım içinde ad değiştirilebilir (1–40 karakter). Açılan veya yeni kaydedilen taslağı onayla güncelle ya da yeni kayıt oluştur. Güncelleme eski arşiv fotoğraflarını silmez. Yarım yazmada önceki kayıt yedekten okunur. Arşiv simülasyonu, stüdyo, pilot ve JSX kontrolleri geçti. Web ve cihaz denenmedi. Canlı işlem yok.
