@@ -42,14 +42,14 @@ for(width of [320,390,430]){
 }
 console.log('PASS showcase: all categories, favorites and navigation at 3 simulated widths')
 
-function component(path){
+function component(path,name='default'){
   const result={}
   const compiled=require('@babel/core').transformFileSync(require.resolve(path),{
     cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']
   }).code
   new Function('require','exports',compiled)(n=>n==='react'?react:n==='react-native'?native:
-    n==='./EmptyState'?component(n):n.endsWith('.png')?n:require(n),result)
-  return result.default
+    n==='./covers'?covers:n==='./EmptyState'?component(n):n.endsWith('.png')?n:require(n),result)
+  return result[name]
 }
 function labels(el){
   if(Array.isArray(el))return el.map(labels).join(' ')
@@ -90,11 +90,11 @@ function renderFeed(){
   return discovery.default({stream:true,id:selected??0,select:id=>{selected=id},openDetail:selected!==null,
     team:[],favorites:[],videos:{},picks:[],Player:'Player'})
 }
-function findBack(el){
-  if(Array.isArray(el))return el.map(findBack).find(Boolean)
+function findBack(el,label="‹  Akışa dön"){
+  if(Array.isArray(el))return el.map(child=>findBack(child,label)).find(Boolean)
   if(!React.isValidElement(el))return
-  if(el.type==='Pressable'&&el.props.children?.props?.children==='‹  Akışa dön')return el.props.onPress
-  return findBack(el.props.children)
+  if(el.type==='Pressable'&&el.props.children?.props?.children===label)return el.props.onPress
+  return findBack(el.props.children,label)
 }
 const feed=renderFeed()
 const nextClip=feed.props.items[1]
@@ -118,3 +118,17 @@ assert.equal(previewLabel(0,samples),'Örnek video')
 assert.equal(previewLabel(0,samples,{0:'local'}),'Galeri videosu')
 assert.equal(previewLabel(7,samples),'Görsel önizleme')
 console.log('PASS 042-B30 preview labels, video filter, team picks, gallery and empty results')
+
+const Library=component('./Navigation','Library')
+const opened=[],entered=[]
+pressAll(Library({favorites:[3,0],persistent:true,demos:samples,videos:{},
+  toggle:()=>{},go:()=>{},open:id=>opened.push(id),enter:id=>entered.push(id)}))
+assert.deepEqual(opened,[3,0])
+assert.deepEqual(entered,[3,0])
+slots.length=cursor=0
+selected=0
+const favorite=discovery.default({fromFavorites:true,openDetail:true,id:selected,select:id=>{selected=id},
+  team:[],favorites:[0],videos:{},picks:[],Player:'Player'})
+findBack(favorite,'‹  Favorilere dön')()
+assert.equal(selected,null)
+console.log('PASS 043-G favorite preview, direct studio selection and back')

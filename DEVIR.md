@@ -682,3 +682,7 @@ Stüdyoda 2–5 kombinle selfie gerekmeden yerel slayt gösterisi açılır. Şa
 ## 043-F · Son kontrolde fotoğraf değiştirme
 
 Stüdyo düğmesi ücretsiz kontrolü belirtir. Uyarılı satırdan selfie veya kombin galeriden seçilip kırpılır. Sıra korunur, değişen seçim yeniden kontrol edilir. Medya, stüdyo, önizleme, pilot ve JSX kontrolleri geçti. Web ve fiziksel cihaz denenmedi. Canlı API ve ödeme yok.
+
+## 043-G · Favorilerden Stüdyo’ya geçiş
+
+Kayıtlı şablondaki Stüdyoda kullan düğmesi mevcut kombin sınırı kontrolünü kullanır. Favorilerden açılan detay aynı sekmeye döner. Liste kaydırma konumu saklanmaz. Showcase, studio, pilot ve JSX kontrolü geçti. Web ve cihaz denenmedi. Canlı işlem yok.

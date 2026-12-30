@@ -29,7 +29,7 @@ function Cover({id}){
       style={{height:'100%',aspectRatio:358/539,alignSelf:'center',borderRadius:15}}/>
   </View>;
 }
-export default function Discover({go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({fromFavorites,go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [tag,setTag]=React.useState(null);
   const [local,setLocal]=React.useState(null);
   const [count,filter]=React.useState(null);
@@ -75,7 +75,7 @@ export default function Discover({go,balance,stream,favorites,toggleFeed,team,cl
   </>;
   return <View style={{flex:1}}><ScrollView keyboardShouldPersistTaps="handled" ref={page} scrollEventThrottle={100}
     onScroll={e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)} contentContainerStyle={s.page}>
-    {detail?<Pressable style={[s.link,{alignSelf:'flex-start'}]} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.heading}>{feed?'‹  Akışa dön':'‹  Şablonlar'}</Text></Pressable>:<>
+    {detail?<Pressable style={[s.link,{alignSelf:'flex-start'}]} onPress={()=>{select(null);setDetail(false);}} accessibilityRole="button"><Text style={s.heading}>{fromFavorites?'‹  Favorilere dön':feed?'‹  Akışa dön':'‹  Şablonlar'}</Text></Pressable>:<>
     <Pressable style={s.link} onPress={()=>setBrowse(false)}><Text style={s.heading}>‹  Şablonlar</Text></Pressable>
     <View style={s.line}>
       <Text style={s.title}>Keşfet</Text>

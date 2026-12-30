@@ -14,7 +14,7 @@ export function Heart({saved,toggle,name}){
     <Text style={[s.icon,s.lilac]}>{saved?'♥':'♡'}</Text>
   </Pressable>;
 }
-export function Library({demos,videos,persistent,favorites,toggle,open,go}){
+export function Library({demos,videos,persistent,favorites,toggle,open,go,enter}){
   return <ScrollView contentContainerStyle={s.page}>
     <Text style={s.brand}>V    /    KOLEKSİYON</Text><Text style={s.title}>Favoriler</Text>
     <Text style={s.copy}>{favorites.length?(persistent?'Favorilerin bu cihazda saklanır.':'Yalnızca bu oturumda kullanılabilir.'):'Beğendiğin şablonları kalbe dokunarak buraya kaydet.'}</Text>
@@ -33,7 +33,7 @@ export function Library({demos,videos,persistent,favorites,toggle,open,go}){
     </View>}
     {favorites.map(id=>{
       const [name,min,max,time]=templates[id];
-      return <View key={id} style={s.row}>
+      return <View key={id} style={{gap:6}}><View style={s.row}>
         <Image source={covers[id]} style={{width:54,height:81,borderRadius:10}}/>
         <Pressable accessibilityRole="button" style={{flex:1,gap:6}} onPress={()=>open(id)}>
           <Text style={s.name}>{name}</Text>
@@ -41,6 +41,8 @@ export function Library({demos,videos,persistent,favorites,toggle,open,go}){
           <Text style={s.lilac}>{require('./catalog').previewLabel(id,demos,videos)}  →</Text>
         </Pressable>
         <Heart name={name} saved toggle={()=>toggle(id)}/>
+      </View>
+      <Action text="Stüdyoda kullan" onPress={()=>enter(id)}/>
       </View>;
     })}
     <Action text="Şablonları keşfet" onPress={()=>go(0)}/>

@@ -490,21 +490,23 @@ function Studio({restart}){
     <Account key={page} page={page} session={session} send={send} go={go} Preview={Preview}/>
     {tabs}
   </SafeAreaView>;
-  if(page!==0&&page!==1&&page!==8)return <SafeAreaView style={s.bg}>
+  const favoriteDetail=page===2&&inspected!==null;
+  const enterStudio=i=>{if(select(i))go(1);};
+  if(page!==0&&page!==1&&page!==8&&!favoriteDetail)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     {page===2&&<><Header go={go} balance={session.balance}/>{historyTabs}</>}
     {page===-1?<Intro go={go} trial={trialStart} Player={Player} demos={demos}/>:page===2?
-      <Library demos={demos} videos={videos} persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={id=>{go(0);inspect(id);}}/>:
+      <Library demos={demos} videos={videos} persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={inspect} enter={enterStudio}/>:
       <Profile clearLocal={clearLocal} persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
-  if(page===0||page===8)return <SafeAreaView style={s.bg}>
+  if(page===0||page===8||favoriteDetail)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover key={page} stream={page===8} go={go} balance={session.balance} team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+      <Discover fromFavorites={favoriteDetail} key={page} stream={page===8} go={go} balance={session.balance} team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
-        enter={i=>{if(select(i))go(1);}} Player={Player}/>
+        enter={enterStudio} Player={Player}/>
     </View>
     {tabs}
   </SafeAreaView>;
