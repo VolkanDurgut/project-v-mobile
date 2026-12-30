@@ -721,3 +721,7 @@ Taslaklarım içinde ad değiştirilebilir (1–40 karakter). Açılan veya yeni
 ## 043-N · Video akışı
 
 Yerleşik ve ekip kliplerinde komşu kapakları ve ilk kareye kadar yükleme görünümünü ekledik. Galeri klibinde yalnız yükleme yazısı var. Mor çubuk oynatıcı süresini izler. Akış duraklatma durumunu korur. Showcase, pilot ve JSX kontrolleri geçti. Web ve fiziksel cihaz denenmedi. Ücretli işlem yok.
+
+## 043-O · Kapak kadrajı ve Araçlar
+
+Sekiz konsept kapak 358 × 539. Keşfet kartları ve Araçlar kapak oranını korur. Araçlar şablon süresi ve kombin bilgisini katalogdan okur. Üç yerel örnek 360 × 640, 24 fps, süreler 6/8/15 sn. Showcase bileşen simülasyonu ve pilot geçti. Web ve fiziksel cihaz denenmedi. Klip içerikleri değişmedi.

@@ -178,3 +178,24 @@ console.log('PASS 043-H vertical and horizontal restore, layout order and shorte
   assert.equal(tick,null)
   console.log('PASS 043-N feed progress, duration, bounds, loop and cleanup')
 }
+
+for(width of [320,390,430]){
+  const actions=[]
+  const tools=ui.Tools({open:id=>actions.push(id),trial:()=>actions.push('trial'),go:id=>actions.push(id)})
+  pressAll(tools)
+  assert.deepEqual(actions,[0,4,2,'trial',7])
+  for(const card of tools.props.children[1]){
+    const image=card.props.children[0]
+    assert.equal(image.props.resizeMode,'contain')
+    assert.equal(image.props.style.aspectRatio,358/539)
+  }
+  const shelves=ui.Shelves({tag:4,favorites:[],picks:[],team:[],demos:{}})
+  function portrait(el){
+    if(Array.isArray(el))return el.map(portrait).find(Boolean)
+    if(!React.isValidElement(el))return
+    if(el.props.source===covers[4]&&el.props.resizeMode==='contain')return el
+    return portrait(el.props.children)
+  }
+  assert.ok(portrait(shelves))
+}
+console.log('PASS 043-O portrait and tool cover fit, five actions at three simulated widths')

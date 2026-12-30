@@ -76,13 +76,18 @@ export function Shelves({memory={},open,search,go,team,client,local,picks,trial,
     const inputs=min===0?'Selfie · Kombin isteğe bağlı':(min===max?min:min+'–'+max)+' kombin';
     return <View key={id} style={{width:size}}>
       <Tap label={title+' · '+inputs+' · '+seconds+' saniye · '+kind} onPress={()=>open(id)}>
-        <View style={[s.card,{height:wide?Math.min(340,width*.76):w*1.52}]}>
-          <Image source={pics[id]} style={wide?s.topImage:{width:'100%',height:'100%'}} resizeMode="cover"/>
-          <View style={s.duration}><Text style={s.txt}>{(videos[id]||demos[id])?'▶  ':''}{seconds} sn</Text></View>
+        <View style={wide?s.feature:null}>
+          <View style={[s.card,{width:wide?Math.min(size*.46,210):size,aspectRatio:358/539}]}>
+            <Image source={pics[id]} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
+            <View style={s.duration}><Text style={s.txt}>{(videos[id]||demos[id])?'▶  ':''}{seconds} sn</Text></View>
+          </View>
+          <View style={wide?{flex:1,paddingVertical:48,paddingRight:12}:null}>
+            <Text style={wide?s.h:[s.txt,{marginTop:9,fontSize:15}]}>{title}</Text>
+            <Text style={[s.small,{marginTop:4,color:'#b8adc9'}]}>{inputs}</Text>
+            <Text style={[s.small,{marginTop:4,fontWeight:'700',color:accent}]}>{kind}</Text>
+            {wide&&<Text style={[s.txt,{marginTop:16}]}>İncele  ›</Text>}
+          </View>
         </View>
-        <Text style={[s.txt,{marginTop:9,fontSize:15}]}>{title}</Text>
-        <Text style={[s.small,{marginTop:4,color:'#b8adc9'}]}>{inputs}</Text>
-        <Text style={[s.small,{marginTop:4,fontWeight:'700',color:accent}]}>{kind}</Text>
       </Tap>
       <Tap label={title+(saved?' favorilerden çıkar':' favorilere ekle')} selected={saved} onPress={()=>toggle(id)}
         style={[s.round,{position:'absolute',right:5,top:5,backgroundColor:'#140d20cc'}]}>
@@ -130,11 +135,27 @@ export function Shelves({memory={},open,search,go,team,client,local,picks,trial,
     </View>)}
   </ScrollView>;
 }
+function templateInfo(id){
+  const [,min,max,seconds]=templates[id]
+  const looks=min===0?'Kombin isteğe bağlı':(min===max?min:min+'–'+max)+' kombin'
+  return looks+' · '+seconds+' sn'
+}
 export function Tools({go,open,trial}){
   return <ScrollView contentContainerStyle={{padding:12,gap:14}}>
     <Text style={s.h}>Araçlar</Text>
-    {[[0,'Kombin geçişi',()=>open(0)],[4,'Flaş portre',()=>open(4)],[2,'Haftalık kombinler',()=>open(2)],[3,'Fotoğrafsız prova',trial],[5,'Yerel ekip kataloğu',()=>go(7)]].map(([id,name,run])=>
-      <Tap key={name} style={[s.card,{height:205}]} onPress={run}><Image source={pics[id]} style={s.topImage}/><View style={[s.caption,s.row,{justifyContent:'space-between'}]}><Text style={s.h}>{name}</Text><Text style={s.txt}>Dene ›</Text></View></Tap>)}
+    {[[0,'Kombin geçişi',templateInfo(0),()=>open(0)],
+      [4,'Flaş portre',templateInfo(4),()=>open(4)],
+      [2,'Haftalık kombinler',templateInfo(2),()=>open(2)],
+      [3,'Fotoğrafsız prova','Hazır çizimlerle dene',trial],
+      [5,'Yerel ekip kataloğu','Ekip sunucusuna bağlan',()=>go(7)]].map(([id,name,info,run])=>
+      <Tap key={name} label={name+' · '+info} style={s.feature} onPress={run}>
+        <Image source={pics[id]} resizeMode="contain" style={{width:'36%',maxWidth:130,aspectRatio:358/539}}/>
+        <View style={{flex:1,gap:8,paddingVertical:14,paddingRight:12}}>
+          <Text style={s.h}>{name}</Text>
+          <Text style={s.small}>{info}</Text>
+          <Text style={[s.txt,{color:accent}]}>{id===5?'Kataloğu aç':id===3?'Provayı başlat':'Şablonu incele'}  ›</Text>
+        </View>
+      </Tap>)}
   </ScrollView>;
 }
 export function Sheet({title,close,children}){
@@ -152,6 +173,7 @@ const s=StyleSheet.create({
  txt:{color:'white',fontSize:13,fontWeight:'700'},small:{color:'#e5ddf1',fontSize:12},sub:{color:'#d7c9ed',textAlign:'center',fontSize:14,lineHeight:21},
  h:{color:'white',fontWeight:'700',fontSize:19},dark:theme.label,
  round:{width:44,height:44,borderRadius:22,justifyContent:'center',alignItems:'center',backgroundColor:'#251e32'},
+ feature:{flexDirection:"row",alignItems:"center",gap:14,borderRadius:19,overflow:"hidden",backgroundColor:"#241c33"},
  topImage:{position:'absolute',top:0,left:0,width:'100%',aspectRatio:358/539},
  duration:{position:'absolute',bottom:8,left:8,paddingHorizontal:9,paddingVertical:5,backgroundColor:'#140d20d9',borderRadius:16},
  pill:{minHeight:44,borderRadius:24,paddingHorizontal:11,justifyContent:'center',backgroundColor:'#251e32'},
