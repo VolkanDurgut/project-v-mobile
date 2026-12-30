@@ -205,7 +205,17 @@ def suggest(data, title=None):
         dominant=max(votes,key=votes.get,default='Belirsiz')
         if votes.get(dominant,0)<=(end-start)*.5:
             dominant='Belirsiz'
-        prompts.append(direction_hint(data,start,end,scale) if dominant=='Belirsiz' else actions[dominant])
+        if dominant=='Belirsiz':
+            # Retain minority pose evidence for review, never as a confirmed action.
+            candidates=[(min(b,end/scale)-max(a,start/scale),max(a,start/scale),label)
+                        for a,b,label in shots if label in ACTIONS and a*scale<end and b*scale>start]
+            if candidates:
+                _,at,label=max(candidates)
+                prompts.append(f'Belirsiz · {at:.1f} sn · {label}?')
+            else:
+                prompts.append(direction_hint(data,start,end,scale))
+        else:
+            prompts.append(actions[dominant])
         durations.append(end-start)
     return checked((title or '').strip()[:48] or 'Yeni seçki',prompts,durations,durations[0]*12)
 

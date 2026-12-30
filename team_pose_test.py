@@ -46,6 +46,13 @@ class PoseTest(unittest.TestCase):
         self.assertEqual(tracker.summarize(dict(fps=24,frames=24,cuts=[]))[0][2],'Eller aşağı')
         self.assertEqual([x[2] for x in tracker.summarize(dict(fps=24,frames=24,cuts=[12]))],['Belirsiz']*2)
 
+    def test_short_hint_requires_review(self):
+        data=dict(seconds=2,motion=[(0,.4,'Omuz dönüşü'),(.4,2,'Belirsiz')])
+        plan=suggest(data)
+        self.assertIn('Omuz dönüşü?',plan[1][0])
+        with self.assertRaises(ValueError):
+            prompt_text(plan)
+
     def test_plan(self):
         for label,action in ACTIONS.items():
             data=reviewed(dict(motion=[(0,2,'Belirsiz')],fps=24,seconds=2,cuts=[]),{0:label})
@@ -63,6 +70,8 @@ class PoseTest(unittest.TestCase):
             pose.return_value.sample.side_effect=[sample(hand=i/5) for i in range(6)]
             data=inspect('unused')
             self.assertIn(ACTIONS['Eller aşağı'],prompt_text(suggest(data)))
+            self.assertIn('6/6',data['pose_status'])
+            self.assertIn('1/1',data['pose_status'])
             self.assertNotIn('measurements',data)
             pose.return_value.close.assert_called_once()
 

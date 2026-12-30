@@ -607,3 +607,7 @@ Medya testinde Python işlemleri artık Node sunucusunu bloke etmiyor. Yalnız G
 
 Etkin Python ortamında MediaPipe ve güvenilir yerel Pose Landmarker .task modeli varsa PROJECT_V_POSE_MODEL tam dosya yolunu alır. team_studio.py açıp yeni analiz başlat. Model seçilmezse OpenCV devam eder. Durum üst bilgi satırındadır. Örneklenen karelerden çıkarılan ölçümler kaydedilmez. İki el, omuz ve boyut değişimi tahminleri özel taslağa aktarılır. Yakınlaştırma, perspektif ve kısmi kadraj için ekip kontrolü gerekli.
 31 Python testi, pilot ve ekip medya kontrolleri geçti. Gerçek model kurulu değil. Eklem testleri sentetik. Sonraki adım izinli klipte gerçek model doğrulaması. Web ve cihaz testi yapılmadı. Harcama 0.
+
+## 042-B40 · Model ile yeni analiz
+
+Windows'ta ekip-pose.cmd komşu project-v-pose-b40 sanal ortamını kullanır (MediaPipe 0.10.35, Google pose_landmarker_lite float16 v1). Kurulum ve model Git dışında. Standart team_studio.py değişmedi. Yeni video analizinde kısa eklem ipuçları soru işaretiyle gösterilir, onay yerine geçmez. Eski taslak korunur. 18,1 sn yerel deneme 106/115 kullanılabilir örnek, 3/23 kısa omuz tahmini, 0/5 baskın hareket. Bu doğruluk ölçümü değildir. Clearcut bağlantı girişimi başarısız oldu, ağsız çalışma garantisi yok. Hassas içerikten önce telemetriyi incele. Standart 31 test ve pilot, son düzenleme sonrası 17 hedefli test geçti. Web ve cihaz denenmedi. Ücretli API kapalı.

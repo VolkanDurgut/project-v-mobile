@@ -114,6 +114,12 @@ def inspect(path):
         data = analyze(path, sample=tracker.sample)
         data['motion'] = tracker.summarize(data)
         data['pose_status'] = tracker.pose.status
+        if tracker.pose.detector is not None:
+            usable = sum(value is not None for _,value in tracker.measurements)
+            hits = sum(label in team_pose.ACTIONS for _,_,label in data['motion'])
+            data['pose_status'] = (f'Eklem takibi açık · {usable}/{len(tracker.measurements)} kullanılabilir kare'
+                                   f' · {hits}/{len(data["motion"])} bölümde eklem önerisi'
+                                   ' · Kamera yakınlaştırmasını kontrol et')
     finally:
         tracker.pose.close()
     data['cues']=[(a/data['fps'],b/data['fps'],label) for a,b,label in tracker.cues

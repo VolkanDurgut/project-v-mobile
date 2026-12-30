@@ -268,7 +268,7 @@ def open_rhythm(root, *, idea=None, apply=None):
         idea,data,digest=d['idea'],restored,expected
         source='Örnek klip · prova' if d['sample'] else 'Yerel çekim'
         selection.set(index)
-        note.set('Taslak · '+(idea or Path(path).name))
+        note.set('Taslak · '+(idea or Path(path).name)+' · Kayıtlı hareketler. Yeni analiz için İzinli video seç.')
         review.config(state='normal',command=lambda:resume(d['sample'],expected))
         save_btn.config(state='normal')
         display()
