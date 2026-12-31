@@ -30,7 +30,7 @@ export default function SyncScreen({useTeam,OutfitDemoActions,Player,setOffers,s
       if(!client){setClient(api);type('');}
     }catch(e){
       play(prev=>prev?.teamId?null:prev);
-      warn(({CODE:'Bağlantı kodunu kontrol et.',401:'Oturum geçersiz. Yeni kodla bağlan.',422:'Teklif geçersiz. Sunucudan yenile.',429:'İstek sınırına ulaşıldı. Bir dakika bekle.',409:'İşin durumu değişti. Yenile.'})[e.message]||'Bağlantı kesildi. Son durum doğrulanamadı. Yenile veya aynı isteği tekrar dene.');
+      warn(({CODE:'Bağlantı kodunu kontrol et.',401:'Oturum geçersiz. Yeni kodla bağlan.',422:'Teklif geçersiz. Sunucudan yenile.',429:'İstek sınırına ulaşıldı. Bir dakika bekle.',409:'İşin durumu değişti. Yenile.'})[e.message]||'Bağlantı kesildi. Son durum doğrulanamadı. Sunucudan yenile.');
     }finally{lock(false);gate.current=false;}
   }
   useEffect(()=>{
@@ -72,9 +72,13 @@ export default function SyncScreen({useTeam,OutfitDemoActions,Player,setOffers,s
         <View style={s.panel}>
           <Text style={s.copy}>{data.catalogSize===null?'Seçki okunamadı. Son geçerli görünüm korundu.':'Keşfet · '+data.catalogSize+' ekip seçimi'}</Text>
 
+          {!!error&&<Text style={s.warn}>Son bilinen bakiye · Güncel tutar doğrulanmadı.</Text>}
           <Text style={s.title}>{data.wallet.available} jeton</Text>
           <Text style={s.copy}>{data.wallet.held} ayrıldı · {data.wallet.spent} kullanıldı</Text>
-          {draft.custom&&!pending?<Text style={s.copy}>Ekip şablonunu Stüdyo içindeki çevrimdışı demoda dene.</Text>:pending?<Button primary label="Aynı isteği tekrar dene" disabled={busy} onPress={()=>load(api=>api.submit())}/>:
+          {draft.custom&&!pending?<Text style={s.copy}>Ekip şablonunu Stüdyo içindeki çevrimdışı demoda dene.</Text>:pending?<View style={s.panel}>
+            <Text style={s.copy}>{error?'Gönderim sonucu belirsiz. Önce sunucudan yenile.':'Son istek sunucuda görünmüyor. Aynı istek numarasıyla tekrar deneyebilirsin.'}</Text>
+            <Button primary label="Aynı isteği tekrar dene" disabled={busy||!!error} onPress={()=>load(api=>api.submit())}/>
+          </View>:
           ready(draft)?<View style={s.panel}>
             <Text style={s.name}>{templates[draft.template][0]} · {draft.looks.length} kombin</Text>
             <Text style={s.copy}>Sunucu teklifi · Test jetonları · Her iki seçenek de simülasyondur.</Text>
@@ -102,7 +106,7 @@ export default function SyncScreen({useTeam,OutfitDemoActions,Player,setOffers,s
               <Button label="Örnek videoyu izle" onPress={()=>{mark(null);play({id:j.id,source:client.video(j.id)});}}/>}
             {j.status==='completed'&&playing?.id===j.id&&j.template===0&&j.model==='Standard'&&j.looks.length===2&&
               <OutfitDemoActions/>}
-            {j.status==='motion'&&<Button primary disabled={busy||seen!==j.id||playing?.id!==j.id}
+            {j.status==='motion'&&<Button primary disabled={busy||!!error||seen!==j.id||playing?.id!==j.id}
               label={'İzledim · Teslimi onayla · '+j.amount+' test jetonu'} onPress={()=>load(api=>api.decide(j.id,'receipt'))}/>}
           </>}
           {j.status==='awaiting_approval'&&<>

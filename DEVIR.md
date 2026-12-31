@@ -753,3 +753,7 @@ Outfit Spin son kontrolünde 90 × 160 örnekler bellekte taranır. En az 12 kar
 ## 043-V · Demo sonucunda ayrı önizlemeler
 
 Kişisel fotoğraf sırası önce açılır. Hazır klip varsa ayrı sekmede oynar. Paylaşım yalnızca iOS örnek klibine bağlıdır. Fotoğrafsız denemede doğrudan örnek açılır. Önizleme, paylaşım, demo, pilot ve JSX kontrolleri geçti. Web ve fiziksel cihaz denenmedi. Ücretli işlem yok.
+
+## 043-W · Yerel sunucuda yanıt kaybı
+
+Mobil istemci yenilemede aynı requestId ile işi bulursa bekleyen gönderimi temizler. Bağlantı hatasında eski bakiye etiketlenir, tekrar gönderme ve teslim onayı yenilemeye kadar kapanır. Bekleyen istek yalnızca istemci belleğinde tutulur. Yerel HTTP testinde tek iş, 40 jeton ayırma ve iptal sonrası 100 bakiye doğrulandı. Sync, pilot ve JSX geçti. Web ve cihaz denenmedi. Gerçek ödeme ve üretim yok.

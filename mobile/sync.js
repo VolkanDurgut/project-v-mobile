@@ -31,17 +31,27 @@ function connect(code,request=fetch){
   let pending=null
   return {
     video:id=>({uri:base+'/jobs/'+id+'/video',contentType:'progressive',headers:{Authorization:'Bearer '+token}}),
-    sync:()=>call('/sync'),
+    async sync(){
+      const waiting=pending
+      const state=await call('/sync')
+      if(waiting&&pending===waiting&&state?.wallet&&Array.isArray(state.jobs)&&
+          state.jobs.some(job=>job?.requestId===waiting.requestId&&job.id)){
+        pending=null
+      }
+      return state
+    },
     rehearse:(id,revision)=>call('/team/rehearse',{id,revision}),
     media:(id,ext)=>({uri:base+'/team/'+id+'.'+ext,headers:{Authorization:'Bearer '+token}}),
     async submit(template,count,offer){
+      if(!pending&&template===undefined)throw Error('NO_PENDING')
       if(!pending)pending={requestId:'mob_'+Date.now()+'_'+Math.random().toString(36).slice(2),
         template,model:offer?.model,amount:offer?.amount,face:'sim_face',looks:Array.from({length:count},(_,i)=>'sim_look_'+i)}
+      const sent=pending
       let job
-      try{job=await call('/jobs',pending)}
-      catch(e){if(['400','409','422'].includes(e.message))pending=null;throw e}
-      if(job.requestId!==pending.requestId)throw Error('MISMATCH')
-      pending=null
+      try{job=await call('/jobs',sent)}
+      catch(e){if(pending===sent&&['400','409','422'].includes(e.message))pending=null;throw e}
+      if(job.requestId!==sent.requestId)throw Error('MISMATCH')
+      if(pending===sent)pending=null
       return job
     },
     pending:()=>!!pending,

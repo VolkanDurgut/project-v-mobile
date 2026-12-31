@@ -28,6 +28,26 @@ async function test(){
   await assert.rejects(denied.sync(),/401/)
   assert.equal(calls,5)
   console.log('PASS 042-B38 one reset retry on sync only, no POST or 401 retry')
+  let posts=0,accepted=null
+  const offline=connect(code,async(url,options)=>{
+    if(options.method==='POST'){
+      posts++
+      accepted={...JSON.parse(options.body),id:'demo-id'}
+      throw reset
+    }
+    return {ok:true,json:async()=>({wallet:{held:40},jobs:accepted?[accepted]:[]})}
+  })
+  await assert.rejects(offline.submit(0,2,{model:'Standard',amount:40}),/reset/)
+  const original=accepted
+  accepted={...original,requestId:'other'}
+  await offline.sync()
+  assert.ok(offline.pending())
+  accepted=original
+  assert.equal((await offline.sync()).jobs[0].id,'demo-id')
+  assert.equal(offline.pending(),false)
+  await assert.rejects(offline.submit(),/NO_PENDING/)
+  assert.equal(posts,1)
+  console.log('PASS 043-W lost response reconciled by request ID without second POST')
   let lost=true
   const client=connect(code,async(url,options)=>{
     const response=await fetch(url,options)
@@ -88,6 +108,26 @@ async function test(){
   await again.submit(0,2,premium)
   await api.tick()
   assert.equal((await again.sync()).wallet.available,4)
+  let attempts=0
+  const local=connect(base.slice(7)+':'+api.session('recovery'),async(url,options)=>{
+    const response=await fetch(url,options)
+    if(url.endsWith('/jobs')){
+      attempts++
+      await response.text()
+      throw Error('OFFLINE')
+    }
+    return response
+  })
+  await assert.rejects(local.submit(0,2,{model:'Standard',amount:40}),/OFFLINE/)
+  await api.tick()
+  const resumed=await local.sync()
+  assert.equal(local.pending(),false)
+  assert.equal(resumed.jobs.length,1)
+  assert.equal(resumed.wallet.held,40)
+  assert.equal(attempts,1)
+  await local.decide(resumed.jobs[0].id,'cancel')
+  assert.equal((await local.sync()).wallet.available,100)
+  console.log('PASS 043-W local HTTP recovery, one hold and full refund')
   console.log('PASS dynamic quotes, cap, tampering, refund, approval and low balance')
   console.log('PASS sync: lost response, retry, single charge, reconnect and owner history')
 }
