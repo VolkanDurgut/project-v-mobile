@@ -198,14 +198,16 @@ def render_demo(items, output):
 def confirm_cut(root, path, references=()):
     import tkinter as tk
     from PIL import ImageTk
-    from spin_edit import REVIEW_PAIRS, review_frames, cut_hint
-    frames = review_frames(path)
+    from spin_edit import REVIEW_PAIRS, review_frames, cut_hint, visual_events
+    samples = []
+    frames = review_frames(path, samples)
+    events = visual_events(samples)
     win = tk.Toplevel(root)
     win.title('Outfit Spin · Görsel kontrol')
     win.configure(bg='#100d19')
     accepted = tk.BooleanVar(master=win, value=False)
     tiles = []
-    height = min(440, max(210, win.winfo_screenheight()-340))
+    height = min(440, max(210, win.winfo_screenheight()-420))
     def display(tile, img, text, size):
         img.thumbnail(size, Image.Resampling.LANCZOS)
         tile.photo = ImageTk.PhotoImage(img, master=win)
@@ -246,8 +248,30 @@ def confirm_cut(root, path, references=()):
     tk.Label(win,text='4. saniye · '+hint+'\nYüz, kıyafet ve pozu gözle kontrol et. Fotoğraflar yalnızca referanstır.',
              bg='#100d19',fg='#ffce87' if 'olabilir' in hint else 'white',
              wraplength=440).grid(row=3,columnspan=2,pady=4)
-    tk.Button(win,text='İptal',command=win.destroy).grid(row=4,column=0,pady=8)
-    tk.Button(win,text='MP4 kaydet',bg='#c6abff',command=save).grid(row=4,column=1)
+    if events:
+        report=tk.Listbox(win,height=min(3,len(events)),width=48,bg='#241d34',fg='#ffce87',
+                          selectbackground='#c6abff',selectforeground='#100d19')
+        report.grid(row=4,columnspan=2,sticky='ew',padx=6)
+        for start,end,label in events:
+            report.insert('end',f'{start/24:.2f}–{(end+1)/24:.2f} sn · {label} · İncele')
+        def inspect_event(_):
+            if not report.curselection():
+                return
+            start,end,_label=events[report.curselection()[0]]
+            for button in buttons:
+                button.configure(bg='#eeeeee')
+            other=start-1 if start and start==end else end
+            if other==start:
+                other=1
+            for col,i in enumerate(sorted([start,other])):
+                img=Image.fromarray(samples[i][:,:,::-1]).resize((int(height*9/16),height))
+                display(tiles[col],img,f'Önizleme · {i/24:.2f} sn',img.size)
+        report.bind('<<ListboxSelect>>',inspect_event)
+    else:
+        tk.Label(win,text='192 kare tarandı · Belirgin donma, kararma veya sıçrama yok',
+                 bg='#100d19',fg='#c6abff').grid(row=4,columnspan=2)
+    tk.Button(win,text='İptal',command=win.destroy).grid(row=5,column=0,pady=8)
+    tk.Button(win,text='MP4 kaydet',bg='#c6abff',command=save).grid(row=5,column=1)
     win.transient(root)
     win.grab_set()
     root.wait_window(win)

@@ -14,9 +14,40 @@ ROOT = Path(__file__).resolve().parent
 REVIEW_PAIRS = (('Geçiş',95,96), ('Başlangıç',0,96), ('Orta',48,144), ('Son',95,191))
 
 
-def review_frames(path):
+def visual_events(samples):
+    """Return inclusive frame ranges for manual review at 24 fps."""
+    events = []
+    dark = [np.mean(frame < 18) >= .96 for frame in samples]
+    def runs(flags, minimum, label):
+        start = None
+        for i, flag in enumerate(flags + [False]):
+            if flag and start is None:
+                start = i
+            elif not flag and start is not None:
+                if i-start >= minimum:
+                    events.append((start, i-1, label))
+                start = None
+    runs(dark, 1, 'Kararma')
+    differences = [0.] + [cv2.absdiff(a,b).mean() for a,b in zip(samples,samples[1:])]
+    # Compare to the first frame too, so gradual motion does not look frozen.
+    start = 0
+    for i in range(1,len(samples)+1):
+        if (i == len(samples) or dark[i] or dark[i-1] or differences[i] > .65
+                or cv2.absdiff(samples[start],samples[i]).mean() > 1.5):
+            if i-start >= 12:
+                events.append((start,i-1,'Olası donma'))
+            start = i
+    for i in range(1,len(samples)-1):
+        if dark[i] or min(differences[i],differences[i+1]) < 38:
+            continue
+        if cv2.absdiff(samples[i-1],samples[i+1]).mean() < 12:
+            events.append((i,i,'Ani görüntü değişimi'))
+    return sorted(events)
+
+
+def review_frames(path, samples=None):
     indices = sorted({i for _,a,b in REVIEW_PAIRS for i in (a,b)})
-    return dict(zip(indices, _read_frames(path, indices)))
+    return dict(zip(indices, _read_frames(path, indices, samples)))
 
 
 def cut_shifts(before, after):
@@ -77,7 +108,7 @@ def transition(path):
     return _read_frames(path, (95,96))
 
 
-def _read_frames(path, indices):
+def _read_frames(path, indices, samples=None):
     # Inspect consecutive decoded frames, without approximate keyframe seeking.
     cap = cv2.VideoCapture(str(path))
     frames = []
@@ -85,11 +116,14 @@ def _read_frames(path, indices):
         for index in range(indices[-1]+1):
             if not cap.grab():
                 raise ValueError('Geçiş okunamadı.')
-            if index in indices:
+            if samples is not None or index in indices:
                 ok, frame = cap.retrieve()
                 if not ok:
                     raise ValueError('Geçiş karesi okunamadı.')
-                frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                if samples is not None:
+                    samples.append(cv2.resize(frame,(90,160),interpolation=cv2.INTER_AREA))
+                if index in indices:
+                    frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     finally:
         cap.release()
     return frames

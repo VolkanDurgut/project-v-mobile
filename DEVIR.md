@@ -745,3 +745,7 @@ Sekiz saniyelik kurguyu kaydetmeden önce geçiş (95/96), başlangıç (0/96), 
 ## 043-T · Geçişte kayma uyarısı
 
 Outfit Spin 95 ve 96. karelerde ortak görüntü ayrıntılarının hareketini kenarlar ve merkez için ayrı ölçer. Yatayda genişliğin veya dikeyde yüksekliğin %5 ve üzerinde kayma varsa baskın yön ve oran gösterilir. Yetersiz eşleşme belirsizdir. Kişi ya da kamera hareketini kesin ayırmaz, kaydı engellemez. Beş kurgu testi ve pilot geçti. Gerçek üretim, web ve fiziksel telefon denenmedi. Ücretli işlem yok.
+
+## 043-U · 192 karede görsel uyarılar
+
+Outfit Spin son kontrolünde 90 × 160 örnekler bellekte taranır. En az 12 kare duran görüntüler, siyaha yakın kareler ve tek karelik güçlü görüntü sıçramaları zaman aralığıyla listelenir. Satıra dokununca iki küçük önizleme açılır. Kasıtlı efektler de uyarı verebilir, kayıt engellenmez. Yedi kurgu testi ve pilot geçti. Gerçek üretim, web ve fiziksel telefon denenmedi. Ücretli işlem yok.

@@ -18,6 +18,50 @@ def read(path, pos):
 
 
 class SpinEdit(unittest.TestCase):
+    def test_visual_events(self):
+        from spin_edit import visual_events, review_frames
+        def solid(value):
+            return np.full((16,9,3),value,np.uint8)
+        clip=[solid(70+i%10*2 if i<96 else 180+i%10*2) for i in range(192)]
+        self.assertEqual(visual_events(clip),[])
+        clip[0:2]=[solid(0)]*2
+        clip[22]=solid(245)
+        clip[40:52]=[solid(100)]*12
+        clip[180:]=[solid(0)]*12
+        self.assertEqual(visual_events(clip),[(0,1,'Kararma'),(22,22,'Ani görüntü değişimi'),
+                          (40,51,'Olası donma'),(180,191,'Kararma')])
+        self.assertEqual(visual_events([solid(70)]*11),[])
+        self.assertEqual(len(visual_events([solid(70)]*12+[solid(180)]*12)),2)
+        samples=[]
+        review_frames(ROOT/'mobile/clips/outfit.mp4',samples)
+        self.assertEqual(len(samples),192)
+        self.assertEqual(samples[-1].shape,(160,90,3))
+
+    def test_event_selection(self):
+        import tkinter as tk
+        from unittest.mock import patch
+        from spin_inputs import confirm_cut
+        root=tk.Tk()
+        root.withdraw()
+        seen=[]
+        def inspect():
+            win=root.winfo_children()[0]
+            try:
+                report=next(w for w in win.winfo_children() if isinstance(w,tk.Listbox))
+                report.selection_set(0)
+                report.event_generate('<<ListboxSelect>>')
+                seen.extend(w['text'] for w in win.winfo_children()
+                            if isinstance(w,tk.Label) and w['image'])
+            finally:
+                win.destroy()
+        try:
+            root.after(50,inspect)
+            with patch('spin_edit.visual_events',return_value=[(48,59,'Olası donma')]):
+                confirm_cut(root,ROOT/'mobile/clips/outfit.mp4')
+            self.assertEqual(seen,['Önizleme · 2.00 sn','Önizleme · 2.46 sn'])
+        finally:
+            root.destroy()
+
     def test_shift(self):
         from spin_edit import cut_shifts, cut_hint
         rng = np.random.default_rng(43)
