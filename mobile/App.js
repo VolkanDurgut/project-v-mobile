@@ -252,11 +252,16 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
   const {status,balance,step,total}=session;
   const running=status==='running',review=status==='review';
   const completing=useRef(false);
+  const [saveFailed,setSaveFailed]=useState(false);
+  function finishPreview(){
+    const result=send({type:'approve',title,seconds,photos:quick?null:photos});
+    setSaveFailed(result===false);
+  }
   useEffect(()=>{
     if(!review){completing.current=false;return;}
     if(active&&!teamMode&&!completing.current){
       completing.current=true;
-      send({type:'approve',title,seconds,photos:quick?null:photos});
+      finishPreview();
     }
   },[review,active,send,title,seconds,quick,photos]);
   return <SafeAreaView style={s.bg}>
@@ -292,6 +297,10 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
         </View>
         {teamMode&&<Button label="Hata ve iadeyi dene" onPress={()=>send({type:'fail'})}/>}
       </>}
+      {!teamMode&&review&&saveFailed&&<View style={s.tile}>
+        <Text accessibilityRole="alert" style={s.copy}>Önizleme kaydedilemedi. Tekrar denersen ek jeton ayrılmaz.</Text>
+        <Button primary label="Kaydı tekrar dene" onPress={finishPreview}/>
+      </View>}
       {teamMode&&review&&<>
         <Text style={s.name}>Fotoğraf sırasını onayla</Text>
         <ScrollView horizontal>{photos.map((uri,i)=><Image key={i} source={imageSource(i)} style={{width:110,height:150,marginRight:8}} resizeMode="contain"/>)}</ScrollView>
@@ -394,7 +403,9 @@ function Studio({restart}){
       updateSession(next);
       return next;
     }
-    catch{Alert.alert('Kayıt başarısız','İşlem tamamlanmadı. Tekrar denemeden önce uygulamayı yeniden açıp bakiyeni ve işlem geçmişini kontrol et.');}
+    catch{
+      if(action.type==='approve'&&!teamMode)return false;
+      Alert.alert('Kayıt başarısız','İşlem tamamlanmadı. Tekrar denemeden önce uygulamayı yeniden açıp bakiyeni ve işlem geçmişini kontrol et.');}
   },[ledger]);
   const notifiedLedger=useRef(null);
   useEffect(()=>{

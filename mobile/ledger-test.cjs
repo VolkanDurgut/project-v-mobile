@@ -105,3 +105,34 @@ console.log('PASS 042-B23 restart, one refund, metadata only, reset, corrupt and
  assert.equal(restored.history.length,1)
  console.log('PASS 044-C 240 demo tokens once, synchronous save and restart')
 }
+
+{
+ const {initial,templates,update,ready}=require('./studio')
+ for(const [template,[title,min,max,seconds]] of templates.entries()){
+   for(let count=min;count<=max;count++){
+     const pair=files(),db=openLedger(pair)
+     const looks=Array.from({length:count},(_,i)=>'fixture-look-'+i)
+     let studio=update(initial,{type:'template',id:template})
+     studio=update(studio,{type:'face',uri:'fixture-face'})
+     studio=update(studio,{type:'add',uris:looks})
+     assert.ok(ready(studio))
+     const total=Math.max(1,count)
+     db.dispatch({type:'open'})
+     db.dispatch({type:'begin',count:total,title})
+     for(let step=0;step<total;step++)db.dispatch({type:'tick',step})
+     const approve={type:'approve',title,seconds,photos:[studio.face,...studio.looks]}
+     const writers=pair.map(file=>file.writeSync)
+     for(const file of pair)file.writeSync=()=>{throw Error('disk full')}
+     assert.throws(()=>db.dispatch(approve),/disk full/)
+     pair.forEach((file,i)=>{file.writeSync=writers[i]})
+     assert.equal(db.dispatch(approve).status,'done')
+     db.dispatch(approve)
+     const saved=openLedger(pair).initial
+     assert.equal(saved.balance,60)
+     assert.equal(saved.history.length,2)
+     assert.deepEqual(saved.productions,[{title,seconds,count}])
+     assert.ok(!JSON.stringify(pair).includes('fixture-'))
+   }
+ }
+ console.log('PASS 044-J all template counts, failed save, retry, duplicate and restart')
+}

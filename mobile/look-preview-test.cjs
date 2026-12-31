@@ -107,14 +107,27 @@ console.log('PASS 043-E order, duration, background, pause, selection, edit, loo
  })
  for(const teamMode of [false,true]){
    const ref={current:false},sent=[]
+   let failed=false
    const host={...mocks,teamMode,SafeAreaView:'Safe',ScrollView:'Scroll',useRef:()=>ref,
-     useState:()=>[true],useEffect:fn=>fn()}
+     useState:v=>v===false?[failed,value=>{failed=value}]:[true],useEffect:fn=>fn()}
    const render=new Function(...Object.keys(host),code+';return DemoScreen')(...Object.values(host))
    const props={session:{status:'review',amount:40,balance:60},photos:['face','look'],send:a=>sent.push(a)}
    render(props)
    render(props)
    assert.deepEqual(sent.map(a=>a.type),teamMode?[]:['approve'])
-   if(!teamMode)assert.equal(sent[0].photos,props.photos)
+   if(!teamMode){
+     assert.equal(sent[0].photos,props.photos)
+     ref.current=false
+     let attempts=0
+     const retryProps={...props,send:a=>{assert.equal(a.type,'approve');return ++attempts>1}}
+     render(retryProps)
+     const screen=render(retryProps)
+     assert.equal(attempts,1)
+     const panel=screen.props.children.props.children.find(el=>el?.props?.children?.[1]?.props?.label==='Kaydı tekrar dene')
+     panel.props.children[1].props.onPress()
+     assert.equal(attempts,2)
+     assert.equal(failed,false)
+   }
  }
  console.log('PASS 044-B single automatic completion and manual team review')
 }

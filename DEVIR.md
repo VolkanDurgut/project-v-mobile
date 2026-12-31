@@ -807,3 +807,14 @@ Sade izle akıştaki bilgi panelini ve rozetleri gizler. Bilgileri aç ile seçi
 ## 044-I · Tek ekranlı karşılama
 
 Üç örnek klip küçük kapaklarla seçilir. Şablonlar doğrudan açılır. Fotoğrafsız deneme her zaman Outfit Spin ile başlar ve çıkışta keşfe döner. Ücretsiz demo ve kişisel video üretilmediği baştan belirtilir. 320, 390, 430 genişliklerinde seçim ve yönlendirme simülasyonu, sekiz mobil test dosyası ve pilot geçti. iPhone yerleşimi ve 044-C bakiye kalıcılığı cihazda bekliyor. Web testi önceki telemetri engeli nedeniyle tekrarlanmadı. Ücretli işlem yok.
+
+## 044-J · Akış ve kayıt kontrolü
+
+Standart demo sonucunu kaydederken yazma hatası alınırsa aynı rezervasyonla yeniden kayıt veya iptal seçilebilir. Sekiz şablonun 20 geçerli kombin sayısında yapay girdilerle seçim, rezervasyon, yazma hatası, tekrar, çift onay ve yeniden açma simüle edildi. Tek sonuç, 60 kalan jeton ve fotoğrafsız geçmiş doğrulandı. Sekiz mobil test dosyası, pilot ve sync geçti. Canlı limitler sıfır. Web testi önceki telemetri engeli nedeniyle tekrarlanmadı.
+
+Ücretsiz öncelikler
+
+1. iPhone'da önce mevcut bakiye ve geçmişi kontrol et. 240 deneme jetonu ekleyip yeniden aç. Artış tam 240 olmalı. Ardından bir demoda 40 düşmeli. İptalde bakiye başlangıca dönmeli.
+2. Küçük ekranda karşılama, uzun şablon başlığı, akıştan detaya dönüş ve portrede selfie ile devamı kontrol et.
+3. Kalıcı arşiv ile oturumluk önizlemeyi ayır. Cihazı yeniden açınca arşivdeki izinli test görseli kalmalı, işlem geçmişi yalnız özet göstermeli. Kişisel kayıtları sıfırlama.
+4. Bu kontrollerden sonra izinli girdilerle çevrimdışı Outfit Spin provası. Gerçek kalite ve maliyet henüz ölçülmedi.
