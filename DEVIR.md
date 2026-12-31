@@ -769,3 +769,7 @@ Keşfet ve Stüdyo düzenleme ekranlarında bağlı yerel demo sunucusunun mevcu
 ## 043-Z · Uygulama içi demo sonuçları
 
 Bağlantı sırasında aktif olduğu görülen iş tamamlanınca Keşfet, Stüdyo düzenleme veya sunucu ekranında sonuç bildirimi çıkar. Örnek MP4 veya işlem özeti tek dokunuşla açılır. Geçmiş işler tekrar bildirilmez. Bildirimler oturuma özeldir. Push bildirimi yok. Yerel HTTP, pilot, bileşen simülasyonu ve JSX geçti. Web ve cihaz denenmedi. Canlı üretim ve ödeme yok.
+
+## 044-A · Ürün kontrolü
+
+044-URUN-KONTROLU.md içinde demo ve ticari yayın ayrımı, öncelikler ve cihaz senaryoları kayıtlı. Sıradaki ücretsiz adım 044-B ile kişisel önizlemeyi hazır klipten ayırmak ve ekip araçlarını sadeleştirmek. Canlı üretim ve ödeme kapalı.
