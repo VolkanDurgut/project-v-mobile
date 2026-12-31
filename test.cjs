@@ -31,14 +31,42 @@ if(compact||process.argv.includes('--pilot')){
   app.close()
  }))
 }else launch(pathToFileURL(testFile).href,()=>{})
-function launch(address,done){
-const child=cp.spawn(exe,['--headless','--disable-features=msEdgeFirstRunExperience','--no-default-browser-check','--window-size=390,844','--disable-gpu','--enable-logging=stderr','--no-first-run','--user-data-dir='+path.join(temp,'profile'),process.argv.includes('--app')?'--app='+address:address],{stdio:['ignore','ignore','pipe']})
+function launch(address,done,attempt=1){
+const started=Date.now()
+const elapsed=()=>((Date.now()-started)/1000).toFixed(1)+'s'
+let stage='',finished=false,retry=false
+
+const child=cp.spawn(exe,['--headless','--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions','--disable-features=msEdgeFirstRunExperience','--no-default-browser-check','--window-size=390,844','--disable-gpu','--enable-logging=stderr','--no-first-run','--user-data-dir='+path.join(temp,'profile-'+attempt),process.argv.includes('--app')?'--app='+address:address],{stdio:['ignore','ignore','pipe']})
 process.exitCode=1
-const timeout=setTimeout(()=>{console.error('Timeout');child.kill()},40000)
-child.stderr.on('data',buf=>{for(const line of buf.toString().split('\n')){
- if(!line.includes('CONSOLE')||(!line.includes('test.html')&&!line.includes('CHECK')))continue
- console.log(line.slice(0,240))
- if(line.includes('CHECK')){process.exitCode=line.includes('CHECK PASS')?0:1;child.kill()}
-}})
-child.on('exit',()=>{clearTimeout(timeout);done()})
+function expire(){
+ if(finished)return
+ finished=true
+ retry=!stage&&attempt===1&&address.startsWith('file:')
+ console.error('Timeout',elapsed(),stage||'before first page log',retry?'retrying once':'')
+ child.kill()
+}
+let timer=setTimeout(expire,address.startsWith('file:')?15000:40000)
+child.on('error',error=>console.error('Browser error',error.code))
+const lines=require('node:readline').createInterface({input:child.stderr,crlfDelay:Infinity})
+lines.on('line',line=>{
+ if(finished||!line.includes('CONSOLE')||(!line.includes('test.html')&&!line.includes('CHECK')))return
+ if(!stage){
+  clearTimeout(timer)
+  timer=setTimeout(expire,40000)
+ }
+ stage=line.split('] ').slice(1).join('] ').split(', source:')[0].slice(0,180)||'page log'
+ console.log('Browser',attempt,elapsed(),stage)
+ if(line.includes('CHECK')){
+  finished=true
+  clearTimeout(timer)
+  process.exitCode=line.includes('CHECK PASS')?0:1
+  child.kill()
+ }
+})
+child.on('close',code=>{
+ clearTimeout(timer)
+ if(retry)return launch(address,done,attempt+1)
+ if(!finished)console.error('Browser closed before result',code,stage||'before first page log')
+ done()
+})
 }

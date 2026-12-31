@@ -850,3 +850,7 @@ Yerleşik şablon detayında eksik ve fazla kombin sayısı veya hazır durumu g
 ## 044-R · Şablon değişiminde kombin seçimi
 
 Yerleşik şablon detayında fazla kombin varsa tutulacak fotoğraflar seçilir. Onayda selfie ve kaynak sırası korunur, kaydedilmiş taslak değişmez. Mobil simülasyon ve pilot geçti. Web testi 40 ve 90 sn sınırlarında zaman aşımına uğradı, Chrome denemesi sonuç vermedi. iPhone kontrolü bekliyor.
+
+## 044-S · Web testi başlangıç zaman aşımı
+
+Edge bazen ilk sayfa kaydından önce takıldı. Alt neden kesinleşmedi. Yerel dosya testinde 15 sn kayıt gelmezse yeni geçici profille tek tekrar yapılır. İlk kayıttan itibaren senaryo sınırı 40 sn. Satırlar birleştirilir, ilk sonuç korunur. İki ardışık web testi geçti (tekrarla 20,1 sn ve doğrudan 24,1 sn). Pilot geçti. Parçalı hata çıktısı simülasyonda tekrarsız başarısız kaldı.
