@@ -417,17 +417,27 @@ function Studio({restart}){
   };
   const catalog=require('./team');
   const available=!state.custom||catalog.available(team,state.custom);
+  const [jobNotice,setJobNotice]=useState(null);
   const checking=useRef(false);
   useEffect(()=>{
     if(!client||![0,1,8].includes(page)||session.status!=='idle')return;
     let closed=false,loading=false;
+    setJobNotice(null);
     async function refreshTeam(){
       if(loading||AppState.currentState!=='active')return;
       loading=true;
       try{
-        const items=catalog.teamList((await client.sync()).team);
-        if(!closed)setTeam(items);
-      }catch{if(!closed)setTeam([]);}
+        const snapshot=await client.sync();
+        if(closed)return;
+        setTeam(catalog.teamList(snapshot.team));
+        const summary=require('./sync').jobSummary(snapshot.jobs);
+        setJobNotice(summary||(client.pending()?'Gönderim sonucu bekleniyor':null));
+      }catch{
+        if(!closed){
+          setTeam([]);
+          setJobNotice('Bağlantı sorunu · İş durumu doğrulanamadı');
+        }
+      }
       finally{loading=false;}
     }
     refreshTeam();
@@ -567,6 +577,15 @@ function Studio({restart}){
       <Profile clearLocal={clearLocal} persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
+  const jobBar=client&&jobNotice&&<Pressable accessibilityRole="button"
+    accessibilityHint="Sunucu demosundaki iş ayrıntılarını açar" disabled={busy} onPress={()=>go(7)}
+    style={[s.row,{minHeight:48,paddingHorizontal:16,paddingVertical:8,backgroundColor:'#291e40'}]}>
+    <View style={{flex:1,gap:3}}>
+      <Text style={s.kicker}>SUNUCU DEMOSU</Text>
+      <Text accessibilityLiveRegion="polite" style={s.buttonText}>{jobNotice}</Text>
+    </View>
+    <Text style={s.kicker}>Aç ›</Text>
+  </Pressable>;
   if(page===0||page===8||favoriteDetail)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
@@ -575,6 +594,7 @@ function Studio({restart}){
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={enterStudio} Player={Player}/>
     </View>
+    {page===0&&jobBar}
     {tabs}
   </SafeAreaView>;
   const studioClip=state.custom?(available&&client?client.media(state.custom.id,'mp4'):null):demos[template];
@@ -737,6 +757,7 @@ function Studio({restart}){
         </>}
       </View>
     </ScrollView>
+    {!preview&&jobBar}
     {!preview&&<View style={s.dock}><Button primary loading={busy} disabled={busy||!ready(state)||!available} label={saving?'Arşive kaydediliyor…':busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Fotoğrafları kontrol et · Ücretsiz  ›'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
   </SafeAreaView>;
 }

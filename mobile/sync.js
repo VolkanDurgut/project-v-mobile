@@ -58,4 +58,18 @@ function connect(code,request=fetch){
     decide:(id,action)=>call('/jobs/'+id+'/'+action,{})
   }
 }
-module.exports={connect,privateIp}
+const labels={motion:'Örnek video teslim bekliyor',queued:'Sırada',running:'İşleniyor',awaiting_approval:'Onay bekliyor',completed:'Tamamlandı',failed:'Başarısız',cancelled:'İptal edildi',expired:'Onay süresi doldu',uncertain:'İnceleme gerekiyor'};
+const active=j=>['queued','running','motion','awaiting_approval'].includes(j.status);
+
+function jobSummary(jobs){
+  if(!Array.isArray(jobs))throw Error('DATA')
+  const running=jobs.filter(active)
+  const current=running.find(j=>j.status==='awaiting_approval'||j.status==='motion')||running[0]
+  if(!current)return null
+  const title=require('./studio').templates[current.template]?.[0]
+  if(!title||!Array.isArray(current.frames)||!Array.isArray(current.looks))throw Error('DATA')
+  const count=running.length>1?' · '+running.length+' aktif iş':''
+  const progress=current.status==='running'?' · '+current.frames.length+'/'+Math.max(1,current.looks.length)+' kare':''
+  return title+' · '+labels[current.status]+progress+count
+}
+module.exports={connect,privateIp,labels,active,jobSummary}

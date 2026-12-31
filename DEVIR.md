@@ -761,3 +761,7 @@ Mobil istemci yenilemede aynı requestId ile işi bulursa bekleyen gönderimi te
 ## 043-X · Yeniden bağlanınca mevcut işleri takip
 
 Yerel sunucu demosunda geçerli kodla aynı hesaba yeniden bağlanılır. Kod diske yazılmaz. /sync en fazla 50 kayıt içinde çalışan ve onay bekleyen işlere, ardından kuyruktakilere öncelik verir. Mobilde devam eden işler üstte gösterilir. Sunucuya ulaşmayan istek geri getirilemez. Yeni istemci ve kod, değişmeyen bakiye, SQLite yeniden başlatma, 51 yeni kayıt, hesap ayrımı, pilot ve JSX testleri geçti. Web ve fiziksel cihaz denenmedi. Canlı üretim yok.
+
+## 043-Y · Ana arayüzde sunucu iş durumu
+
+Keşfet ve Stüdyo düzenleme ekranlarında bağlı yerel demo sunucusunun mevcut 15 sn yenilemesi iş özetini besler. Onay ve teslim önceliklidir. Bağlantı hatasında uyarı gösterilir. Ayrıntılar için çubuğa dokunulur. Sync, pilot, showcase ve JSX kontrolleri geçti. Fiziksel cihaz ve web denenmedi. Canlı üretim veya ödeme yok.

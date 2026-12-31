@@ -1,9 +1,7 @@
 import React,{useState,useEffect,useRef} from 'react';
 import {ScrollView,View,Text,TextInput,StyleSheet,AppState} from 'react-native';
-const {connect}=require('./sync');
+const {connect,labels,active}=require('./sync');
 const {templates,ready}=require('./studio');
-const labels={motion:'Örnek video teslim bekliyor',queued:'Sırada',running:'İşleniyor',awaiting_approval:'Onay bekliyor',completed:'Tamamlandı',failed:'Başarısız',cancelled:'İptal edildi',expired:'Onay süresi doldu',uncertain:'İnceleme gerekiyor'};
-const active=j=>['queued','running','motion','awaiting_approval'].includes(j.status);
 export default function SyncScreen({useTeam,OutfitDemoActions,Player,setOffers,setTeam,setPicks,client,setClient,draft,Button,go}){
   const [code,type]=useState(''),[data,update]=useState(null),[error,warn]=useState(''),[busy,lock]=useState(false);
   const [playing,play]=useState(null),[seen,mark]=useState(null);
