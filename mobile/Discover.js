@@ -144,7 +144,7 @@ export default function Discover({fromFavorites,go,balance,stream,favorites,togg
       <Text style={s.info}>✓  Fotoğraflar cihazında kalır. Bu deneme kişisel video üretmez.</Text>
       <Pressable style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{setHelp(false);enter(id);}}><Text style={s.label}>Stüdyoda aç</Text></Pressable>
     </Sheet>}
-    <Text style={s.info}>{video?'Galeriden seçildi':source?'İllüstrasyon demo · Kapaktaki kişi videoda yer almaz.':'Konsept kapağı · Bu şablonun demo videosu henüz yok.'}</Text>
+    <Text style={s.info}>{video?'Galeriden seçildi':source?'Örnek klip · Hazır çizimlerle hazırlanmıştır.':'Konsept kapağı · Bu şablonun demo videosu henüz yok.'}</Text>
     <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
     <Text style={s.info}>{guides[id][1]}</Text>
     {clipTest&&<>

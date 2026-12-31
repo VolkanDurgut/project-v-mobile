@@ -14,6 +14,8 @@ new Function('require','module',fs.readFileSync(require.resolve('./covers'),'utf
   return file
 },{})
 assert.equal(new Set(covers).size,require('./studio').templates.length)
+const stills={0:'look0',2:'weekly2',3:'luxury0'}
+covers.forEach((file,id)=>assert.equal(file,stills[id]?'./clips/'+stills[id]+'.jpg':'./covers/look-'+id+'.jpg'))
 
 let width=320
 const native=new Proxy({StyleSheet:{create:s=>s},useWindowDimensions:()=>({width,height:700})},{get:(o,k)=>o[k]||k})
@@ -31,7 +33,11 @@ for(width of [320,390,430]){
     const opened=[],hearts=[],tabs=[]
     const props={tag,set:()=>{},open:i=>opened.push(i),go:i=>tabs.push(i),favorites:[0],toggle:i=>hearts.push(i),
       demos:{0:1,2:2,3:3},search:()=>{},trial:()=>{},picks:[],team:[]}
-    pressAll(ui.Shelves(props))
+    const shelves=ui.Shelves(props)
+    const feature=shelves.props.children[0]
+    assert.deepEqual(feature.props.children[1].props.children.map(image=>image.props.source),
+      ['./clips/weekly3.jpg',covers[2]])
+    pressAll(shelves)
     assert.deepEqual([...new Set(hearts)].sort(),expected)
     assert.deepEqual(opened.slice(1),hearts)
     pressAll(ui.Header({...props,balance:100}))

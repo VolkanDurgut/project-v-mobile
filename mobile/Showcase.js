@@ -77,7 +77,7 @@ export function Shelves({memory={},open,search,go,team,client,local,picks,trial,
     return <View key={id} style={{width:size}}>
       <Tap label={title+' · '+inputs+' · '+seconds+' saniye · '+kind} onPress={()=>open(id)}>
         <View style={wide?s.feature:null}>
-          <View style={[s.card,{width:wide?Math.min(size*.46,210):size,aspectRatio:358/539}]}>
+          <View style={[s.card,{width:wide?Math.min(size*.46,210):size,aspectRatio:358/539,backgroundColor:({0:'#c6a4f8',2:'#dcf296',3:'#ebd29e'})[id]??'#21192e'}]}>
             <Image source={pics[id]} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
             <View style={s.duration}><Text style={s.txt}>{(videos[id]||demos[id])?'▶  ':''}{seconds} sn</Text></View>
           </View>
@@ -101,11 +101,11 @@ export function Shelves({memory={},open,search,go,team,client,local,picks,trial,
       <View style={{flex:1,padding:16,justifyContent:'center',gap:10}}>
         <Text style={{fontSize:11,fontWeight:'800',letterSpacing:1.6,color:accent}}>V / SEÇKİ</Text>
         <Text style={{fontSize:width<370?23:29,letterSpacing:-1,fontWeight:'800',color:'white'}}>Haftanın stili</Text>
-        <Text style={s.small}>5 kombin · 15 sn</Text>
+        <Text style={s.small}>5 kombin · 15 sn · Örnek video</Text>
         <View style={[s.pill,{alignSelf:'flex-start',backgroundColor:accent}]}><Text style={s.dark}>Keşfet  ›</Text></View>
       </View>
       <View style={{width:'48%',overflow:'hidden'}}>
-        {[1,2].map((i,n)=><Image key={i} source={pics[i]} style={{position:'absolute',width:'62%',height:'85%',top:n?'12%':'4%',left:n?'31%':'4%',borderRadius:14,transform:[{rotate:n?'9deg':'-10deg'}]}}/>)}
+        {[require('./clips/weekly3.jpg'),pics[2]].map((source,n)=><Image key={n} source={source} style={{position:'absolute',width:'62%',height:'85%',top:n?'12%':'4%',left:n?'31%':'4%',borderRadius:14,transform:[{rotate:n?'9deg':'-10deg'}]}}/>)}
       </View>
     </Tap>
     <Text style={[s.small,{marginHorizontal:14,color:'#bfb3ce'}]}>Kapaklar konsept görselidir. Demo klipler illüstrasyondur.</Text>

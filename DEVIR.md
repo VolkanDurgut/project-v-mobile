@@ -787,3 +787,7 @@ Sekiz mobil test dosyası, pilot ve sync geçti. Web ve fiziksel cihaz denenmedi
 ## 044-D · Stüdyo seçim akışı
 
 Şablon örneği isteğe bağlı açılır. Selfie ve kombin panelleri ayrı gösterilir. Eksik zorunlu kombin otomatik seçilir. İsteğe bağlı kombin için boş karta dokunulur. Eksik taslakta sıradaki zorunlu seçim açılır. Sekiz mobil test dosyası, App.js JSX ve pilot geçti. Web ve fiziksel cihaz doğrulanmadı. 044-C bakiye kontrolü hâlâ cihazda bekliyor. Ücretli işlem yok.
+
+## 044-E · Şablon ve klip uyumu
+
+Outfit Spin, Weekly Outfits ve Luxury Walk ortak kapak listesinde klip çizimlerini kullanıyor. Haftanın stili iki Weekly Outfits görseliyle açılıyor. Beş konsept kapağı korundu. Sekiz mobil test dosyası, üç simüle genişlikte vitrin eşleşmesi, JSX ve pilot geçti. Web ve fiziksel cihaz denenmedi. iPhone'da kart ile klibi karşılaştır, 044-C bakiyesini ve 044-D seçim sırasını doğrula. Canlı API ve ödeme kapalı.
