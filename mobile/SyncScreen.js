@@ -41,18 +41,45 @@ export default function SyncScreen({useTeam,OutfitDemoActions,Player,setOffers,s
     return ()=>{clearInterval(timer);sub.remove();};
   },[client,data,error]);
   const pending=client?.pending();
+  const ongoing=data?.jobs.filter(active)??[];
+  const jobCard=j=><View key={j.id} style={s.panel}>
+          <Text style={s.name}>{templates[j.template][0]}{j.model?' · '+j.model+' · '+j.amount+' jeton':null}</Text>
+          <Text style={s.copy}>{labels[j.status]} · {j.frames.length}/{Math.max(1,j.looks.length)} örnek kare</Text>
+          {j.hasVideo&&<>
+            <Text style={s.copy}>Hazır çizim klibi · Kişisel fotoğraf içermez.</Text>
+            {playing?.id===j.id?<Player compact uri={playing.source} onFirstFrameRender={()=>mark(j.id)}/>:
+              <Button label="Örnek videoyu izle" onPress={()=>{mark(null);play({id:j.id,source:client.video(j.id)});}}/>}
+            {j.status==='completed'&&playing?.id===j.id&&j.template===0&&j.model==='Standard'&&j.looks.length===2&&
+              <OutfitDemoActions/>}
+            {j.status==='motion'&&<Button primary disabled={busy||!!error||seen!==j.id||playing?.id!==j.id}
+              label={'İzledim · Teslimi onayla · '+j.amount+' test jetonu'} onPress={()=>load(api=>api.decide(j.id,'receipt'))}/>}
+          </>}
+          {j.status==='awaiting_approval'&&<>
+            <Text style={s.copy}>Onay sonu {new Date(j.approvalUntil).toLocaleTimeString()} · Yalnızca simülasyon</Text>
+            {j.template===0&&j.looks.length===2&&j.model==='Standard'?
+              <Button primary disabled={busy||!!error} label="Örnek videoyu hazırla" onPress={()=>load(api=>api.decide(j.id,'prepare'))}/>:
+            <Button primary disabled={busy||!!error} label={'Teslimi onayla · '+(j.amount??40)+' jeton'} onPress={()=>load(api=>api.decide(j.id,'approve'))}/>}
+          </>}
+          {active(j)&&<Button disabled={busy||!!error} label="İptal et" onPress={()=>load(api=>api.decide(j.id,'cancel'))}/>}
+        </View>;
   return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>
     <Text style={s.tag}>V    /    YEREL TEST</Text>
     <Text style={s.title}>Sunucu demosu</Text>
     <Text style={s.copy}>Bu bakiye çevrimdışı demodan ayrıdır. Yalnızca şablon numarası ve kombin sayısına göre örnek kayıtlar gönderilir. Fotoğrafların cihazda kalır.</Text>
     {!client&&<>
       <Text style={s.copy}>Yalnızca güvendiğin özel ağda kullan. HTTP bağlantısı şifrelenmez. Bilgisayardaki geçici kodu gir ve kimseyle paylaşma.</Text>
+      <Text style={s.copy}>Yarım kalan işin varsa aynı demo sunucusunun geçerli koduyla yeniden bağlan. Kod telefona kaydedilmez.</Text>
       <TextInput style={s.input} accessibilityLabel="Geçici bağlantı kodu" placeholder="IP:port:oturum kodu" placeholderTextColor="#ccc" autoCapitalize="none" secureTextEntry autoCorrect={false} value={code} onChangeText={type}/>
       <Button primary disabled={busy||!code.trim()} label="Bağlan" onPress={()=>load()}/>
     </>}
     {!!error&&<Text style={s.warn}>{error}</Text>}
     {client&&<>
       <Button label="Sunucudan yenile" disabled={busy} onPress={()=>load()}/>
+      {ongoing.length>0&&<>
+        <Text style={s.tag}>DEVAM EDEN İŞLER · {ongoing.length}</Text>
+        <Text style={error?s.warn:s.copy}>{error?'Son bilinen durum · İşlemleri yenilemeden onaylayamazsın.':'Mevcut işler sunucudan alındı. Takip için ek jeton ayrılmaz.'}</Text>
+        {ongoing.map(jobCard)}
+      </>}
       {data&&<>
         <View style={s.panel}>
           <Text style={s.name}>Ekip şablonları · {data.team.length}</Text>
@@ -95,28 +122,9 @@ export default function SyncScreen({useTeam,OutfitDemoActions,Player,setOffers,s
             })}
           </View>:<Button label="Stüdyoda seçim yap" onPress={()=>go(1)}/>}
         </View>
-        <Text style={s.tag}>ÜRETİMLERİM · SUNUCU</Text>
-        {!data.jobs.length&&<Text style={s.copy}>Henüz iş yok.</Text>}
-        {data.jobs.map(j=><View key={j.id} style={s.panel}>
-          <Text style={s.name}>{templates[j.template][0]}{j.model?' · '+j.model+' · '+j.amount+' jeton':null}</Text>
-          <Text style={s.copy}>{labels[j.status]} · {j.frames.length}/{Math.max(1,j.looks.length)} örnek kare</Text>
-          {j.hasVideo&&<>
-            <Text style={s.copy}>Hazır çizim klibi · Kişisel fotoğraf içermez.</Text>
-            {playing?.id===j.id?<Player compact uri={playing.source} onFirstFrameRender={()=>mark(j.id)}/>:
-              <Button label="Örnek videoyu izle" onPress={()=>{mark(null);play({id:j.id,source:client.video(j.id)});}}/>}
-            {j.status==='completed'&&playing?.id===j.id&&j.template===0&&j.model==='Standard'&&j.looks.length===2&&
-              <OutfitDemoActions/>}
-            {j.status==='motion'&&<Button primary disabled={busy||!!error||seen!==j.id||playing?.id!==j.id}
-              label={'İzledim · Teslimi onayla · '+j.amount+' test jetonu'} onPress={()=>load(api=>api.decide(j.id,'receipt'))}/>}
-          </>}
-          {j.status==='awaiting_approval'&&<>
-            <Text style={s.copy}>Onay sonu {new Date(j.approvalUntil).toLocaleTimeString()} · Yalnızca simülasyon</Text>
-            {j.template===0&&j.looks.length===2&&j.model==='Standard'?
-              <Button primary disabled={busy||!!error} label="Örnek videoyu hazırla" onPress={()=>load(api=>api.decide(j.id,'prepare'))}/>:
-            <Button primary disabled={busy||!!error} label={'Teslimi onayla · '+(j.amount??40)+' jeton'} onPress={()=>load(api=>api.decide(j.id,'approve'))}/>}
-          </>}
-          {active(j)&&<Button disabled={busy||!!error} label="İptal et" onPress={()=>load(api=>api.decide(j.id,'cancel'))}/>}
-        </View>)}
+        <Text style={s.tag}>GEÇMİŞ · SUNUCU</Text>
+        {data.jobs.length===ongoing.length&&<Text style={s.copy}>Henüz geçmiş kayıt yok.</Text>}
+        {data.jobs.filter(j=>!active(j)).map(jobCard)}
         <Text style={s.tag}>SON 20 HAREKET</Text>
         {data.wallet.history.slice(-20).reverse().map(e=><Text key={e.job+e.kind} style={s.copy}>{new Date(e.created).toLocaleString()} · {({hold:'Ayrıldı',charge:'Teslim',refund:'İade'})[e.kind]} · {e.amount}</Text>)}
       </>}

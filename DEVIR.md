@@ -757,3 +757,7 @@ Kişisel fotoğraf sırası önce açılır. Hazır klip varsa ayrı sekmede oyn
 ## 043-W · Yerel sunucuda yanıt kaybı
 
 Mobil istemci yenilemede aynı requestId ile işi bulursa bekleyen gönderimi temizler. Bağlantı hatasında eski bakiye etiketlenir, tekrar gönderme ve teslim onayı yenilemeye kadar kapanır. Bekleyen istek yalnızca istemci belleğinde tutulur. Yerel HTTP testinde tek iş, 40 jeton ayırma ve iptal sonrası 100 bakiye doğrulandı. Sync, pilot ve JSX geçti. Web ve cihaz denenmedi. Gerçek ödeme ve üretim yok.
+
+## 043-X · Yeniden bağlanınca mevcut işleri takip
+
+Yerel sunucu demosunda geçerli kodla aynı hesaba yeniden bağlanılır. Kod diske yazılmaz. /sync en fazla 50 kayıt içinde çalışan ve onay bekleyen işlere, ardından kuyruktakilere öncelik verir. Mobilde devam eden işler üstte gösterilir. Sunucuya ulaşmayan istek geri getirilemez. Yeni istemci ve kod, değişmeyen bakiye, SQLite yeniden başlatma, 51 yeni kayıt, hesap ayrımı, pilot ve JSX testleri geçti. Web ve fiziksel cihaz denenmedi. Canlı üretim yok.

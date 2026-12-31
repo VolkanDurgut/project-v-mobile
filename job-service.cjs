@@ -184,10 +184,13 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
   function refresh(){
     if(!db.isTransaction&&db.prepare("SELECT 1 FROM pv_jobs WHERE status IN ('running','awaiting_approval','motion') AND deadline<=? LIMIT 1").get(now()))recover()
   }
-  function list(account){
+  function list(account,activeFirst=false){
     if(!validId(account))throw Error('INVALID_ACCOUNT')
     refresh()
-    return db.prepare('SELECT * FROM pv_jobs WHERE account=? ORDER BY rowid DESC LIMIT 50').all(account).map(unpack)
+    const order=activeFirst
+      ? "status IN ('running','motion','awaiting_approval') DESC, status='queued' DESC, rowid DESC"
+      : 'rowid DESC'
+    return db.prepare('SELECT * FROM pv_jobs WHERE account=? ORDER BY '+order+' LIMIT 50').all(account).map(unpack)
   }
   // An expired worker may already have incurred costs. Never auto-retry.
   function recover(){
@@ -207,7 +210,7 @@ function createJobService(file='project-v-jobs.sqlite',now=Date.now,policy=simul
   recover()
   function snapshot(account){
     recover()
-    return atomic(()=>({jobs:list(account),wallet:wallet(account)}))
+    return atomic(()=>({jobs:list(account,true),wallet:wallet(account)}))
   }
   const motion=require("./motion-store.cjs").motionStore(db,atomic,now,expire,settle,get)
   return {motion,snapshot,profile,list,create,get,wallet,claim,stage,report:budget.report,finish,decide,recover,close:()=>db.close()}
