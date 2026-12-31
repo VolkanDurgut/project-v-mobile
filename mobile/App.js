@@ -8,7 +8,7 @@ const {readFavorites,writeFavorites,packs,suggestedPack,confirmPack}=require('./
 const favoriteFile=()=>new File(Paths.document,'project-v-favorites-v1.json');
 import {Dock,Intro,Header,Tools,Sheet} from './Showcase';
 import {Library,Profile} from './Navigation';
-import Discover,{demos} from './Discover';
+import Discover,{demos,KeepLooks} from './Discover';
 import {Asset} from 'expo-asset';
 import {Platform,Share} from 'react-native';
 const {shareClip}=require('./shareClip');
@@ -365,6 +365,7 @@ function LookPreview({looks,seconds,edit}){
 }
 
 function TemplatePicker({state,select}){
+  const [target,setTarget]=useState(null);
   const [onlyReady,setOnlyReady]=useState(false);
   const ids=templates.map((_,i)=>i);
   const matches=matchingTemplates(state);
@@ -379,13 +380,15 @@ function TemplatePicker({state,select}){
         const [name,,limit,time]=templates[i];
         const selected=!state.custom&&i===state.template;
         return <Pressable key={name} accessibilityRole="button" accessibilityState={{selected}}
-          style={[s.card,{width:174,gap:8},selected&&s.selected]} onPress={()=>select(i)}>
+          style={[s.card,{width:174,gap:8},selected&&s.selected]} onPress={()=>state.looks.length>limit?setTarget(i):select(i)}>
           <Text style={s.kicker}>{String(i+1).padStart(2,'0')}   /   {time} sn</Text>
           <Text style={s.name}>{name}</Text>
           <Text style={state.looks.length>limit?s.warn:s.copy}>{templateHint(state,i)}</Text>
         </Pressable>;
       })}
     </ScrollView>
+    {target!==null&&<KeepLooks id={target} looks={state.looks} close={()=>setTarget(null)}
+      apply={keep=>select(target,keep)}/>}
   </View>;
 }
 function Studio({restart}){
@@ -499,9 +502,14 @@ function Studio({restart}){
   const {face,looks,template,videos}=state,video=videos[template];
   const clipTest=__DEV__&&process.env.EXPO_PUBLIC_CLIP_TEST==='1';
   const detailId=inspected??template;
-  function select(id){
-    if(looks.length>templates[id][2])return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
-    setSwitching(false);change({type:'template',id});return true;
+  function select(id,keep){
+    const action={type:'template',id,keep};
+    if(update(state,action)===state){
+      Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+templates[id][2]+' kombin bırakıp tekrar dene.');
+      return false;
+    }
+    if(keep!==undefined)setActiveId(null);
+    setSwitching(false);change(action);return true;
   }
   const useTeamTemplate=item=>{
     if(looks.length>item.max)return Alert.alert('Seçimlerin korundu','Stüdyoda en fazla '+item.max+' kombin bırak.');
@@ -682,11 +690,7 @@ function Studio({restart}){
   if(page===0||page===8||favoriteDetail)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover looks={looks} applyLooks={keep=>{
-        const action={type:'template',id:detailId,keep};
-        if(update(state,action)===state)return;
-        setActiveId(null);setSwitching(false);change(action);go(1);
-      }} photoHint={templateHint(state,detailId)} lookCount={looks.length} matches={matchingTemplates(state)} fromFavorites={favoriteDetail} key={page} stream={page===8} go={go} balance={session.balance} team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+      <Discover looks={looks} applyLooks={keep=>{if(select(detailId,keep))go(1);}} photoHint={templateHint(state,detailId)} lookCount={looks.length} matches={matchingTemplates(state)} fromFavorites={favoriteDetail} key={page} stream={page===8} go={go} balance={session.balance} team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={enterStudio} Player={Player}/>

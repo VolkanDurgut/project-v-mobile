@@ -199,7 +199,7 @@ console.log('PASS 043-E order, duration, background, pause, selection, edit, loo
    cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx']
  })
  const studio=require('./studio')
- const host={...mocks,ScrollView:'ScrollView',...studio}
+ const host={...mocks,ScrollView:'ScrollView',KeepLooks:'KeepLooks',...studio}
  const picker=new Function(...Object.keys(host),code+';return TemplatePicker')(...Object.values(host))
  state.length=0
  let selected
@@ -218,4 +218,26 @@ console.log('PASS 043-E order, duration, background, pause, selection, edit, loo
  draw(2)[0]()
  assert.equal(draw(2)[1].length,8)
  console.log('PASS 044-O ready filter, original IDs, missing selfie and reset')
+ state.length=0
+ const original={...studio.initial,template:2,face:'face',looks:['a','b','c','d','e']}
+ let result=original
+ function drawOverflow(){
+   cursor=0
+   const [,rail,sheet]=picker({state:original,select:(id,keep)=>{
+     result=studio.update(original,{type:'template',id,keep})
+   }}).props.children
+   return {cards:rail.props.children,sheet}
+ }
+ drawOverflow().cards[0].props.onPress()
+ assert.equal(drawOverflow().sheet.props.id,0)
+ drawOverflow().sheet.props.close()
+ assert.ok(!drawOverflow().sheet)
+ assert.equal(result,original)
+ drawOverflow().cards[0].props.onPress()
+ drawOverflow().sheet.props.apply([4,1])
+ assert.equal(result.template,0)
+ assert.deepEqual(result.looks,['b','e'])
+ assert.equal(result.face,'face')
+ assert.equal(original.looks.length,5)
+ console.log('PASS 044-T studio overflow, cancel, ordered subset and selfie')
 }

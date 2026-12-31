@@ -854,3 +854,7 @@ Yerleşik şablon detayında fazla kombin varsa tutulacak fotoğraflar seçilir.
 ## 044-S · Web testi başlangıç zaman aşımı
 
 Edge bazen ilk sayfa kaydından önce takıldı. Alt neden kesinleşmedi. Yerel dosya testinde 15 sn kayıt gelmezse yeni geçici profille tek tekrar yapılır. İlk kayıttan itibaren senaryo sınırı 40 sn. Satırlar birleştirilir, ilk sonuç korunur. İki ardışık web testi geçti (tekrarla 20,1 sn ve doğrudan 24,1 sn). Pilot geçti. Parçalı hata çıktısı simülasyonda tekrarsız başarısız kaldı.
+
+## 044-T · Stüdyoda şablon değiştirirken kombin seçimi
+
+Şablonu değiştir listesindeki yerleşik şablonlarda fazla kombin varsa Keşfet ile aynı seçim penceresi açılır. Onay selfie ve sırayı korur, kayıtlı taslağın üzerine yazmaz. İptal mevcut seçimi korur. Mobil simülasyon ve pilot geçti. Web ikinci tarayıcı oturumunda 21,8 sn içinde geçti. iPhone kontrolü bekliyor.
