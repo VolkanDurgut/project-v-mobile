@@ -47,7 +47,7 @@ function openLedger(files){
     const text=record(next,version+1)
     read(text)
     if(!file.exists)file.create()
-    file.write(text)
+    file.writeSync(text)
     if(file.textSync()!==text)throw Error('WRITE')
     version++
     slot=index

@@ -30,7 +30,7 @@ assert.equal(go(busy,'fail').balance,100)
 console.log('PASS isolated sample session and active hold protection')
 const {readFavorites,writeFavorites}=require('./account')
 let raw
-const file={exists:false,create(){this.exists=true},write:data=>{raw=data},textSync:()=>raw}
+const file={exists:false,create(){this.exists=true},writeSync:data=>{raw=data},textSync:()=>raw}
 writeFavorites(file,[2,3,2,99])
 assert.deepEqual(readFavorites(file),[2,3])
 const buy={type:'pack',index:1,version:0}

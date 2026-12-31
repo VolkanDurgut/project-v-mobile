@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict')
 const {openLedger}=require('./ledger')
 function files(){
- return [0,1].map(()=>({exists:false,create(){this.exists=true},write(text){this.text=text},
+ return [0,1].map(()=>({exists:false,create(){this.exists=true},writeSync(text){this.text=text},
    textSync(){return this.text},delete(){this.exists=false;delete this.text}}))
 }
 function begin(db,amount=37){
@@ -41,7 +41,7 @@ assert.ok(pair.every(f=>!f.exists))
 assert.equal(openLedger(pair).initial.balance,100)
 const bad=files(),book=openLedger(bad)
 book.dispatch({type:'pack',index:0,version:0})
-bad[1].write=()=>{throw Error('disk full')}
+bad[1].writeSync=()=>{throw Error('disk full')}
 assert.throws(()=>book.dispatch({type:'pack',index:0,version:1}),/disk full/)
 bad[1].text='{'
 const fallback=openLedger(bad)
@@ -56,8 +56,8 @@ console.log('PASS 042-B23 restart, one refund, metadata only, reset, corrupt and
  const blocked={reason:'offline',action:{type:'cancel'}}
  begin(ledger)
  ledger.dispatch({type:'tick',step:0})
- const writers=slots.map(slot=>slot.write)
- for(const slot of slots)slot.write=()=>{throw Error('disk full')}
+ const writers=slots.map(slot=>slot.writeSync)
+ for(const slot of slots)slot.writeSync=()=>{throw Error('disk full')}
  let failures=0
  const send=action=>{
    try{return ledger.dispatch(action)}
@@ -66,7 +66,7 @@ console.log('PASS 042-B23 restart, one refund, metadata only, reset, corrupt and
  assert.equal(applyChecked(blocked,send),null)
  assert.equal(failures,1)
  assert.equal(openLedger(slots).recovered,37)
- slots.forEach((slot,i)=>{slot.write=writers[i]})
+ slots.forEach((slot,i)=>{slot.writeSync=writers[i]})
  assert.match(applyChecked(blocked,send),/iade edildi/)
  const restored=openLedger(slots)
  assert.equal(restored.recovered,0)
@@ -82,13 +82,26 @@ console.log('PASS 042-B23 restart, one refund, metadata only, reset, corrupt and
  const pair=files()
  begin(openLedger(pair))
  const reopened=openLedger(pair)
- const writers=pair.map(slot=>slot.write)
- for(const slot of pair)slot.write=()=>{throw Error('disk full')}
+ const writers=pair.map(slot=>slot.writeSync)
+ for(const slot of pair)slot.writeSync=()=>{throw Error('disk full')}
  assert.equal(recoveryNotice(reopened)[0],'Kayıt başarısız')
  assert.equal(reopened.initial.balance,100)
- pair.forEach((slot,i)=>{slot.write=writers[i]})
+ pair.forEach((slot,i)=>{slot.writeSync=writers[i]})
  assert.equal(recoveryNotice(openLedger(pair))[0],'Yarım kalan demo')
  assert.equal(recoveryNotice(openLedger(pair)),null)
  assert.deepEqual(openLedger(pair).initial.history.map(e=>e.delta),[37,-37])
  console.log('PASS 042-B50 storage error suppresses refund success until durable restart')
+}
+
+{
+ const pair=files()
+ for(const file of pair)file.write=()=>assert.fail('Async write cannot precede textSync')
+ const db=openLedger(pair)
+ const pack={type:'pack',index:2,version:0}
+ assert.equal(db.dispatch(pack).balance,340)
+ assert.equal(db.dispatch(pack).balance,340)
+ const restored=openLedger(pair).initial
+ assert.equal(restored.balance,340)
+ assert.equal(restored.history.length,1)
+ console.log('PASS 044-C 240 demo tokens once, synchronous save and restart')
 }

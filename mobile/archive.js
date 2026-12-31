@@ -62,10 +62,10 @@ function archive({File,Directory,Paths}){
     const previous=file.textSync(),next=JSON.stringify(data)
     if(temp.exists)temp.delete()
     temp.create()
-    temp.write(previous)
+    temp.writeSync(previous)
     if(temp.textSync()!==previous)throw Error('WRITE')
     temp.moveSync(backup)
-    file.write(next)
+    file.writeSync(next)
     if(file.textSync()!==next)throw Error('WRITE')
     backup.delete()
   }
@@ -80,7 +80,7 @@ function archive({File,Directory,Paths}){
     const backup=new File(dir,file.name+'.bak')
     if(backup.exists){
       const previous=backup.textSync()
-      if(file.textSync()!==previous)file.write(previous)
+      if(file.textSync()!==previous)file.writeSync(previous)
       if(file.textSync()!==previous)throw Error('WRITE')
       backup.delete()
     }
@@ -121,7 +121,7 @@ function archive({File,Directory,Paths}){
       }
       const file=draftFile(id)
       file.create()
-      file.write(JSON.stringify(data))
+      file.writeSync(JSON.stringify(data))
       return load(id)
     }catch(error){
       if(!editing)forget(id)

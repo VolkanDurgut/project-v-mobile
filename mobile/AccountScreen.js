@@ -4,7 +4,7 @@ import React,{useState} from 'react';
 import {Image,Alert,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {packs,confirmPack}=require('./account');
 const {price}=require('./demo');
-export default function Account({page,session,send,go,Preview}){
+export default function Account({teamMode=false,page,session,send,go,Preview}){
   const [index,select]=useState(0);
   const [opened,open]=useState(null);
   const {balance,history=[],productions=[]}=session;
@@ -43,7 +43,7 @@ export default function Account({page,session,send,go,Preview}){
       <Text style={s.body}>Başlangıç bakiyesi · 100 jeton</Text>
     </>}
     {page===6&&<>
-      <Pressable accessibilityRole="button" onPress={()=>go(7)} style={s.back}><Text style={s.accent}>Sunucu videolarımı aç →</Text></Pressable>
+      {teamMode&&<Pressable accessibilityRole="button" onPress={()=>go(7)} style={s.back}><Text style={s.accent}>Sunucu videolarımı aç →</Text></Pressable>}
       <Text style={s.body}>Son 10 denemenin bilgileri cihazda kalır. Fotoğraf sırası yalnızca aynı oturumda izlenebilir.</Text>
       {!productions.length&&<EmptyState title="Henüz üretimin yok">Stüdyoda ilk denemeni tamamla. Onayladığın fotoğraf sırası burada görünür.</EmptyState>}
       {productions.map(({title,photos,seconds,count},i)=><View key={i} style={s.card}>

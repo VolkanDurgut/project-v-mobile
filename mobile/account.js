@@ -8,7 +8,7 @@ function readFavorites(file){
 }
 function writeFavorites(file,ids){
   if(!file.exists)file.create()
-  file.write(JSON.stringify(ids))
+  file.writeSync(JSON.stringify(ids))
 }
 function suggestedPack(balance,amount){
   if(balance>=amount)return -1

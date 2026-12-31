@@ -779,3 +779,7 @@ Bağlantı sırasında aktif olduğu görülen iş tamamlanınca Keşfet, Stüdy
 Standart demoda fotoğraf sırasını özette kontrol et. Başlatınca önizleme kendiliğinden açılır. Paylaşım yalnız hazır örnek klip içindir. Profil ve araçlardaki ekip sunucusu, elle son onay ve hata provası için geliştirme ortamında $env:EXPO_PUBLIC_TEAM_MODE="1" ayarlayıp Metro'yu yeniden başlat. Standart moda dönmek için değişkeni kaldırıp yeniden başlat. Bu seçenek arayüzü düzenler, erişim yetkisi vermez.
 
 Sekiz mobil test dosyası, pilot ve sync geçti. Web ve fiziksel cihaz denenmedi. 044-C cihaz turunda standart modda iptali ilerleme sırasında dene. Canlı API ve ödeme kapalı.
+
+## 044-C · iPhone demo paketi kaydı
+
+240 deneme jetonu eklenirken hata görüldü. Expo 58 ile yerel JSON yazımı artık writeSync kullanıyor. Üretimlerim sunucu bağlantısı ekip moduna alındı. Sekiz mobil test dosyası, JSX kontrolü ve pilot geçti. Web denenmedi. Cihazda yeniden açınca önce geçmişi kontrol et. Önceki yazma sonradan tamamlanmış olabilir. 100 bakiye ile tek 240 paketinden sonra 340 ve tek yeni kayıt beklenir. Yeniden açınca aynı kalmalı. Düzeltme sonrası cihaz doğrulaması bekleniyor.

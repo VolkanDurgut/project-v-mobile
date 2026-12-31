@@ -9,7 +9,7 @@ class File {
   get size(){return files.get(this.uri)?.size}
   get md5(){return files.get(this.uri)?.hash}
   create(){files.set(this.uri,'')}
-  write(text){
+  writeSync(text){
     if(File.failNext&&this.name.endsWith('.json')){
       File.failNext=false
       files.set(this.uri,'{')

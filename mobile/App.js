@@ -389,7 +389,7 @@ function Studio({restart}){
       updateSession(next);
       return next;
     }
-    catch{Alert.alert('Kayıt başarısız','İşlem tamamlanmadı. Cihazda boş alan olduğunu kontrol edip tekrar dene.');}
+    catch{Alert.alert('Kayıt başarısız','İşlem tamamlanmadı. Tekrar denemeden önce uygulamayı yeniden açıp bakiyeni ve işlem geçmişini kontrol et.');}
   },[ledger]);
   const notifiedLedger=useRef(null);
   useEffect(()=>{
@@ -599,7 +599,7 @@ function Studio({restart}){
   </View>;
   if(page>=4&&page!==8)return <SafeAreaView style={s.bg}>
     {page!==4&&<><Header go={go} balance={session.balance}/>{historyTabs}</>}
-    <Account key={page} page={page} session={session} send={send} go={go} Preview={Preview}/>
+    <Account teamMode={teamMode} key={page} page={page} session={session} send={send} go={go} Preview={Preview}/>
     {tabs}
   </SafeAreaView>;
   const favoriteDetail=page===2&&inspected!==null;
