@@ -17,7 +17,7 @@ import {ActivityIndicator,useWindowDimensions,Alert,AppState,Image,TextInput,Pre
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import * as Picker from 'expo-image-picker';
 import {useVideoPlayer,VideoView} from 'expo-video';
-const {templates,initial,ready,update}=require('./studio');
+const {templates,initial,ready,update,templateHint}=require('./studio');
 const {chooseMedia,quality,inspectPhotos}=require('./media');
 
 function Button({label,onPress,primary,disabled,loading=false}){
@@ -748,10 +748,11 @@ function Studio({restart}){
             <Text style={s.kicker}>{switching?'Listeyi kapat  −':'Şablonu değiştir  ＋'}</Text>
           </Pressable>
           {switching&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
-            {templates.map(([name,,,time],i)=><Pressable key={name} accessibilityRole="button" accessibilityState={{selected:!state.custom&&i===template}}
-              style={[s.card,!state.custom&&template===i&&s.selected]} onPress={()=>select(i)}>
+            {templates.map(([name,,limit,time],i)=><Pressable key={name} accessibilityRole="button" accessibilityState={{selected:!state.custom&&i===template}}
+              style={[s.card,{width:174,gap:8},!state.custom&&template===i&&s.selected]} onPress={()=>select(i)}>
               <Text style={s.kicker}>{String(i+1).padStart(2,'0')}   /   {time} sn</Text>
               <Text style={s.name}>{name}</Text>
+              <Text style={looks.length>limit?s.warn:s.copy}>{templateHint(state,i)}</Text>
             </Pressable>)}
           </ScrollView>}
           {clipTest&&<>

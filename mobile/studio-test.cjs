@@ -149,3 +149,26 @@ console.log('PASS 043-D direct ordering and selection for 2-5 looks')
  assert.equal(studioFocus(initial,-1,{type:'add',uris:['a']}),-1)
  console.log('PASS 044-D selfie, required looks, optional portrait, draft and reset')
 }
+
+{
+ const {templateHint}=require('./studio')
+ for(const [id,[,min,max]] of templates.entries()){
+   for(const face of [null,'face'])for(let count=0;count<=5;count++){
+     const looks=Array.from({length:count},(_,i)=>String(i))
+     const state={...initial,face,looks}
+     const hint=templateHint(state,id)
+     const next=update(state,{type:'template',id})
+     assert.deepEqual(next.looks,looks)
+     assert.equal(next.face,face)
+     if(count>max){
+       assert.equal(next,state)
+       assert.equal(hint,(count-max)+' kombin çıkar')
+     }else{
+       assert.equal(hint==='Fotoğraflar hazır',ready(next))
+       assert.equal(hint.includes('Selfie'),!face)
+       if(count<min)assert.ok(hint.includes((min-count)+' kombin'))
+     }
+   }
+ }
+ console.log('PASS 044-N template hints and preserved selections across 96 cases')
+}

@@ -77,3 +77,14 @@ function studioFocus(state,selected,action){
   return Math.min(index,count,max-1)
 }
 module.exports.studioFocus=studioFocus
+
+function templateHint(state,id){
+  const [,min,max]=templates[id]
+  const count=state.looks.length
+  if(count>max)return (count-max)+' kombin çıkar'
+  const missing=[]
+  if(!state.face)missing.push('Selfie')
+  if(count<min)missing.push((min-count)+' kombin')
+  return missing.length?missing.join(' + ')+' ekle':'Fotoğraflar hazır'
+}
+module.exports.templateHint=templateHint

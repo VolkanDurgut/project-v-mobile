@@ -830,3 +830,7 @@ iPhone kaydında 300 + 240 = 540, Expo yeniden açılınca mağazada 540 korundu
 ## 044-M · Fotoğraf sırasını inceleme
 
 Demo sonucu ve Üretimlerim önizlemesinde önceki ve sonraki fotoğrafa geçiş otomatik oynatmayı durdurur. Devam et ile sürer. Tek fotoğrafta sayaç çalışmaz. Jeton işlemi yok. Mobil simülasyon ve pilot geçti. Web ilk çalışmada zaman aşımına uğradı, tekrarda geçti. iPhone kontrolü bekliyor.
+
+## 044-N · Şablon değiştirmeden önce fotoğraf gereksinimleri
+
+Sekiz yerleşik şablonun kartlarında eksik selfie, eklenecek veya çıkarılacak kombin sayısı ya da hazır durumu görünür. Mevcut seçimler korunur. 96 durum, mobil testler ve pilot geçti. Web testi ilk zaman aşımından sonra geçti. iPhone görünümü henüz doğrulanmadı.
