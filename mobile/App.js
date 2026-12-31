@@ -364,6 +364,30 @@ function LookPreview({looks,seconds,edit}){
   </>;
 }
 
+function TemplatePicker({state,select}){
+  const [onlyReady,setOnlyReady]=useState(false);
+  const ids=templates.map((_,i)=>i);
+  const matches=ids.filter(template=>ready({...state,custom:null,template}));
+  const filtered=onlyReady&&matches.length>0;
+  return <View style={s.stack}>
+    {matches.length>0?<Pressable accessibilityRole="button"
+      onPress={()=>setOnlyReady(!filtered)} style={[s.button,filtered&&s.selected]}>
+      <Text style={s.buttonText}>{filtered?'Tüm şablonları göster':'Fotoğraflarıma uygun olanları göster · '+matches.length}</Text>
+    </Pressable>:<Text style={s.copy}>Uygun şablonları görmek için selfie ekle.</Text>}
+    <ScrollView key={filtered?'ready':'all'} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
+      {(filtered?matches:ids).map(i=>{
+        const [name,,limit,time]=templates[i];
+        const selected=!state.custom&&i===state.template;
+        return <Pressable key={name} accessibilityRole="button" accessibilityState={{selected}}
+          style={[s.card,{width:174,gap:8},selected&&s.selected]} onPress={()=>select(i)}>
+          <Text style={s.kicker}>{String(i+1).padStart(2,'0')}   /   {time} sn</Text>
+          <Text style={s.name}>{name}</Text>
+          <Text style={state.looks.length>limit?s.warn:s.copy}>{templateHint(state,i)}</Text>
+        </Pressable>;
+      })}
+    </ScrollView>
+  </View>;
+}
 function Studio({restart}){
   const [watching,watch]=useState(false);
   const [archive]=useState(()=>require('./archive').archive({Directory,File,Paths}));
@@ -747,14 +771,7 @@ function Studio({restart}){
           <Pressable accessibilityRole="button" accessibilityState={{expanded:switching}} onPress={()=>setSwitching(!switching)} style={{minHeight:44,justifyContent:'center'}}>
             <Text style={s.kicker}>{switching?'Listeyi kapat  −':'Şablonu değiştir  ＋'}</Text>
           </Pressable>
-          {switching&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
-            {templates.map(([name,,limit,time],i)=><Pressable key={name} accessibilityRole="button" accessibilityState={{selected:!state.custom&&i===template}}
-              style={[s.card,{width:174,gap:8},!state.custom&&template===i&&s.selected]} onPress={()=>select(i)}>
-              <Text style={s.kicker}>{String(i+1).padStart(2,'0')}   /   {time} sn</Text>
-              <Text style={s.name}>{name}</Text>
-              <Text style={looks.length>limit?s.warn:s.copy}>{templateHint(state,i)}</Text>
-            </Pressable>)}
-          </ScrollView>}
+          {switching&&<TemplatePicker state={state} select={select}/>}
           {clipTest&&<>
           {video&&<Player key={video} uri={video}/>}
           <View style={s.row}><Button label={video?'Klibi değiştir':'Örnek video seç'} onPress={()=>pick('video')}/>

@@ -193,3 +193,29 @@ console.log('PASS 043-E order, duration, background, pause, selection, edit, loo
  assert.equal(tick,null)
  console.log('PASS 044-M result and history playback, pause, navigation, portrait')
 }
+
+{
+ const {code}=require('@babel/core').transformSync(src.slice(src.indexOf('function TemplatePicker('),src.indexOf('function Studio(')),{
+   cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx']
+ })
+ const studio=require('./studio')
+ const host={...mocks,ScrollView:'ScrollView',...studio}
+ const picker=new Function(...Object.keys(host),code+';return TemplatePicker')(...Object.values(host))
+ state.length=0
+ let selected
+ function draw(count,face='face'){
+   cursor=0
+   const draft={...studio.initial,face,looks:Array(count).fill('look'),custom:{min:5,max:5}}
+   const [toggle,rail]=picker({state:draft,select:id=>{selected=id}}).props.children
+   return [toggle.props.onPress,rail.props.children]
+ }
+ draw(2)[0]()
+ for(const [count,expected] of [[0,[4]],[1,[3,4,6]],[2,[0,6,7]],[3,[0,1,5,6,7]],[4,[0,1,5,7]],[5,[1,2,5,7]]]){
+   const cards=draw(count)[1]
+   assert.deepEqual(cards.map(card=>{card.props.onPress();return selected}),expected)
+ }
+ assert.equal(draw(2,null)[1].length,8)
+ draw(2)[0]()
+ assert.equal(draw(2)[1].length,8)
+ console.log('PASS 044-O ready filter, original IDs, missing selfie and reset')
+}

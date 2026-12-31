@@ -834,3 +834,7 @@ Demo sonucu ve Üretimlerim önizlemesinde önceki ve sonraki fotoğrafa geçiş
 ## 044-N · Şablon değiştirmeden önce fotoğraf gereksinimleri
 
 Sekiz yerleşik şablonun kartlarında eksik selfie, eklenecek veya çıkarılacak kombin sayısı ya da hazır durumu görünür. Mevcut seçimler korunur. 96 durum, mobil testler ve pilot geçti. Web testi ilk zaman aşımından sonra geçti. iPhone görünümü henüz doğrulanmadı.
+
+## 044-O · Stüdyoda uygun şablonlar
+
+Şablonu değiştir listesinde selfie ve kombin sayısına göre sekiz yerleşik şablonu filtrele. Selfie yoksa tüm kartlar görünür. Liste kapanıp açılınca filtre sıfırlanır. Mobil simülasyonda 0–5 kombin ve kart kimlikleri doğrulandı. Pilot ve web geçti. iPhone görünümü bekliyor.
