@@ -737,3 +737,7 @@ Videodan kapak seç ekranında en fazla 35 kare yerel olarak örneklenir. Merkez
 ## 043-R · Kapaklarda isteğe bağlı poz puanı
 
 ekip-pose.cmd üzerinden yerel modelle 9:16 kırpımın burun ve omuz hizası, ayak bileği ve uçlarının görünürlüğü ek puan getirir. Belirsiz veya çok kişili kareler standart puanı korur. 14 test ve pilot geçti. Sekiz konsept kapaktan üçü ek puan aldı. Outfit Spin beş aday verdi. MediaPipe Clearcut bağlantısı başarısız oldu. Arayüz ve web denenmedi. Ücretli işlem yok.
+
+## 043-S · Outfit Spin görsel kontrolü
+
+Sekiz saniyelik kurguyu kaydetmeden önce geçiş (95/96), başlangıç (0/96), orta (48/144) ve son (95/191) kareleri yan yana incele. Seçili selfie ve kombinler varsa yalnızca karşılaştırma için gösterilir. Görsel değerlendirmeyi ekip yapar. Dört spin_edit_test testi ve pilot geçti. Örnek dosyalarla Tk kontrolleri, iptal ve kayıt denendi. Gerçek yapay zekâ üretimi, web ve telefon denenmedi. Ücretli işlem yok.

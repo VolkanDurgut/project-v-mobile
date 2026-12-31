@@ -195,30 +195,57 @@ def render_demo(items, output):
         return assemble(first, second, output)
 
 
-def confirm_cut(root, path):
+def confirm_cut(root, path, references=()):
     import tkinter as tk
     from PIL import ImageTk
-    from spin_edit import transition
-    frames = transition(path)
+    from spin_edit import REVIEW_PAIRS, review_frames
+    frames = review_frames(path)
     win = tk.Toplevel(root)
-    win.title('Outfit Spin · 4. saniye')
+    win.title('Outfit Spin · Görsel kontrol')
     win.configure(bg='#100d19')
     accepted = tk.BooleanVar(master=win, value=False)
-    for col, frame in enumerate(frames):
-        img = Image.fromarray(frame)
-        img.thumbnail((198, 352))
-        photo = ImageTk.PhotoImage(img, master=win)
-        tile = tk.Label(win, image=photo, text=('1 · Son kare','2 · İlk kare')[col],
-                        compound='top', bg='#241d34', fg='white')
-        tile.photo = photo
-        tile.grid(row=0,column=col,padx=6,pady=8)
+    tiles = []
+    height = min(440, max(210, win.winfo_screenheight()-340))
+    def display(tile, img, text, size):
+        img.thumbnail(size, Image.Resampling.LANCZOS)
+        tile.photo = ImageTk.PhotoImage(img, master=win)
+        tile.configure(image=tile.photo, text=text)
+
+    if any(references):
+        refs = tk.Frame(win,bg='#100d19')
+        refs.grid(row=0,columnspan=2,pady=4)
+        for role,item in zip(ROLES,references):
+            if item is None:
+                continue
+            tile = tk.Label(refs,compound='top',bg='#241d34',fg='white')
+            tile.pack(side='left',padx=4)
+            with Image.open(BytesIO(item[1])) as image:
+                display(tile,image,role,(126,100))
+    for col in range(2):
+        tile=tk.Label(win,compound='top',bg='#241d34',fg='white')
+        tile.grid(row=2,column=col,padx=6,pady=6)
+        tiles.append(tile)
+    options=tk.Frame(win,bg='#100d19')
+    options.grid(row=1,columnspan=2,pady=4)
+    buttons=[]
+    def show(n):
+        for j,button in enumerate(buttons):
+            button.configure(bg='#c6abff' if j==n else '#eeeeee')
+        for col,i in enumerate(REVIEW_PAIRS[n][1:]):
+            display(tiles[col],Image.fromarray(frames[i]),
+                    f'Kombin {col+1} · {i/24:.2f} sn', (int(height*9/16),height))
+    for n,(name,_,_) in enumerate(REVIEW_PAIRS):
+        button=tk.Button(options,text=name,command=lambda n=n:show(n))
+        button.pack(side='left',padx=3)
+        buttons.append(button)
+    show(0)
     def save():
         accepted.set(True)
         win.destroy()
-    tk.Label(win,text='Pozu ve kadrajı kontrol et · 8 sn · Sessiz',bg='#100d19',
-             fg='white').grid(row=1,columnspan=2,pady=6)
-    tk.Button(win,text='İptal',command=win.destroy).grid(row=2,column=0,pady=10)
-    tk.Button(win,text='MP4 kaydet',bg='#c6abff',command=save).grid(row=2,column=1)
+    tk.Label(win,text='Yüz, kıyafet ve poz geçişini gözle kontrol et.\nSeçili fotoğraflar varsa yalnızca referans olarak gösterilir.',
+             bg='#100d19',fg='white').grid(row=3,columnspan=2,pady=4)
+    tk.Button(win,text='İptal',command=win.destroy).grid(row=4,column=0,pady=8)
+    tk.Button(win,text='MP4 kaydet',bg='#c6abff',command=save).grid(row=4,column=1)
     win.transient(root)
     win.grab_set()
     root.wait_window(win)
@@ -537,7 +564,7 @@ def gui():
             try:
                 result = job.result()
                 if edit:
-                    if not confirm_cut(root, result):
+                    if not confirm_cut(root, result, tuple(items)):
                         status.config(text='İptal edildi. Video kaydedilmedi.')
                         return
                     result = result.rename(target)

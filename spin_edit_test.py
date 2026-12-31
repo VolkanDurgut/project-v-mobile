@@ -18,6 +18,41 @@ def read(path, pos):
 
 
 class SpinEdit(unittest.TestCase):
+    def test_review_pairs(self):
+        from spin_edit import review_frames, REVIEW_PAIRS
+        from spin_inputs import confirm_cut, prepare
+        import tkinter as tk
+        clip=ROOT/'mobile/clips/outfit.mp4'
+        frames=review_frames(clip)
+        self.assertEqual(sorted(frames),[0,48,95,96,144,191])
+        for i,frame in frames.items():
+            self.assertLess(np.abs(frame[:,:,::-1]-read(clip,i)).mean(),1)
+        with self.assertRaises(ValueError):
+            review_frames(ROOT/'mobile/clips/luxury.mp4')
+        root=tk.Tk()
+        root.withdraw()
+        seen=[]
+        def inspect():
+            win=root.winfo_children()[0]
+            try:
+                children=win.winfo_children()
+                labels=[w for w in children if isinstance(w,tk.Label) and w['image']]
+                for group in children:
+                    for btn in group.winfo_children():
+                        if isinstance(btn,tk.Button):
+                            btn.invoke()
+                            seen.append([w['text'] for w in labels])
+            finally:
+                win.destroy()
+        try:
+            refs=[prepare(ROOT/f'mobile/covers/look-{i}.jpg') for i in range(3)]
+            root.after(50,inspect)
+            self.assertFalse(confirm_cut(root,clip,refs))
+            self.assertEqual(seen,[[f'Kombin 1 · {a/24:.2f} sn',f'Kombin 2 · {b/24:.2f} sn']
+                                   for _,a,b in REVIEW_PAIRS])
+        finally:
+            root.destroy()
+
     def test_cut(self):
         clips = ROOT/'mobile/clips'
         a, b = clips/'luxury.mp4', clips/'weekly.mp4'

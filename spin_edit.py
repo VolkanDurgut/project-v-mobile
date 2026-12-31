@@ -10,15 +10,27 @@ import cv2
 ROOT = Path(__file__).resolve().parent
 
 
+REVIEW_PAIRS = (('Geçiş',95,96), ('Başlangıç',0,96), ('Orta',48,144), ('Son',95,191))
+
+
+def review_frames(path):
+    indices = sorted({i for _,a,b in REVIEW_PAIRS for i in (a,b)})
+    return dict(zip(indices, _read_frames(path, indices)))
+
+
 def transition(path):
+    return _read_frames(path, (95,96))
+
+
+def _read_frames(path, indices):
     # Inspect consecutive decoded frames, without approximate keyframe seeking.
     cap = cv2.VideoCapture(str(path))
     frames = []
     try:
-        for index in range(97):
+        for index in range(indices[-1]+1):
             if not cap.grab():
                 raise ValueError('Geçiş okunamadı.')
-            if index >= 95:
+            if index in indices:
                 ok, frame = cap.retrieve()
                 if not ok:
                     raise ValueError('Geçiş karesi okunamadı.')
