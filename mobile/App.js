@@ -82,6 +82,11 @@ function Playback({onFirstFrameRender,onUnavailable,retry,uri,cinema=false,compa
         onPress={()=>setPaused(value=>!value)}>
         {paused&&<Text style={{color:'white',fontSize:32,backgroundColor:'#100d19cc',padding:18,borderRadius:36}}>▶</Text>}
       </Pressable>}
+      {feed&&paused&&<Pressable accessibilityRole="button" accessibilityLabel="Baştan oynat"
+        style={{position:'absolute',bottom:14,alignSelf:'center',minHeight:44,justifyContent:'center',backgroundColor:'#281c40',paddingHorizontal:18,borderRadius:24}}
+        onPress={()=>{player.currentTime=0;setPaused(false);}}>
+        <Text style={{fontWeight:'700',color:theme.accent}}>↺  Baştan oynat</Text>
+      </Pressable>}
       {feed&&<FeedProgress player={player}/>}
       {cinema&&<Pressable accessibilityRole="button" accessibilityLabel="Tam ekranda izle" onPress={fullscreen}
         style={{position:'absolute',right:8,top:8,minHeight:44,justifyContent:'center',paddingHorizontal:12,backgroundColor:'#120d21dd',borderRadius:22}}>

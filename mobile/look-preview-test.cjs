@@ -118,3 +118,26 @@ console.log('PASS 043-E order, duration, background, pause, selection, edit, loo
  }
  console.log('PASS 044-B single automatic completion and manual team review')
 }
+
+{
+ const playbackCode=require('@babel/core').transformSync(src.slice(src.indexOf('function Playback('),src.indexOf('function TokenSummary(')).split('const teamMode=')[0],{
+   cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx']
+ }).code
+ let paused=false
+ const player={currentTime:4}
+ const host={...mocks,VideoView:'VideoView',FeedProgress:'FeedProgress',theme:{accent:'#c6abff'},
+   useRef:()=>({}),useEffect:()=>{},useVideoPlayer:()=>player}
+ let first
+ host.useState=v=>first?(first=false,[paused,next=>{paused=typeof next==='function'?next(paused):next}]):[v,()=>{}]
+ const Playback=new Function(...Object.keys(host),playbackCode+';return Playback')(...Object.values(host))
+ const control=label=>{
+   first=true
+   return Playback({uri:1,feed:true}).props.children.find(el=>el?.props?.accessibilityLabel===label)
+ }
+ assert.equal(control('Baştan oynat'),undefined)
+ control('Duraklat').props.onPress()
+ control('Baştan oynat').props.onPress()
+ assert.equal(player.currentTime,0)
+ assert.equal(paused,false)
+ console.log('PASS 044-H pause and restart at zero')
+}

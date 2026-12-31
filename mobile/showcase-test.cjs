@@ -251,3 +251,40 @@ console.log('PASS 044-F dock selection, accessible labels and disabled controls'
   }
   console.log('PASS 044-G profile routes, team visibility and three balance previews without a charge')
 }
+
+// Keep page height and selection stable when hiding the information panel.
+{
+ const state=[]
+ let pos=0
+ const host={...React,useState:value=>{
+   const i=pos++
+   if(!(i in state))state[i]=value
+   return [state[i],next=>{state[i]=next}]
+ }}
+ const out={}
+ const compiled=require('@babel/core').transformFileSync(require.resolve('./Feed'),{
+   cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']
+ }).code
+ new Function('require','exports',compiled)(n=>n==='react'?host:n==='./covers'?covers:n==='./Navigation'?{Heart:'Heart'}:native,out)
+ const items=[0,2].map(id=>({id,key:String(id),title:'Clip '+id,seconds:8,min:2,max:4,tokens:40}))
+ let opened
+ function render(){
+   pos=0
+   return out.default({items,favorites:[],detail:item=>{opened=item.id}}).props.children.props.children
+ }
+ const toggle=()=>render()[0].props.children[1].props.onPress()
+ const pager=()=>render()[1].props.children.props
+ render()[1].props.onLayout({nativeEvent:{layout:{height:600}}})
+ pager().onScroll({nativeEvent:{contentOffset:{y:600}}})
+ const clip=()=>pager().children[1].props.children[0].props.children[0]
+ const original=clip().type
+ toggle()
+ assert.equal(pager().children[1].props.children[1],false)
+ assert.equal(clip().type,original)
+ assert.equal(clip().props.item.id,2)
+ assert.equal(pager().children[1].props.style.height,600)
+ toggle()
+ pager().children[1].props.children[1].props.children[2].props.children[0].props.onPress()
+ assert.equal(opened,2)
+ console.log('PASS 044-H clean view preserves feed page and detail target')
+}

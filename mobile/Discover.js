@@ -145,8 +145,10 @@ export default function Discover({fromFavorites,go,balance,stream,favorites,togg
       <Pressable style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{setHelp(false);enter(id);}}><Text style={s.label}>Stüdyoda aç</Text></Pressable>
     </Sheet>}
     <Text style={s.info}>{video?'Galeriden seçildi':source?'Örnek klip · Hazır çizimlerle hazırlanmıştır.':'Konsept kapağı · Bu şablonun demo videosu henüz yok.'}</Text>
-    <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
-    <Text style={s.info}>{guides[id][1]}</Text>
+    <View style={{backgroundColor:'#201a2d',borderColor:'#403255',borderWidth:1,borderRadius:20,padding:16,gap:8}}>
+      <Text style={s.brand}>KURGU ÖNERİSİ</Text>
+      <Text style={s.info}>{guides[id][1]}</Text>
+    </View>
     {clipTest&&<>
     <Pressable accessibilityRole="button" onPress={choose} style={s.link}>
       <Text style={s.info}>{video?'Örnek videoyu değiştir':'+  Galeriden örnek video seç'}</Text>
@@ -204,7 +206,7 @@ export default function Discover({fromFavorites,go,balance,stream,favorites,togg
   </ScrollView>
   {detail&&<View style={{paddingHorizontal:16,paddingVertical:10,borderTopWidth:1,borderColor:'#30283e'}}>
     <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff',borderRadius:28}]} onPress={()=>setHelp(true)}>
-      <Text style={s.label}>Oluştur  ·  {price} deneme jetonu</Text>
+      <Text style={s.label}>Demoyu dene  ·  {price} jeton</Text>
     </Pressable>
   </View>}
   </View>;
