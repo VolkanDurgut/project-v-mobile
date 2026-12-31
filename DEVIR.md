@@ -783,3 +783,7 @@ Sekiz mobil test dosyası, pilot ve sync geçti. Web ve fiziksel cihaz denenmedi
 ## 044-C · iPhone demo paketi kaydı
 
 240 deneme jetonu eklenirken hata görüldü. Expo 58 ile yerel JSON yazımı artık writeSync kullanıyor. Üretimlerim sunucu bağlantısı ekip moduna alındı. Sekiz mobil test dosyası, JSX kontrolü ve pilot geçti. Web denenmedi. Cihazda yeniden açınca önce geçmişi kontrol et. Önceki yazma sonradan tamamlanmış olabilir. 100 bakiye ile tek 240 paketinden sonra 340 ve tek yeni kayıt beklenir. Yeniden açınca aynı kalmalı. Düzeltme sonrası cihaz doğrulaması bekleniyor.
+
+## 044-D · Stüdyo seçim akışı
+
+Şablon örneği isteğe bağlı açılır. Selfie ve kombin panelleri ayrı gösterilir. Eksik zorunlu kombin otomatik seçilir. İsteğe bağlı kombin için boş karta dokunulur. Eksik taslakta sıradaki zorunlu seçim açılır. Sekiz mobil test dosyası, App.js JSX ve pilot geçti. Web ve fiziksel cihaz doğrulanmadı. 044-C bakiye kontrolü hâlâ cihazda bekliyor. Ücretli işlem yok.

@@ -370,7 +370,7 @@ function Studio({restart}){
       setDraft(rows)
       const fresh=rows?.find(row=>row.id===id)
       if(!fresh||fresh.invalid)return Alert.alert('Taslak açılamadı')
-      setActiveId(id);setEditing(null);panel(false);change({type:'restore',draft:{template:fresh.template,face:fresh.face,looks:fresh.looks}});focusSlot(fresh.face?-1:0);setSwitching(false)
+      setActiveId(id);setEditing(null);panel(false);change({type:'restore',draft:{template:fresh.template,face:fresh.face,looks:fresh.looks}});setSwitching(false)
     }
     if(face||looks.length)Alert.alert('Taslak açılsın mı?','Mevcut seçimlerin yerini kayıtlı taslak alacak.',[
       {text:'Vazgeç',style:'cancel'},{text:'Aç',onPress:apply}])
@@ -417,6 +417,7 @@ function Studio({restart}){
   }
   const [trial,tryDemo]=useReducer(demo,start);
   const [switching,setSwitching]=useState(false);
+  const [showExample,setExample]=useState(false);
   const [slot,focusSlot]=useState(-1);
   const [state,dispatch]=useReducer(update,initial);
   const [saving,setSaving]=useState(false);
@@ -498,7 +499,8 @@ function Studio({restart}){
   const change=(action,keepPreview=false)=>{
     if(action.type==='reset'||action.type==='custom')setActiveId(null)
     if(!keepPreview)show(false);
-    focusSlot(prev=>require('./studio').nextSlot(prev,looks.length,action));
+    if(['template','custom','reset','restore','face','add'].includes(action.type))setExample(false);
+    focusSlot(prev=>require('./studio').studioFocus(state,prev,action));
     dispatch(action);
   };
   function keep(role,uri){
@@ -706,7 +708,10 @@ function Studio({restart}){
                 </View>}
               </View>)}
           </Sheet>}
-          {studioClip&&!clipTest&&!watching&&<Player compact key={state.custom?.id??template} uri={studioClip}/>}
+          {studioClip&&!clipTest&&!watching&&<>
+            <Button label={showExample?'Örneği kapat':'Şablon örneğini izle'} onPress={()=>setExample(value=>!value)}/>
+            {showExample&&<Player compact key={state.custom?.id??template} uri={studioClip}/>}
+          </>}
           <Pressable accessibilityRole="button" accessibilityState={{expanded:switching}} onPress={()=>setSwitching(!switching)} style={{minHeight:44,justifyContent:'center'}}>
             <Text style={s.kicker}>{switching?'Listeyi kapat  −':'Şablonu değiştir  ＋'}</Text>
           </Pressable>
@@ -745,11 +750,11 @@ function Studio({restart}){
               </Pressable>;
             })}
           </ScrollView>
-          <Text style={s.copy}>{!face?'Önce yüzünün net göründüğü bir selfie seç.':looks.length<min?(min-looks.length)+' kombin daha ekle.':'Hazır. Sırayı düzenlemek için bir fotoğrafa dokun.'}</Text>
+          <Text style={s.copy}>{!face?'Yüzünün net göründüğü bir selfie seç.':looks.length<min?(min-looks.length)+' kombin daha ekle.':looks.length>1?'Hazır. Sıralamak için bir kombine dokun.':min===0&&!looks.length?'Selfie yeterli. İstersen kombin ekle.':'Önizlemeye hazır.'}</Text>
           {looks.length>1&&<Button label="Kombin sırasını izle · Ücretsiz" disabled={busy} onPress={()=>watch(true)}/>}
           {slot===-1&&<View style={s.tile}>
             <Text style={s.brand}>01   /   SELFIE</Text>
-            {face?<Photo key={face} uri={face}/>:<Text style={s.copy}>Yüzünün net göründüğü bir fotoğraf seç.</Text>}
+            {face?<Photo key={face} uri={face}/>:null}
             <View style={s.row}><Button label="Selfie çek" onPress={()=>pick('face',true)}/><Button label="Seç ve kırp" onPress={()=>pick('face',false,true)}/></View>
             {face&&<Button label="Selfieyi arşive kaydet" onPress={()=>keep('face',face)}/>}
             <Button label="Arşivden selfie seç" onPress={()=>mediaMenu('face')}/>
@@ -783,10 +788,11 @@ function Studio({restart}){
               {looks.length===2&&<Button label={i?'Öne':'Arkaya'} onPress={()=>change({type:'move',index:i,to:1-i})}/>}
               <Button label="Sil" onPress={()=>change({type:'remove',index:i})}/>
             </View></View>)}
-          {remaining>0&&<View style={s.tile}>
+          {remaining>0&&slot===looks.length&&<View style={s.tile}>
             <Text style={s.brand}>02   /   KOMBİN {looks.length+1}</Text>
-            <Text style={s.copy}>Pinterest’ten kaydettiğin görselleri de seçebilirsin. Her fotoğrafta tek kombin olsun.</Text>
+            <Text style={s.copy}>Her fotoğrafta tek kombin olsun.</Text>
             <View style={s.row}><Button label="Kombin çek" onPress={()=>pick('add',true)}/><Button label="Galeriden ekle" onPress={()=>pick('add')}/></View>
+            <Button label="Arşivden kombin seç" onPress={()=>mediaMenu('add')}/>
             <Button label="Tek kombin seç ve kırp" onPress={()=>pick('add',false,true)}/>
           </View>}
           <Text style={s.copy}>Arşive kaydetmediğin seçimler bu oturumda kalır. Fotoğraflar sunucuya gönderilmez.</Text>

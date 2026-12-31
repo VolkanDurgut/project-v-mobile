@@ -64,3 +64,16 @@ function nextSlot(selected,count,action){
   }
 }
 module.exports.nextSlot=nextSlot
+
+// -1 selects the selfie. The first free slot opens the add panel.
+function studioFocus(state,selected,action){
+  const next=update(state,action)
+  const count=next.looks.length
+  const [,min,max]=current(next)
+  if(!next.face)return -1
+  if(count<min&&['face','add','restore','remove','template','custom'].includes(action.type))return count
+  if(action.type==='restore')return -1
+  const index=nextSlot(selected,state.looks.length,action)
+  return Math.min(index,count,max-1)
+}
+module.exports.studioFocus=studioFocus

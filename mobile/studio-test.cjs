@@ -126,3 +126,26 @@ for(let count=2;count<=5;count++){
  }
 }
 console.log('PASS 043-D direct ordering and selection for 2-5 looks')
+
+{
+ const {studioFocus}=require('./studio')
+ for(const [template,[,min,max]] of templates.entries()){
+   let state={...initial,template},slot=-1
+   function apply(action){
+     slot=studioFocus(state,slot,action)
+     state=update(state,action)
+   }
+   apply({type:'face',uri:'selfie'})
+   assert.equal(slot,min?0:-1)
+   for(let i=0;i<max;i++){
+     apply({type:'add',uris:['look'+i]})
+     assert.equal(slot,i+1<min?i+1:i)
+   }
+   apply({type:'reset'})
+   assert.equal(slot,-1)
+ }
+ const draft={template:0,face:'face',looks:['a']}
+ assert.equal(studioFocus(initial,-1,{type:'restore',draft}),1)
+ assert.equal(studioFocus(initial,-1,{type:'add',uris:['a']}),-1)
+ console.log('PASS 044-D selfie, required looks, optional portrait, draft and reset')
+}
