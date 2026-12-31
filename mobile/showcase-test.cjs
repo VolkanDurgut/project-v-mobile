@@ -224,8 +224,9 @@ console.log('PASS 044-F dock selection, accessible labels and disabled controls'
 
 {
   const original=react.useState
-  let choice=0
-  react.useState=value=>value===0?[choice,next=>{choice=next}]:original(value)
+  let choice=0,baseline
+  react.useState=value=>value===0?[choice,next=>{choice=next}]:
+    value?.count!==undefined?[baseline??=value,next=>{baseline=next}]:original(value)
   function radios(el){
     if(Array.isArray(el))return el.flatMap(radios)
     if(!React.isValidElement(el))return []
@@ -242,6 +243,14 @@ console.log('PASS 044-F dock selection, accessible labels and disabled controls'
       assert.ok(labels(view).includes('Eklendiğinde bakiye · '+total+' jeton'))
       assert.equal(session.balance,100)
     }
+    session.balance=300
+    assert.ok(labels(render()).includes('Eklendiğinde bakiye · 540 jeton'))
+    session.balance=540
+    session.history=[{label:'Demo paketi',delta:240,balance:540}]
+    assert.ok(labels(render()).includes('240 jeton eklendi · Bakiyen 540 jeton'))
+    assert.ok(!labels(render()).includes('Eklendiğinde bakiye · 780 jeton'))
+    radios(render())[0].props.onPress()
+    assert.ok(labels(render()).includes('Eklendiğinde bakiye · 580 jeton'))
   }finally{react.useState=original}
   const Profile=component('./Navigation','Profile')
   for(const teamMode of [false,true]){

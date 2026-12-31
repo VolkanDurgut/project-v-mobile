@@ -818,3 +818,7 @@ Standart demo sonucunu kaydederken yazma hatası alınırsa aynı rezervasyonla 
 2. Küçük ekranda karşılama, uzun şablon başlığı, akıştan detaya dönüş ve portrede selfie ile devamı kontrol et.
 3. Kalıcı arşiv ile oturumluk önizlemeyi ayır. Cihazı yeniden açınca arşivdeki izinli test görseli kalmalı, işlem geçmişi yalnız özet göstermeli. Kişisel kayıtları sıfırlama.
 4. Bu kontrollerden sonra izinli girdilerle çevrimdışı Outfit Spin provası. Gerçek kalite ve maliyet henüz ölçülmedi.
+
+## 044-K · iPhone mağaza kontrolü
+
+iPhone kaydında 300 + 240 = 540, Expo yeniden açılınca mağazada 540 korundu. Ekleme sonrası 780 tahmininin yerine son işlem ve güncel bakiye gösterilir. Paket yeniden seçilince tahmin geri gelir. Yeni mesaj simülasyonda test edildi. Cihazda stüdyo denemesi ve iptal iadesi henüz doğrulanmadı.

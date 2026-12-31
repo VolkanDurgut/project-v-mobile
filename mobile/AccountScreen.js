@@ -8,7 +8,10 @@ export default function Account({teamMode=false,page,session,send,go,Preview}){
   const [index,select]=useState(0);
   const [opened,open]=useState(null);
   const {balance,history=[],productions=[]}=session;
+  const [baseline,setBaseline]=useState({count:history.length});
   const pack=packs[index];
+  const added=history.length===baseline.count+1&&history[0]?.label==='Demo paketi'
+    &&history[0].delta===pack.tokens&&history[0].balance===balance;
   function add(){
     confirmPack(Alert.alert,index,history.length,send)
   }
@@ -24,7 +27,7 @@ export default function Account({teamMode=false,page,session,send,go,Preview}){
       </View>
       <Text style={theme.eyebrow}>PAKET SEÇ</Text>
       {packs.map(({tokens,tl},i)=><Pressable accessibilityRole="radio" accessibilityState={{checked:index===i}}
-        key={tokens} onPress={()=>select(i)} style={({pressed})=>[s.card,index===i&&s.selected,pressed&&{opacity:.8}]}>
+        key={tokens} onPress={()=>{setBaseline({count:history.length});select(i)}} style={({pressed})=>[s.card,index===i&&s.selected,pressed&&{opacity:.8}]}>
         <View style={[s.row,{alignItems:'center',flexWrap:'wrap'}]}>
           <View style={{flexDirection:'row',alignItems:'center',gap:9}}>
             <View style={[s.radio,index===i&&{borderColor:theme.accent}]}>{index===i&&<View style={s.dot}/>}</View>
@@ -34,7 +37,9 @@ export default function Account({teamMode=false,page,session,send,go,Preview}){
         </View>
         <Text style={s.example}>Örnek fiyat · {tl} TL · Deneme başına {(tl*price/tokens).toFixed(2).replace('.',',')} TL</Text>
       </Pressable>)}
-      <Text accessibilityLiveRegion="polite" style={s.total}>{'Eklendiğinde bakiye · '+(balance+pack.tokens)+' jeton'}</Text>
+      <Text accessibilityLiveRegion="polite" style={s.total}>{added
+        ? pack.tokens+' jeton eklendi · Bakiyen '+balance+' jeton'
+        : 'Eklendiğinde bakiye · '+(balance+pack.tokens)+' jeton'}</Text>
       <Pressable accessibilityRole="button" style={s.action} onPress={add}><Text style={s.dark}>{pack.tokens} jetonu ücretsiz ekle</Text></Pressable>
       <Pressable accessibilityRole="button" onPress={()=>go(5)} style={s.back}><Text style={s.accent}>İşlem geçmişini aç   →</Text></Pressable>
     </>}
