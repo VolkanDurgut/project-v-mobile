@@ -156,3 +156,40 @@ console.log('PASS 043-E order, duration, background, pause, selection, edit, loo
  assert.equal(paused,false)
  console.log('PASS 044-H pause and restart at zero')
 }
+
+{
+ const {code}=require('@babel/core').transformSync(src.slice(src.indexOf('function Preview('),src.indexOf('function Photo(')),{
+   cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx']
+ })
+ const result=new Function(...Object.keys(mocks),code+';return Preview')(...Object.values(mocks))
+ state.length=0
+ const draw=(photos=['face','a','b'])=>{
+   cursor=0
+   const [image,,bar]=result({photos,seconds:9}).props.children
+   return {uri:image.props.source.uri,buttons:bar&&bar.props.children.map(el=>el.props)}
+ }
+ assert.equal(draw().uri,'face')
+ assert.equal(delay,3000)
+ change('background')
+ tick()
+ change('active')
+ const stale=tick
+ draw().buttons[0].onPress()
+ stale()
+ assert.equal(draw().uri,'b')
+ assert.equal(tick,null)
+ draw().buttons[2].onPress()
+ assert.equal(draw().uri,'face')
+ assert.equal(draw().buttons[1].label,'Devam et')
+ draw().buttons[1].onPress()
+ draw()
+ tick()
+ assert.equal(draw().uri,'a')
+ draw().buttons[1].onPress()
+ assert.equal(draw().uri,'a')
+ assert.equal(tick,null)
+ state.length=0
+ assert.equal(draw(['face']).buttons,false)
+ assert.equal(tick,null)
+ console.log('PASS 044-M result and history playback, pause, navigation, portrait')
+}

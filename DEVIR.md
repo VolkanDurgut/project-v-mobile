@@ -826,3 +826,7 @@ iPhone kaydında 300 + 240 = 540, Expo yeniden açılınca mağazada 540 korundu
 ## 044-L · Stüdyo iptali
 
 İptal düğmesi kaydırma alanının dışında, ayrılan 40 jetonu gösterir. Simülasyonda 540 → 500 → çift iptal sonrası 540 → ikinci deneme tesliminde 500. Yeniden açılış ve geç iptal kontrol edildi. Mobil, pilot ve web testleri geçti. iPhone üzerinde stüdyo denemesi bekliyor.
+
+## 044-M · Fotoğraf sırasını inceleme
+
+Demo sonucu ve Üretimlerim önizlemesinde önceki ve sonraki fotoğrafa geçiş otomatik oynatmayı durdurur. Devam et ile sürer. Tek fotoğrafta sayaç çalışmaz. Jeton işlemi yok. Mobil simülasyon ve pilot geçti. Web ilk çalışmada zaman aşımına uğradı, tekrarda geçti. iPhone kontrolü bekliyor.

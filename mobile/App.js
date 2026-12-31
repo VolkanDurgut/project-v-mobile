@@ -144,14 +144,28 @@ function PhotoCheck({photos,amount,balance,open,server,busy,replacePhoto,addPack
 }
 function Preview({photos,seconds}){
   const [index,set]=useState(0);
+  const [paused,pause]=useState(false);
+  const count=photos.length;
   useEffect(()=>{
-    let active=AppState.currentState!=='background';
+    if(paused||count<2)return;
+    let active=AppState.currentState==='active';
     const sub=AppState.addEventListener('change',next=>{active=next==='active';});
-    const timer=setInterval(()=>active&&set(i=>(i+1)%photos.length),seconds*1000/photos.length);
-    return ()=>{sub.remove();clearInterval(timer);};
-  },[photos.length,seconds]);
-  return <View><Image source={{uri:photos[index]}} style={s.player} resizeMode="contain"/>
-    <Text style={s.kicker}>{index?'KOMBİN '+index:'SELFIE'}   /   {index+1} · {photos.length}</Text></View>;
+    const timer=setInterval(()=>active&&set(i=>(i+1)%count),seconds*1000/count);
+    return ()=>{active=false;sub.remove();clearInterval(timer);};
+  },[count,seconds,paused]);
+  function move(delta){
+    pause(true);
+    set(i=>(i+delta+count)%count);
+  }
+  return <View style={s.stack}>
+    <Image source={{uri:photos[index]}} style={s.player} resizeMode="contain"/>
+    <Text style={s.kicker}>{index?'KOMBİN '+index:'SELFIE'}   /   {index+1} · {count}</Text>
+    {count>1&&<View style={{flexDirection:'row',flexWrap:'wrap',gap:6,justifyContent:'center'}}>
+      <Button label="Önceki" onPress={()=>move(-1)}/>
+      <Button label={paused?'Devam et':'Duraklat'} onPress={()=>pause(v=>!v)}/>
+      <Button label="Sonraki" onPress={()=>move(1)}/>
+    </View>}
+  </View>;
 }
 function Photo({uri}){
   const [info,setInfo]=useState(null);
