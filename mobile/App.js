@@ -312,9 +312,11 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
         <DemoResult quick={quick} photos={photos} seconds={seconds} clip={clip}/>
       </>}
       {(status==='fail'||status==='cancel')&&<Text style={s.name}>{status==='fail'?'Deneme başarısız oldu.':'Deneme iptal edildi.'} {price} jeton geri döndü.</Text>}
-      {(running||review)?<Button label="İptal et ve jetonları geri al" onPress={()=>send({type:'cancel'})}/>:
-        <Button label={quick?'Keşfete dön':'Son kontrole dön'} onPress={()=>send({type:'exit'})}/>}
+      {!running&&!review&&<Button label={quick?'Keşfete dön':'Son kontrole dön'} onPress={()=>send({type:'exit'})}/>}
     </ScrollView>
+    {(running||review)&&<View style={{paddingHorizontal:16,paddingVertical:8}}>
+      <Button label={'İptal et ve '+price+' jetonu geri al'} onPress={()=>send({type:'cancel'})}/>
+    </View>}
   </SafeAreaView>;
 }
 function LookPreview({looks,seconds,edit}){

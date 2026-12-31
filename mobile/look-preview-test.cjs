@@ -123,7 +123,9 @@ console.log('PASS 043-E order, duration, background, pause, selection, edit, loo
      render(retryProps)
      const screen=render(retryProps)
      assert.equal(attempts,1)
-     const panel=screen.props.children.props.children.find(el=>el?.props?.children?.[1]?.props?.label==='Kaydı tekrar dene')
+     const [scroll,footer]=screen.props.children
+     assert.equal(footer.props.children.props.label,'İptal et ve 40 jetonu geri al')
+     const panel=scroll.props.children.find(el=>el?.props?.children?.[1]?.props?.label==='Kaydı tekrar dene')
      panel.props.children[1].props.onPress()
      assert.equal(attempts,2)
      assert.equal(failed,false)

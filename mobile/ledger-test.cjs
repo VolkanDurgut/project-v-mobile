@@ -136,3 +136,30 @@ console.log('PASS 042-B23 restart, one refund, metadata only, reset, corrupt and
  }
  console.log('PASS 044-J all template counts, failed save, retry, duplicate and restart')
 }
+
+{
+ const pair=files()
+ let db=openLedger(pair)
+ ;[2,1,0,0].forEach((index,version)=>db.dispatch({type:'pack',index,version}))
+ assert.equal(openLedger(pair).initial.balance,540)
+ const startSpin=()=>{
+   db.dispatch({type:'open'})
+   assert.equal(db.dispatch({type:'begin',count:2,title:'Outfit Spin'}).balance,500)
+   db.dispatch({type:'tick',step:0})
+ }
+ startSpin()
+ db.dispatch({type:'cancel'})
+ db.dispatch({type:'cancel'})
+ db.dispatch({type:'tick',step:1})
+ db=openLedger(pair)
+ assert.equal(db.initial.balance,540)
+ startSpin()
+ db.dispatch({type:'tick',step:1})
+ db.dispatch({type:'approve',title:'Outfit Spin',seconds:8,photos:['face','a','b']})
+ db.dispatch({type:'cancel'})
+ const saved=openLedger(pair).initial
+ assert.equal(saved.balance,500)
+ assert.deepEqual(saved.history.slice(0,4).map(e=>e.delta),[0,-40,40,-40])
+ assert.equal(saved.productions.length,1)
+ console.log('PASS 044-L studio 540 -> 500 -> cancel 540 -> delivery 500 across restarts')
+}

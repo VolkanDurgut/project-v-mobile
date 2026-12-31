@@ -822,3 +822,7 @@ Standart demo sonucunu kaydederken yazma hatası alınırsa aynı rezervasyonla 
 ## 044-K · iPhone mağaza kontrolü
 
 iPhone kaydında 300 + 240 = 540, Expo yeniden açılınca mağazada 540 korundu. Ekleme sonrası 780 tahmininin yerine son işlem ve güncel bakiye gösterilir. Paket yeniden seçilince tahmin geri gelir. Yeni mesaj simülasyonda test edildi. Cihazda stüdyo denemesi ve iptal iadesi henüz doğrulanmadı.
+
+## 044-L · Stüdyo iptali
+
+İptal düğmesi kaydırma alanının dışında, ayrılan 40 jetonu gösterir. Simülasyonda 540 → 500 → çift iptal sonrası 540 → ikinci deneme tesliminde 500. Yeniden açılış ve geç iptal kontrol edildi. Mobil, pilot ve web testleri geçti. iPhone üzerinde stüdyo denemesi bekliyor.
