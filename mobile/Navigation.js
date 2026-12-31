@@ -48,7 +48,7 @@ export function Library({memory,demos,videos,persistent,favorites,toggle,open,go
     <Action text="Şablonları keşfet" onPress={()=>go(0)}/>
   </ScrollView>;
 }
-export function Profile({clearLocal,persistent,balance,count,go,trial}){
+export function Profile({teamMode=false,clearLocal,persistent,balance,count,go,trial}){
   return <ScrollView contentContainerStyle={s.page}>
     <Text style={s.brand}>V    /    MİSAFİR</Text><Text style={s.title}>Profil</Text>
     <View style={s.panel}>
@@ -57,7 +57,7 @@ export function Profile({clearLocal,persistent,balance,count,go,trial}){
       <Text style={s.copy}>Deneme jetonları ücretsizdir. Fotoğrafsız demo ayrı bakiye kullanır.</Text>
     </View>
     <Action text="Jeton mağazası · Demo" onPress={()=>go(4)}/>
-    {[[6,'Üretimlerim'],[5,'İşlem geçmişi'],[1,'Stüdyoyu aç'],[7,'Yerel sunucu demosu']].map(([id,label])=><Pressable key={id} accessibilityRole="button" style={s.row} onPress={()=>go(id)}>
+    {[[6,'Üretimlerim'],[5,'İşlem geçmişi'],[1,'Stüdyoyu aç'],...(teamMode?[[7,'Yerel sunucu demosu']]:[])].map(([id,label])=><Pressable key={id} accessibilityRole="button" style={s.row} onPress={()=>go(id)}>
       <Text style={s.name}>{label}</Text><Text style={s.lilac}>→</Text>
     </Pressable>)}
     <Pressable accessibilityRole="button" style={s.row} onPress={()=>go(2)}><Text style={s.name}>Favoriler</Text><Text style={s.lilac}>{count}   →</Text></Pressable>

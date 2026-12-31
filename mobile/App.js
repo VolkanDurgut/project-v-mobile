@@ -90,6 +90,7 @@ function Playback({onFirstFrameRender,onUnavailable,retry,uri,cinema=false,compa
       {!feed&&!cinema&&<Button label="Tam ekranda izle" onPress={fullscreen}/>}
     </View>;
 }
+const teamMode=__DEV__&&process.env.EXPO_PUBLIC_TEAM_MODE==='1';
 function TokenSummary({amount,balance}){
   const left=balance-amount;
   return <View style={{backgroundColor:'#21192f',borderRadius:18,padding:14,gap:8}}>
@@ -182,7 +183,7 @@ function ClipActions({clip}){
   if(Platform.OS!=='ios')return null;
   return <View style={s.tile}>
     <Text style={s.copy}>Paylaşılan klipte kişisel fotoğrafların yer almaz. Galeriye eklemek için “Videoyu Kaydet”i seç.</Text>
-    <Button primary disabled={loading} label={loading?'Klip hazırlanıyor…':'Örnek klibi kaydet veya paylaş'} onPress={open}/>
+    <Button primary disabled={loading} label={loading?'Klip hazırlanıyor…':'Hazır örnek klibi kaydet veya paylaş'} onPress={open}/>
   </View>;
 }
 function OutfitDemoActions(){
@@ -217,7 +218,7 @@ function DemoResult({quick,photos,seconds,clip}){
   const playing=clip!=null&&(quick||sample);
   return <View style={s.stack}>
     {!quick&&clip!=null&&<View accessibilityRole="tablist" style={s.resultTabs}>
-      {['Fotoğraflarım','Örnek klip'].map((label,i)=>{
+      {['Fotoğraf sıram','Hazır klip'].map((label,i)=>{
         const selected=playing===(i===1);
         return <Pressable key={label} accessibilityRole="tab" accessibilityState={{selected}}
           onPress={()=>showSample(i===1)} style={[s.resultTab,selected&&{backgroundColor:'#c6abff'}]}>
@@ -245,6 +246,14 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
   const price=session.amount??defaultPrice;
   const {status,balance,step,total}=session;
   const running=status==='running',review=status==='review';
+  const completing=useRef(false);
+  useEffect(()=>{
+    if(!review){completing.current=false;return;}
+    if(active&&!teamMode&&!completing.current){
+      completing.current=true;
+      send({type:'approve',title,seconds,photos:quick?null:photos});
+    }
+  },[review,active,send,title,seconds,quick,photos]);
   return <SafeAreaView style={s.bg}>
     <ScrollView contentContainerStyle={s.page}>
       <Text style={s.brand}>V  /  ÇEVRİMDIŞI DEMO</Text>
@@ -256,6 +265,8 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
       {status==='quote'&&<View style={s.tile}>
         <Text style={s.section}>İşlem özeti</Text>
         <Text style={s.copy}>1 selfie · {photos.length-1} kombin · {seconds} sn</Text>
+        <Text style={s.copy}>{quick?'Hazır örnek klip oynatılır.':'Fotoğrafların sırayla gösterilir. Video dosyası oluşturulmaz.'}</Text>
+        {!quick&&<ScrollView horizontal>{photos.map((uri,i)=><Image key={i} accessibilityLabel={i?'Kombin '+i:'Selfie'} source={imageSource(i)} style={{width:78,height:104,marginRight:6,borderRadius:10}} resizeMode="contain"/>)}</ScrollView>}
         <TokenSummary amount={price} balance={balance}/>
         <Text style={s.copy}>{balance>=price?'İptal veya hata durumunda ayrılan jetonlar geri döner.':'Bu demo için bakiyen yetersiz.'}</Text>
         <Button primary disabled={balance<price} label={'Demoyu başlat · '+price+' deneme jetonu ayır'} onPress={()=>send({type:'begin',title,count:Math.max(1,photos.length-1)})}/>
@@ -272,11 +283,11 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
               <Image key={i} source={imageSource(photos.length===1?0:i+1)}
                 style={{flex:1,height:52,borderRadius:10,borderWidth:2,borderColor:i===step?'#c6abff':'transparent',opacity:i>step?0.4:1}}/>)}
           </View>
-          <Text style={s.copy}>Sıradaki adım · Fotoğraf sırasını onayla</Text>
+          <Text style={s.copy}>{teamMode?'Sıradaki adım · Fotoğraf sırasını onayla':'Önizleme tamamlanınca otomatik açılır.'}</Text>
         </View>
-        <Button label="Hata ve iadeyi dene" onPress={()=>send({type:'fail'})}/>
+        {teamMode&&<Button label="Hata ve iadeyi dene" onPress={()=>send({type:'fail'})}/>}
       </>}
-      {review&&<>
+      {teamMode&&review&&<>
         <Text style={s.name}>Fotoğraf sırasını onayla</Text>
         <ScrollView horizontal>{photos.map((uri,i)=><Image key={i} source={imageSource(i)} style={{width:110,height:150,marginRight:8}} resizeMode="contain"/>)}</ScrollView>
         <Button primary label="Sırayı onayla ve tamamla" onPress={()=>send({type:'approve',title,seconds,photos:quick?null:photos})}/>
@@ -581,7 +592,7 @@ function Studio({restart}){
     </ScrollView>{tabs}
   </SafeAreaView>;
   if(page===9)return <SafeAreaView style={s.bg}><Header go={go} balance={session.balance}/>
-    <Tools go={go} open={id=>{go(0);inspect(id);}} trial={trialStart}/>{tabs}</SafeAreaView>;
+    <Tools teamMode={teamMode} go={go} open={id=>{go(0);inspect(id);}} trial={trialStart}/>{tabs}</SafeAreaView>;
   const historyTabs=<View style={{flexDirection:'row',marginHorizontal:12,borderRadius:24,backgroundColor:'#221b2e'}}>
     {[[6,'Oluşturulanlar'],[2,'Favoriler'],[5,'İşlemler']].map(([i,name])=><Pressable key={i} onPress={()=>go(i)}
       style={{flex:1,borderRadius:24,paddingVertical:12,backgroundColor:page===i?'#503e69':'transparent'}}><Text adjustsFontSizeToFit numberOfLines={1} style={{textAlign:'center',color:'white',fontSize:13}}>{name}</Text></Pressable>)}
@@ -598,7 +609,7 @@ function Studio({restart}){
     {page===2&&<><Header go={go} balance={session.balance}/>{historyTabs}</>}
     {page===-1?<Intro go={go} trial={trialStart} Player={Player} demos={demos}/>:page===2?
       <Library memory={favoriteScroll.current} demos={demos} videos={videos} persistent={saved.ok} favorites={favorites} toggle={toggle} go={go} open={inspect} enter={enterStudio}/>:
-      <Profile clearLocal={clearLocal} persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
+      <Profile teamMode={teamMode} clearLocal={clearLocal} persistent={saved.ok} balance={session.balance} count={favorites.length} trial={trialStart} go={go}/>}
     {page!==-1&&tabs}
   </SafeAreaView>;
   const jobBar=client&&jobNotice&&<Pressable accessibilityRole="button"
@@ -651,7 +662,7 @@ function Studio({restart}){
           <Text style={s.brand}>03   SON KONTROL</Text>
           <PhotoCheck busy={busy} addPack={index=>confirmPack(Alert.alert,index,session.history?.length??0,send)} replacePhoto={i=>pick(i===0?'face':'add',false,true,i===0?null:i-1,template,true)}
             photos={[face,...looks]} amount={state.custom?.tokens??defaultPrice} balance={session.balance}
-            open={()=>send({type:'open',amount:state.custom?.tokens})} server={state.custom?null:()=>go(7)}/>
+            open={()=>send({type:'open',amount:state.custom?.tokens})} server={!teamMode||state.custom?null:()=>go(7)}/>
           <Preview photos={[face,...looks]} seconds={seconds}/>
           <Text style={s.copy}>Yerel fotoğraf sırası · Sanal giydirme ve video dışa aktarma kapalı.</Text>
           <Button label="Düzenlemeye dön" onPress={()=>show(false)}/>

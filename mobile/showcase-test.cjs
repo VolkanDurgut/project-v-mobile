@@ -183,6 +183,8 @@ for(width of [320,390,430]){
   const actions=[]
   const tools=ui.Tools({open:id=>actions.push(id),trial:()=>actions.push('trial'),go:id=>actions.push(id)})
   pressAll(tools)
+  assert.deepEqual(actions,[0,4,2,'trial'])
+  pressAll(ui.Tools({teamMode:true,open:()=>{},trial:()=>{},go:id=>actions.push(id)}))
   assert.deepEqual(actions,[0,4,2,'trial',7])
   for(const card of tools.props.children[1]){
     const image=card.props.children[0]

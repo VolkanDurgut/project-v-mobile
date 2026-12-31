@@ -23,7 +23,7 @@ export function Intro({go,trial,Player,demos}){
     const timeout=setTimeout(()=>setLoaded(step),3500);
     return ()=>clearTimeout(timeout);
   },[step]);
-  const [id,title,copy]=[[0,'Bir selfie. Senin tarzın.','Bir selfie seç, kombinlerini sırala.'],[2,'Bir hafta, beş görünüm','Favori kombinlerini tek bir akışta keşfet.'],[3,'Podyum senin','Hazır çizimlerle dene. Gerçek video üretimi kapalı.']][step];
+  const [id,title,copy]=[[0,'Bir selfie. Senin tarzın.','Ücretsiz demo · Fotoğraflarını sırala ve önizle. Video üretimi kapalı.'],[2,'Bir hafta, beş görünüm','Ücretsiz demo · Beş kombini sırayla önizle.'],[3,'Podyum senin','Hazır çizimlerle dene. Gerçek video üretimi kapalı.']][step];
   return <View style={{flex:1}}>
     <View style={{flex:1,backgroundColor:ink}}>
       <Player key={id} uri={demos[id]} feed onFirstFrameRender={()=>setLoaded(step)} onUnavailable={()=>setLoaded(step)}/>
@@ -140,14 +140,14 @@ function templateInfo(id){
   const looks=min===0?'Kombin isteğe bağlı':(min===max?min:min+'–'+max)+' kombin'
   return looks+' · '+seconds+' sn'
 }
-export function Tools({go,open,trial}){
+export function Tools({teamMode=false,go,open,trial}){
   return <ScrollView contentContainerStyle={{padding:12,gap:14}}>
     <Text style={s.h}>Araçlar</Text>
     {[[0,'Kombin geçişi',templateInfo(0),()=>open(0)],
       [4,'Flaş portre',templateInfo(4),()=>open(4)],
       [2,'Haftalık kombinler',templateInfo(2),()=>open(2)],
       [3,'Fotoğrafsız prova','Hazır çizimlerle dene',trial],
-      [5,'Yerel ekip kataloğu','Ekip sunucusuna bağlan',()=>go(7)]].map(([id,name,info,run])=>
+      [5,'Yerel ekip kataloğu','Ekip sunucusuna bağlan',()=>go(7)]].filter(([id])=>teamMode||id!==5).map(([id,name,info,run])=>
       <Tap key={name} label={name+' · '+info} style={s.feature} onPress={run}>
         <Image source={pics[id]} resizeMode="contain" style={{width:'36%',maxWidth:130,aspectRatio:358/539}}/>
         <View style={{flex:1,gap:8,paddingVertical:14,paddingRight:12}}>

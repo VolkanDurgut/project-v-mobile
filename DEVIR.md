@@ -773,3 +773,9 @@ Bağlantı sırasında aktif olduğu görülen iş tamamlanınca Keşfet, Stüdy
 ## 044-A · Ürün kontrolü
 
 044-URUN-KONTROLU.md içinde demo ve ticari yayın ayrımı, öncelikler ve cihaz senaryoları kayıtlı. Sıradaki ücretsiz adım 044-B ile kişisel önizlemeyi hazır klipten ayırmak ve ekip araçlarını sadeleştirmek. Canlı üretim ve ödeme kapalı.
+
+## 044-B · Tek onaylı demo
+
+Standart demoda fotoğraf sırasını özette kontrol et. Başlatınca önizleme kendiliğinden açılır. Paylaşım yalnız hazır örnek klip içindir. Profil ve araçlardaki ekip sunucusu, elle son onay ve hata provası için geliştirme ortamında $env:EXPO_PUBLIC_TEAM_MODE="1" ayarlayıp Metro'yu yeniden başlat. Standart moda dönmek için değişkeni kaldırıp yeniden başlat. Bu seçenek arayüzü düzenler, erişim yetkisi vermez.
+
+Sekiz mobil test dosyası, pilot ve sync geçti. Web ve fiziksel cihaz denenmedi. 044-C cihaz turunda standart modda iptali ilerleme sırasında dene. Canlı API ve ödeme kapalı.

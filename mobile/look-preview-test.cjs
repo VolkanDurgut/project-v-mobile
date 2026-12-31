@@ -100,3 +100,21 @@ console.log('PASS 043-E order, duration, background, pause, selection, edit, loo
  assert.equal(notice({client}),null)
  console.log('PASS 043-Z one tap result sheet and summary')
 }
+
+{
+ const {code}=require('@babel/core').transformSync(src.slice(src.indexOf('function DemoScreen('),src.indexOf('function LookPreview(')),{
+   cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx']
+ })
+ for(const teamMode of [false,true]){
+   const ref={current:false},sent=[]
+   const host={...mocks,teamMode,SafeAreaView:'Safe',ScrollView:'Scroll',useRef:()=>ref,
+     useState:()=>[true],useEffect:fn=>fn()}
+   const render=new Function(...Object.keys(host),code+';return DemoScreen')(...Object.values(host))
+   const props={session:{status:'review',amount:40,balance:60},photos:['face','look'],send:a=>sent.push(a)}
+   render(props)
+   render(props)
+   assert.deepEqual(sent.map(a=>a.type),teamMode?[]:['approve'])
+   if(!teamMode)assert.equal(sent[0].photos,props.photos)
+ }
+ console.log('PASS 044-B single automatic completion and manual team review')
+}

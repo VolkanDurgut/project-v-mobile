@@ -123,7 +123,7 @@ export default function Discover({fromFavorites,go,balance,stream,favorites,togg
     </View>:<Cover key={id} id={id}/>}
     <View style={s.line}>
       <View style={{flex:1,gap:5}}>
-        <Text style={[s.brand,{color:colors[id]}]}>{guides[id][0]}  /  {time} sn</Text>
+        <Text style={[s.brand,{color:colors[id]}]}>{guides[id][0]}</Text>
         <Text style={s.name}>{name}</Text>
       </View>
       <Heart name={name} saved={saved} toggle={toggle}/>
@@ -135,13 +135,14 @@ export default function Discover({fromFavorites,go,balance,stream,favorites,togg
     {help&&<Sheet title="Talimatlar" close={()=>setHelp(false)}>
       <ScrollView horizontal contentContainerStyle={{gap:8}}>
         {Array.from({length:min+1},(_,i)=><View key={i} style={{width:86,gap:5}}>
-          <Image source={i===0?require('./clips/portrait.jpg'):i%2?require('./clips/look0.jpg'):require('./clips/weekly2.jpg')} style={{width:86,height:112,borderRadius:12}}/>
+          <Image source={i===0?require('./clips/portrait.jpg'):[require('./clips/look0.jpg'),require('./clips/look1.jpg'),require('./clips/weekly2.jpg'),require('./clips/weekly3.jpg'),require('./clips/luxury0.jpg')][i-1]} style={{width:86,height:112,borderRadius:12}}/>
           <Text style={s.info}>{i?'Kombin '+i:'Selfie'}</Text></View>)}
       </ScrollView>
       <Text style={s.info}>✓  Yüzünün net göründüğü bir selfie seç.</Text>
-      {max>0&&<Text style={s.info}>✓  Her fotoğrafta tek kombin olsun. Başka kişilerin yüzlerini kırp.</Text>}
+      {min===0&&max>0&&<Text style={s.info}>✓  Tek selfie yeterli. Kombin eklemek isteğe bağlı.</Text>}
+      {min>0&&<Text style={s.info}>✓  Her fotoğrafta tek kombin olsun. Başka kişilerin yüzlerini kırp.</Text>}
       <Text style={s.info}>✓  Fotoğraflar cihazında kalır. Bu deneme kişisel video üretmez.</Text>
-      <Pressable style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{setHelp(false);enter(id);}}><Text style={s.label}>Devam Et</Text></Pressable>
+      <Pressable style={[s.cta,{backgroundColor:'#c6abff'}]} onPress={()=>{setHelp(false);enter(id);}}><Text style={s.label}>Stüdyoda aç</Text></Pressable>
     </Sheet>}
     <Text style={s.info}>{video?'Galeriden seçildi':source?'İllüstrasyon demo · Kapaktaki kişi videoda yer almaz.':'Konsept kapağı · Bu şablonun demo videosu henüz yok.'}</Text>
     <Text style={s.brand}>{guides[id][0]}   /   Kurgu önerisi</Text>
