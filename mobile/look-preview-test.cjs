@@ -44,3 +44,34 @@ cleanup()
 assert.equal(tick,null)
 assert.equal(change,null)
 console.log('PASS 043-E order, duration, background, pause, selection, edit, loop and cleanup')
+
+{
+ const {code}=require('@babel/core').transformSync(src.slice(src.indexOf('function DemoResult('),src.indexOf('function DemoScreen(')),{
+   cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx']
+ })
+ let sample=false
+ const host={...mocks,Preview:'Preview',Player:'Player',ClipActions:'ClipActions',
+   useState:()=>[sample,value=>{sample=value}]}
+ const result=new Function(...Object.keys(host),code+';return DemoResult')(...Object.values(host))
+ const photos=['selfie','look']
+ function screen(quick,clip){
+   const [tabs,body]=result({quick,clip,photos,seconds:8}).props.children
+   return {tabs:tabs&&tabs.props.children,media:body.props.children.slice(1)}
+ }
+ let view=screen(false,42)
+ assert.deepEqual(view.media.map(x=>x.type),['Preview'])
+ assert.equal(view.media[0].props.photos,photos)
+ view.tabs[1].props.onPress()
+ view=screen(false,42)
+ assert.deepEqual(view.media.map(x=>x.type),['Player','ClipActions'])
+ assert.equal(view.media[1].props.clip,42)
+ assert.equal(view.media[1].props.photos,undefined)
+ assert.equal(view.tabs[1].props.accessibilityState.selected,true)
+ view.tabs[0].props.onPress()
+ assert.equal(screen(false,42).media[0].type,'Preview')
+ assert.equal(screen(false,null).tabs,false)
+ assert.equal(screen(false,null).media[0].type,'Preview')
+ assert.equal(screen(true,42).tabs,false)
+ assert.equal(screen(true,42).media[0].type,'Player')
+ console.log('PASS 043-V separate local preview, sample sharing, quick and no-clip results')
+}

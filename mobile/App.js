@@ -188,6 +188,29 @@ function ClipActions({clip}){
 function OutfitDemoActions(){
   return <ClipActions clip={demos[0]}/>;
 }
+function DemoResult({quick,photos,seconds,clip}){
+  const [sample,showSample]=useState(false);
+  const playing=clip!=null&&(quick||sample);
+  return <View style={s.stack}>
+    {!quick&&clip!=null&&<View accessibilityRole="tablist" style={s.resultTabs}>
+      {['Fotoğraflarım','Örnek klip'].map((label,i)=>{
+        const selected=playing===(i===1);
+        return <Pressable key={label} accessibilityRole="tab" accessibilityState={{selected}}
+          onPress={()=>showSample(i===1)} style={[s.resultTab,selected&&{backgroundColor:'#c6abff'}]}>
+          <Text style={[s.buttonText,selected&&{color:'#171022'}]}>{label}</Text>
+        </Pressable>;
+      })}
+    </View>}
+    {playing?<View style={s.stack}>
+      <Text style={s.copy}>Hazır illüstrasyon videosu · Kişisel fotoğrafların bu klipte yer almaz.</Text>
+      <Player compact uri={clip}/>
+      <ClipActions clip={clip}/>
+    </View>:!quick?<View style={s.stack}>
+      <Text style={s.copy}>Fotoğraf sırası · Bu oturumda Üretimlerim’den tekrar izleyebilirsin. Video dosyası oluşturulmadı.</Text>
+      <Preview photos={photos} seconds={seconds}/>
+    </View>:<Text style={s.copy}>Örnek klip bulunamadı.</Text>}
+  </View>;
+}
 function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
   const imageSource=i=>quick?photos[i]:{uri:photos[i]};
   const [active,setActive]=useState(AppState.currentState==='active');
@@ -235,14 +258,9 @@ function DemoScreen({session,send,photos,title,seconds,quick=false,clip}){
         <Button primary label="Sırayı onayla ve tamamla" onPress={()=>send({type:'approve',title,seconds,photos:quick?null:photos})}/>
       </>}
       {status==='done'&&<>
-        <Text style={s.name}>{quick?'Demo tamamlandı · Hazır örnek klip':'Demo tamamlandı · Fotoğraf sırası'}</Text>
+        <Text style={s.name}>{quick?'Demo tamamlandı · Hazır örnek klip':'Demo tamamlandı'}</Text>
         <Text style={s.copy}>{price} deneme jetonu kullanıldı.</Text>
-        {!quick&&<Preview photos={photos} seconds={seconds}/>}
-        {clip!=null&&<>
-          {!quick&&<Text style={s.name}>Şablonun hazır örnek klibi</Text>}
-          <Player compact uri={clip}/>
-          <ClipActions clip={clip}/>
-        </>}
+        <DemoResult quick={quick} photos={photos} seconds={seconds} clip={clip}/>
       </>}
       {(status==='fail'||status==='cancel')&&<Text style={s.name}>{status==='fail'?'Deneme başarısız oldu.':'Deneme iptal edildi.'} {price} jeton geri döndü.</Text>}
       {(running||review)?<Button label="İptal et ve jetonları geri al" onPress={()=>send({type:'cancel'})}/>:
@@ -727,6 +745,8 @@ export default function App(){
   return <SafeAreaProvider><Studio key={generation} restart={restart}/></SafeAreaProvider>;
 }
 const s=StyleSheet.create({
+  resultTabs:{flexDirection:'row',borderRadius:20,padding:4,backgroundColor:'#251f31'},
+  resultTab:{flex:1,minHeight:44,paddingHorizontal:6,borderRadius:16,justifyContent:'center'},
   warn:{color:"#f7d392",lineHeight:21},bg:{flex:1,backgroundColor:'#0d0a13'},page:{padding:18,gap:22},stack:{gap:13},
   position:{minWidth:44,minHeight:44,justifyContent:'center',alignItems:'center',borderRadius:14,backgroundColor:'#292238'},
   activePosition:{backgroundColor:'#c8adff'},
