@@ -791,3 +791,7 @@ Sekiz mobil test dosyası, pilot ve sync geçti. Web ve fiziksel cihaz denenmedi
 ## 044-E · Şablon ve klip uyumu
 
 Outfit Spin, Weekly Outfits ve Luxury Walk ortak kapak listesinde klip çizimlerini kullanıyor. Haftanın stili iki Weekly Outfits görseliyle açılıyor. Beş konsept kapağı korundu. Sekiz mobil test dosyası, üç simüle genişlikte vitrin eşleşmesi, JSX ve pilot geçti. Web ve fiziksel cihaz denenmedi. iPhone'da kart ile klibi karşılaştır, 044-C bakiyesini ve 044-D seçim sırasını doğrula. Canlı API ve ödeme kapalı.
+
+## 044-F · Vitrin ve alt menü
+
+Haftanın stili, iki sütuna sığan kartlar, başlıklar ve çizgi simgeli beş sekme güncellendi. Sekiz mobil test dosyası ve pilot geçti. Vitrin simülasyonu 320, 390 ve 430 genişliklerini kullanıyor. Gerçek ekran yerleşimi doğrulanmadı. Web testi önceki telemetri reddi nedeniyle tekrarlanmadı. iPhone'da uzun başlıkları, yatay kaydırmayı, aktif sekmeyi ve önceki bakiye düzeltmesini kontrol et. Yeni bağımlılık veya harcama yok.

@@ -42,12 +42,33 @@ export function Intro({go,trial,Player,demos}){
     </View>
   </View>;
 }
+function TabIcon({id,color}){
+  const stroke={borderColor:color,borderWidth:1.8}
+  const bar={position:'absolute',width:17,height:2,borderRadius:1,backgroundColor:color}
+  if(id===0)return <View style={{width:20,height:20,flexDirection:'row',flexWrap:'wrap',gap:3}}>
+    {[0,1,2,3].map(i=><View key={i} style={[stroke,{width:8,height:8,borderRadius:2}]}/>)}
+  </View>
+  if(id===8)return <View style={[s.icon,stroke,{borderRadius:7}]}>
+    <View style={{marginLeft:2,borderLeftWidth:8,borderTopWidth:5,borderBottomWidth:5,borderColor:'transparent',borderLeftColor:color}}/>
+  </View>
+  if(id===6)return <View style={[s.icon,stroke,{borderRadius:11}]}>
+    <View style={{width:6,height:7,marginTop:-4,marginLeft:4,borderLeftWidth:2,borderBottomWidth:2,borderColor:color}}/>
+  </View>
+  if(id===9)return <View style={[s.icon,{gap:6}]}>
+    {[2,10].map(left=><View key={left} style={{width:20,height:2,backgroundColor:color}}>
+      <View style={{position:'absolute',left,top:-2,width:6,height:6,borderRadius:3,backgroundColor:color}}/>
+    </View>)}
+  </View>
+  return <View style={s.icon}><View style={bar}/><View style={[bar,{transform:[{rotate:'90deg'}]}]}/></View>
+}
 export function Dock({page,go,disabled}){
-  return <View style={s.dock}>{[[0,'▧','Şablonlar'],[8,'▷','Akış'],[1,'＋','Oluştur'],[6,'▱','Geçmiş'],[9,'✧','Araçlar']].map(([id,icon,title])=>{
+  return <View style={s.dock}>{[[0,'Şablonlar'],[8,'Akış'],[1,'Oluştur'],[6,'Geçmiş'],[9,'Araçlar']].map(([id,title])=>{
     const active=id===page||(id===6&&[2,5].includes(page));
+    const color=id===1?ink:active?accent:'#c5bbd5'
     return <Pressable key={id} disabled={disabled} accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{selected:active,disabled:!!disabled}} onPress={()=>go(id)}
-      style={[s.tab,active&&{backgroundColor:'#423456'},id===1&&{backgroundColor:accent,marginTop:-10,borderWidth:3,borderColor:ink}]}>
-      <Text style={{fontSize:21,lineHeight:26,fontWeight:'600',color:id===1?ink:active?accent:'#bdb3ce'}}>{icon}</Text><Text numberOfLines={1} adjustsFontSizeToFit style={{fontWeight:active||id===1?'800':'500',fontSize:11,color:id===1?ink:active?'white':'#bdb3ce'}}>{title}</Text>
+      style={({pressed})=>[s.tab,active&&{backgroundColor:'#37294d'},id===1&&{backgroundColor:accent},pressed&&{opacity:.72}]}>
+      <TabIcon id={id} color={color}/>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{fontWeight:active||id===1?'800':'600',fontSize:11,color}}>{title}</Text>
     </Pressable>;
   })}</View>;
 }
@@ -61,7 +82,7 @@ export function Header({go,balance}){
 }
 export function Shelves({memory={},open,search,go,team,client,local,picks,trial,tag,set,favorites,toggle,demos,videos={}}){
   const {width}=useWindowDimensions();
-  const w=Math.min(235,width*.395);
+  const w=Math.min(235,Math.floor((width-34)/2));
   const top=[...new Set([...picks,0,2,3,1,6])];
 
   const [expanded,setExpanded]=useState(memory.expanded??null);
@@ -82,7 +103,7 @@ export function Shelves({memory={},open,search,go,team,client,local,picks,trial,
             <View style={s.duration}><Text style={s.txt}>{(videos[id]||demos[id])?'▶  ':''}{seconds} sn</Text></View>
           </View>
           <View style={wide?{flex:1,paddingVertical:48,paddingRight:12}:null}>
-            <Text style={wide?s.h:[s.txt,{marginTop:9,fontSize:15}]}>{title}</Text>
+            <Text style={wide?s.h:[s.txt,{marginTop:10,fontSize:16,lineHeight:21,letterSpacing:-.35}]}>{title}</Text>
             <Text style={[s.small,{marginTop:4,color:'#b8adc9'}]}>{inputs}</Text>
             <Text style={[s.small,{marginTop:4,fontWeight:'700',color:accent}]}>{kind}</Text>
             {wide&&<Text style={[s.txt,{marginTop:16}]}>İncele  ›</Text>}
@@ -95,22 +116,22 @@ export function Shelves({memory={},open,search,go,team,client,local,picks,trial,
       </Tap>
     </View>;
   }
-  return <ScrollView {...remember(memory,'shelves')} contentContainerStyle={{paddingBottom:32,gap:16}} showsVerticalScrollIndicator={false}>
+  return <ScrollView {...remember(memory,'shelves')} contentContainerStyle={{paddingBottom:32,gap:20}} showsVerticalScrollIndicator={false}>
     <Tap label="Haftanın stili · Weekly Outfits" onPress={()=>open(2)}
-      style={[s.card,{marginHorizontal:12,flexDirection:'row',minHeight:Math.min(width*.55,270),backgroundColor:'#2b1e41'}]}>
+      style={[s.card,{marginHorizontal:12,flexDirection:'row',minHeight:Math.min(width*.55,270),backgroundColor:'#281c40',borderWidth:1,borderColor:'#51406a',borderRadius:24}]}>
       <View style={{flex:1,padding:16,justifyContent:'center',gap:10}}>
-        <Text style={{fontSize:11,fontWeight:'800',letterSpacing:1.6,color:accent}}>V / SEÇKİ</Text>
-        <Text style={{fontSize:width<370?23:29,letterSpacing:-1,fontWeight:'800',color:'white'}}>Haftanın stili</Text>
-        <Text style={s.small}>5 kombin · 15 sn · Örnek video</Text>
-        <View style={[s.pill,{alignSelf:'flex-start',backgroundColor:accent}]}><Text style={s.dark}>Keşfet  ›</Text></View>
+        <Text style={{fontSize:11,fontWeight:'800',letterSpacing:1.6,color:accent}}>V  /  SEÇKİ</Text>
+        <Text style={{fontSize:width<370?22:29,letterSpacing:-1,fontWeight:'800',color:'white'}}>Haftanın stili</Text>
+        <Text style={s.small}>5 kombin · 15 sn</Text>
+        <View style={[s.pill,{alignSelf:'flex-start',backgroundColor:accent}]}><Text style={s.dark}>İncele  →</Text></View>
       </View>
       <View style={{width:'48%',overflow:'hidden'}}>
         {[require('./clips/weekly3.jpg'),pics[2]].map((source,n)=><Image key={n} source={source} style={{position:'absolute',width:'62%',height:'85%',top:n?'12%':'4%',left:n?'31%':'4%',borderRadius:14,transform:[{rotate:n?'9deg':'-10deg'}]}}/>)}
       </View>
     </Tap>
-    <Text style={[s.small,{marginHorizontal:14,color:'#bfb3ce'}]}>Kapaklar konsept görselidir. Demo klipler illüstrasyondur.</Text>
+    <Text style={[s.small,{marginHorizontal:14,color:'#bfb3ce'}]}>Örnek videolar çizimlerle hazırlanmıştır.</Text>
     <ScrollView {...remember(memory,'tools',true)} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
-      <Tap label="Şablon ara"  style={s.pill} onPress={search}><Text style={s.h}>⌕</Text></Tap>
+      <Tap label="Şablon ara"  style={[s.pill,{minWidth:44,alignItems:'center'}]} onPress={search}><Text style={s.h}>⌕</Text></Tap>
       {['Tümü','Araçlar','Portre','Favoriler'].map((t,i)=>{
         const active=i===0?tag===null:i===2&&tag===4;
         return <Tap key={t} selected={active} style={[s.pill,active&&{backgroundColor:accent}]}
@@ -169,16 +190,17 @@ export function Sheet({title,close,children}){
   </Modal>;
 }
 const s=StyleSheet.create({
- row:{flexDirection:'row',alignItems:'center',gap:10},rail:{paddingHorizontal:12,gap:10,alignItems:'center'},
- txt:{color:'white',fontSize:13,fontWeight:'700'},small:{color:'#e5ddf1',fontSize:12},sub:{color:'#d7c9ed',textAlign:'center',fontSize:14,lineHeight:21},
- h:{color:'white',fontWeight:'700',fontSize:19},dark:theme.label,
+ row:{flexDirection:'row',alignItems:'center',gap:10},rail:{paddingHorizontal:12,gap:10,alignItems:'flex-start'},
+ txt:{color:'white',fontSize:13,fontWeight:'700'},small:{color:'#e5ddf1',fontSize:13,lineHeight:18},sub:{color:'#d7c9ed',textAlign:'center',fontSize:14,lineHeight:21},
+ h:{color:'white',fontWeight:'800',fontSize:20,letterSpacing:-.45,flexShrink:1},dark:theme.label,
  round:{width:44,height:44,borderRadius:22,justifyContent:'center',alignItems:'center',backgroundColor:'#251e32'},
  feature:{flexDirection:"row",alignItems:"center",gap:14,borderRadius:19,overflow:"hidden",backgroundColor:"#241c33"},
  topImage:{position:'absolute',top:0,left:0,width:'100%',aspectRatio:358/539},
  duration:{position:'absolute',bottom:8,left:8,paddingHorizontal:9,paddingVertical:5,backgroundColor:'#140d20d9',borderRadius:16},
  pill:{minHeight:44,borderRadius:24,paddingHorizontal:11,justifyContent:'center',backgroundColor:'#251e32'},
  cta:theme.primary,
- dock:{flexDirection:'row',borderRadius:36,padding:4,marginHorizontal:9,marginBottom:5,marginTop:8,backgroundColor:'#251f31',borderWidth:1,borderColor:'#473c57'},
- tab:{flex:1,alignItems:'center',justifyContent:'center',minHeight:54,borderRadius:30},
+ icon:{width:21,height:21,alignItems:'center',justifyContent:'center'},
+ dock:{flexDirection:'row',borderRadius:25,padding:4,marginHorizontal:6,marginBottom:5,marginTop:8,backgroundColor:'#1d1729',borderWidth:1,borderColor:'#473c57'},
+ tab:{flex:1,alignItems:'center',justifyContent:'center',minHeight:56,borderRadius:20,gap:5},
  card:{borderRadius:19,overflow:'hidden',backgroundColor:'#241c33'},caption:{position:'absolute',bottom:0,left:0,right:0,padding:10,gap:4,backgroundColor:'#100b1cc9'}
 });

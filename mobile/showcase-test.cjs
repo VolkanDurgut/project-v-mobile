@@ -207,3 +207,17 @@ for(width of [320,390,430]){
   assert.ok(portrait(shelves))
 }
 console.log('PASS 043-O portrait and tool cover fit, five actions at three simulated widths')
+
+for(width of [320,390,430]){
+  for(const page of [0,8,1,6,9,5,2]){
+    const tabs=ui.Dock({page,disabled:true}).props.children
+    const selected=tabs.filter(t=>t.props.accessibilityState.selected)
+    assert.equal(selected.length,1)
+    assert.equal(Number(selected[0].key),[2,5].includes(page)?6:page)
+    for(const tab of tabs){
+      assert.ok(tab.props.style({pressed:false})[0].minHeight>=44)
+      assert.ok(tab.props.disabled&&tab.props.accessibilityLabel)
+    }
+  }
+}
+console.log('PASS 044-F dock selection, accessible labels and disabled controls')
