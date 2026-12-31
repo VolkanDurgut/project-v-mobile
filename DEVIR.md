@@ -842,3 +842,7 @@ Sekiz yerleşik şablonun kartlarında eksik selfie, eklenecek veya çıkarılac
 ## 044-P · Keşfet’te Bana uygun
 
 Stüdyo ve Keşfet aynı yerleşik şablon seçim kuralını kullanır. Selfie yokken filtre gizlenir. Detay ve favoriler üç genişlikte simülasyonda geçti. Mobil ve pilot geçti. Web iki zaman aşımı sonrası geçici 90 sn sınırıyla geçti. iPhone görünümü doğrulanmadı.
+
+## 044-Q · Şablon detayında fotoğraf kontrolü
+
+Yerleşik şablon detayında eksik ve fazla kombin sayısı veya hazır durumu görünür. Fazla kombin varsa Stüdyoda düzenle mevcut seçimi değiştirmeden stüdyoya döner. Mobil ve pilot geçti. Web ilk zaman aşımından sonra geçici 90 sn sınırıyla geçti. iPhone kontrolü bekliyor.

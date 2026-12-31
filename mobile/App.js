@@ -682,7 +682,7 @@ function Studio({restart}){
   if(page===0||page===8||favoriteDetail)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover matches={matchingTemplates(state)} fromFavorites={favoriteDetail} key={page} stream={page===8} go={go} balance={session.balance} team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+      <Discover photoHint={templateHint(state,detailId)} lookCount={looks.length} matches={matchingTemplates(state)} fromFavorites={favoriteDetail} key={page} stream={page===8} go={go} balance={session.balance} team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={enterStudio} Player={Player}/>

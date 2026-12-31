@@ -350,3 +350,22 @@ console.log('PASS 044-I three intro clips, direct browse and photo-free trial wi
  }
  console.log('PASS 044-P matching gallery, detail and favorites at three widths')
 }
+
+{
+ const {templateHint,initial}=require('./studio')
+ const pages=[]
+ for(const [id,count,expected] of [[3,3,'2 kombin çıkar · Seçimlerin korunur'],[0,2,'Fotoğraflar hazır'],[2,2,'3 kombin ekle']]){
+   slots.length=0
+   cursor=0
+   const photoHint=templateHint({...initial,face:'face',looks:Array(count).fill('look')},id)
+   const screen=discovery.default({photoHint,lookCount:count,id,openDetail:true,go:i=>pages.push(i),
+     team:[],favorites:[],videos:{},picks:[],Player:'Player',enter:()=>assert.fail('Unexpected template change')})
+   const footer=screen.props.children[1]
+   assert.ok(labels(footer).includes(expected))
+   const edit=findBack(footer,'Stüdyoda düzenle')
+   if(id===3)edit()
+   else assert.ok(!edit&&labels(footer).includes('Demoyu dene'))
+ }
+ assert.deepEqual(pages,[1])
+ console.log('PASS 044-Q detail hints and non-destructive studio return')
+}

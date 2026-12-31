@@ -29,7 +29,7 @@ function Cover({id}){
       style={{height:'100%',aspectRatio:358/539,alignSelf:'center',borderRadius:15}}/>
   </View>;
 }
-export default function Discover({matches,fromFavorites,go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({photoHint,lookCount=0,matches,fromFavorites,go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [tag,setTag]=React.useState(null);
   const [local,setLocal]=React.useState(null);
   const [count,filter]=React.useState(null);
@@ -52,6 +52,7 @@ export default function Discover({matches,fromFavorites,go,balance,stream,favori
   }
   const memory=useRef({}).current;
   const [name,min,max,time]=templates[id];
+  const excess=lookCount>max;
   const extra=team.filter(t=>!category&&(count===null||count>=t.min&&count<=t.max)&&t.title.toLocaleLowerCase('tr').includes(query.trim().toLocaleLowerCase('tr')));
   useEffect(()=>{
     if(local&&!require('./team').available(team,local))setLocal(null);
@@ -205,9 +206,14 @@ export default function Discover({matches,fromFavorites,go,balance,stream,favori
     </>}
   </ScrollView>
   {detail&&<View style={{paddingHorizontal:16,paddingVertical:10,borderTopWidth:1,borderColor:'#30283e'}}>
-    <Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff',borderRadius:28}]} onPress={()=>setHelp(true)}>
+    {photoHint&&<Text style={[s.info,{textAlign:'center',marginBottom:8,color:excess?'#f7d392':'#cec6dc'}]}>
+      {excess?photoHint+' · Seçimlerin korunur':photoHint}
+    </Text>}
+    {excess?<Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff',borderRadius:28}]} onPress={()=>go(1)}>
+      <Text style={s.label}>Stüdyoda düzenle</Text>
+    </Pressable>:<Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff',borderRadius:28}]} onPress={()=>setHelp(true)}>
       <Text style={s.label}>Demoyu dene  ·  {price} jeton</Text>
-    </Pressable>
+    </Pressable>}
   </View>}
   </View>;
 }
