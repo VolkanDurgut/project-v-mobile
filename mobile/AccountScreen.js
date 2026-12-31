@@ -1,7 +1,7 @@
 const theme=require('./theme');
 import EmptyState from './EmptyState';
 import React,{useState} from 'react';
-import {Image,Alert,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {Alert,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 const {packs,confirmPack}=require('./account');
 const {price}=require('./demo');
 export default function Account({teamMode=false,page,session,send,go,Preview}){
@@ -13,24 +13,29 @@ export default function Account({teamMode=false,page,session,send,go,Preview}){
     confirmPack(Alert.alert,index,history.length,send)
   }
   return <ScrollView contentContainerStyle={s.page}>
-    {page===4&&<View style={{flexDirection:'row',height:210,borderRadius:22,overflow:'hidden'}}>
-      {[1,2,3].map(id=><View key={id} style={{flex:1,overflow:'hidden'}}><Image source={require('./covers')[id]} style={{width:'100%',height:'100%'}}/></View>)}
-      <View style={{position:'absolute',bottom:0,width:'100%',padding:14,backgroundColor:'#100c1bd9'}}>
-        <Text style={s.name}>Project V  ✦  Demo</Text>
-        <Text style={s.body}>Şablonları ücretsiz dene</Text>
-      </View>
-    </View>}
     <Pressable accessibilityRole="button" onPress={()=>go(3)} style={s.back}><Text style={s.accent}>‹   Profil</Text></Pressable>
     <Text style={s.title}>{['Jeton mağazası','İşlem geçmişi','Üretimlerim'][page-4]}</Text>
-    <Text style={s.accent}>DEMO    /    {balance} jeton</Text>
+    {page!==4&&<Text style={s.accent}>DEMO    /    {balance} jeton</Text>}
     {page===4&&<>
-      <Text style={s.body}>Fiyatlar örnektir. Ödeme alınmaz. Deneme jetonları bu cihazda saklanır.</Text>
-      {packs.map(({tokens,tl},i)=><Pressable accessibilityRole="button" accessibilityState={{selected:index===i}}
-        key={tokens} onPress={()=>select(i)} style={[s.card,index===i&&s.selected]}>
-        <View style={s.row}><Text style={s.name}>{tokens} jeton</Text><Text style={s.name}>{tl} TL</Text></View>
-        <Text style={s.body}>{tokens/price} deneme · İşlem başına {(tl*price/tokens).toFixed(2).replace('.',',')} TL</Text>
+      <View style={theme.wallet}>
+        <Text style={theme.eyebrow}>ÜCRETSİZ DEMO</Text>
+        <Text style={s.name}>Bakiyen · {balance} jeton</Text>
+        <Text style={s.body}>Ödeme alınmaz. TL tutarları örnektir. Jetonlar bu cihazda saklanır.</Text>
+      </View>
+      <Text style={theme.eyebrow}>PAKET SEÇ</Text>
+      {packs.map(({tokens,tl},i)=><Pressable accessibilityRole="radio" accessibilityState={{checked:index===i}}
+        key={tokens} onPress={()=>select(i)} style={({pressed})=>[s.card,index===i&&s.selected,pressed&&{opacity:.8}]}>
+        <View style={[s.row,{alignItems:'center',flexWrap:'wrap'}]}>
+          <View style={{flexDirection:'row',alignItems:'center',gap:9}}>
+            <View style={[s.radio,index===i&&{borderColor:theme.accent}]}>{index===i&&<View style={s.dot}/>}</View>
+            <Text style={s.name}>{tokens} jeton</Text>
+          </View>
+          <Text style={s.accent}>{tokens/price} deneme</Text>
+        </View>
+        <Text style={s.example}>Örnek fiyat · {tl} TL · Deneme başına {(tl*price/tokens).toFixed(2).replace('.',',')} TL</Text>
       </Pressable>)}
-      <Pressable accessibilityRole="button" style={s.action} onPress={add}><Text style={s.dark}>{pack.tokens} jetonu ücretsiz dene</Text></Pressable>
+      <Text accessibilityLiveRegion="polite" style={s.total}>{'Eklendiğinde bakiye · '+(balance+pack.tokens)+' jeton'}</Text>
+      <Pressable accessibilityRole="button" style={s.action} onPress={add}><Text style={s.dark}>{pack.tokens} jetonu ücretsiz ekle</Text></Pressable>
       <Pressable accessibilityRole="button" onPress={()=>go(5)} style={s.back}><Text style={s.accent}>İşlem geçmişini aç   →</Text></Pressable>
     </>}
     {page===5&&<>
@@ -63,6 +68,10 @@ const s=StyleSheet.create({
   title:theme.title,accent:{fontSize:15,fontWeight:'700',color:'#c6abff'},
   body:theme.body,name:{color:'white',fontSize:18,fontWeight:'700',flexShrink:1},
   card:theme.card,
+  radio:{width:20,height:20,borderRadius:10,borderWidth:2,borderColor:'#968ba9',alignItems:'center',justifyContent:'center'},
+  dot:{width:10,height:10,borderRadius:5,backgroundColor:theme.accent},
+  example:{fontSize:13,lineHeight:19,color:'#d3c9e3'},
+  total:{textAlign:'center',color:'white',fontSize:16,fontWeight:'700',fontVariant:['tabular-nums']},
   selected:{backgroundColor:'#392260',borderColor:'#c6abff'},row:{flexDirection:'row',justifyContent:'space-between',gap:10},
   action:theme.primary,dark:theme.label
 });

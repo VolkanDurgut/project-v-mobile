@@ -1,6 +1,8 @@
 const accent='#c6abff', ink='#0d0a13'
 module.exports={
   accent,ink,
+  wallet:{backgroundColor:'#281c40',borderWidth:1,borderColor:'#51406a',borderRadius:24,padding:18,gap:10},
+  eyebrow:{fontSize:12,letterSpacing:1.4,color:accent,fontWeight:'800'},
   title:{fontSize:32,lineHeight:38,fontWeight:'800',letterSpacing:-0.7,color:'#fff'},
   body:{fontSize:15,lineHeight:22,color:'#cec6dc'},
   card:{padding:16,gap:10,borderRadius:20,borderWidth:1,backgroundColor:'#201a2d',borderColor:'#403255'},

@@ -795,3 +795,7 @@ Outfit Spin, Weekly Outfits ve Luxury Walk ortak kapak listesinde klip çizimler
 ## 044-F · Vitrin ve alt menü
 
 Haftanın stili, iki sütuna sığan kartlar, başlıklar ve çizgi simgeli beş sekme güncellendi. Sekiz mobil test dosyası ve pilot geçti. Vitrin simülasyonu 320, 390 ve 430 genişliklerini kullanıyor. Gerçek ekran yerleşimi doğrulanmadı. Web testi önceki telemetri reddi nedeniyle tekrarlanmadı. iPhone'da uzun başlıkları, yatay kaydırmayı, aktif sekmeyi ve önceki bakiye düzeltmesini kontrol et. Yeni bağımlılık veya harcama yok.
+
+## 044-G · Profil ve demo mağazası
+
+Profilde bakiye ve jeton ekleme aynı kartta. Paket seçimi onay öncesi yeni bakiyeyi gösterir. TL fiyatları örnektir. Sekiz mobil test dosyası ve pilot geçti. Simülasyonda 100 jetonla 140, 220, 340 önizlemeleri ve ekip bağlantısının görünürlüğü doğrulandı. Cihazda kayıt ve yeniden açma kontrolü bekliyor. Web testi önceki telemetri engeli nedeniyle tekrarlanmadı. Ödeme yok.

@@ -221,3 +221,33 @@ for(width of [320,390,430]){
   }
 }
 console.log('PASS 044-F dock selection, accessible labels and disabled controls')
+
+{
+  const original=react.useState
+  let choice=0
+  react.useState=value=>value===0?[choice,next=>{choice=next}]:original(value)
+  function radios(el){
+    if(Array.isArray(el))return el.flatMap(radios)
+    if(!React.isValidElement(el))return []
+    return el.props.accessibilityRole==='radio'?[el]:radios(el.props.children)
+  }
+  try{
+    const session={balance:100}
+    const Store=component('./AccountScreen')
+    const render=()=>Store({page:4,session,send:()=>assert.fail('Selection charged')})
+    for(const [index,total] of [140,220,340].entries()){
+      radios(render())[index].props.onPress()
+      const view=render()
+      assert.deepEqual(radios(view).map(x=>x.props.accessibilityState.checked),[0,1,2].map(i=>i===index))
+      assert.ok(labels(view).includes('Eklendiğinde bakiye · '+total+' jeton'))
+      assert.equal(session.balance,100)
+    }
+  }finally{react.useState=original}
+  const Profile=component('./Navigation','Profile')
+  for(const teamMode of [false,true]){
+    const pages=[]
+    pressAll(Profile({teamMode,balance:100,count:0,go:id=>pages.push(id),trial:()=>{},clearLocal:()=>{}}))
+    assert.deepEqual(pages,teamMode?[4,6,5,1,7,2,10]:[4,6,5,1,2,10])
+  }
+  console.log('PASS 044-G profile routes, team visibility and three balance previews without a charge')
+}

@@ -49,19 +49,23 @@ export function Library({memory,demos,videos,persistent,favorites,toggle,open,go
   </ScrollView>;
 }
 export function Profile({teamMode=false,clearLocal,persistent,balance,count,go,trial}){
-  return <ScrollView contentContainerStyle={s.page}>
-    <Text style={s.brand}>V    /    MİSAFİR</Text><Text style={s.title}>Profil</Text>
-    <View style={s.panel}>
-      <Text style={s.brand}>STÜDYO BAKİYESİ</Text>
-      <Text style={s.title}>{balance} jeton</Text>
-      <Text style={s.copy}>Deneme jetonları ücretsizdir. Fotoğrafsız demo ayrı bakiye kullanır.</Text>
+  return <ScrollView contentContainerStyle={[s.page,{gap:12,padding:16}]}>
+    <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
+      <Image source={require('./brand/small.png')} style={{width:46,height:46,borderRadius:15}}/>
+      <View style={{flex:1}}><Text style={theme.eyebrow}>MİSAFİR</Text><Text style={s.title}>Profil</Text></View>
     </View>
-    <Action text="Jeton mağazası · Demo" onPress={()=>go(4)}/>
+    <View style={theme.wallet}>
+      <Text style={theme.eyebrow}>STÜDYO  /  ÜCRETSİZ DEMO</Text>
+      <Text style={[s.title,{fontVariant:['tabular-nums']}]}>{balance} jeton</Text>
+      <Text style={s.copy}>Fotoğrafsız demo ayrı bakiye kullanır.</Text>
+      <Action text="Deneme jetonu ekle  →" onPress={()=>go(4)}/>
+    </View>
+    <Text style={theme.eyebrow}>STÜDYOM</Text>
     {[[6,'Üretimlerim'],[5,'İşlem geçmişi'],[1,'Stüdyoyu aç'],...(teamMode?[[7,'Yerel sunucu demosu']]:[])].map(([id,label])=><Pressable key={id} accessibilityRole="button" style={s.row} onPress={()=>go(id)}>
       <Text style={s.name}>{label}</Text><Text style={s.lilac}>→</Text>
     </Pressable>)}
     <Pressable accessibilityRole="button" style={s.row} onPress={()=>go(2)}><Text style={s.name}>Favoriler</Text><Text style={s.lilac}>{count}   →</Text></Pressable>
-    <Action text="Medya arşivim" onPress={()=>go(10)}/>
+    <Pressable accessibilityRole="button" style={s.row} onPress={()=>go(10)}><Text style={s.name}>Medya arşivim</Text><Text style={s.lilac}>→</Text></Pressable>
     <Text style={s.name}>Gizlilik ve oturum</Text>
     <Text style={s.copy}>Fotoğrafların sunucuya gönderilmez. Deneme bakiyen ve geçmişin cihazda saklanır. Yalnız arşive eklediğin fotoğrafların kopyaları sonraki oturumlarda kullanılabilir. {persistent?'Favoriler cihazında kalır.':'Favoriler şu an kaydedilemiyor.'}</Text>
     <Pressable accessibilityRole="button" style={s.link} onPress={trial}><Text style={s.lilac}>Fotoğrafsız dene   →</Text></Pressable>
@@ -85,5 +89,5 @@ const s=StyleSheet.create({
   name:{color:'white',fontSize:18,fontWeight:'700'},lilac:{color:'#c6abff',fontWeight:'700'},
   link:{minHeight:44,alignItems:'center',justifyContent:'center'},heart:{width:48,height:48,alignItems:'center',justifyContent:'center',backgroundColor:'#302047',borderRadius:24},
   row:{flexDirection:'row',padding:18,alignItems:'center',justifyContent:'space-between',gap:10,backgroundColor:'#201a2d',borderRadius:20},
-  panel:{backgroundColor:'#302047',borderRadius:24,padding:22,gap:12}
+
 });
