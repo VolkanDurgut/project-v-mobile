@@ -188,6 +188,30 @@ function ClipActions({clip}){
 function OutfitDemoActions(){
   return <ClipActions clip={demos[0]}/>;
 }
+function ResultNotice({client,disabled}){
+  const [opened,setOpened]=useState(null);
+  const item=client?.results.peek();
+  if(!item)return null;
+  function close(){
+    client.results.dismiss(item.id);
+    setOpened(null);
+  }
+  const title=templates[item.template][0];
+  return opened?.id===item.id?<Sheet title={title} close={close}>
+    <Text style={s.kicker}>SUNUCU DEMOSU · TAMAMLANDI</Text>
+    {opened.source?<><Text style={s.copy}>Hazır örnek klip · Kişisel fotoğraf içermez.</Text>
+      <Player compact uri={opened.source}/></>:
+      <Text style={s.copy}>İşlem tamamlandı. Bu simülasyonda video dosyası oluşturulmadı.</Text>}
+  </Sheet>:<Pressable disabled={disabled} accessibilityRole="button"
+    onPress={()=>setOpened({id:item.id,source:item.hasVideo?client.video(item.id):null})}
+    style={[s.row,{padding:14,backgroundColor:'#33254b',minHeight:52}]}>
+    <View style={{flex:1,gap:4}}>
+      <Text style={s.kicker}>SUNUCU DEMOSU · TAMAMLANDI</Text>
+      <Text accessibilityLiveRegion="polite" style={s.copy}>{title}</Text>
+    </View>
+    <Text style={s.buttonText}>{item.hasVideo?'Örneği izle ›':'İşlem özeti ›'}</Text>
+  </Pressable>;
+}
 function DemoResult({quick,photos,seconds,clip}){
   const [sample,showSample]=useState(false);
   const playing=clip!=null&&(quick||sample);
@@ -543,7 +567,7 @@ function Studio({restart}){
   if(trial.status!=='idle')return <DemoScreen quick clip={demos[0]} session={trial} send={tryDemo} title="Outfit Spin" seconds={8} photos={samples}/>;
   if(session.status!=='idle')return <DemoScreen clip={state.custom?null:demos[state.template]} session={session} send={state.custom?sendTeam:send} title={title} seconds={seconds} photos={[face,...looks]}/>;
   if(page===7)return <SafeAreaView style={s.bg}>
-    <SyncScreen useTeam={useTeamTemplate} OutfitDemoActions={OutfitDemoActions} Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
+    <SyncScreen ResultNotice={ResultNotice} useTeam={useTeamTemplate} OutfitDemoActions={OutfitDemoActions} Player={Player} setOffers={setOffers} setTeam={setTeam} setPicks={setPicks} client={client} setClient={setClient} draft={state} Button={Button} go={go}/>
     {tabs}
   </SafeAreaView>;
   if(page===10)return <SafeAreaView style={s.bg}>
@@ -594,6 +618,7 @@ function Studio({restart}){
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={enterStudio} Player={Player}/>
     </View>
+    {page===0&&<ResultNotice client={client} disabled={busy}/>}
     {page===0&&jobBar}
     {tabs}
   </SafeAreaView>;
@@ -757,6 +782,7 @@ function Studio({restart}){
         </>}
       </View>
     </ScrollView>
+    {!preview&&<ResultNotice client={client} disabled={busy}/>}
     {!preview&&jobBar}
     {!preview&&<View style={s.dock}><Button primary loading={busy} disabled={busy||!ready(state)||!available} label={saving?'Arşive kaydediliyor…':busy?'Medya açılıyor…':missing.length?missing.join(' + ')+' ekle':'Fotoğrafları kontrol et · Ücretsiz  ›'} onPress={()=>{show(true);scroll.current?.scrollTo({y:0});}}/></View>}
   </SafeAreaView>;

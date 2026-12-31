@@ -28,8 +28,10 @@ function connect(code,request=fetch){
       return await response.json()
     }finally{clearTimeout(timer)}
   }
+  const results=resultQueue()
   let pending=null
   return {
+    results,
     video:id=>({uri:base+'/jobs/'+id+'/video',contentType:'progressive',headers:{Authorization:'Bearer '+token}}),
     async sync(){
       const waiting=pending
@@ -38,6 +40,7 @@ function connect(code,request=fetch){
           state.jobs.some(job=>job?.requestId===waiting.requestId&&job.id)){
         pending=null
       }
+      if(state?.wallet&&Array.isArray(state.jobs))results.observe(state.jobs)
       return state
     },
     rehearse:(id,revision)=>call('/team/rehearse',{id,revision}),
@@ -72,4 +75,26 @@ function jobSummary(jobs){
   const progress=current.status==='running'?' · '+current.frames.length+'/'+Math.max(1,current.looks.length)+' kare':''
   return title+' · '+labels[current.status]+progress+count
 }
-module.exports={connect,privateIp,labels,active,jobSummary}
+// A new connection starts with history, not a batch of unread notifications.
+function resultQueue(){
+  const tracked=new Set(),finished=new Set()
+  let unread=[]
+  return {
+    observe(jobs){
+      for(const job of jobs){
+        if(!job?.id||finished.has(job.id))continue
+        if(active(job)){tracked.add(job.id);continue}
+        if(job.status==='completed'){
+          if(tracked.has(job.id)&&require('./studio').templates[job.template]){
+            unread.push({id:job.id,template:job.template,hasVideo:job.hasVideo===true})
+          }
+          finished.add(job.id)
+        }
+        tracked.delete(job.id)
+      }
+    },
+    peek:()=>unread[0],
+    dismiss(id){unread=unread.filter(item=>item.id!==id)}
+  }
+}
+module.exports={connect,privateIp,labels,active,jobSummary,resultQueue}

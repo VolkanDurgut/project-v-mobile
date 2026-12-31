@@ -2,7 +2,7 @@ import React,{useState,useEffect,useRef} from 'react';
 import {ScrollView,View,Text,TextInput,StyleSheet,AppState} from 'react-native';
 const {connect,labels,active}=require('./sync');
 const {templates,ready}=require('./studio');
-export default function SyncScreen({useTeam,OutfitDemoActions,Player,setOffers,setTeam,setPicks,client,setClient,draft,Button,go}){
+export default function SyncScreen({ResultNotice,useTeam,OutfitDemoActions,Player,setOffers,setTeam,setPicks,client,setClient,draft,Button,go}){
   const [code,type]=useState(''),[data,update]=useState(null),[error,warn]=useState(''),[busy,lock]=useState(false);
   const [playing,play]=useState(null),[seen,mark]=useState(null);
   const gate=useRef(false);
@@ -72,6 +72,7 @@ export default function SyncScreen({useTeam,OutfitDemoActions,Player,setOffers,s
     </>}
     {!!error&&<Text style={s.warn}>{error}</Text>}
     {client&&<>
+      <ResultNotice client={client} disabled={busy||!!error}/>
       <Button label="Sunucudan yenile" disabled={busy} onPress={()=>load()}/>
       {ongoing.length>0&&<>
         <Text style={s.tag}>DEVAM EDEN İŞLER · {ongoing.length}</Text>

@@ -75,3 +75,28 @@ console.log('PASS 043-E order, duration, background, pause, selection, edit, loo
  assert.equal(screen(true,42).media[0].type,'Player')
  console.log('PASS 043-V separate local preview, sample sharing, quick and no-clip results')
 }
+
+{
+ const {code}=require('@babel/core').transformSync(src.slice(src.indexOf('function ResultNotice('),src.indexOf('function DemoResult(')),{
+   cwd:__dirname,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-react-jsx']
+ })
+ let opened=null
+ const host={...mocks,Sheet:'Sheet',Player:'Player',templates:require('./studio').templates,
+   useState:()=>[opened,value=>{opened=value}]}
+ const notice=new Function(...Object.keys(host),code+';return ResultNotice')(...Object.values(host))
+ const results=require('./sync').resultQueue()
+ const client={results,video:id=>'clip/'+id}
+ const jobs=[{id:'a',template:0,hasVideo:true},{id:'b',template:3}]
+ for(const status of ['running','completed'])results.observe(jobs.map(j=>({...j,status})))
+ notice({client}).props.onPress()
+ const sheet=notice({client})
+ assert.equal(sheet.props.children[1].props.children[1].props.uri,'clip/a')
+ sheet.props.close()
+ notice({client}).props.onPress()
+ const summary=notice({client})
+ assert.equal(summary.props.title,'Luxury Walk')
+ assert.equal(summary.props.children[1].type,'Text')
+ summary.props.close()
+ assert.equal(notice({client}),null)
+ console.log('PASS 043-Z one tap result sheet and summary')
+}

@@ -765,3 +765,7 @@ Yerel sunucu demosunda geçerli kodla aynı hesaba yeniden bağlanılır. Kod di
 ## 043-Y · Ana arayüzde sunucu iş durumu
 
 Keşfet ve Stüdyo düzenleme ekranlarında bağlı yerel demo sunucusunun mevcut 15 sn yenilemesi iş özetini besler. Onay ve teslim önceliklidir. Bağlantı hatasında uyarı gösterilir. Ayrıntılar için çubuğa dokunulur. Sync, pilot, showcase ve JSX kontrolleri geçti. Fiziksel cihaz ve web denenmedi. Canlı üretim veya ödeme yok.
+
+## 043-Z · Uygulama içi demo sonuçları
+
+Bağlantı sırasında aktif olduğu görülen iş tamamlanınca Keşfet, Stüdyo düzenleme veya sunucu ekranında sonuç bildirimi çıkar. Örnek MP4 veya işlem özeti tek dokunuşla açılır. Geçmiş işler tekrar bildirilmez. Bildirimler oturuma özeldir. Push bildirimi yok. Yerel HTTP, pilot, bileşen simülasyonu ve JSX geçti. Web ve cihaz denenmedi. Canlı üretim ve ödeme yok.
