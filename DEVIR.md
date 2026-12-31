@@ -846,3 +846,7 @@ Stüdyo ve Keşfet aynı yerleşik şablon seçim kuralını kullanır. Selfie y
 ## 044-Q · Şablon detayında fotoğraf kontrolü
 
 Yerleşik şablon detayında eksik ve fazla kombin sayısı veya hazır durumu görünür. Fazla kombin varsa Stüdyoda düzenle mevcut seçimi değiştirmeden stüdyoya döner. Mobil ve pilot geçti. Web ilk zaman aşımından sonra geçici 90 sn sınırıyla geçti. iPhone kontrolü bekliyor.
+
+## 044-R · Şablon değişiminde kombin seçimi
+
+Yerleşik şablon detayında fazla kombin varsa tutulacak fotoğraflar seçilir. Onayda selfie ve kaynak sırası korunur, kaydedilmiş taslak değişmez. Mobil simülasyon ve pilot geçti. Web testi 40 ve 90 sn sınırlarında zaman aşımına uğradı, Chrome denemesi sonuç vermedi. iPhone kontrolü bekliyor.

@@ -21,7 +21,15 @@ function update(s,a){
       if(!require('./team').valid(a.item)||looks.length>a.item.max)return s
       return {...s,custom:a.item}
     case 'template':
-      if(!templates[a.id] || looks.length>templates[a.id][2])return s;
+      if(!Number.isInteger(a.id)||!templates[a.id])return s;
+      if(a.keep!==undefined){
+        const [,min,max]=templates[a.id]
+        if(!Array.isArray(a.keep)||looks.length<=max||a.keep.length<min||a.keep.length>max)return s
+        const kept=looks.filter((_,i)=>a.keep.includes(i))
+        if(kept.length!==a.keep.length)return s
+        return {...s,custom:null,template:a.id,looks:kept}
+      }
+      if(looks.length>templates[a.id][2])return s;
       return {...s,custom:null,template:a.id};
     case 'video': {
       const target=a.id??s.template;

@@ -29,7 +29,32 @@ function Cover({id}){
       style={{height:'100%',aspectRatio:358/539,alignSelf:'center',borderRadius:15}}/>
   </View>;
 }
-export default function Discover({photoHint,lookCount=0,matches,fromFavorites,go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export function KeepLooks({id,looks,apply,close}){
+  const [keep,setKeep]=React.useState([]);
+  const [name,min,max]=templates[id];
+  return <Sheet title={name} close={close}>
+    <Text style={s.info}>Tutmak istediğin kombinleri seç. Sıralama korunur. Onayladığında diğerleri stüdyodan çıkar.</Text>
+    <Text style={s.heading}>{keep.length} seçildi · {min===max?min:min+'–'+max} kombin</Text>
+    <View style={s.line}>
+      {looks.map((uri,i)=>{
+        const checked=keep.includes(i);
+        const disabled=!checked&&keep.length>=max;
+        return <Pressable key={i} accessibilityRole="checkbox" accessibilityLabel={'Kombin '+(i+1)}
+          accessibilityState={{checked,disabled}} disabled={disabled}
+          style={{padding:5,borderRadius:14,borderWidth:2,borderColor:checked?'#c6abff':'#51406a',opacity:disabled ? 0.45 : 1}}
+          onPress={()=>setKeep(prev=>prev.includes(i)?prev.filter(n=>n!==i):prev.length<max?[...prev,i]:prev)}>
+          <Image source={{uri}} style={{width:80,height:106,borderRadius:10}} resizeMode="contain"/>
+          <Text style={[s.info,{textAlign:'center'}]}>{checked?'✓ ':''}{i+1}</Text>
+        </Pressable>;
+      })}
+    </View>
+    <Pressable accessibilityRole="button" disabled={keep.length<min}
+      style={[s.cta,{backgroundColor:'#c6abff',opacity:keep.length<min ? 0.45 : 1}]} onPress={()=>apply(keep)}>
+      <Text style={s.label}>Seçimi uygula ve stüdyoya geç</Text>
+    </Pressable>
+  </Sheet>;
+}
+export default function Discover({looks,applyLooks,photoHint,lookCount=0,matches,fromFavorites,go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [tag,setTag]=React.useState(null);
   const [local,setLocal]=React.useState(null);
   const [count,filter]=React.useState(null);
@@ -42,6 +67,7 @@ export default function Discover({photoHint,lookCount=0,matches,fromFavorites,go
   const [detail,setDetail]=React.useState(openDetail);
   const [feed,setFeed]=React.useState(stream);
   const [browse,setBrowse]=React.useState(false);
+  const [picking,setPicking]=React.useState(false);
   const [help,setHelp]=React.useState(false);
   const [all,showAll]=React.useState(false);
   const results=require('./catalog').browseCatalog(search(count,category,query),picks,demos,videos,all||clipTest);
@@ -120,7 +146,7 @@ export default function Discover({photoHint,lookCount=0,matches,fromFavorites,go
     </>}
     {detail&&<>
     {source?<View style={[s.stage,{backgroundColor:colors[id]+'18'}]} onLayout={({nativeEvent:{layout}})=>{bottom.current=layout.y+layout.height;}}>
-      <Player compact cinema visible={visible&&!help} key={id+'-'+source} uri={source}/>
+      <Player compact cinema visible={visible&&!help&&!picking} key={id+'-'+source} uri={source}/>
     </View>:<Cover key={id} id={id}/>}
     <View style={s.line}>
       <View style={{flex:1,gap:5}}>
@@ -133,6 +159,7 @@ export default function Discover({photoHint,lookCount=0,matches,fromFavorites,go
       {['1 selfie',min===max?min+' kombin':min+'–'+max+' kombin',time+' sn'].map(t=>
         <Text key={t} style={{fontSize:13,color:'#e8dfff',backgroundColor:'#292037',paddingVertical:8,paddingHorizontal:12,borderRadius:18}}>{t}</Text>)}
     </View>
+    {picking&&<KeepLooks id={id} looks={looks} apply={applyLooks} close={()=>setPicking(false)}/>}
     {help&&<Sheet title="Talimatlar" close={()=>setHelp(false)}>
       <ScrollView horizontal contentContainerStyle={{gap:8}}>
         {Array.from({length:min+1},(_,i)=><View key={i} style={{width:86,gap:5}}>
@@ -209,8 +236,8 @@ export default function Discover({photoHint,lookCount=0,matches,fromFavorites,go
     {photoHint&&<Text style={[s.info,{textAlign:'center',marginBottom:8,color:excess?'#f7d392':'#cec6dc'}]}>
       {excess?photoHint+' · Seçimlerin korunur':photoHint}
     </Text>}
-    {excess?<Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff',borderRadius:28}]} onPress={()=>go(1)}>
-      <Text style={s.label}>Stüdyoda düzenle</Text>
+    {excess?<Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff',borderRadius:28}]} onPress={()=>setPicking(true)}>
+      <Text style={s.label}>Kombinleri seç</Text>
     </Pressable>:<Pressable accessibilityRole="button" style={[s.cta,{backgroundColor:'#c6abff',borderRadius:28}]} onPress={()=>setHelp(true)}>
       <Text style={s.label}>Demoyu dene  ·  {price} jeton</Text>
     </Pressable>}

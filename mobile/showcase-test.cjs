@@ -82,7 +82,7 @@ let cursor=0, selected=null
 const hooks={...React,useState:initial=>{
   const i=cursor++
   if(!(i in slots))slots[i]=initial
-  return [slots[i],value=>{slots[i]=value}]
+  return [slots[i],value=>{slots[i]=typeof value==='function'?value(slots[i]):value}]
 },useRef:current=>({current}),useEffect:()=>{}}
 const discovery={}
 const source=require('@babel/core').transformFileSync(require.resolve('./Discover'),{
@@ -362,10 +362,41 @@ console.log('PASS 044-I three intro clips, direct browse and photo-free trial wi
      team:[],favorites:[],videos:{},picks:[],Player:'Player',enter:()=>assert.fail('Unexpected template change')})
    const footer=screen.props.children[1]
    assert.ok(labels(footer).includes(expected))
-   const edit=findBack(footer,'Stüdyoda düzenle')
+   const edit=findBack(footer,'Kombinleri seç')
    if(id===3)edit()
    else assert.ok(!edit&&labels(footer).includes('Demoyu dene'))
  }
- assert.deepEqual(pages,[1])
+ assert.deepEqual(pages,[])
  console.log('PASS 044-Q detail hints and non-destructive studio return')
+}
+
+{
+ const {update,initial}=require('./studio')
+ const draft={...initial,template:2,face:'face',looks:['a','b','c','d','e']}
+ slots.length=0
+ let result=draft
+ function draw(){
+   cursor=0
+   const sheet=discovery.KeepLooks({id:0,looks:draft.looks,apply:keep=>{result=update(draft,{type:'template',id:0,keep})},close:()=>{}})
+   const [,,row,confirm]=sheet.props.children
+   return {cards:row.props.children,confirm:confirm.props,close:sheet.props.close}
+ }
+ draw().cards[4].props.onPress()
+ assert.ok(draw().confirm.disabled)
+ draw().close()
+ assert.equal(result,draft)
+ slots.length=0
+ for(const index of [4,2,1,0])draw().cards[index].props.onPress()
+ assert.ok(draw().cards[3].props.disabled)
+ draw().cards[1].props.onPress()
+ assert.equal(draw().confirm.disabled,false)
+ draw().confirm.onPress()
+ assert.deepEqual(result.looks,['a','c','e'])
+ assert.equal(result.face,'face')
+ assert.equal(result.template,0)
+ assert.equal(draft.looks.length,5)
+ for(const keep of [[1],[1,1],[1,7],[0,1,2,3,4],null])
+   assert.equal(update(draft,{type:'template',id:0,keep}),draft)
+ assert.deepEqual(update(draft,{type:'template',id:4,keep:[]}).looks,[])
+ console.log('PASS 044-R cancel, limits, ordered subset, selfie and portrait')
 }
