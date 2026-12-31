@@ -803,3 +803,7 @@ Profilde bakiye ve jeton ekleme aynı kartta. Paket seçimi onay öncesi yeni ba
 ## 044-H · Akışta sade izleme
 
 Sade izle akıştaki bilgi panelini ve rozetleri gizler. Bilgileri aç ile seçili klip korunur. Duraklatınca Baştan oynat görünür. Detayda kurgu önerisi ayrı kartta. Sekiz mobil test dosyası ve pilot geçti. Simülasyonda ikinci klipten detaya geçiş ve sıfıra dönüş doğrulandı. iPhone üzerinde oynatma henüz denenmedi. Web testi önceki telemetri engeli nedeniyle tekrarlanmadı. Harcama yok.
+
+## 044-I · Tek ekranlı karşılama
+
+Üç örnek klip küçük kapaklarla seçilir. Şablonlar doğrudan açılır. Fotoğrafsız deneme her zaman Outfit Spin ile başlar ve çıkışta keşfe döner. Ücretsiz demo ve kişisel video üretilmediği baştan belirtilir. 320, 390, 430 genişliklerinde seçim ve yönlendirme simülasyonu, sekiz mobil test dosyası ve pilot geçti. iPhone yerleşimi ve 044-C bakiye kalıcılığı cihazda bekliyor. Web testi önceki telemetri engeli nedeniyle tekrarlanmadı. Ücretli işlem yok.

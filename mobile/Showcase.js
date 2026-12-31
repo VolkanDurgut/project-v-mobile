@@ -15,32 +15,50 @@ function Mark(){
   </View>;
 }
 function CTA({title,run}){return <Tap onPress={run} style={s.cta}><Text style={s.dark}>{title}</Text></Tap>;}
+const examples=[0,2,3];
 export function Intro({go,trial,Player,demos}){
-  const [step,set]=useState(0);
-  const [loaded,setLoaded]=useState(-1);
-  const loading=loaded!==step;
+  const {height,width}=useWindowDimensions();
+  const [id,select]=useState(0);
+  const [loaded,setLoaded]=useState(false);
   React.useEffect(()=>{
-    const timeout=setTimeout(()=>setLoaded(step),3500);
+    if(loaded)return;
+    const timeout=setTimeout(()=>setLoaded(true),3500);
     return ()=>clearTimeout(timeout);
-  },[step]);
-  const [id,title,copy]=[[0,'Bir selfie. Senin tarzın.','Ücretsiz demo · Fotoğraflarını sırala ve önizle. Video üretimi kapalı.'],[2,'Bir hafta, beş görünüm','Ücretsiz demo · Beş kombini sırayla önizle.'],[3,'Podyum senin','Hazır çizimlerle dene. Gerçek video üretimi kapalı.']][step];
-  return <View style={{flex:1}}>
-    <View style={{flex:1,backgroundColor:ink}}>
-      <Player key={id} uri={demos[id]} feed onFirstFrameRender={()=>setLoaded(step)} onUnavailable={()=>setLoaded(step)}/>
-      {loading&&<View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{alignItems:'center',justifyContent:'center',backgroundColor:ink}]}>
-        <Image source={require('./brand/mark.png')} style={{width:120,height:120}}/>
-        <Text style={{color:'#eee4ff',letterSpacing:4,fontWeight:'800',marginTop:12}}>PROJECT V</Text>
-      </View>}
+  },[id,loaded]);
+  const compact=height<720;
+  const [title,,,seconds]=templates[id];
+  return <ScrollView contentContainerStyle={{flexGrow:1,backgroundColor:ink}}>
+    <View style={{width:'100%',maxWidth:520,alignSelf:'center',flexGrow:1,paddingHorizontal:16,paddingVertical:8,gap:compact?8:12}}>
+      <View style={[s.row,{alignSelf:'center',width:Math.min(width-32,340),minHeight:40}]}>
+        <Mark/>
+        <Text style={[theme.eyebrow,{letterSpacing:0.6}]}>ÜCRETSİZ DEMO</Text>
+      </View>
+      <View style={{flexBasis:200,flexGrow:1,maxHeight:590,overflow:'hidden',borderRadius:24,backgroundColor:'#191326'}}>
+        <Player key={id} uri={demos[id]} feed onFirstFrameRender={()=>setLoaded(true)} onUnavailable={()=>setLoaded(true)}/>
+        {!loaded&&<Image pointerEvents="none" source={pics[id]} resizeMode="contain"
+          style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%',backgroundColor:'#191326'}]}/>}
+      </View>
+      <View style={[s.row,{gap:6}]}>
+        <View style={{flex:1}}>
+          <Text style={s.txt}>{title}</Text>
+          <Text style={s.small}>Örnek klip · {seconds} sn</Text>
+        </View>
+        {examples.map(next=><Tap key={next} label={templates[next][0]+' örneğini izle'} selected={id===next}
+          onPress={()=>{if(next!==id){setLoaded(false);select(next);}}}
+          style={{width:44,height:50,alignItems:'center',justifyContent:'center',borderRadius:13,
+            borderWidth:2,borderColor:id===next?accent:'transparent',backgroundColor:'#241c33'}}>
+          <Image source={pics[next]} resizeMode="contain" style={{width:34,height:40,borderRadius:5}}/>
+        </Tap>)}
+      </View>
+      <Text style={[theme.title,{textAlign:'center',fontSize:compact?22:26,lineHeight:32}]}>Bir selfie. Senin tarzın.</Text>
+      <Text style={s.sub}>Bir şablon seç, kombinlerini sırala ve önizle. Bu demoda kişisel video üretilmez.</Text>
+      <CTA title="Şablonları keşfet  →" run={()=>go(0)}/>
+      <Tap label="Outfit Spin’i fotoğrafsız dene" onPress={()=>{go(0);trial();}}
+        style={{minHeight:44,justifyContent:'center',alignItems:'center'}}>
+        <Text style={[s.txt,{color:accent,fontSize:15}]}>Outfit Spin’i fotoğrafsız dene</Text>
+      </Tap>
     </View>
-    {!loading&&<View style={{position:'absolute',left:14,top:10,backgroundColor:ink,borderRadius:22,padding:9}}><Image accessibilityLabel="Project V" source={require('./brand/small.png')} style={{width:26,height:26}}/></View>}
-    <Tap style={{position:'absolute',right:14,top:10,...s.pill}} onPress={()=>go(0)}><Text style={s.txt}>Atla</Text></Tap>
-    <View style={{padding:18,gap:10}}>
-      <View style={[s.row,{justifyContent:'center'}]}>{[0,1,2].map(i=><View key={i} style={{width:i===step?20:6,height:6,borderRadius:5,backgroundColor:i===step?accent:'#443a55'}}/>)}</View>
-      <Text style={[s.h,{textAlign:'center',fontSize:22}]}>{title}</Text><Text style={s.sub}>{copy}</Text>
-      <CTA title="Devam Et" run={()=>step===2?go(0):set(step+1)}/>
-      <Tap onPress={trial}><Text style={s.sub}>Fotoğrafsız dene · Demo</Text></Tap>
-    </View>
-  </View>;
+  </ScrollView>;
 }
 function TabIcon({id,color}){
   const stroke={borderColor:color,borderWidth:1.8}

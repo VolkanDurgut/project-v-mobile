@@ -288,3 +288,40 @@ console.log('PASS 044-F dock selection, accessible labels and disabled controls'
  assert.equal(opened,2)
  console.log('PASS 044-H clean view preserves feed page and detail target')
 }
+
+for(width of [320,390,430]){
+  let current=0
+  const routes=[]
+  const intro={}
+  const host={...React,useEffect:()=>{},useState:value=>typeof value==='number'
+    ?[current,next=>{current=next}]:[value,()=>{}]}
+  new Function('require','exports',code)(n=>n==='./covers'?covers:n==='react'?host:
+    n.startsWith('react-native')?native:n.endsWith('.png')||n.endsWith('.jpg')?n:require(n),intro)
+  const demos={0:10,2:12,3:13}
+  function render(){
+    const tree=intro.Intro({Player:'Player',demos,go:id=>routes.push(id),trial:()=>routes.push('trial')})
+    const controls=[]
+    function collect(node){
+      if(Array.isArray(node))return node.forEach(collect)
+      if(!React.isValidElement(node))return
+      if(typeof node.type==='function')return collect(node.type(node.props))
+      if(['Pressable','Player'].includes(node.type))controls.push(node)
+      collect(node.props.children)
+    }
+    collect(tree)
+    return controls
+  }
+  for(const [i,id] of [0,2,3].entries()){
+    render()[i+1].props.onPress()
+    const [player,...buttons]=render()
+    assert.equal(player.props.uri,demos[id])
+    assert.equal(buttons[i].props.accessibilityState.selected,true)
+    assert.equal(buttons.length,5)
+  }
+  assert.deepEqual(routes,[])
+  render()[4].props.onPress()
+  assert.deepEqual(routes,[0])
+  render()[5].props.onPress()
+  assert.deepEqual(routes,[0,0,'trial'])
+}
+console.log('PASS 044-I three intro clips, direct browse and photo-free trial with gallery return')
