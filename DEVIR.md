@@ -838,3 +838,7 @@ Sekiz yerleşik şablonun kartlarında eksik selfie, eklenecek veya çıkarılac
 ## 044-O · Stüdyoda uygun şablonlar
 
 Şablonu değiştir listesinde selfie ve kombin sayısına göre sekiz yerleşik şablonu filtrele. Selfie yoksa tüm kartlar görünür. Liste kapanıp açılınca filtre sıfırlanır. Mobil simülasyonda 0–5 kombin ve kart kimlikleri doğrulandı. Pilot ve web geçti. iPhone görünümü bekliyor.
+
+## 044-P · Keşfet’te Bana uygun
+
+Stüdyo ve Keşfet aynı yerleşik şablon seçim kuralını kullanır. Selfie yokken filtre gizlenir. Detay ve favoriler üç genişlikte simülasyonda geçti. Mobil ve pilot geçti. Web iki zaman aşımı sonrası geçici 90 sn sınırıyla geçti. iPhone görünümü doğrulanmadı.

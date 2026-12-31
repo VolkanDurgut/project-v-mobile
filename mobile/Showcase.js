@@ -98,9 +98,11 @@ export function Header({go,balance}){
     <Tap label="Profil ve ayarlar" onPress={()=>go(3)} style={s.round}><Text style={[s.h,{color:accent}]}>⚙︎</Text></Tap></View>
   </View>;
 }
-export function Shelves({memory={},open,search,go,team,client,local,picks,trial,tag,set,favorites,toggle,demos,videos={}}){
+export function Shelves({matches=[],memory={},open,search,go,team,client,local,picks,trial,tag,set,favorites,toggle,demos,videos={}}){
   const {width}=useWindowDimensions();
   const w=Math.min(235,Math.floor((width-34)/2));
+  const readyOnly=tag==="ready"&&matches.length>0;
+  if(tag==="ready"&&!readyOnly)tag=null;
   const top=[...new Set([...picks,0,2,3,1,6])];
 
   const [expanded,setExpanded]=useState(memory.expanded??null);
@@ -135,7 +137,7 @@ export function Shelves({memory={},open,search,go,team,client,local,picks,trial,
     </View>;
   }
   return <ScrollView {...remember(memory,'shelves')} contentContainerStyle={{paddingBottom:32,gap:20}} showsVerticalScrollIndicator={false}>
-    <Tap label="Haftanın stili · Weekly Outfits" onPress={()=>open(2)}
+    {!readyOnly&&<Tap label="Haftanın stili · Weekly Outfits" onPress={()=>open(2)}
       style={[s.card,{marginHorizontal:12,flexDirection:'row',minHeight:Math.min(width*.55,270),backgroundColor:'#281c40',borderWidth:1,borderColor:'#51406a',borderRadius:24}]}>
       <View style={{flex:1,padding:16,justifyContent:'center',gap:10}}>
         <Text style={{fontSize:11,fontWeight:'800',letterSpacing:1.6,color:accent}}>V  /  SEÇKİ</Text>
@@ -146,10 +148,14 @@ export function Shelves({memory={},open,search,go,team,client,local,picks,trial,
       <View style={{width:'48%',overflow:'hidden'}}>
         {[require('./clips/weekly3.jpg'),pics[2]].map((source,n)=><Image key={n} source={source} style={{position:'absolute',width:'62%',height:'85%',top:n?'12%':'4%',left:n?'31%':'4%',borderRadius:14,transform:[{rotate:n?'9deg':'-10deg'}]}}/>)}
       </View>
-    </Tap>
+    </Tap>}
     <Text style={[s.small,{marginHorizontal:14,color:'#bfb3ce'}]}>Örnek videolar çizimlerle hazırlanmıştır.</Text>
     <ScrollView {...remember(memory,'tools',true)} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
       <Tap label="Şablon ara"  style={[s.pill,{minWidth:44,alignItems:'center'}]} onPress={search}><Text style={s.h}>⌕</Text></Tap>
+      {matches.length>0&&<Tap selected={readyOnly} style={[s.pill,readyOnly&&{backgroundColor:accent}]}
+        onPress={()=>set(readyOnly?null:'ready')}>
+        <Text style={[s.txt,readyOnly&&{color:'#171022'}]}>Bana uygun · {matches.length}</Text>
+      </Tap>}
       {['Tümü','Araçlar','Portre','Favoriler'].map((t,i)=>{
         const active=i===0?tag===null:i===2&&tag===4;
         return <Tap key={t} selected={active} style={[s.pill,active&&{backgroundColor:accent}]}
@@ -165,6 +171,12 @@ export function Shelves({memory={},open,search,go,team,client,local,picks,trial,
         </View>
         <Text style={[s.small,tag===i&&{color:accent,fontWeight:'800'}]}>{i?name:'Trend'}</Text></Tap>)}
     </ScrollView>
+    {readyOnly&&<View style={{gap:12}}>
+      <Text style={[s.h,{marginHorizontal:12}]}>Fotoğraf sayına uygun şablonlar</Text>
+      <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'center',gap:10}}>
+        {matches.map(id=>card(id,matches.length===1))}
+      </View>
+    </View>}
     {tag===null&&!!team.length&&<><Text style={[s.h,{marginLeft:12}]}>Ekipten yeni</Text><ScrollView {...remember(memory,'team',true)} horizontal contentContainerStyle={s.rail}>{team.map(t=><Tap key={t.id} onPress={()=>local(t)} style={[s.card,{width:w,height:w*1.58}]}><Image source={client.media(t.id,'jpg')} style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%'}]}/><View style={s.caption}><Text style={s.txt}>{t.title}</Text><Text style={s.small}>Ekip videosu</Text></View></Tap>)}</ScrollView></>}
     {groups.map(([name,ids],i)=>tag!==null&&tag!==i?null:<View key={name} style={{gap:10}}>
       <View style={[s.row,{justifyContent:'space-between',paddingHorizontal:12}]}><Text style={s.h}>{name}</Text><Tap style={{minHeight:44,justifyContent:'center'}} onPress={()=>expand(expanded===i?null:i)}><Text style={s.small}>{expanded===i?'Küçült  ‹':'Tümünü gör  ›'}</Text></Tap></View>

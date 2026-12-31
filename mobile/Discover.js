@@ -29,7 +29,7 @@ function Cover({id}){
       style={{height:'100%',aspectRatio:358/539,alignSelf:'center',borderRadius:15}}/>
   </View>;
 }
-export default function Discover({fromFavorites,go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
+export default function Discover({matches,fromFavorites,go,balance,stream,favorites,toggleFeed,team,client,useTeam,picks,clipTest,openDetail,saved,toggle,trial,videos,id,clear,select,video,choose,enter,Player}){
   const [tag,setTag]=React.useState(null);
   const [local,setLocal]=React.useState(null);
   const [count,filter]=React.useState(null);
@@ -71,7 +71,7 @@ export default function Discover({fromFavorites,go,balance,stream,favorites,togg
     useItem={item=>item.team?useTeam(item.team):enter(item.id)}
     detail={item=>{setFeed(item.key);if(item.team)setLocal(item.team);else inspect(item.id);}}/>;
   if(!browse&&!detail)return <><Header go={go} balance={balance}/>
-    <Shelves memory={memory} tag={tag} set={setTag} favorites={favorites} toggle={toggleFeed} demos={demos} videos={videos} open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
+    <Shelves matches={matches} memory={memory} tag={tag} set={setTag} favorites={favorites} toggle={toggleFeed} demos={demos} videos={videos} open={inspect} search={()=>{setBrowse(true);expand(true);showAll(true);}} go={go} team={team} client={client} local={setLocal} picks={picks} trial={trial}/>
   </>;
   return <View style={{flex:1}}><ScrollView keyboardShouldPersistTaps="handled" key={detail?'detail':'results'}
     {...(detail?{scrollEventThrottle:100,onScroll:e=>setVisible(e.nativeEvent.contentOffset.y<bottom.current)}:require('./scrollMemory')(memory,'results'))} contentContainerStyle={s.page}>

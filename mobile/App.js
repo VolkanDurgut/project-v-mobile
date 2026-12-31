@@ -17,7 +17,7 @@ import {ActivityIndicator,useWindowDimensions,Alert,AppState,Image,TextInput,Pre
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import * as Picker from 'expo-image-picker';
 import {useVideoPlayer,VideoView} from 'expo-video';
-const {templates,initial,ready,update,templateHint}=require('./studio');
+const {templates,initial,ready,update,templateHint,matchingTemplates}=require('./studio');
 const {chooseMedia,quality,inspectPhotos}=require('./media');
 
 function Button({label,onPress,primary,disabled,loading=false}){
@@ -367,7 +367,7 @@ function LookPreview({looks,seconds,edit}){
 function TemplatePicker({state,select}){
   const [onlyReady,setOnlyReady]=useState(false);
   const ids=templates.map((_,i)=>i);
-  const matches=ids.filter(template=>ready({...state,custom:null,template}));
+  const matches=matchingTemplates(state);
   const filtered=onlyReady&&matches.length>0;
   return <View style={s.stack}>
     {matches.length>0?<Pressable accessibilityRole="button"
@@ -682,7 +682,7 @@ function Studio({restart}){
   if(page===0||page===8||favoriteDetail)return <SafeAreaView style={s.bg}>
     <StatusBar barStyle="light-content"/>
     <View style={{flex:1}} pointerEvents={busy?'none':'auto'}>
-      <Discover fromFavorites={favoriteDetail} key={page} stream={page===8} go={go} balance={session.balance} team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
+      <Discover matches={matchingTemplates(state)} fromFavorites={favoriteDetail} key={page} stream={page===8} go={go} balance={session.balance} team={client?team:[]} client={client} useTeam={useTeamTemplate} favorites={favorites} toggleFeed={toggle} picks={picks} openDetail={inspected!==null} saved={favorites.includes(detailId)} toggle={()=>toggle(detailId)}
         clipTest={clipTest} trial={trialStart} clear={()=>change({type:'video',id:detailId,uri:null})} videos={videos}
         id={detailId} select={inspect} video={videos[detailId]} choose={()=>pick('video',false,false,null,detailId)}
         enter={enterStudio} Player={Player}/>

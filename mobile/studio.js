@@ -88,3 +88,8 @@ function templateHint(state,id){
   return missing.length?missing.join(' + ')+' ekle':'Fotoğraflar hazır'
 }
 module.exports.templateHint=templateHint
+
+function matchingTemplates(state){
+  return templates.map((_,i)=>i).filter(template=>ready({...state,custom:null,template}))
+}
+module.exports.matchingTemplates=matchingTemplates

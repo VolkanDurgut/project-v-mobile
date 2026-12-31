@@ -334,3 +334,19 @@ for(width of [320,390,430]){
   assert.deepEqual(routes,[0,0,'trial'])
 }
 console.log('PASS 044-I three intro clips, direct browse and photo-free trial with gallery return')
+
+{
+ const {matchingTemplates,initial}=require('./studio')
+ assert.deepEqual(matchingTemplates(initial),[])
+ for(width of [320,390,430]){
+   for(const [count,expected] of [[0,[4]],[2,[0,6,7]],[5,[1,2,5,7]]]){
+     const matches=matchingTemplates({...initial,face:'face',looks:Array(count).fill('look')})
+     const opened=[],hearts=[]
+     pressAll(ui.Shelves({matches,tag:'ready',set:()=>{},go:()=>{},search:()=>{},picks:[],team:[],
+       favorites:[],demos:{},open:id=>opened.push(id),toggle:id=>hearts.push(id)}))
+     assert.deepEqual(opened,expected)
+     assert.deepEqual(hearts,expected)
+   }
+ }
+ console.log('PASS 044-P matching gallery, detail and favorites at three widths')
+}
