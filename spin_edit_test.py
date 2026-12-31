@@ -18,6 +18,26 @@ def read(path, pos):
 
 
 class SpinEdit(unittest.TestCase):
+    def test_shift(self):
+        from spin_edit import cut_shifts, cut_hint
+        rng = np.random.default_rng(43)
+        frame = rng.integers(0,256,(640,360,3),dtype=np.uint8)
+        for x,y in [(25,0),(0,-42),(0,0)]:
+            shifted=cv2.warpAffine(frame,np.float32([[1,0,x],[0,1,y]]),(360,640))
+            for delta in cut_shifts(frame,shifted):
+                np.testing.assert_allclose(delta,[x/3.6,y/6.4],atol=.5)
+        changed=frame.copy()
+        changed[:,100:260]=rng.integers(0,256,(640,160,3),dtype=np.uint8)
+        edges,center=cut_shifts(frame,changed)
+        np.testing.assert_allclose(edges,[0,0],atol=.5)
+        self.assertIsNone(center)
+        changed[:,100:260]=np.roll(frame[:,100:260],40,axis=0)
+        edges,center=cut_shifts(frame,changed)
+        np.testing.assert_allclose(edges,[0,0],atol=.5)
+        np.testing.assert_allclose(center,[0,6.25],atol=.5)
+        self.assertIn('aşağı',cut_hint(frame,changed))
+        self.assertEqual(cut_shifts(frame,np.zeros_like(frame)),(None,None))
+
     def test_review_pairs(self):
         from spin_edit import review_frames, REVIEW_PAIRS
         from spin_inputs import confirm_cut, prepare

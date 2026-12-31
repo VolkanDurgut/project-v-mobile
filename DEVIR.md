@@ -741,3 +741,7 @@ ekip-pose.cmd üzerinden yerel modelle 9:16 kırpımın burun ve omuz hizası, a
 ## 043-S · Outfit Spin görsel kontrolü
 
 Sekiz saniyelik kurguyu kaydetmeden önce geçiş (95/96), başlangıç (0/96), orta (48/144) ve son (95/191) kareleri yan yana incele. Seçili selfie ve kombinler varsa yalnızca karşılaştırma için gösterilir. Görsel değerlendirmeyi ekip yapar. Dört spin_edit_test testi ve pilot geçti. Örnek dosyalarla Tk kontrolleri, iptal ve kayıt denendi. Gerçek yapay zekâ üretimi, web ve telefon denenmedi. Ücretli işlem yok.
+
+## 043-T · Geçişte kayma uyarısı
+
+Outfit Spin 95 ve 96. karelerde ortak görüntü ayrıntılarının hareketini kenarlar ve merkez için ayrı ölçer. Yatayda genişliğin veya dikeyde yüksekliğin %5 ve üzerinde kayma varsa baskın yön ve oran gösterilir. Yetersiz eşleşme belirsizdir. Kişi ya da kamera hareketini kesin ayırmaz, kaydı engellemez. Beş kurgu testi ve pilot geçti. Gerçek üretim, web ve fiziksel telefon denenmedi. Ücretli işlem yok.

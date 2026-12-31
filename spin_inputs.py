@@ -198,7 +198,7 @@ def render_demo(items, output):
 def confirm_cut(root, path, references=()):
     import tkinter as tk
     from PIL import ImageTk
-    from spin_edit import REVIEW_PAIRS, review_frames
+    from spin_edit import REVIEW_PAIRS, review_frames, cut_hint
     frames = review_frames(path)
     win = tk.Toplevel(root)
     win.title('Outfit Spin · Görsel kontrol')
@@ -242,8 +242,10 @@ def confirm_cut(root, path, references=()):
     def save():
         accepted.set(True)
         win.destroy()
-    tk.Label(win,text='Yüz, kıyafet ve poz geçişini gözle kontrol et.\nSeçili fotoğraflar varsa yalnızca referans olarak gösterilir.',
-             bg='#100d19',fg='white').grid(row=3,columnspan=2,pady=4)
+    hint = cut_hint(frames[95], frames[96])
+    tk.Label(win,text='4. saniye · '+hint+'\nYüz, kıyafet ve pozu gözle kontrol et. Fotoğraflar yalnızca referanstır.',
+             bg='#100d19',fg='#ffce87' if 'olabilir' in hint else 'white',
+             wraplength=440).grid(row=3,columnspan=2,pady=4)
     tk.Button(win,text='İptal',command=win.destroy).grid(row=4,column=0,pady=8)
     tk.Button(win,text='MP4 kaydet',bg='#c6abff',command=save).grid(row=4,column=1)
     win.transient(root)

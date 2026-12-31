@@ -6,6 +6,7 @@ import json
 import math
 import subprocess
 import cv2
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 
@@ -16,6 +17,60 @@ REVIEW_PAIRS = (('Geçiş',95,96), ('Başlangıç',0,96), ('Orta',48,144), ('Son
 def review_frames(path):
     indices = sorted({i for _,a,b in REVIEW_PAIRS for i in (a,b)})
     return dict(zip(indices, _read_frames(path, indices)))
+
+
+def cut_shifts(before, after):
+    """Estimate translation from mutually matched details on the two sides and center."""
+    orb = cv2.ORB_create(nfeatures=1200, edgeThreshold=15)
+    def features(rgb):
+        small = cv2.resize(rgb, (360, 640), interpolation=cv2.INTER_AREA)
+        return orb.detectAndCompute(cv2.cvtColor(small, cv2.COLOR_RGB2GRAY), None)
+    left, a = features(before)
+    right, b = features(after)
+    if a is None or b is None:
+        return None, None
+    groups = [[], [], []]
+    for match in cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(a, b):
+        if match.distance > 45:
+            continue
+        x, y = left[match.queryIdx].pt
+        u, v = right[match.trainIdx].pt
+        region = 0 if x < 90 else 2 if x > 270 else 1
+        groups[region].append((u-x, v-y, y))
+
+    def consensus(rows):
+        if len(rows) < 8:
+            return None
+        samples = np.asarray(rows)
+        delta = samples[:, :2]
+        agree = np.linalg.norm(delta-np.median(delta, axis=0), axis=1) <= 4
+        if agree.sum() < max(8, .6*len(rows)) or np.ptp(samples[agree, 2]) < 65:
+            return None
+        return np.median(delta[agree], axis=0)
+
+    l, center, r = map(consensus, groups)
+    edges = None
+    if l is not None and r is not None and np.linalg.norm(l-r) <= 5:
+        edges = (l+r)/2
+    def percent(delta):
+        return None if delta is None else tuple(delta / [3.6, 6.4])
+    return percent(edges), percent(center)
+
+
+def cut_hint(before, after):
+    try:
+        edges, center = cut_shifts(before, after)
+    except cv2.error:
+        return 'Geçiş ölçülemedi. Elle kontrol et.'
+    def summary(label, shift):
+        if shift is None:
+            return label + ' belirsiz'
+        x, y = shift
+        if max(abs(x), abs(y)) < 5:
+            return label + ' kayması %5 altında'
+        direction = ('sağa' if x > 0 else 'sola') if abs(x) >= abs(y) else ('aşağı' if y > 0 else 'yukarı')
+        return f'{label} {direction} %{max(abs(x),abs(y)):.1f} kaymış olabilir'
+    return summary('Kenarlar', edges) + ' · ' + summary('Merkez', center)
 
 
 def transition(path):
